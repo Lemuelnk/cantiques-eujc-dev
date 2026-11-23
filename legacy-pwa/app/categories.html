@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="theme-color" content="#faf6ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b2b24" media="(prefers-color-scheme: dark)">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+
+  <meta
+    name="description"
+    content="Catégories des Cantiques EUJC"
+  >
+
+  <title>Catégories — Cantiques EUJC</title>
+  <!-- Favicons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cantiques EUJC">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://cantiques-eujc.lnk-studio.com/categories.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cantiques EUJC">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Catégories — Cantiques EUJC">
+  <meta property="og:description" content="Explorez les catégories de Cantiques EUJC et accédez rapidement aux cantiques du Chemin, du Dimanche et de Prière.">
+  <meta property="og:url" content="https://cantiques-eujc.lnk-studio.com/categories.html">
+  <meta property="og:image" content="https://cantiques-eujc.lnk-studio.com/og-image.png">
+  <meta property="og:image:alt" content="Icône de l’application Cantiques EUJC">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Catégories — Cantiques EUJC">
+  <meta name="twitter:description" content="Explorez les catégories de Cantiques EUJC et accédez rapidement aux cantiques du Chemin, du Dimanche et de Prière.">
+  <meta name="twitter:image" content="https://cantiques-eujc.lnk-studio.com/og-image.png">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="charte.css?v=426">
+  <link rel="stylesheet" href="fonts.css?v=426">  <script>
+    /* Anti-FOUC : applique le thème + police avant tout rendu */
+    (function(){
+      try {
+        var p = JSON.parse(localStorage.getItem('cantiques-eujc-preferences') || '{}');
+        var t = p.theme || 'system';
+        var eff = t === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : t;
+        document.documentElement.setAttribute('data-theme', eff);
+        if (eff === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+          document.addEventListener('DOMContentLoaded', function(){
+            if (document.body) document.body.classList.add('theme-dark');
+          }, { once: true });
+        }
+        if (p.textScale) document.documentElement.style.setProperty('--text-scale', p.textScale);
+        var fonts = {'system':'var(--font-system)','open-sans':'var(--font-open-sans)','lora':'var(--font-lora)','atkinson':'var(--font-atkinson)'};
+        if (p.font && fonts[p.font]) {
+          document.documentElement.style.setProperty('--font-body', fonts[p.font]);
+          document.documentElement.style.setProperty('--font-heading', fonts[p.font]);
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css?v=426">
+  <link rel="stylesheet" href="bottom-nav.css?v=426">
+  <link rel="stylesheet" href="categories.css?v=426">
+
+  <script src="vendor/lucide.min.js?v=426"></script>
+  <link rel="stylesheet" href="report-fab.css?v=426">
+</head>
+
+<body data-report-scope="global">
+
+  <div class="categories-page">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+    <header class="categories-header">
+
+      <a
+        class="back-button"
+        href="index.html"
+        aria-label="Retour à l'accueil"
+      >
+        <i data-lucide="arrow-left"></i>
+      </a>
+
+      <h1>Catégories</h1>
+
+      <span class="header-spacer" aria-hidden="true"></span>
+
+    </header>
+
+
+    <!-- =========================
+         CONTENU
+    ========================== -->
+    <main class="categories-content">
+
+      <!-- =========================
+           LEÇONS
+      ========================== -->
+      <section class="category-section">
+
+        <div class="category-section-title lesson-title">
+          <span class="section-icon">
+            <i data-lucide="book-open"></i>
+          </span>
+
+          <h2>Leçons du Chemin</h2>
+        </div>
+
+
+        <div class="category-list">
+
+          <a class="category-row" href="categorie/lesson-0/">
+            <span class="row-number">Leçon 0</span>
+            <span class="row-name">Lucifer</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/lesson-1/">
+            <span class="row-number">Leçon 1</span>
+            <span class="row-name">Création</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/lesson-2/">
+            <span class="row-number">Leçon 2</span>
+            <span class="row-name">Éden</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/lesson-3/">
+            <span class="row-number">Leçon 3</span>
+            <span class="row-name">Premier péché</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/lesson-4/">
+            <span class="row-number">Leçon 4</span>
+            <span class="row-name">Les fils d’Adam</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a
+            class="category-row category-row-more"
+            href="lessons.html"
+          >
+            <span class="row-name">Voir toutes les leçons</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+        </div>
+
+      </section>
+
+
+      <!-- =========================
+           DIMANCHE
+      ========================== -->
+      <section class="category-section">
+
+        <div class="category-section-title sunday-title">
+          <span class="section-icon">
+            <i data-lucide="calendar-days"></i>
+          </span>
+
+          <h2>Cantiques du Dimanche</h2>
+        </div>
+
+
+        <div class="category-list">
+
+          <a class="category-row" href="categorie/dimanche-louange/">
+            <span class="row-name">
+              Cantiques de louange
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-croyants/">
+            <span class="row-name">
+              Sacrifice des croyants
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-affliges/">
+            <span class="row-name">
+              Sacrifice des affligés
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-egares/">
+            <span class="row-name">
+              Sacrifice des égarés
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-rois/">
+            <span class="row-name">
+              Sacrifice des rois
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-visiteurs/">
+            <span class="row-name">
+              Sacrifice des visiteurs
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/dimanche-divers/">
+            <span class="row-name">
+              Communiquer et divers
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+        </div>
+
+      </section>
+
+
+      <!-- =========================
+           PRIÈRE
+      ========================== -->
+      <section class="category-section">
+
+        <div class="category-section-title prayer-title">
+          <span class="section-icon">
+            <i data-lucide="flame"></i>
+          </span>
+
+          <h2>Cantiques de prière</h2>
+        </div>
+
+
+        <div class="category-list">
+
+          <a class="category-row" href="categorie/priere-misericorde/">
+            <span class="row-name">
+              Cantiques de miséricorde
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/priere-invocation/">
+            <span class="row-name">
+              Cantiques d’invocation
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/priere-general/">
+            <span class="row-name">
+              Cantiques de prière — général
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+          <a class="category-row" href="categorie/priere-bataille/">
+            <span class="row-name">
+              Cantiques de bataille
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+        </div>
+
+      </section>
+
+
+      <!-- =========================
+           CANTIQUES À CLASSER
+      ========================== -->
+      <section class="category-section">
+
+        <div class="category-section-title">
+          <span class="section-icon">
+            <i data-lucide="folder-open"></i>
+          </span>
+
+          <h2>Cantiques à classer</h2>
+        </div>
+
+        <div class="category-list">
+
+          <a class="category-row" href="a-classer.html">
+            <span class="row-name">Recueils en attente de tri</span>
+            <i data-lucide="chevron-right"></i>
+          </a>
+
+        </div>
+      </section>
+
+    </main>
+
+
+    <!-- SHARED BOTTOM NAVIGATION -->
+    <div id="bottom-nav"></div>
+
+  </div>
+
+
+  <script src="bottom-nav.js?v=426"></script>
+  <script src="categories.js?v=426"></script>
+
+<script src="sw-register.js?v=426"></script>
+  <script src="report-fab.js?v=426"></script>
+  <script src="preferences.js?v=426"></script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+/* ============================================================
+   Cantiques EUJC — Page Signaler un problème
+   ============================================================ */
+
+:root {
+  --rp-bg:        var(--bg-page);
+  --rp-bg-dark:   var(--p-forest-700);
+  --rp-card:      var(--bg-elevated);
+  --rp-text:      var(--text-primary);
+  --rp-muted:     var(--text-secondary);
+  --rp-gold:      var(--accent-gold);
+  --rp-gold-soft: rgba(184, 147, 90, 0.18);
+  --rp-border:    var(--border-soft);
+  --rp-danger:    var(--status-error);
+}
+
+body {
+  background: var(--rp-bg);
+  margin: 0;
+}
+
+.report-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------------------------------------
+   Header
+   ------------------------------------------------------------ */
+.report-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  background: var(--rp-bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.report-header .icon-button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--rp-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.report-header .icon-button:active {
+  background: rgba(13, 46, 34, 0.06);
+}
+
+.report-header .icon-button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+.report-header-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-header-title h1 {
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--rp-text);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.report-header-title span {
+  display: block;
+  font-size: 13px;
+  color: var(--rp-muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-header .header-spacer {
+  width: 42px;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------
+   Contenu
+   ------------------------------------------------------------ */
+.report-content {
+  flex: 1;
+  padding: 8px 20px 24px;
+  max-width: 680px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.report-loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--rp-muted);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------
+   Étapes (fieldset)
+   ------------------------------------------------------------ */
+.report-step {
+  border: none;
+  padding: 0;
+  margin: 0 0 24px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.report-step legend {
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rp-text);
+  margin-bottom: 12px;
+  padding: 0;
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.report-optional {
+  font-weight: 400;
+  text-transform: none;
+  color: var(--rp-muted);
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.report-required {
+  color: var(--rp-danger);
+}
+
+.report-hint {
+  font-size: 12.5px;
+  color: var(--rp-muted);
+  margin: -6px 0 12px;
+}
+
+/* ------------------------------------------------------------
+   Grille des types
+   ------------------------------------------------------------ */
+.report-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.report-type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border: 1px solid var(--rp-border);
+  border-radius: 12px;
+  background: var(--rp-card);
+  color: var(--rp-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.report-type-card svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  color: var(--rp-muted);
+  transition: color 140ms ease;
+}
+
+.report-type-card:active {
+  transform: scale(0.96);
+}
+
+.report-type-card.is-active {
+  background: var(--rp-bg-dark);
+  color: var(--text-inverse);
+  border-color: var(--rp-bg-dark);
+}
+
+.report-type-card.is-active svg {
+  color: var(--rp-gold);
+}
+
+/* ------------------------------------------------------------
+   Champs de formulaire
+   ------------------------------------------------------------ */
+.report-field {
+  margin-bottom: 16px;
+}
+
+.report-field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rp-text);
+  margin-bottom: 6px;
+}
+
+.report-field input[type="text"],
+.report-field textarea,
+.report-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--rp-border);
+  border-radius: 10px;
+  background: var(--rp-card);
+  color: var(--rp-text);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.report-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.report-field select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8580' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 36px;
+}
+
+.report-field input:focus,
+.report-field textarea:focus,
+.report-field select:focus {
+  outline: 2px solid var(--rp-bg-dark);
+  outline-offset: 1px;
+  border-color: var(--rp-bg-dark);
+}
+
+/* ------------------------------------------------------------
+   Texte actuel (lecture)
+   ------------------------------------------------------------ */
+.report-current-text {
+  padding: 12px 14px;
+  background: var(--bg-error-soft, #fef6f6);
+  border: 1px solid var(--border-error-soft, #f3d6d6);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--status-error);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ------------------------------------------------------------
+   Statut (feedback)
+   ------------------------------------------------------------ */
+.report-status {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.report-status.is-error {
+  background: var(--bg-error-soft, #fef2f2);
+  border: 1px solid var(--border-error-soft, #f3d6d6);
+  color: var(--rp-danger);
+}
+
+.report-status.is-info {
+  background: var(--bg-info-soft, #eef4ff);
+  border: 1px solid var(--border-info-soft, #cdddff);
+  color: var(--status-info);
+}
+
+/* ------------------------------------------------------------
+   Bouton principal
+   ------------------------------------------------------------ */
+.report-actions {
+  margin-top: 20px;
+}
+
+.report-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--rp-bg-dark);
+  /* Fix : couleur fixe crème clair (--text-inverse devient vert foncé en dark = invisible) */
+  color: #f5f0e6;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.report-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.report-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.report-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   Turnstile (invisible) — conteneur caché
+   ------------------------------------------------------------ */
+#turnstile-container {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   Confirmation
+   ------------------------------------------------------------ */
+.report-success {
+  text-align: center;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.success-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(46, 122, 74, 0.12);
+  color: var(--status-success);
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+
+.success-icon svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 2;
+}
+
+.report-success h2 {
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--rp-text);
+  margin: 0;
+}
+
+.report-success p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--rp-muted);
+  max-width: 380px;
+  margin: 0;
+}
+
+.report-success .report-btn {
+  margin-top: 16px;
+  width: auto;
+  padding: 12px 22px;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+@media (max-width: 360px) {
+  .report-types {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .report-type-card {
+    font-size: 11px;
+    padding: 12px 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .report-types {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .report-header {
+    padding: 16px 32px;
+  }
+  .report-content {
+    padding: 16px 32px 32px;
+  }
+}
+
+/* ============================================================
+   FIX : respect de l'attribut [hidden] malgré display: flex
+   ============================================================ */
+#report-form[hidden],
+.report-success[hidden],
+.report-step[hidden],
+.report-field[hidden],
+.report-status[hidden],
+.report-type-card[hidden] {
+  display: none !important;
+}
+
+/* ============================================================
+   TOGGLE Signaler / Proposer une correction
+   ============================================================ */
+.report-mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(13, 46, 34, 0.06);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.report-mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: all 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.report-mode-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  flex: 0 0 auto;
+}
+
+.report-mode-btn.is-active {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 1px 4px rgba(13, 46, 34, 0.08);
+}
+
+.report-mode-btn:active {
+  transform: scale(0.97);
+}
+
+/* Responsive : sur très petits écrans, on empile */
+@media (max-width: 340px) {
+  .report-mode-toggle {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   INTRO & STEPPER (v3)
+   ============================================================ */
+.report-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: -4px 0 16px;
+}
+
+.report-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.report-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(13, 46, 34, 0.08);
+  color: var(--text-secondary);
+  font-family: "Montserrat", "Open Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: all 200ms ease;
+}
+
+.report-step-dot.is-active {
+  background: var(--p-forest-700);
+  color: var(--accent-gold);
+}
+
+.report-step-line {
+  flex: 0 0 30px;
+  height: 2px;
+  background: rgba(13, 46, 34, 0.1);
+  border-radius: 1px;
+}
+
+.report-step-label {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0 0 20px;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   CARTES DE TYPE — micro-descriptions (v3)
+   ============================================================ */
+.report-type-card {
+  padding: 14px 8px 12px;
+  align-items: flex-start;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.report-type-card svg {
+  margin-bottom: 4px;
+}
+
+.report-type-card > span {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.report-type-card > small {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.report-type-card.is-active > span {
+  color: var(--text-inverse);
+}
+
+.report-type-card.is-active > small {
+  color: rgba(245, 240, 230, 0.75);
+}
+
+/* ============================================================
+   AIDE CONTEXTUELLE (v3)
+   ============================================================ */
+.report-hint-block {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  border-radius: 10px;
+  background: rgba(184, 147, 90, 0.12);
+  border-left: 3px solid var(--accent-gold);
+}
+
+.report-hint-block svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #c9a44a;
+  stroke-width: 2;
+  margin-top: 1px;
+}
+
+.report-hint-block p {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--accent-gold-text);
+  margin: 0;
+}
+
+/* ============================================================
+   RASSURANCE (v3)
+   ============================================================ */
+.report-reassurance {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  margin: 20px 0 16px;
+  border-radius: 10px;
+  background: rgba(46, 122, 74, 0.12);
+}
+
+.report-reassurance svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: var(--status-success);
+  stroke-width: 2;
+}
+
+.report-reassurance p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--status-success);
+  margin: 0;
+}
+
+/* ============================================================
+   Responsive ajusté (v3)
+   ============================================================ */
+@media (max-width: 360px) {
+  .report-type-card > span { font-size: 12px; }
+  .report-type-card > small { font-size: 10px; }
+}
+
+/* ------------------------------------------------------------
+   Fix Turnstile managed (widget visible + centre)
+   ------------------------------------------------------------ */
+#turnstile-container {
+  position: static !important;
+  left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin: 12px 0 8px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Fix contraste bouton disabled (dark mode) */
+[data-theme="dark"] .report-btn:disabled,
+.theme-dark .report-btn:disabled {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Fix v2 : contraste renforce bouton disabled (dark) */
+html[data-theme="dark"] .report-btn:disabled,
+html.theme-dark .report-btn:disabled {
+  opacity: 1 !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+}
+
+/* === iOS safe-area (encoche / Dynamic Island) === */
+@supports (padding: env(safe-area-inset-top)) {
+  .report-header {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* ============================================================
+   Réordonnancement interactif (type ordre)
+   ============================================================ */
+
+.report-order-hint {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+  color: var(--rp-muted, #676e69);
+  line-height: 1.4;
+}
+
+.report-order-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-order-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--rp-border, rgba(245, 240, 230, 0.15));
+  border-radius: 10px;
+  transition: background 120ms ease;
+}
+
+.report-order-pos {
+  flex: 0 0 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--rp-gold, #b8935a);
+  color: var(--p-forest-900);  /* WCAG: 6.03:1 sur gold-500 (était #fff 2.85:1 FAIL) */
+  border-radius: 50%;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.report-order-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report-order-label {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--rp-text, #f5f0e6);
+}
+
+.report-order-preview {
+  font-size: 11.5px;
+  color: var(--rp-muted, #b0b8b3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-order-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.report-order-btn {
+  width: 36px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--rp-border, rgba(245, 240, 230, 0.20));
+  border-radius: 7px;
+  color: var(--rp-text, #f5f0e6);
+  cursor: pointer;
+  padding: 0;
+  transition: background 100ms ease, transform 100ms ease;
+}
+
+.report-order-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+.report-order-btn:hover:not(:disabled) {
+  background: rgba(184, 147, 90, 0.35);
+  transform: scale(1.05);
+}
+
+.report-order-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.report-order-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   FIX overflow horizontal (type ordre)
+   ============================================================ */
+
+/* Le fieldset parent (piège : min-width: min-content par défaut) */
+.report-step {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Conteneurs parents */
+.report-content,
+.report-page,
+#report-form {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#report-order-block {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+#report-order-block .report-order-hint {
+  box-sizing: border-box;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.report-order-list {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.report-order-item {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.report-order-body {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.report-order-label,
+.report-order-preview {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-order-actions {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-order-btn {
+  box-sizing: border-box;
+  width: 40px;
+  height: 34px;
+}
+
+#report-target-select select {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
+}
+
+.report-field {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
