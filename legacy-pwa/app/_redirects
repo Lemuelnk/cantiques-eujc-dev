@@ -1,0 +1,4 @@
+# Cloudflare Pages serves the top-level index.html at the canonical root URL.
+# Keep splash.html available for explicit installed-app/PWA flows.
+
+# Broken routes are handled by the repository's 404.html.

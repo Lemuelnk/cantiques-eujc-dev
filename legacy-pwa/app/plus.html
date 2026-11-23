@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b2b24" media="(prefers-color-scheme: dark)">
+  <title>Plus — Cantiques EUJC</title>
+
+  <!-- Favicons -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cantiques EUJC">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="charte.css?v=426">
+  <link rel="stylesheet" href="fonts.css?v=426">
+  <link rel="stylesheet" href="style.css?v=426">
+  <link rel="stylesheet" href="bottom-nav.css?v=426">
+  <link rel="stylesheet" href="parametres.css?v=426">
+
+  <script>
+    (function(){
+      try {
+        var p = JSON.parse(localStorage.getItem('cantiques-eujc-preferences') || '{}');
+        var t = p.theme || 'system';
+        var eff = t === 'system'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : t;
+        document.documentElement.setAttribute('data-theme', eff);
+        if (eff === 'dark') {
+          document.documentElement.classList.add('theme-dark');
+          document.addEventListener('DOMContentLoaded', function(){
+            if (document.body) document.body.classList.add('theme-dark');
+          }, { once: true });
+        }
+        if (p.textScale) document.documentElement.style.setProperty('--text-scale', p.textScale);
+        var fonts = {'system':'var(--font-system)','open-sans':'var(--font-open-sans)','lora':'var(--font-lora)','atkinson':'var(--font-atkinson)'};
+        if (p.font && fonts[p.font]) {
+          document.documentElement.style.setProperty('--font-body', fonts[p.font]);
+          document.documentElement.style.setProperty('--font-heading', fonts[p.font]);
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  <script src="vendor/lucide.min.js?v=426"></script>
+</head>
+<body>
+
+  <main class="settings-page">
+
+    <header class="settings-header">
+      <span class="header-spacer" aria-hidden="true" style="width:42px"></span>
+      <div class="settings-header-title">
+        <h1>Plus</h1>
+      </div>
+      <span class="header-spacer" aria-hidden="true" style="width:42px"></span>
+    </header>
+
+    <section class="settings-content">
+
+      <h2 class="settings-section-title">Mon contenu</h2>
+
+      <a class="settings-card settings-link" href="favoris.html">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="heart"></i></div>
+          <span class="settings-label">Mes favoris</span>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <a class="settings-card settings-link" href="historique.html">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="clock"></i></div>
+          <span class="settings-label">Derniers consultés</span>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <h2 class="settings-section-title">Application</h2>
+
+      <a class="settings-card settings-link" href="parametres.html">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="settings"></i></div>
+          <span class="settings-label">Paramètres</span>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <button type="button" class="settings-card settings-link" id="btn-share-app">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="share-2"></i></div>
+          <span class="settings-label">Partager l'application</span>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </button>
+
+      <a class="settings-card settings-link" href="signaler.html?scope=global">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="flag"></i></div>
+          <span class="settings-label">Signaler un problème</span>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <p class="settings-version">Cantiques EUJC — v1.0.0</p>
+
+
+      <h2 class="settings-section-title">Communauté</h2>
+
+      <a class="settings-card settings-link" href="contribuer.html">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="users"></i></div>
+          <div class="settings-row-body">
+            <span class="settings-label">Contribuer</span>
+            <span class="settings-hint">6 façons d'aider le projet</span>
+          </div>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <a class="settings-card settings-link" href="https://github.com/Lemuelnk/cantiques-eujc" target="_blank" rel="noopener">
+        <div class="settings-row">
+          <div class="settings-row-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></div>
+          <div class="settings-row-body">
+            <span class="settings-label">Code source</span>
+            <span class="settings-hint">Voir le projet sur GitHub</span>
+          </div>
+          <i data-lucide="external-link" class="settings-arrow"></i>
+        </div>
+      </a>
+
+      <a class="settings-card settings-link" href="apropos.html">
+        <div class="settings-row">
+          <div class="settings-row-icon"><i data-lucide="info"></i></div>
+          <div class="settings-row-body">
+            <span class="settings-label">À propos</span>
+            <span class="settings-hint">Origine et mission du projet</span>
+          </div>
+          <i data-lucide="chevron-right" class="settings-arrow"></i>
+        </div>
+      </a>
+
+    </section>
+  </main>
+
+  <div id="bottom-nav"></div>
+
+  <script src="bottom-nav.js?v=426"></script>
+  <script src="preferences.js?v=426"></script>
+  <script src="plus.js?v=426"></script>
+  <script src="sw-register.js?v=426"></script>
+</body>
+</html>
