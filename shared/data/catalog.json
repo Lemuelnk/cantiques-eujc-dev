@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "appName": "Cantiques EUJC",
-  "generatedAt": "2026-11-23T10:50:00.000Z",
+  "generatedAt": "2026-11-23T20:33:02.540Z",
   "domains": [
     {
       "id": "lessons",
@@ -24,5 +24,528 @@
       "description": "Fonds francophone, kinyarwanda et cantiques en cours de classement."
     }
   ],
-  "categories": []
+  "categories": [
+    {
+      "id": "lesson-0",
+      "domain": "lessons",
+      "order": 0,
+      "shortLabel": "Leçon 0",
+      "title": "Lucifer",
+      "label": "Lucifer",
+      "status": "active",
+      "dataFile": "canonical/lesson-0-lucifer.json",
+      "hymnCount": 16,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-1",
+      "domain": "lessons",
+      "order": 1,
+      "shortLabel": "Leçon 1",
+      "title": "Création",
+      "label": "Création",
+      "status": "active",
+      "dataFile": "canonical/lesson-1-creation.json",
+      "hymnCount": 12,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-2",
+      "domain": "lessons",
+      "order": 2,
+      "shortLabel": "Leçon 2",
+      "title": "Éden",
+      "label": "Éden",
+      "status": "active",
+      "dataFile": "canonical/lesson-2-eden.json",
+      "hymnCount": 15,
+      "languages": [
+        "lua",
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-3",
+      "domain": "lessons",
+      "order": 3,
+      "shortLabel": "Leçon 3",
+      "title": "Premier péché",
+      "label": "Premier péché",
+      "status": "active",
+      "dataFile": "canonical/lesson-3-premier-peche.json",
+      "hymnCount": 4,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-4",
+      "domain": "lessons",
+      "order": 4,
+      "shortLabel": "Leçon 4",
+      "title": "Les fils d'Adam",
+      "label": "Les fils d'Adam",
+      "status": "active",
+      "dataFile": "canonical/lesson-4-fils-adam.json",
+      "hymnCount": 4,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-5",
+      "domain": "lessons",
+      "order": 5,
+      "shortLabel": "Leçon 5",
+      "title": "NOÉ",
+      "label": "NOÉ",
+      "status": "active",
+      "dataFile": "canonical/lesson-5-noe.json",
+      "hymnCount": 13,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-6",
+      "domain": "lessons",
+      "order": 6,
+      "shortLabel": "Leçon 6",
+      "title": "Abraham",
+      "label": "Abraham",
+      "status": "active",
+      "dataFile": "canonical/lesson-6-abraham.json",
+      "hymnCount": 11,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-7",
+      "domain": "lessons",
+      "order": 7,
+      "shortLabel": "Leçon 7",
+      "title": "Lot",
+      "label": "Lot",
+      "status": "active",
+      "dataFile": "canonical/lesson-7-lot.json",
+      "hymnCount": 6,
+      "languages": [
+        "sw",
+        "lua"
+      ]
+    },
+    {
+      "id": "lesson-8",
+      "domain": "lessons",
+      "order": 8,
+      "shortLabel": "Leçon 8",
+      "title": "Les fils d'Isaac",
+      "label": "Les fils d'Isaac",
+      "status": "active",
+      "dataFile": "canonical/lesson-8-fils-isaac.json",
+      "hymnCount": 9,
+      "languages": [
+        "lua",
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-9",
+      "domain": "lessons",
+      "order": 9,
+      "shortLabel": "Leçon 9",
+      "title": "Jacob et ses fils",
+      "label": "Jacob et ses fils",
+      "status": "active",
+      "dataFile": "canonical/lesson-9-jacob.json",
+      "hymnCount": 2,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-10",
+      "domain": "lessons",
+      "order": 10,
+      "shortLabel": "Leçon 10",
+      "title": "Départ d’Israël pour l’Égypte",
+      "label": "Départ d’Israël pour l’Égypte",
+      "status": "active",
+      "dataFile": "canonical/lesson-10-egypte.json",
+      "hymnCount": 5,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-11",
+      "domain": "lessons",
+      "order": 11,
+      "shortLabel": "Leçon 11",
+      "title": "Moïse",
+      "label": "Moïse",
+      "status": "active",
+      "dataFile": "canonical/lesson-11-moise.json",
+      "hymnCount": 5,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-12",
+      "domain": "lessons",
+      "order": 12,
+      "shortLabel": "Leçon 12",
+      "title": "Les 10 plaies",
+      "label": "Les 10 plaies",
+      "status": "active",
+      "dataFile": "canonical/lesson-12-plaies.json",
+      "hymnCount": 25,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-13",
+      "domain": "lessons",
+      "order": 13,
+      "shortLabel": "Leçon 13",
+      "title": "Le passage de la mer Rouge",
+      "label": "Le passage de la mer Rouge",
+      "status": "active",
+      "dataFile": "canonical/lesson-13-mer-rouge.json",
+      "hymnCount": 12,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-20",
+      "domain": "lessons",
+      "order": 20,
+      "shortLabel": "Leçon 20",
+      "title": "Samson",
+      "label": "Samson",
+      "status": "active",
+      "dataFile": "canonical/lesson-20-samson.json",
+      "hymnCount": 6,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-21",
+      "domain": "lessons",
+      "order": 21,
+      "shortLabel": "Leçon 21",
+      "title": "Le royaume de David",
+      "label": "Le royaume de David",
+      "status": "active",
+      "dataFile": "canonical/lesson-21-david-saul.json",
+      "hymnCount": 6,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-22",
+      "domain": "lessons",
+      "order": 22,
+      "shortLabel": "Leçon 22",
+      "title": "Salomon",
+      "label": "Salomon",
+      "status": "active",
+      "dataFile": "canonical/lesson-22-salomon.json",
+      "hymnCount": 5,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-23",
+      "domain": "lessons",
+      "order": 23,
+      "shortLabel": "Leçon 23",
+      "title": "L'office du temple",
+      "label": "L'office du temple",
+      "status": "active",
+      "dataFile": "canonical/lesson-23-temple.json",
+      "hymnCount": 6,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-24",
+      "domain": "lessons",
+      "order": 24,
+      "shortLabel": "Leçon 24",
+      "title": "Élie et Élysée",
+      "label": "Élie et Élysée",
+      "status": "active",
+      "dataFile": "canonical/lesson-24-elie-elisee.json",
+      "hymnCount": 7,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-25",
+      "domain": "lessons",
+      "order": 25,
+      "shortLabel": "Leçon 25",
+      "title": "Daniel",
+      "label": "Daniel",
+      "status": "active",
+      "dataFile": "canonical/lesson-25-daniel.json",
+      "hymnCount": 8,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lesson-26",
+      "domain": "lessons",
+      "order": 26,
+      "shortLabel": "Leçon 26",
+      "title": "Job",
+      "label": "Job",
+      "status": "active",
+      "dataFile": "canonical/lesson-26-job.json",
+      "hymnCount": 7,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "a-classer-autres",
+      "domain": "a-classer",
+      "order": 100,
+      "shortLabel": "Autres langues",
+      "title": "Autres langues",
+      "label": "Autres langues",
+      "status": "active",
+      "dataFile": "canonical/a-classer-autres.json",
+      "hymnCount": 2,
+      "languages": [
+        "autres"
+      ]
+    },
+    {
+      "id": "a-classer-francais",
+      "domain": "a-classer",
+      "order": 101,
+      "shortLabel": "Cantiques en français",
+      "title": "Cantiques en français",
+      "label": "Cantiques en français",
+      "status": "active",
+      "dataFile": "canonical/a-classer-francais.json",
+      "hymnCount": 37,
+      "languages": [
+        "fr"
+      ]
+    },
+    {
+      "id": "a-classer-lingala",
+      "domain": "a-classer",
+      "order": 102,
+      "shortLabel": "Cantiques en lingala",
+      "title": "Cantiques en lingala",
+      "label": "Cantiques en lingala",
+      "status": "active",
+      "dataFile": "canonical/a-classer-lingala.json",
+      "hymnCount": 115,
+      "languages": [
+        "ln"
+      ]
+    },
+    {
+      "id": "a-classer-swahili",
+      "domain": "a-classer",
+      "order": 103,
+      "shortLabel": "Cantiques en swahili",
+      "title": "Cantiques en swahili",
+      "label": "Cantiques en swahili",
+      "status": "active",
+      "dataFile": "canonical/a-classer-swahili.json",
+      "hymnCount": 445,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "a-classer-tshiluba",
+      "domain": "a-classer",
+      "order": 104,
+      "shortLabel": "Cantiques en tshiluba",
+      "title": "Cantiques en tshiluba",
+      "label": "Cantiques en tshiluba",
+      "status": "active",
+      "dataFile": "canonical/a-classer-tshiluba.json",
+      "hymnCount": 785,
+      "languages": [
+        "lua"
+      ]
+    },
+    {
+      "id": "dimanche-affliges",
+      "domain": "sunday",
+      "order": 105,
+      "shortLabel": "Dimanche",
+      "title": "Sacrifice des affligés",
+      "label": "Sacrifice des affligés",
+      "status": "active",
+      "dataFile": "canonical/dimanche-affliges.json",
+      "hymnCount": 19,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "dimanche-croyants",
+      "domain": "sunday",
+      "order": 106,
+      "shortLabel": "Dimanche",
+      "title": "Sacrifice des croyants",
+      "label": "Sacrifice des croyants",
+      "status": "active",
+      "dataFile": "canonical/dimanche-croyants.json",
+      "hymnCount": 20,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "dimanche-divers",
+      "domain": "sunday",
+      "order": 107,
+      "shortLabel": "Dimanche",
+      "title": "Communiquer et divers",
+      "label": "Communiquer et divers",
+      "status": "active",
+      "dataFile": "canonical/dimanche-divers.json",
+      "hymnCount": 21,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "dimanche-egares",
+      "domain": "sunday",
+      "order": 108,
+      "shortLabel": "Dimanche",
+      "title": "Sacrifice des égarés",
+      "label": "Sacrifice des égarés",
+      "status": "active",
+      "dataFile": "canonical/dimanche-egares.json",
+      "hymnCount": 10,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "dimanche-louange",
+      "domain": "sunday",
+      "order": 109,
+      "shortLabel": "Dimanche",
+      "title": "Cantiques de louange",
+      "label": "Cantiques de louange",
+      "status": "active",
+      "dataFile": "canonical/dimanche-louange.json",
+      "hymnCount": 14,
+      "languages": [
+        "sw",
+        "fr"
+      ]
+    },
+    {
+      "id": "dimanche-rois",
+      "domain": "sunday",
+      "order": 110,
+      "shortLabel": "Dimanche",
+      "title": "Sacrifice des rois",
+      "label": "Sacrifice des rois",
+      "status": "active",
+      "dataFile": "canonical/dimanche-rois.json",
+      "hymnCount": 14,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "dimanche-visiteurs",
+      "domain": "sunday",
+      "order": 111,
+      "shortLabel": "Dimanche",
+      "title": "Sacrifice des visiteurs",
+      "label": "Sacrifice des visiteurs",
+      "status": "active",
+      "dataFile": "canonical/dimanche-visiteurs.json",
+      "hymnCount": 11,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "priere-bataille",
+      "domain": "prayer",
+      "order": 133,
+      "shortLabel": "Prière",
+      "title": "Cantiques de bataille",
+      "label": "Cantiques de bataille",
+      "status": "active",
+      "dataFile": "canonical/priere-bataille.json",
+      "hymnCount": 4,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "priere-general",
+      "domain": "prayer",
+      "order": 134,
+      "shortLabel": "Prière",
+      "title": "Cantiques de prière — général",
+      "label": "Cantiques de prière — général",
+      "status": "active",
+      "dataFile": "canonical/priere-general.json",
+      "hymnCount": 36,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "priere-invocation",
+      "domain": "prayer",
+      "order": 135,
+      "shortLabel": "Prière",
+      "title": "Cantiques d’invocation",
+      "label": "Cantiques d’invocation",
+      "status": "active",
+      "dataFile": "canonical/priere-invocation.json",
+      "hymnCount": 33,
+      "languages": [
+        "sw"
+      ]
+    },
+    {
+      "id": "priere-misericorde",
+      "domain": "prayer",
+      "order": 136,
+      "shortLabel": "Prière",
+      "title": "Cantiques de miséricorde",
+      "label": "Cantiques de miséricorde",
+      "status": "active",
+      "dataFile": "canonical/priere-misericorde.json",
+      "hymnCount": 5,
+      "languages": [
+        "sw"
+      ]
+    }
+  ]
 }
