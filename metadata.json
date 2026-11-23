@@ -1,6 +1,6 @@
 {
   "name": "Cantiques EUJC",
-  "description": "Recueil des cantiques multiplateforme (Web/PWA, Android Kotlin, iOS Swift) — socle de référence et architecture partagée.",
+  "description": "Recueil numérique multilingue des cantiques de l’Église Universelle de Jésus-Christ (Web/PWA, Android Kotlin, iOS Swift).",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

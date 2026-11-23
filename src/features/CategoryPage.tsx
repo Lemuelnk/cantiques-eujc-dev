@@ -1,0 +1,242 @@
+import {ArrowLeft, ArrowRight, Flag, Heart, Search, X} from 'lucide-react';
+import {useEffect, useMemo, useState} from 'react';
+import {type CategorySortMode, sortCategoryHymns} from '../core/search';
+import {canonicalLanguageLabel, computeRouteKey, normalizeText} from '../core/text';
+import type {CanonicalCorpus} from '../core/types';
+import {useApp} from '../services/AppContext';
+import {loadCorpusByCategory} from '../services/catalogService';
+import {HighlightText} from '../ui/HighlightText';
+import {Link, useRouter} from '../ui/router';
+
+export function CategoryPage({categoryId}: {categoryId: string}) {
+  const {goBack} = useRouter();
+  const {catalog, favoriteIds, toggleFavorite, showToast} = useApp();
+
+  const [corpus, setCorpus] = useState<CanonicalCorpus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState('');
+  const [sortBy, setSortBy] = useState<CategorySortMode>('source');
+
+  const categoryMeta = useMemo(
+    () => catalog?.categories.find((c) => c.id === categoryId),
+    [catalog, categoryId],
+  );
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    loadCorpusByCategory(categoryId)
+      .then((data) => {
+        if (!active) return;
+        setCorpus(data);
+      })
+      .catch((err: Error) => {
+        if (!active) return;
+        setError(err.message || 'Impossible de charger cette catégorie.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [categoryId]);
+
+  const hymns = corpus?.hymns || [];
+
+  const routeKeys = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const h of hymns) {
+      map.set(h.id, computeRouteKey(h, hymns));
+    }
+    return map;
+  }, [hymns]);
+
+  const filteredHymns = useMemo(() => {
+    const sorted = sortCategoryHymns(hymns, sortBy, favoriteIds);
+    const norm = normalizeText(filter.trim());
+    const trimmed = filter.trim();
+    const isNum = /^\d+$/.test(trimmed);
+
+    if (!norm) return sorted;
+
+    return sorted.filter((h) => {
+      const primary = h.versions?.[0];
+      const title = primary?.title || h.title || '';
+      const num = primary?.source?.number != null ? String(primary.source.number) : '';
+      if (normalizeText(title).includes(norm)) return true;
+      if (isNum && num.startsWith(trimmed)) return true;
+      return (h.versions || []).some((v) =>
+        (v.content || []).some((b) =>
+          (b.lines || []).some((line) => normalizeText(line).includes(norm)),
+        ),
+      );
+    });
+  }, [hymns, sortBy, favoriteIds, filter]);
+
+  const title = categoryMeta?.label || corpus?.taxonomy?.category_label || categoryId;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={() => goBack(`/bibliotheque?domain=${categoryMeta?.domain || 'lessons'}`)}
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            aria-label="Retour"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+              {categoryMeta?.shortLabel || 'Recueil'}
+            </p>
+            <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+              {categoryMeta?.title || corpus?.taxonomy?.category_label || title}
+            </h1>
+            {!loading && !error && (
+              <p className="mt-1 text-xs font-medium text-[var(--text-tertiary)] tabular-nums">
+                {hymns.length} cantique{hymns.length > 1 ? 's' : ''}
+                {categoryMeta?.languages?.length
+                  ? ` · ${categoryMeta.languages.map((c) => canonicalLanguageLabel(c)).join(', ')}`
+                  : ''}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <Link
+          to={`/signaler?scope=liste-cantiques&category=${encodeURIComponent(categoryId)}`}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          <span>Signaler</span>
+        </Link>
+      </div>
+
+      {/* Filter & Sort Controls */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1 focus-within:border-[var(--accent-primary)]">
+          <Search className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+          <input
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filtrer dans cette liste (titre, n°, paroles)..."
+            aria-label="Filtrer dans cette liste"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+          />
+          {filter && (
+            <button
+              type="button"
+              onClick={() => setFilter('')}
+              className="p-1.5 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              aria-label="Effacer le filtre"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as CategorySortMode)}
+          aria-label="Trier la liste"
+          className="min-h-[44px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--text-primary)]"
+        >
+          <option value="source">Ordre du recueil</option>
+          <option value="alpha">Alphabétique (A–Z)</option>
+          <option value="favorites">Favoris en premier</option>
+        </select>
+      </div>
+
+      {/* List */}
+      {loading ? (
+        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
+          Chargement des cantiques…
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-3">
+          <p className="font-display text-lg font-semibold text-[var(--text-primary)]">{error}</p>
+          <Link
+            to="/bibliotheque"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
+          >
+            Retour à la bibliothèque
+          </Link>
+        </div>
+      ) : filteredHymns.length === 0 ? (
+        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
+          Aucun cantique ne correspond à votre filtre.
+        </div>
+      ) : (
+        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
+          {filteredHymns.map((h) => {
+            const primary = h.versions?.[0];
+            const hymnTitle = primary?.title || h.title;
+            const num = primary?.source?.number != null ? String(primary.source.number) : '';
+            const firstLine = primary?.content?.find((b) => b.lines?.length)?.lines?.[0] || '';
+            const rk = routeKeys.get(h.id) || h.id;
+            const fav = favoriteIds.has(h.id);
+            const langs = (h.versions || [])
+              .map((v) => canonicalLanguageLabel(v.language?.code, v.language?.label))
+              .join(' / ');
+
+            return (
+              <div
+                key={h.id}
+                className="flex min-h-[68px] items-center gap-2 pr-2 transition hover:bg-[var(--bg-page-alt)]"
+              >
+                <Link
+                  to={`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`}
+                  className="flex min-w-0 flex-1 items-center gap-3.5 px-4 py-3.5 sm:px-5"
+                >
+                  <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-page-alt)] text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                    {num ? `N° ${num}` : '—'}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                      <HighlightText text={hymnTitle} query={filter} />
+                    </h2>
+                    {firstLine && (
+                      <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                        {firstLine}
+                      </p>
+                    )}
+                    <p className="mt-0.5 text-[11px] font-medium text-[var(--text-tertiary)]">
+                      {langs}
+                      {h.versions.length > 1 ? ` · ${h.versions.length} versions` : ''}
+                    </p>
+                  </div>
+
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const added = toggleFavorite(h.id, categoryId);
+                    showToast(added ? 'Ajouté aux favoris.' : 'Retiré des favoris.', added ? 'success' : 'info');
+                  }}
+                  aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                  className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--text-tertiary)] transition hover:bg-[var(--bg-page)]"
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      fav ? 'fill-[var(--accent-brass)] text-[var(--accent-brass)]' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
