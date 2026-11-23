@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0.0",
+  "appName": "Cantiques EUJC",
+  "generatedAt": "2026-11-23T10:50:00.000Z",
+  "domains": [
+    {
+      "id": "lessons",
+      "label": "Leçons du Chemin",
+      "description": "Les cantiques organisés par leçon d’enseignement chrétien."
+    },
+    {
+      "id": "sunday",
+      "label": "Cantiques du Dimanche",
+      "description": "Louange, adoration, repentance et exhortation pour le culte."
+    },
+    {
+      "id": "prayer",
+      "label": "Cantiques de prière",
+      "description": "Invocation, consécration et recueillement."
+    },
+    {
+      "id": "a-classer",
+      "label": "Autres recueils",
+      "description": "Fonds francophone, kinyarwanda et cantiques en cours de classement."
+    }
+  ],
+  "categories": []
+}

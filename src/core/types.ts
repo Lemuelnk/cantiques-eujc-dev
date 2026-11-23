@@ -1,0 +1,192 @@
+export type DomainId = 'lessons' | 'sunday' | 'prayer' | 'a-classer';
+
+export type CanonicalLanguageCode = 'fr' | 'sw' | 'lua' | 'ln' | 'autres' | 'unknown';
+
+export type ContentBlockType = 'verse' | 'refrain' | 'comment' | 'source_block';
+
+export interface DomainDef {
+  id: DomainId;
+  label: string;
+  description: string;
+}
+
+export interface CategoryDef {
+  id: string;
+  domain: DomainId;
+  order: number;
+  shortLabel: string;
+  title: string;
+  label: string;
+  status: 'active' | 'planned';
+  dataFile: string | null;
+  hymnCount: number;
+  languages: CanonicalLanguageCode[];
+}
+
+export interface CatalogData {
+  schemaVersion: string;
+  appName: string;
+  generatedAt: string;
+  domains: DomainDef[];
+  categories: CategoryDef[];
+}
+
+export interface StatsLanguageItem {
+  code: CanonicalLanguageCode;
+  label: string;
+  rawCodes: string[];
+  count: number;
+}
+
+export interface StatsData {
+  schemaVersion: string;
+  generatedAt: string;
+  totalEntries: number;
+  uniqueHymns: number;
+  duplicateHymns: number;
+  totalVersions: number;
+  activeCategories: number;
+  plannedCategories: number;
+  activeLessons: number;
+  plannedLessons: number;
+  knownLanguagesCount: number;
+  languages: StatsLanguageItem[];
+}
+
+export interface LanguageInfo {
+  code: string;
+  label: string;
+  status?: string;
+  detection?: string;
+}
+
+export interface ContentBlock {
+  id: string;
+  type: ContentBlockType;
+  number?: string | number | null;
+  lines: string[];
+}
+
+export interface HymnSource {
+  file?: string;
+  position?: number | null;
+  number?: string | number | null;
+  section?: string;
+  reference?: string | null;
+  updated_from?: string;
+}
+
+export interface HymnVersion {
+  id: string;
+  language: LanguageInfo;
+  title?: string;
+  source?: HymnSource;
+  taxonomy?: {
+    domain?: string;
+    category_id?: string;
+    category_label?: string;
+    lesson_id?: string | null;
+    lesson_label?: string | null;
+  };
+  content: ContentBlock[];
+}
+
+export interface Hymn {
+  schema_version?: string;
+  id: string;
+  title: string;
+  status?: string;
+  versions: HymnVersion[];
+}
+
+export interface CanonicalCorpus {
+  schema_version: string;
+  corpus_status?: string;
+  taxonomy: {
+    domain: string;
+    category_id: string;
+    category_label: string;
+    lesson_id: string | null;
+    lesson_label: string | null;
+  };
+  source?: {
+    file?: string;
+  };
+  hymns: Hymn[];
+}
+
+export interface SearchIndexItem {
+  id: string;
+  primaryCategory: string;
+  categories: string[];
+  domain: DomainId;
+  routeKey: string;
+  number: string;
+  position: number | null;
+  title: string;
+  normalizedTitle: string;
+  languages: Array<{code: CanonicalLanguageCode; label: string}>;
+  versionCount: number;
+  verseCount: number;
+  previewLine: string;
+  normalizedLyrics: string;
+}
+
+export interface SearchIndexData {
+  schemaVersion: string;
+  generatedAt: string;
+  totalUniqueHymns: number;
+  items: SearchIndexItem[];
+}
+
+export type ThemePreference = 'light' | 'dark' | 'system';
+export type TextScaleOption = 0.85 | 1 | 1.15 | 1.3;
+export type FontPreference = 'system' | 'open-sans' | 'lora' | 'atkinson';
+
+export interface UserPreferences {
+  theme: ThemePreference;
+  textScale: TextScaleOption;
+  font: FontPreference;
+  keepScreenOn: boolean;
+}
+
+export interface StoredHymnRef {
+  id: string;
+  category: string;
+  ts: number;
+}
+
+export interface UserDataExport {
+  schemaVersion: string;
+  exportedAt: string;
+  preferences: UserPreferences;
+  favorites: StoredHymnRef[];
+  recents: StoredHymnRef[];
+}
+
+export type SearchMode = 'all' | 'title' | 'content';
+
+export type ShareFormatId = '1:1' | '4:5' | '3:4' | '2:3' | '9:16' | '9:17' | '9:18' | '9:19';
+export type ShareThemeId = 'cream' | 'midnight' | 'forest' | 'botanical';
+
+export type ReportScope =
+  | 'cantique'
+  | 'liste-lessons'
+  | 'liste-cantiques'
+  | 'liste-dimanche'
+  | 'liste-priere'
+  | 'global';
+
+export type ReportMode = 'signaler' | 'correction';
+
+export type ReportType =
+  | 'orthographe'
+  | 'traduction'
+  | 'titre'
+  | 'couplet'
+  | 'refrain'
+  | 'bloc_a_supprimer'
+  | 'ordre'
+  | 'categorie'
+  | 'nom_incorrect'
+  | 'autre';

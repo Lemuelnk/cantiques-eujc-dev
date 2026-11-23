@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cantiques EUJC Design Tokens",
+  "type": "object",
+  "required": ["schemaVersion", "brand", "palette", "themes", "typography", "spacing", "radii", "shareCard"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "brand": {
+      "type": "object",
+      "required": ["name", "tagline"]
+    },
+    "palette": { "type": "object" },
+    "themes": {
+      "type": "object",
+      "required": ["light", "dark"]
+    },
+    "typography": {
+      "type": "object",
+      "required": ["families", "defaultFont", "textScales", "defaultScale", "lyrics"]
+    },
+    "spacing": { "type": "object" },
+    "radii": { "type": "object" },
+    "shareCard": {
+      "type": "object",
+      "required": ["formats", "themes"]
+    }
+  }
+}

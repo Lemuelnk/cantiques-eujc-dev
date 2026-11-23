@@ -3,42 +3,94 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export default function App() {
-  return (
-    <main className="min-h-screen bg-stone-50 text-stone-900 flex items-center justify-center p-6">
-      <div className="max-w-xl w-full bg-white border border-stone-200 rounded-2xl p-8 shadow-sm space-y-6">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-700">
-            Socle Multiplateforme
-          </p>
-          <h1 className="text-3xl font-serif font-semibold tracking-tight text-stone-900">
-            Cantiques EUJC
-          </h1>
-          <p className="text-sm leading-relaxed text-stone-600">
-            Structure du repository préparée pour accueillir la PWA existante dans{' '}
-            <code className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-mono text-xs">
-              legacy-pwa/
-            </code>{' '}
-            en vue de l&apos;audit, de la refonte et de l&apos;harmonisation multiplateforme.
-          </p>
-        </div>
+import {CategoryPage} from './features/CategoryPage';
+import {FavoritesPage, HistoryPage} from './features/FavoritesHistoryPages';
+import {HomePage} from './features/HomePage';
+import {HymnPage} from './features/HymnPage';
+import {LibraryPage} from './features/LibraryPage';
+import {AboutPage, ContributePage, MorePage} from './features/MoreAboutContributePages';
+import {ReportPage} from './features/ReportPage';
+import {SearchPage} from './features/SearchPage';
+import {SettingsPage} from './features/SettingsPage';
+import {AppProvider} from './services/AppContext';
+import {AppShell} from './ui/AppShell';
+import {Link, RouterProvider, useRouter} from './ui/router';
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-stone-100 text-sm">
-          <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div className="font-medium text-stone-900">Web / PWA</div>
-            <div className="text-xs text-stone-500 mt-0.5">Socle racine (src/)</div>
-          </div>
-          <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div className="font-medium text-stone-900">Android</div>
-            <div className="text-xs text-stone-500 mt-0.5">Kotlin (platforms/android)</div>
-          </div>
-          <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/70">
-            <div className="font-medium text-stone-900">iOS</div>
-            <div className="text-xs text-stone-500 mt-0.5">Swift (platforms/ios)</div>
-          </div>
-        </div>
-      </div>
-    </main>
+function AppRoutes() {
+  const {pathname} = useRouter();
+
+  if (pathname === '/') {
+    return <HomePage />;
+  }
+  if (pathname === '/recherche') {
+    return <SearchPage />;
+  }
+  if (pathname === '/bibliotheque') {
+    return <LibraryPage />;
+  }
+  if (pathname === '/favoris') {
+    return <FavoritesPage />;
+  }
+  if (pathname === '/historique') {
+    return <HistoryPage />;
+  }
+  if (pathname === '/parametres') {
+    return <SettingsPage />;
+  }
+  if (pathname === '/plus') {
+    return <MorePage />;
+  }
+  if (pathname === '/apropos') {
+    return <AboutPage />;
+  }
+  if (pathname === '/contribuer') {
+    return <ContributePage />;
+  }
+  if (pathname === '/signaler') {
+    return <ReportPage />;
+  }
+
+  const catMatch = pathname.match(/^\/categorie\/([^/]+)$/);
+  if (catMatch) {
+    return <CategoryPage categoryId={decodeURIComponent(catMatch[1])} />;
+  }
+
+  const hymnMatch = pathname.match(/^\/cantique\/([^/]+)\/([^/]+)$/);
+  if (hymnMatch) {
+    return (
+      <HymnPage
+        categoryId={decodeURIComponent(hymnMatch[1])}
+        routeKey={decodeURIComponent(hymnMatch[2])}
+      />
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
+      <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+        Page introuvable
+      </h1>
+      <p className="text-sm text-[var(--text-secondary)]">
+        L’adresse demandée ne correspond à aucun cantique ou rubrique.
+      </p>
+      <Link
+        to="/"
+        className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)]"
+      >
+        Retour à l’accueil
+      </Link>
+    </div>
   );
 }
 
+export default function App() {
+  return (
+    <RouterProvider>
+      <AppProvider>
+        <AppShell>
+          <AppRoutes />
+        </AppShell>
+      </AppProvider>
+    </RouterProvider>
+  );
+}
