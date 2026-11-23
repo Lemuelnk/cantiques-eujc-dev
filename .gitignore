@@ -1,0 +1,22 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Android (Kotlin / Gradle)
+platforms/android/.gradle/
+platforms/android/**/build/
+platforms/android/local.properties
+*.apk
+*.aab
+
+# iOS (Swift / Xcode)
+platforms/ios/.build/
+platforms/ios/**/DerivedData/
+*.xcuserdata
+*.xcuserstate
+
