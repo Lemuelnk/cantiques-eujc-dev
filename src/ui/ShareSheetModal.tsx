@@ -47,9 +47,9 @@ export function ShareSheetModal({
       ? window.location.hostname === 'localhost' ||
         window.location.hostname.startsWith('127.') ||
         window.location.hostname.endsWith('.run.app')
-        ? `https://cantiques-eujc.lnk-studio.com${window.location.pathname}${window.location.search}${window.location.hash}`
+        ? `https://dev-cantiques-eujc.lnk-studio.com${window.location.pathname}${window.location.search}${window.location.hash}`
         : window.location.href
-      : 'https://cantiques-eujc.lnk-studio.com';
+      : 'https://dev-cantiques-eujc.lnk-studio.com';
 
   useEffect(() => {
     if (!open) return;

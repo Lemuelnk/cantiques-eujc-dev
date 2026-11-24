@@ -9,7 +9,8 @@
   </p>
 
   <p>
-    <a href="https://cantiques-eujc.lnk-studio.com"><strong>Application Web / PWA</strong></a> ·
+    <a href="https://dev-cantiques-eujc.lnk-studio.com"><strong>Aperçu Développement (PWA)</strong></a> ·
+    <a href="https://cantiques-eujc.lnk-studio.com">Production</a> ·
     <a href="./docs/ARCHITECTURE.md">Architecture</a> ·
     <a href="./CONTRIBUTING.md">Contribuer</a> ·
     <a href="./LICENSE">Licence MIT</a>
@@ -22,7 +23,7 @@
 
 **Cantiques EUJC** est une initiative communautaire développée pour préserver et rendre facilement accessibles les cantiques de l’Église Universelle de Jésus-Christ sur tous les écrans :
 
-- **Web / PWA (disponible)** : [cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com) — installable sur Android, iOS et ordinateur, avec fonctionnement hors ligne complet.
+- **Web / PWA (développement)** : [dev-cantiques-eujc.lnk-studio.com](https://dev-cantiques-eujc.lnk-studio.com) — refonte active de la version en production ([cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)), installable sur Android, iOS et ordinateur, avec fonctionnement hors ligne complet.
 - **Android (Kotlin / Jetpack Compose)** : socle prêt dans `platforms/android/` à partir de `shared/`.
 - **iOS (Swift / SwiftUI)** : socle prêt dans `platforms/ios/` à partir de `shared/`.
 
@@ -57,8 +58,8 @@
 
 ### Installation et commandes
 ```bash
-git clone https://github.com/Lemuelnk/cantiques-eujc.git
-cd cantiques-eujc
+git clone https://github.com/Lemuelnk/cantiques-eujc-dev.git
+cd cantiques-eujc-dev
 npm install
 ```
 
@@ -97,7 +98,8 @@ npm install
 
 Projet communautaire pour l’**Église Universelle de Jésus-Christ** — développé par **[LNK Studio](https://lnk-studio.com)**.
 
-- **Application en ligne** : [https://cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)
+- **Environnement de développement (Cloudflare Pages `cantiques-eujc-dev`)** : [https://dev-cantiques-eujc.lnk-studio.com](https://dev-cantiques-eujc.lnk-studio.com)
+- **Production (`cantiques-eujc`)** : [https://cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)
 - **Site LNK Studio** : [https://lnk-studio.com](https://lnk-studio.com)
 - **Contact** : `contact@lnk-studio.com`
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cantiques-eujc.lnk-studio.com/schemas/report-submission.schema.json",
+  "$id": "https://dev-cantiques-eujc.lnk-studio.com/schemas/report-submission.schema.json",
   "title": "Cantiques EUJC Report & Merge API Schema",
   "description": "Schéma de validation API et de stockage backend pour les signalements, corrections, soumissions et demandes de fusion.",
   "type": "object",
