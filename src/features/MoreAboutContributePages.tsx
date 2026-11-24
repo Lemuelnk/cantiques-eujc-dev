@@ -9,6 +9,7 @@ import {
   Heart,
   Info,
   Languages,
+  Mail,
   Mic,
   Music,
   Settings,
@@ -99,15 +100,19 @@ export function MorePage() {
 }
 
 export function AboutPage() {
-  const {stats} = useApp();
+  const {stats, effectiveTheme} = useApp();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-8">
       <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center shadow-[var(--shadow-card)] space-y-4">
         <img
-          src="/assets/logo/logo-cantiques-eujc.svg"
+          src={
+            effectiveTheme === 'dark'
+              ? '/assets/logo/logo-cantiques-eujc-dark.svg'
+              : '/assets/logo/logo-cantiques-eujc.svg'
+          }
           alt="Emblème EUJC"
-          className="mx-auto h-20 w-20 rounded-full bg-white p-1 ring-1 ring-[var(--border-soft)]"
+          className="mx-auto h-20 w-20 rounded-full object-contain"
         />
         <div className="space-y-1">
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
@@ -165,33 +170,65 @@ export function AboutPage() {
         </section>
       )}
 
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-3">
+        <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+          Édition &amp; Développement
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          Application communautaire open source pour l’Église Universelle de Jésus-Christ.
+          Développé par <strong className="font-semibold text-[var(--text-primary)]">LNK Studio</strong>.
+        </p>
+      </section>
+
       <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)]">
+        <a
+          href="https://cantiques-eujc.lnk-studio.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <Globe className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+            <span className="truncate">Application en ligne (cantiques-eujc.lnk-studio.com)</span>
+          </span>
+          <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+        </a>
         <a
           href="https://lnk-studio.com"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-[56px] items-center justify-between px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
         >
-          <span className="flex items-center gap-3">
-            <Globe className="h-4 w-4 text-[var(--accent-primary)]" />
-            Site LNK Studio
+          <span className="flex min-w-0 items-center gap-3">
+            <Code2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+            <span className="truncate">Développé par LNK Studio (lnk-studio.com)</span>
           </span>
-          <ExternalLink className="h-4 w-4 text-[var(--text-tertiary)]" />
+          <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+        </a>
+        <a
+          href="mailto:contact@lnk-studio.com"
+          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+            <span className="truncate">Contact : contact@lnk-studio.com</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
         </a>
         <Link
           to="/signaler?scope=global"
-          className="flex min-h-[56px] items-center justify-between px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
         >
-          <span className="flex items-center gap-3">
-            <Flag className="h-4 w-4 text-[var(--accent-primary)]" />
-            Signaler un problème
+          <span className="flex min-w-0 items-center gap-3">
+            <Flag className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+            <span>Signaler un problème</span>
           </span>
-          <ArrowRight className="h-4 w-4 text-[var(--text-tertiary)]" />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
         </Link>
       </div>
 
       <p className="text-center text-xs leading-relaxed text-[var(--text-tertiary)]">
-        Développé par LNK Studio · Église Universelle de Jésus-Christ
+        Développé par LNK Studio · Église Universelle de Jésus-Christ · Licence MIT
       </p>
     </div>
   );
@@ -265,15 +302,22 @@ export function ContributePage() {
 
       <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-4">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-          Liens rapides
+          Actions rapides
         </h2>
         <div className="flex flex-wrap gap-3">
           <Link
-            to="/signaler?scope=global"
+            to="/signaler?scope=global&type=nouveau_cantique"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
           >
+            <Music className="h-4 w-4" />
+            <span>Proposer un cantique</span>
+          </Link>
+          <Link
+            to="/signaler?scope=global"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+          >
             <Flag className="h-4 w-4" />
-            <span>Envoyer une correction</span>
+            <span>Signaler ou corriger</span>
           </Link>
           <a
             href="https://github.com/Lemuelnk/cantiques-eujc"

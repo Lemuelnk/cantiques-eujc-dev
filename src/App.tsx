@@ -27,7 +27,7 @@ const STATIC_ROUTE_TITLES: Record<string, string> = {
   '/plus': 'Plus — Cantiques EUJC',
   '/apropos': 'À propos — Cantiques EUJC',
   '/contribuer': 'Contribuer — Cantiques EUJC',
-  '/signaler': 'Signaler ou corriger — Cantiques EUJC',
+  '/signaler': 'Signaler ou proposer — Cantiques EUJC',
 };
 
 function AppRoutes() {

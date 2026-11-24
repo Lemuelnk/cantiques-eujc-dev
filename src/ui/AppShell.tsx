@@ -50,9 +50,13 @@ export function AppShell({children}: {children: React.ReactNode}) {
         <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap shrink-0">
             <img
-              src="/assets/logo/logo-cantiques-eujc.svg"
+              src={
+                effectiveTheme === 'dark'
+                  ? '/assets/logo/logo-cantiques-eujc-dark.svg'
+                  : '/assets/logo/logo-cantiques-eujc.svg'
+              }
               alt="EUJC"
-              className="h-8 w-8 shrink-0 rounded-full bg-white p-0.5 ring-1 ring-[var(--border-soft)] lg:h-9 lg:w-9"
+              className="h-8 w-8 shrink-0 rounded-full object-contain lg:h-9 lg:w-9"
             />
             <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
               Cantiques EUJC

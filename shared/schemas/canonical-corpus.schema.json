@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cantiques-eujc.lnk-studio.com/schemas/canonical-corpus.schema.json",
+  "title": "Cantiques EUJC Canonical Corpus (v1.1 Extension)",
+  "description": "Extension du schéma canonique des recueils avec traçabilité des corrections, fusions de cantiques, scissions et déplacements de versions.",
+  "type": "object",
+  "required": ["schema_version", "taxonomy", "hymns"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0", "1.1"]
+    },
+    "corpus_status": {
+      "type": "string",
+      "enum": ["active", "review", "planned"]
+    },
+    "taxonomy": {
+      "type": "object",
+      "required": ["domain", "category_id", "category_label"],
+      "properties": {
+        "domain": { "type": "string" },
+        "category_id": { "type": "string" },
+        "category_label": { "type": "string" },
+        "lesson_id": { "type": ["string", "null"] },
+        "lesson_label": { "type": ["string", "null"] },
+        "order": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "file": { "type": "string" },
+        "extraction_file": { "type": "string" }
+      }
+    },
+    "hymns": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Hymn" }
+    },
+    "redirects": {
+      "type": "array",
+      "description": "Redirections d'anciens identifiants après fusion ou suppression pour préserver les favoris, l'historique et les liens partagés.",
+      "items": { "$ref": "#/$defs/HymnRedirect" }
+    }
+  },
+  "$defs": {
+    "ContentBlock": {
+      "type": "object",
+      "required": ["id", "type", "lines"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["verse", "refrain", "comment", "source_block"] },
+        "number": { "type": ["string", "integer", "null"] },
+        "lines": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "HymnVersion": {
+      "type": "object",
+      "required": ["id", "language", "content"],
+      "properties": {
+        "id": { "type": "string" },
+        "language": {
+          "type": "object",
+          "required": ["code", "label"],
+          "properties": {
+            "code": { "type": "string" },
+            "label": { "type": "string" },
+            "status": { "type": "string", "enum": ["confirmed", "auto", "corrected"] },
+            "detection": { "type": "string" }
+          }
+        },
+        "title": { "type": "string" },
+        "source": {
+          "type": "object",
+          "properties": {
+            "file": { "type": "string" },
+            "position": { "type": ["integer", "null"] },
+            "number": { "type": ["string", "integer", "null"] },
+            "section": { "type": "string" },
+            "reference": { "type": ["string", "null"] },
+            "updated_from": { "type": "string" }
+          }
+        },
+        "taxonomy": { "type": "object" },
+        "content": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ContentBlock" }
+        },
+        "moved_from": {
+          "type": "object",
+          "description": "Traçabilité lorsqu'une version a été détachée d'un autre cantique ou fusionnée.",
+          "required": ["source_hymn_id", "moved_at"],
+          "properties": {
+            "source_hymn_id": { "type": "string" },
+            "source_category_id": { "type": "string" },
+            "moved_at": { "type": "string", "format": "date-time" },
+            "report_id": { "type": "string" }
+          }
+        },
+        "moderation": {
+          "type": "object",
+          "properties": {
+            "last_reviewed_at": { "type": "string", "format": "date-time" },
+            "resolved_report_ids": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "MergeProvenance": {
+      "type": "object",
+      "required": ["source_hymn_id", "merged_at"],
+      "properties": {
+        "source_hymn_id": { "type": "string" },
+        "source_category_id": { "type": "string" },
+        "source_title": { "type": "string" },
+        "version_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "merged_at": { "type": "string", "format": "date-time" },
+        "report_id": { "type": "string" }
+      }
+    },
+    "SplitProvenance": {
+      "type": "object",
+      "required": ["source_hymn_id", "split_at"],
+      "properties": {
+        "source_hymn_id": { "type": "string" },
+        "source_category_id": { "type": "string" },
+        "split_at": { "type": "string", "format": "date-time" },
+        "report_id": { "type": "string" }
+      }
+    },
+    "HymnRedirect": {
+      "type": "object",
+      "required": ["from_hymn_id", "to_hymn_id", "reason", "updated_at"],
+      "properties": {
+        "from_hymn_id": { "type": "string" },
+        "from_category_id": { "type": "string" },
+        "to_hymn_id": { "type": "string" },
+        "to_category_id": { "type": "string" },
+        "reason": { "type": "string", "enum": ["merged", "moved_category", "deduplicated"] },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "report_id": { "type": "string" }
+      }
+    },
+    "Hymn": {
+      "type": "object",
+      "required": ["id", "title", "versions"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string" },
+        "aliases": {
+          "type": "array",
+          "description": "Anciens identifiants fusionnés dans ce cantique.",
+          "items": { "type": "string" }
+        },
+        "merged_from": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MergeProvenance" }
+        },
+        "split_from": { "$ref": "#/$defs/SplitProvenance" },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/HymnVersion" }
+        }
+      }
+    }
+  }
+}

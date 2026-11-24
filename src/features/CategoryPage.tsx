@@ -242,13 +242,13 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
       )}
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-tertiary)]">
-        <span>Un titre ou cantique manquant dans cette liste ?</span>
+        <span>Un cantique manquant, en trop ou mal classé dans cette liste ?</span>
         <Link
           to={`/signaler?scope=liste-cantiques&category=${encodeURIComponent(categoryId)}`}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
         >
           <Flag className="h-3.5 w-3.5" />
-          <span>Signaler une anomalie</span>
+          <span>Signaler ou proposer</span>
         </Link>
       </footer>
     </div>

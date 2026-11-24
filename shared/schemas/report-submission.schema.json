@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cantiques-eujc.lnk-studio.com/schemas/report-submission.schema.json",
+  "title": "Cantiques EUJC Report & Merge API Schema",
+  "description": "Schéma de validation API et de stockage backend pour les signalements, corrections, soumissions et demandes de fusion.",
+  "type": "object",
+  "required": ["scope", "mode", "type", "appVersion", "platform"],
+  "properties": {
+    "scope": { "$ref": "#/$defs/ReportScope" },
+    "mode": { "$ref": "#/$defs/ReportMode" },
+    "type": { "$ref": "#/$defs/ReportType" },
+    "cantiqueId": { "type": "string", "maxLength": 120 },
+    "cantiqueTitle": { "type": "string", "maxLength": 240 },
+    "cantiqueNumber": { "type": "string", "maxLength": 40 },
+    "categoryId": { "type": "string", "maxLength": 120 },
+    "categoryLabel": { "type": "string", "maxLength": 200 },
+    "domainId": { "type": "string", "enum": ["lessons", "sunday", "prayer", "a-classer"] },
+    "scopeContext": { "type": "string", "maxLength": 120 },
+    "languageCode": { "type": "string", "maxLength": 20 },
+    "versionId": { "type": "string", "maxLength": 120 },
+    "targetIndex": { "type": "integer", "minimum": 0 },
+    "blockId": { "type": "string", "maxLength": 120 },
+    "blockType": { "$ref": "#/$defs/BlockRole" },
+    "currentText": { "type": "string", "maxLength": 8000 },
+    "proposedText": { "type": "string", "maxLength": 16000 },
+    "proposedTitle": { "type": "string", "maxLength": 240 },
+    "proposedNumber": { "type": "string", "maxLength": 40 },
+    "expectedLanguage": { "$ref": "#/$defs/LanguageCode" },
+    "expectedBlockType": { "$ref": "#/$defs/BlockRole" },
+    "insertPosition": { "type": "string", "maxLength": 120 },
+    "splitConfig": { "$ref": "#/$defs/BlockSplitConfig" },
+    "targetCategory": { "type": "string", "maxLength": 200 },
+    "targetDomain": { "type": "string", "enum": ["lessons", "sunday", "prayer", "a-classer"] },
+    "targetHymnId": { "type": "string", "maxLength": 120 },
+    "targetHymnTitle": { "type": "string", "maxLength": 240 },
+    "duplicateReason": {
+      "type": "string",
+      "enum": ["duplicate", "nonexistent", "wrong_category", "standalone"]
+    },
+    "newOrder": { "type": "string", "maxLength": 8000 },
+    "message": { "type": "string", "maxLength": 4000 },
+    "reporterName": { "type": "string", "maxLength": 120 },
+    "reporterContact": { "type": "string", "maxLength": 180 },
+    "appVersion": { "type": "string", "maxLength": 32 },
+    "platform": { "type": "string", "enum": ["pwa", "android", "ios"] },
+    "cf-turnstile-response": { "type": ["string", "null"], "maxLength": 4096 }
+  },
+  "$defs": {
+    "ReportScope": {
+      "type": "string",
+      "enum": [
+        "cantique",
+        "liste-lessons",
+        "liste-cantiques",
+        "liste-dimanche",
+        "liste-priere",
+        "liste-autres",
+        "global"
+      ]
+    },
+    "ReportMode": {
+      "type": "string",
+      "enum": ["signaler", "correction", "ajout"]
+    },
+    "ReportType": {
+      "type": "string",
+      "enum": [
+        "bloc_texte",
+        "bloc_manquant",
+        "bloc_a_supprimer",
+        "blocs_melanges",
+        "bloc_type_incorrect",
+        "ordre",
+        "mauvaise_langue",
+        "version_mal_rattachee",
+        "fusion_cantique",
+        "nouvelle_version",
+        "titre",
+        "numero",
+        "categorie",
+        "cantiques_melanges",
+        "cantique_doublon",
+        "nom_incorrect",
+        "categorie_manquante",
+        "categorie_en_trop",
+        "categorie_ordre",
+        "cantique_en_trop",
+        "cantique_ordre",
+        "nouveau_cantique",
+        "audio_melodie",
+        "bug_technique",
+        "autre"
+      ]
+    },
+    "BlockRole": {
+      "type": "string",
+      "enum": ["verse", "refrain", "comment", "source_block"]
+    },
+    "LanguageCode": {
+      "type": "string",
+      "enum": ["fr", "sw", "lua", "ln", "autres"]
+    },
+    "BlockSplitConfig": {
+      "type": "object",
+      "required": ["firstType", "secondType"],
+      "properties": {
+        "firstType": { "$ref": "#/$defs/BlockRole" },
+        "secondType": { "$ref": "#/$defs/BlockRole" },
+        "splitAtLine": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "ReportWorkflowStatus": {
+      "type": "string",
+      "enum": ["pending", "triaged", "in_review", "approved", "applied", "rejected", "duplicate"]
+    },
+    "CorpusPatchOperation": {
+      "type": "object",
+      "description": "Opération atomique générée lors de l'approbation d'un rapport pour mettre à jour les JSON canoniques.",
+      "required": ["op"],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "update_block_lines",
+            "insert_block",
+            "delete_block",
+            "split_block",
+            "change_block_type",
+            "reorder_blocks",
+            "update_version_language",
+            "move_version_to_hymn",
+            "detach_version_as_hymn",
+            "merge_hymns",
+            "add_hymn_version",
+            "update_hymn_metadata",
+            "move_hymn_category",
+            "split_hymn",
+            "delete_hymn",
+            "create_hymn",
+            "rename_category",
+            "create_category",
+            "delete_category",
+            "reorder_categories"
+          ]
+        },
+        "categoryId": { "type": "string" },
+        "hymnId": { "type": "string" },
+        "versionId": { "type": "string" },
+        "blockId": { "type": "string" },
+        "targetHymnId": { "type": "string" },
+        "targetCategoryId": { "type": "string" },
+        "payload": { "type": "object" }
+      }
+    },
+    "ReportRecord": {
+      "type": "object",
+      "description": "Document persisté en base de données côté backend (ex. PostgreSQL/JSONB ou Firestore).",
+      "required": ["id", "schemaVersion", "status", "createdAt", "updatedAt", "submission"],
+      "properties": {
+        "id": { "type": "string" },
+        "schemaVersion": { "type": "string", "const": "2.0.0" },
+        "status": { "$ref": "#/$defs/ReportWorkflowStatus" },
+        "priority": { "type": "string", "enum": ["low", "normal", "high"] },
+        "dedupFingerprint": { "type": "string" },
+        "duplicateCount": { "type": "integer", "minimum": 1 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "submission": { "$ref": "#" },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "reviewedBy": { "type": "string" },
+            "reviewedAt": { "type": "string", "format": "date-time" },
+            "reviewNote": { "type": "string" },
+            "patchOperations": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/CorpusPatchOperation" }
+            },
+            "appliedBatchId": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

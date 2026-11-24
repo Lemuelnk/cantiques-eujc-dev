@@ -47,7 +47,7 @@ export function LibraryPage() {
         ? 'liste-dimanche'
         : activeDomain === 'prayer'
           ? 'liste-priere'
-          : 'global';
+          : 'liste-autres';
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
@@ -198,13 +198,13 @@ export function LibraryPage() {
       )}
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-tertiary)]">
-        <span>Une rubrique mal nommée ou manquante ?</span>
+        <span>Une rubrique mal nommée, manquante ou mal ordonnée ?</span>
         <Link
           to={`/signaler?scope=${reportScope}`}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
         >
           <Flag className="h-3.5 w-3.5" />
-          <span>Signaler une anomalie</span>
+          <span>Signaler ou proposer</span>
         </Link>
       </footer>
     </div>

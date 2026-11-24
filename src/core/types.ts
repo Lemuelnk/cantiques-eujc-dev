@@ -175,18 +175,34 @@ export type ReportScope =
   | 'liste-cantiques'
   | 'liste-dimanche'
   | 'liste-priere'
+  | 'liste-autres'
   | 'global';
 
-export type ReportMode = 'signaler' | 'correction';
+export type ReportMode = 'signaler' | 'correction' | 'ajout';
 
 export type ReportType =
-  | 'orthographe'
-  | 'traduction'
-  | 'titre'
-  | 'couplet'
-  | 'refrain'
+  | 'bloc_texte'
+  | 'bloc_manquant'
   | 'bloc_a_supprimer'
+  | 'blocs_melanges'
+  | 'bloc_type_incorrect'
   | 'ordre'
+  | 'mauvaise_langue'
+  | 'version_mal_rattachee'
+  | 'fusion_cantique'
+  | 'nouvelle_version'
+  | 'titre'
+  | 'numero'
   | 'categorie'
+  | 'cantiques_melanges'
+  | 'cantique_doublon'
   | 'nom_incorrect'
+  | 'categorie_manquante'
+  | 'categorie_en_trop'
+  | 'categorie_ordre'
+  | 'cantique_en_trop'
+  | 'cantique_ordre'
+  | 'nouveau_cantique'
+  | 'audio_melodie'
+  | 'bug_technique'
   | 'autre';

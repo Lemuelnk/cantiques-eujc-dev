@@ -1,59 +1,108 @@
-# Cantiques EUJC — Recueil Multiplateforme
+<div align="center">
+  <img src=".github/social-preview.png" alt="Cantiques EUJC — Le recueil dans votre poche" width="100%" />
 
-Application numérique multilingue des cantiques de l’**Église Universelle de Jésus-Christ** (Swahili, Tshiluba, Lingala, Français), conçue autour d’un socle commun pour le **Web / PWA**, **Android (Kotlin)** et **iOS (Swift)**.
+  <h1>Cantiques EUJC — Le recueil dans votre poche</h1>
+
+  <p>
+    Recueil numérique multilingue et open source des cantiques de l’<strong>Église Universelle de Jésus-Christ</strong><br />
+    <strong>Tshiluba · Swahili · Lingala · Français</strong> — conçu pour le culte, la prière et l’étude, 100 % utilisable hors ligne.
+  </p>
+
+  <p>
+    <a href="https://cantiques-eujc.lnk-studio.com"><strong>Application Web / PWA</strong></a> ·
+    <a href="./docs/ARCHITECTURE.md">Architecture</a> ·
+    <a href="./CONTRIBUTING.md">Contribuer</a> ·
+    <a href="./LICENSE">Licence MIT</a>
+  </p>
+</div>
 
 ---
 
-## Architecture du dépôt
+## Aperçu du projet
 
-```text
-cantiques-eujc/
-├── docs/                       # Guides d'utilisation, synchronisation & architecture
-├── legacy-pwa/                 # Source d'import des corpus JSON canoniques & médias d'origine
-│   └── app/
-│       ├── data/canonical/     # Vos 37 fichiers JSON de cantiques à déposer ici
-│       └── assets/share/       # (Optionnel) Fonds et logos PNG pour les cartes de partage
-├── shared/                     # Source de vérité commune (Web, Android, iOS)
-│   ├── data/                   # catalog.json, stats.json, search-index.json (générés)
-│   ├── schemas/                # Schémas JSON de validation
-│   ├── specs/                  # Spécifications fonctionnelles partagées (recherche, rendu, stockage, API)
-│   └── tokens/                 # design-tokens.json (palette Albâtre/Lapis/Laiton & Sanctuaire Nocturne)
-├── scripts/
-│   ├── build-shared-data.mjs   # Génère shared/data/ et synchronise public/data/
-│   └── validate-shared.mjs     # Vérifie la cohérence des tokens, index et corpus
-├── public/                     # Actifs Web/PWA servis statiquement (manifeste, icônes, data/)
-└── src/                        # Application React + TypeScript + VitePWA (Phase 2)
-    ├── core/                   # Logique pure (normalisation, recherche, routage, rendu Canvas PNG)
-    ├── services/               # Chargement du catalogue, stockage local, API signalement, hooks PWA
-    ├── ui/                     # Shell adaptatif, routeur SPA, modales de partage & lecture
-    └── features/               # Pages (Accueil, Recherche, Bibliothèque, Catégorie, Lecteur, etc.)
+**Cantiques EUJC** est une initiative communautaire développée pour préserver et rendre facilement accessibles les cantiques de l’Église Universelle de Jésus-Christ sur tous les écrans :
+
+- **Web / PWA (disponible)** : [cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com) — installable sur Android, iOS et ordinateur, avec fonctionnement hors ligne complet.
+- **Android (Kotlin / Jetpack Compose)** : socle prêt dans `platforms/android/` à partir de `shared/`.
+- **iOS (Swift / SwiftUI)** : socle prêt dans `platforms/ios/` à partir de `shared/`.
+
+### Chiffres du recueil
+- **1 746** cantiques uniques organisés en **37** recueils actifs (*Leçons du Chemin*, *Cantiques du Dimanche*, *Cantiques de prière*, *Autres recueils*).
+- **4** langues principales (**Tshiluba**, **Swahili**, **Lingala**, **Français**) + variantes linguistiques en cours de classement.
+
+---
+
+## Fonctionnalités principales
+
+- **Recherche instantanée sans accents** : par numéro, titre ou paroles, avec filtre par langue et par domaine.
+- **Lecteur pensé pour le culte** :
+  - Changement de langue directement dans le cantique lorsque plusieurs versions existent.
+  - Mode clair (*Albâtre & Encre Lapis*) et mode sombre (*Sanctuaire Nocturne*).
+  - Choix de typographie (`Open Sans`, `Lora`, `Atkinson Hyperlegible`, `Système`) et taille du texte (`0.85×` à `1.3×`).
+  - Option **Garder l’écran allumé** (Wake Lock) pendant la lecture.
+  - Navigation fluide *Cantique précédent / suivant* au sein du recueil.
+- **Studio de partage illustré (PNG & texte)** :
+  - Génération locale d’images haute définition dans **8 formats** (`1:1` à `9:19`) et **4 thèmes** (*Albâtre & Or*, *Sanctuaire*, *Cèdre*, *Lin & Laiton*).
+  - Copie formatée des paroles et partage natif.
+- **100 % Hors ligne & données portables** :
+  - Mise en cache complète du recueil en un clic depuis *Paramètres*.
+  - Sauvegarde / restauration des favoris, de l’historique et des préférences en JSON (`schemaVersion: "2.0.0"`), sans compte ni pistage.
+
+---
+
+## Démarrage rapide (Développement)
+
+### Prérequis
+- Node.js `>= 20` et npm `>= 10` (compatible Linux, macOS, Windows et Android via [Termux](./docs/SETUP_TERMUX.md)).
+
+### Installation et commandes
+```bash
+git clone https://github.com/Lemuelnk/cantiques-eujc.git
+cd cantiques-eujc
+npm install
 ```
 
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Démarre le serveur de développement sur le port `3000` |
+| `npm run data:build` | Génère `shared/data/*` et synchronise `public/data/` + `assets/share/` |
+| `npm run data:validate` | Vérifie l’intégrité des tokens, index et 37 corpus canoniques |
+| `npm run platforms:sync` | Génère `ThemeTokens.kt` (Android) et `ThemeTokens.swift` (iOS) |
+| `npm run lint` | Vérifie le typage TypeScript (`tsc --noEmit`) |
+| `npm run build` | Compile la PWA de production + Service Worker dans `dist/` |
+
 ---
 
-## Que faire maintenant ? (Démarrage rapide)
+## Documentation complémentaire
 
-👉 Consultez le guide détaillé étape par étape : **[docs/GUIDE_MISE_EN_PLACE_DONNEES.md](./docs/GUIDE_MISE_EN_PLACE_DONNEES.md)**.
-
-En résumé :
-1. Déposez vos fichiers JSON canoniques dans `legacy-pwa/app/data/canonical/`.
-2. Générez et synchronisez les données :
-   ```bash
-   npm run data:build
-   npm run data:validate
-   ```
-3. Lancez ou compilez la PWA :
-   ```bash
-   npm run dev     # Serveur local sur le port 3000
-   npm run build   # Build de production + Service Worker hors ligne
-   npm run lint    # Vérification TypeScript
-   ```
+- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** — Architecture technique, pipeline `shared/`, stratégie hors ligne et feuille de route Android/iOS.
+- **[docs/SCHEMA_ET_API_RAPPORTS.md](./docs/SCHEMA_ET_API_RAPPORTS.md)** — Extension du schéma canonique (fusions, scissions), stockage backend et types de validation de l’API des rapports.
+- **[docs/GUIDE_MISE_EN_PLACE_DONNEES.md](./docs/GUIDE_MISE_EN_PLACE_DONNEES.md)** — Guide étape par étape pour importer et synchroniser les corpus JSON.
+- **[docs/SETUP_TERMUX.md](./docs/SETUP_TERMUX.md)** — Notes d’environnement et build sur mobile Android (Termux ARM64).
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Comment proposer des corrections de paroles, traductions ou évolutions logicielles.
+- **[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)** — Charte de bienveillance communautaire.
 
 ---
 
 ## Feuille de route multiplateforme
 
-- [x] **Phase 1 — Socle partagé** : tokens, schémas, spécifications et pipeline de données (`shared/`, `scripts/`).
-- [x] **Phase 2 — Refonte Web / PWA** : application React/TypeScript/VitePWA hors ligne avec palette révisée.
-- [ ] **Phase 3 — Android (Kotlin / Jetpack Compose)** dans `platforms/android/` à partir de `shared/`.
-- [ ] **Phase 4 — iOS (Swift / SwiftUI)** dans `platforms/ios/` à partir de `shared/`.
+- [x] **Phase 1 — Socle partagé** : tokens (`shared/tokens/`), schémas (`shared/schemas/`), spécifications (`shared/specs/`) et scripts de synchronisation (`scripts/`).
+- [x] **Phase 2 — Web / PWA** : application React + TypeScript + VitePWA hors ligne optimisée mobile, desktop et iOS.
+- [ ] **Phase 3 — Android (Kotlin / Jetpack Compose)** dans `platforms/android/`.
+- [ ] **Phase 4 — iOS (Swift / SwiftUI)** dans `platforms/ios/`.
+
+---
+
+## Crédits & Contact
+
+Projet communautaire pour l’**Église Universelle de Jésus-Christ** — développé par **[LNK Studio](https://lnk-studio.com)**.
+
+- **Application en ligne** : [https://cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)
+- **Site LNK Studio** : [https://lnk-studio.com](https://lnk-studio.com)
+- **Contact** : `contact@lnk-studio.com`
+
+---
+
+## Licence
+
+Distribué sous licence **[MIT](./LICENSE)**. Les contributions de la communauté sont les bienvenues !

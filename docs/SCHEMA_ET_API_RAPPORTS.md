@@ -1,0 +1,330 @@
+# Schéma de données, modération & API des rapports (`Cantiques EUJC`)
+
+Ce document de référence définit l’extension du schéma canonique, le modèle de stockage backend et les types d’objets de l’API **`POST https://lnk-studio.com/api/cantiques-reports`** pour recevoir, valider, stocker et appliquer les signalements, corrections, ajouts et demandes de fusion.
+
+> **Fichiers de référence associés :**
+> - Schéma JSON du corpus canonique (v1.1) : [`shared/schemas/canonical-corpus.schema.json`](../shared/schemas/canonical-corpus.schema.json)
+> - Schéma JSON de validation API & enregistrements backend : [`shared/schemas/report-submission.schema.json`](../shared/schemas/report-submission.schema.json)
+> - Spécification résumée multiplateforme : [`shared/specs/REPORT_API.md`](../shared/specs/REPORT_API.md)
+
+---
+
+## 1. Cas couverts par l’application (sans redondance)
+
+### A. Catégories & Domaines (`liste-lessons`, `liste-dimanche`, `liste-priere`, `liste-autres`)
+- `nom_incorrect` — Nom de catégorie mal écrit ou incomplet.
+- `categorie_manquante` — Leçon ou rubrique absente du recueil.
+- `categorie_en_trop` — Catégorie en doublon ou qui n’existe pas.
+- `categorie_ordre` — Mauvais ordre dans le domaine ou rubrique classée dans le mauvais domaine.
+
+### B. Liste de cantiques d’une catégorie (`liste-cantiques`)
+- `nouveau_cantique` — Cantique manquant dans la rubrique (proposer un ajout).
+- `cantique_en_trop` — Cantique en doublon, inexistant ou appartenant à une autre catégorie.
+- `cantique_ordre` — Numérotation erronée ou mauvais ordre dans la liste.
+- `nom_incorrect` — Nom de cette catégorie incorrect.
+
+### C. Cantique précis (`cantique`)
+1. **Paroles & Blocs** *(sur la version sélectionnée)* :
+   - `bloc_texte` — Texte ou orthographe incorrecte sur un couplet, refrain ou note (`verse`, `refrain`, `comment`, `source_block`).
+   - `bloc_manquant` — Couplet, refrain ou note manquant avec emplacement précis (`start`, `after:<blockId>`, `end`).
+   - `bloc_a_supprimer` — Bloc en trop ou doublon.
+   - `blocs_melanges` — Deux blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc.).
+   - `bloc_type_incorrect` — Mauvais type attribué au bloc (`verse` ↔ `refrain` ↔ `comment`).
+   - `ordre` — Mauvais ordre des blocs (couplets, refrains et notes inclus).
+2. **Langue & Versions** :
+   - `mauvaise_langue` — Mauvaise langue identifiée sur la version affichée.
+   - `version_mal_rattachee` — Cette version linguistique appartient à un autre cantique (à rattacher ailleurs ou détacher comme cantique distinct).
+   - `fusion_cantique` — Ce cantique entier est une version dans une langue X d’un autre cantique existant (demande de fusion).
+   - `nouvelle_version` — Proposer une traduction / version manquante pour ce cantique.
+3. **Titre, N° & Classement** :
+   - `titre` — Titre mal écrit, incomplet ou premier vers pris à tort comme titre.
+   - `numero` — Numéro ou référence erronée / manquante.
+   - `categorie` — Cantique classé dans la mauvaise catégorie.
+   - `cantiques_melanges` — Deux cantiques mélangés dans une même entrée (à scinder).
+   - `cantique_doublon` — Cantique en doublon ou inexistant.
+
+### D. Soumissions globales & Technique (`global`)
+- `nouveau_cantique` — Proposer un nouveau cantique complet.
+- `categorie_manquante` — Proposer une nouvelle catégorie.
+- `audio_melodie` — Proposer un lien audio de référence ou signaler une erreur de mélodie.
+- `bug_technique` — Problème d’affichage, de recherche, de partage PNG ou de mode hors ligne.
+- `autre` — Autre remarque ou suggestion.
+
+---
+
+## 2. Extension du schéma des corpus canoniques (`1.0` → `1.1`)
+
+Référence : [`shared/schemas/canonical-corpus.schema.json`](../shared/schemas/canonical-corpus.schema.json).
+
+Le schéma canonique reste 100 % rétrocompatible avec la version `1.0` et ajoute la traçabilité des **fusions**, **scissions**, **déplacements de versions** et **redirections d’identifiants** (pour préserver les favoris locaux, l’historique et les URL partagées).
+
+### A. Provenance de fusion et scission sur `Hymn`
+```ts
+export interface MergeProvenance {
+  source_hymn_id: string;
+  source_category_id?: string;
+  source_title?: string;
+  version_ids?: string[];
+  merged_at: string; // ISO 8601
+  report_id?: string;
+}
+
+export interface SplitProvenance {
+  source_hymn_id: string;
+  source_category_id?: string;
+  split_at: string; // ISO 8601
+  report_id?: string;
+}
+
+export interface HymnV11 {
+  schema_version?: '1.0' | '1.1';
+  id: string;
+  title: string;
+  status?: string;
+  aliases?: string[];             // Anciens hymn.id fusionnés dans cette entrée
+  merged_from?: MergeProvenance[];
+  split_from?: SplitProvenance;
+  versions: HymnVersionV11[];
+}
+```
+
+### B. Provenance et revue sur `HymnVersion`
+```ts
+export interface HymnVersionV11 {
+  id: string;
+  language: {
+    code: string;
+    label: string;
+    status?: 'confirmed' | 'auto' | 'corrected';
+    detection?: string;
+  };
+  title?: string;
+  source?: {
+    file?: string;
+    position?: number | null;
+    number?: string | number | null;
+    section?: string;
+    reference?: string | null;
+    updated_from?: string;
+  };
+  taxonomy?: Record<string, unknown>;
+  content: ContentBlock[];
+  moved_from?: {
+    source_hymn_id: string;
+    source_category_id?: string;
+    moved_at: string;
+    report_id?: string;
+  };
+  moderation?: {
+    last_reviewed_at?: string;
+    resolved_report_ids?: string[];
+  };
+}
+```
+
+### C. Table de redirection au niveau du corpus (`redirects[]`)
+```ts
+export interface HymnRedirect {
+  from_hymn_id: string;
+  from_category_id?: string;
+  to_hymn_id: string;
+  to_category_id?: string;
+  reason: 'merged' | 'moved_category' | 'deduplicated';
+  updated_at: string;
+  report_id?: string;
+}
+```
+
+---
+
+## 3. Stockage et workflow de traitement backend (`ReportRecord`)
+
+Référence : [`shared/schemas/report-submission.schema.json`](../shared/schemas/report-submission.schema.json) (`$defs.ReportRecord`).
+
+```ts
+export type ReportWorkflowStatus =
+  | 'pending'
+  | 'triaged'
+  | 'in_review'
+  | 'approved'
+  | 'applied'
+  | 'rejected'
+  | 'duplicate';
+
+export type CorpusPatchOpType =
+  | 'update_block_lines'
+  | 'insert_block'
+  | 'delete_block'
+  | 'split_block'
+  | 'change_block_type'
+  | 'reorder_blocks'
+  | 'update_version_language'
+  | 'move_version_to_hymn'
+  | 'detach_version_as_hymn'
+  | 'merge_hymns'
+  | 'add_hymn_version'
+  | 'update_hymn_metadata'
+  | 'move_hymn_category'
+  | 'split_hymn'
+  | 'delete_hymn'
+  | 'create_hymn'
+  | 'rename_category'
+  | 'create_category'
+  | 'delete_category'
+  | 'reorder_categories';
+
+export interface CorpusPatchOperation {
+  op: CorpusPatchOpType;
+  categoryId?: string;
+  hymnId?: string;
+  versionId?: string;
+  blockId?: string;
+  targetHymnId?: string;
+  targetCategoryId?: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface ReportRecord {
+  id: string;                        // UUID v4 généré par le serveur
+  schemaVersion: '2.0.0';
+  status: ReportWorkflowStatus;
+  priority: 'low' | 'normal' | 'high';
+  dedupFingerprint: string;          // Hash(scope + type + cantiqueId + versionId + blockId + targetHymnId)
+  duplicateCount: number;            // Incrémenté si plusieurs utilisateurs signalent le même élément
+  createdAt: string;
+  updatedAt: string;
+  submission: ReportSubmissionInput;
+  resolution?: {
+    reviewedBy?: string;
+    reviewedAt?: string;
+    reviewNote?: string;
+    patchOperations?: CorpusPatchOperation[];
+    appliedBatchId?: string;
+  };
+}
+```
+
+### Exemple de traitement d’une fusion (`fusion_cantique`)
+1. L’API reçoit `scope: "cantique"`, `type: "fusion_cantique"`, `cantiqueId: A`, `targetHymnId: B`, `expectedLanguage: "lua"`.
+2. Le rapport est enregistré avec `status: "pending"` et une empreinte `dedupFingerprint`.
+3. À l’approbation par la modération, le backend génère les opérations atomiques :
+   - `merge_hymns` : déplace les versions de `A` vers `B` (avec `language.code = expectedLanguage`, `language.status = "corrected"` et `moved_from`), ajoute `A` dans `B.aliases` et `B.merged_from`.
+   - `delete_hymn` + entrée dans `redirects[]` (`A → B`, `reason: "merged"`).
+
+---
+
+## 4. Objets API pour la réception et la validation (`POST /api/cantiques-reports`)
+
+### A. Payload entrant (`ReportSubmissionInput`)
+```ts
+export type PlatformClient = 'pwa' | 'android' | 'ios';
+export type BlockRole = 'verse' | 'refrain' | 'comment' | 'source_block';
+export type CanonicalLanguage = 'fr' | 'sw' | 'lua' | 'ln' | 'autres';
+export type DuplicateReason = 'duplicate' | 'nonexistent' | 'wrong_category' | 'standalone';
+
+export interface BlockSplitConfig {
+  firstType: BlockRole;
+  secondType: BlockRole;
+  splitAtLine?: number;
+}
+
+export interface ReportSubmissionInput {
+  scope:
+    | 'cantique'
+    | 'liste-lessons'
+    | 'liste-cantiques'
+    | 'liste-dimanche'
+    | 'liste-priere'
+    | 'liste-autres'
+    | 'global';
+  mode: 'signaler' | 'correction' | 'ajout';
+  type: ReportType;
+
+  // Contexte cible
+  cantiqueId?: string;
+  cantiqueTitle?: string;
+  cantiqueNumber?: string;
+  categoryId?: string;
+  categoryLabel?: string;
+  domainId?: 'lessons' | 'sunday' | 'prayer' | 'a-classer';
+  scopeContext?: string;
+  languageCode?: string;
+  versionId?: string;
+
+  // Bloc ciblé
+  targetIndex?: number;
+  blockId?: string;
+  blockType?: BlockRole;
+  currentText?: string;
+
+  // Propositions structurées
+  proposedText?: string;
+  proposedTitle?: string;
+  proposedNumber?: string;
+  expectedLanguage?: CanonicalLanguage;
+  expectedBlockType?: BlockRole;
+  insertPosition?: string;         // 'start' | 'end' | 'after:<blockId>'
+  splitConfig?: BlockSplitConfig;
+  targetCategory?: string;
+  targetDomain?: 'lessons' | 'sunday' | 'prayer' | 'a-classer';
+  targetHymnId?: string;
+  targetHymnTitle?: string;
+  duplicateReason?: DuplicateReason;
+  newOrder?: string;               // JSON.stringify(string[])
+
+  // Auteur & métadonnées client
+  message?: string;
+  reporterName?: string;
+  reporterContact?: string;
+  appVersion: string;
+  platform: PlatformClient;
+  'cf-turnstile-response'?: string | null;
+}
+```
+
+### B. Règles de validation conditionnelle côté serveur
+
+| `type` | Champs requis / contrôles backend |
+| --- | --- |
+| `bloc_texte` | `cantiqueId`, `versionId`, `targetIndex >= 0` ; en `correction` : `proposedText` (≥ 3 car.), en `signaler` : `message` (≥ 5 car.) |
+| `bloc_manquant` | `cantiqueId`, `versionId`, `expectedBlockType`, `insertPosition` ; en `ajout` : `proposedText` (≥ 3 car.), en `signaler` : `message` (≥ 5 car.) |
+| `bloc_a_supprimer` | `cantiqueId`, `versionId`, `targetIndex >= 0` |
+| `blocs_melanges` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `splitConfig.firstType`, `splitConfig.secondType` |
+| `bloc_type_incorrect` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `expectedBlockType` ≠ `blockType` |
+| `ordre` | `cantiqueId`, `versionId`, `newOrder` (tableau JSON valide d’au moins 2 IDs) |
+| `mauvaise_langue` | `cantiqueId`, `versionId`, `expectedLanguage` ≠ `languageCode` |
+| `version_mal_rattachee` | `cantiqueId`, `versionId`, et (`duplicateReason === 'standalone'` ou `targetHymnId` ou `message` ≥ 5 car.) |
+| `fusion_cantique` | `cantiqueId`, `expectedLanguage`, et (`targetHymnId` ≠ `cantiqueId` ou `message` ≥ 5 car.) |
+| `nouvelle_version` | `cantiqueId`, `expectedLanguage`, `proposedText` (≥ 10 car.) |
+| `titre` | `cantiqueId` ; en `correction` : `proposedText` (≥ 2 car.), sinon `message` (≥ 5 car.) |
+| `numero` | `cantiqueId` ; en `correction` : `proposedNumber` (≥ 1 car.), sinon `message` (≥ 5 car.) |
+| `categorie` | `cantiqueId`, `targetCategory` |
+| `cantiques_melanges` | `cantiqueId`, et (`targetIndex >= 0` ou `message` ≥ 5 car.) |
+| `cantique_doublon` | `cantiqueId`, `duplicateReason` (`duplicate` \| `nonexistent`) + (`targetHymnId` ou `message` ≥ 5 car.) |
+| `nom_incorrect` | (`categoryId` ou `targetCategory`), + (`proposedText` ≥ 2 car. en `correction` ou `message` ≥ 5 car.) |
+| `categorie_manquante` | `targetDomain`, `proposedText` (≥ 2 car.) |
+| `categorie_en_trop` | `targetCategory`, `duplicateReason` (`duplicate` \| `nonexistent`) |
+| `categorie_ordre` | `newOrder` (≥ 2 IDs) ou (`targetCategory` + `targetDomain`) |
+| `cantique_en_trop` | `categoryId`, (`targetHymnId` ou `message` ≥ 5 car.), et si `duplicateReason === 'wrong_category'` alors `targetCategory` |
+| `cantique_ordre` | `categoryId`, et (`targetHymnId` + (`proposedNumber` ou `message` ≥ 5 car.)) ou `message` ≥ 5 car. |
+| `nouveau_cantique` | `targetCategory`, `expectedLanguage`, `proposedTitle` (≥ 2 car.), `proposedText` (≥ 10 car.) |
+| `audio_melodie` | `proposedText` (≥ 5 car.) ou `message` (≥ 5 car.) |
+| `bug_technique` / `autre` | `message` (≥ 5 car.) |
+
+### C. Réponse normalisée de l’API (`ReportSubmissionResponse`)
+```ts
+export interface ReportSubmissionResponse {
+  ok: boolean;
+  reportId?: string;
+  status?: 'pending' | 'duplicate';
+  duplicateOf?: string;
+  error?: string;
+  validationErrors?: Array<{
+    field: string;
+    message: string;
+  }>;
+}
+```
+- **`201 Created`** : `{ ok: true, reportId, status }`.
+- **`400 Bad Request`** : `{ ok: false, error, validationErrors }`.
+- **`403 Forbidden` / `429 Too Many Requests`** : échec Turnstile ou limitation de débit.
