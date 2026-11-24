@@ -41,8 +41,8 @@ Si vous souhaitez utiliser vos textures d’arrière-plan et logos pour le studi
 
 ```text
 legacy-pwa/app/assets/share/
-├── themes/   (ex: theme-cream-1x1.jpg, theme-midnight-9x16.jpg, ...)
-└── logo/     (ex: logo-share-dark.png, logo-share-white.png)
+├── themes/   (ex: theme-albatre-or-1x1.jpg, theme-sanctuaire-9x16.jpg, ...)
+└── logo/     (ex: logo-cantiques-eujc-albatre-or.png, logo-cantiques-eujc-sanctuaire.png, ...)
 ```
 
 *(Note : si ce dossier n’est pas présent, l’application génère déjà des cartes PNG propres avec les couleurs de la palette.)*

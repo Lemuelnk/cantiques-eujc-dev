@@ -1,6 +1,25 @@
-import {ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Send} from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  CheckCircle2,
+  RotateCcw,
+  Search,
+  Send,
+  X,
+} from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
-import type {Hymn, ReportMode, ReportScope, ReportType} from '../core/types';
+import {filterSearchItems} from '../core/search';
+import {canonicalLanguageCode, canonicalLanguageLabel} from '../core/text';
+import type {
+  CanonicalCorpus,
+  DomainId,
+  Hymn,
+  ReportMode,
+  ReportScope,
+  ReportType,
+  SearchIndexItem,
+} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {APP_VERSION, submitReport} from '../services/reportService';
@@ -8,89 +27,314 @@ import {useRouter} from '../ui/router';
 
 const SCOPE_LABELS: Record<ReportScope, string> = {
   cantique: 'Cantique',
-  'liste-lessons': 'Liste des leçons du Chemin',
+  'liste-lessons': 'Leçons du Chemin',
   'liste-cantiques': 'Liste de cantiques',
   'liste-dimanche': 'Cantiques du Dimanche',
   'liste-priere': 'Cantiques de prière',
+  'liste-autres': 'Autres recueils',
   global: 'Application Cantiques EUJC',
 };
 
-const TYPE_OPTIONS: Array<{
+const SCOPE_TO_DOMAIN: Partial<Record<ReportScope, DomainId>> = {
+  'liste-lessons': 'lessons',
+  'liste-dimanche': 'sunday',
+  'liste-priere': 'prayer',
+  'liste-autres': 'a-classer',
+};
+
+const LANGUAGE_CHOICES = [
+  {code: 'lua', label: 'Tshiluba'},
+  {code: 'sw', label: 'Swahili'},
+  {code: 'ln', label: 'Lingala'},
+  {code: 'fr', label: 'Français'},
+  {code: 'autres', label: 'Autres langues'},
+];
+
+const BLOCK_TYPE_CHOICES = [
+  {value: 'verse', label: 'Couplet'},
+  {value: 'refrain', label: 'Refrain'},
+  {value: 'comment', label: 'Note'},
+];
+
+type OptionGroupId =
+  | 'lyrics'
+  | 'language'
+  | 'identity'
+  | 'category_list'
+  | 'hymn_list'
+  | 'contribute'
+  | 'general';
+
+interface TypeOption {
   id: ReportType;
   label: string;
+  group: OptionGroupId;
   scopes: ReportScope[];
   hint: string;
-}> = [
+  supportsModeToggle?: boolean;
+  defaultMode: ReportMode;
+}
+
+const GROUP_TITLES: Record<OptionGroupId, string> = {
+  lyrics: 'Paroles & Blocs',
+  language: 'Langue & Versions',
+  identity: 'Titre, N° & Classement',
+  category_list: 'Catégories & Rubriques',
+  hymn_list: 'Cantiques de cette rubrique',
+  contribute: 'Proposer un ajout',
+  general: 'Signaler un problème',
+};
+
+const TYPE_OPTIONS: TypeOption[] = [
+  // Cantique — Paroles & Blocs
   {
-    id: 'orthographe',
-    label: 'Orthographe',
+    id: 'bloc_texte',
+    label: 'Texte ou orthographe',
+    group: 'lyrics',
     scopes: ['cantique'],
-    hint: 'Indiquez le mot mal orthographié et sa correction.',
+    hint: 'Sélectionnez le couplet, refrain ou note concerné pour signaler ou corriger le texte.',
+    supportsModeToggle: true,
+    defaultMode: 'correction',
   },
   {
-    id: 'couplet',
-    label: 'Couplet',
+    id: 'bloc_manquant',
+    label: 'Bloc manquant',
+    group: 'lyrics',
     scopes: ['cantique'],
-    hint: 'Sélectionnez le couplet concerné et précisez la correction.',
-  },
-  {
-    id: 'refrain',
-    label: 'Refrain',
-    scopes: ['cantique'],
-    hint: 'Sélectionnez le refrain concerné et indiquez la version juste.',
-  },
-  {
-    id: 'titre',
-    label: 'Titre',
-    scopes: ['cantique'],
-    hint: 'Le titre affiché est incomplet ou incorrect.',
-  },
-  {
-    id: 'traduction',
-    label: 'Langue / Traduction',
-    scopes: ['cantique'],
-    hint: 'Précisez la langue attendue ou la correction linguistique.',
-  },
-  {
-    id: 'ordre',
-    label: 'Ordre des blocs',
-    scopes: ['cantique'],
-    hint: 'Réordonnez les couplets ou refrains ci-dessous.',
-  },
-  {
-    id: 'categorie',
-    label: 'Mauvaise catégorie',
-    scopes: ['cantique'],
-    hint: 'Indiquez dans quelle catégorie ce cantique devrait figurer.',
+    hint: 'Un couplet, un refrain ou une note manque dans cette version.',
+    supportsModeToggle: true,
+    defaultMode: 'ajout',
   },
   {
     id: 'bloc_a_supprimer',
     label: 'Bloc en trop',
+    group: 'lyrics',
     scopes: ['cantique'],
     hint: 'Sélectionnez le bloc doublon ou parasite à retirer.',
+    defaultMode: 'signaler',
   },
+  {
+    id: 'blocs_melanges',
+    label: 'Blocs mélangés',
+    group: 'lyrics',
+    scopes: ['cantique'],
+    hint: 'Deux blocs ont été collés ensemble (ex. couplet + refrain ou couplet + couplet).',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'bloc_type_incorrect',
+    label: 'Mauvais type de bloc',
+    group: 'lyrics',
+    scopes: ['cantique'],
+    hint: 'Un refrain est affiché en couplet, ou une note est affichée comme refrain/couplet.',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'ordre',
+    label: 'Ordre des blocs',
+    group: 'lyrics',
+    scopes: ['cantique'],
+    hint: 'Réordonnez les couplets, refrains et notes dans le bon ordre.',
+    defaultMode: 'correction',
+  },
+
+  // Cantique — Langue & Versions
+  {
+    id: 'mauvaise_langue',
+    label: 'Mauvaise langue identifiée',
+    group: 'language',
+    scopes: ['cantique'],
+    hint: 'Le texte affiché ne correspond pas à l’étiquette de langue indiquée.',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'version_mal_rattachee',
+    label: 'Version liée au mauvais cantique',
+    group: 'language',
+    scopes: ['cantique'],
+    hint: 'Cette version linguistique appartient en réalité à un autre cantique et doit être déplacée.',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'fusion_cantique',
+    label: 'Fusionner avec un autre cantique',
+    group: 'language',
+    scopes: ['cantique'],
+    hint: 'Ce cantique est la version dans une autre langue d’un cantique déjà présent dans le recueil.',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'nouvelle_version',
+    label: 'Ajouter une traduction',
+    group: 'language',
+    scopes: ['cantique'],
+    hint: 'Proposez la traduction complète de ce cantique dans une autre langue.',
+    defaultMode: 'ajout',
+  },
+
+  // Cantique — Fiche, Titre & Classement
+  {
+    id: 'titre',
+    label: 'Titre incorrect',
+    group: 'identity',
+    scopes: ['cantique'],
+    hint: 'Le titre affiché est mal orthographié, incomplet ou reprend le premier vers par erreur.',
+    supportsModeToggle: true,
+    defaultMode: 'correction',
+  },
+  {
+    id: 'numero',
+    label: 'Numéro incorrect',
+    group: 'identity',
+    scopes: ['cantique'],
+    hint: 'Le numéro ou la référence du cantique est erronée ou manquante.',
+    supportsModeToggle: true,
+    defaultMode: 'correction',
+  },
+  {
+    id: 'categorie',
+    label: 'Mauvaise catégorie',
+    group: 'identity',
+    scopes: ['cantique'],
+    hint: 'Indiquez dans quelle catégorie ce cantique devrait figurer.',
+    defaultMode: 'correction',
+  },
+  {
+    id: 'cantiques_melanges',
+    label: 'Deux cantiques mélangés',
+    group: 'identity',
+    scopes: ['cantique'],
+    hint: 'Deux cantiques différents ont été regroupés dans cette même entrée.',
+    defaultMode: 'signaler',
+  },
+  {
+    id: 'cantique_doublon',
+    label: 'Doublon / Inexistant',
+    group: 'identity',
+    scopes: ['cantique'],
+    hint: 'Ce cantique est un doublon d’un autre ou ne devrait pas figurer dans le recueil.',
+    defaultMode: 'signaler',
+  },
+
+  // Listes de catégories (Bibliothèque)
   {
     id: 'nom_incorrect',
     label: 'Nom de catégorie incorrect',
-    scopes: ['liste-lessons', 'liste-cantiques', 'liste-dimanche', 'liste-priere'],
+    group: 'category_list',
+    scopes: ['liste-lessons', 'liste-dimanche', 'liste-priere', 'liste-autres', 'liste-cantiques'],
     hint: 'Proposez l’intitulé exact pour cette rubrique.',
+    supportsModeToggle: true,
+    defaultMode: 'correction',
+  },
+  {
+    id: 'categorie_manquante',
+    label: 'Catégorie manquante',
+    group: 'category_list',
+    scopes: ['liste-lessons', 'liste-dimanche', 'liste-priere', 'liste-autres', 'global'],
+    hint: 'Signalez ou proposez une leçon ou rubrique absente du recueil.',
+    defaultMode: 'ajout',
+  },
+  {
+    id: 'categorie_en_trop',
+    label: 'Catégorie en trop / doublon',
+    group: 'category_list',
+    scopes: ['liste-lessons', 'liste-dimanche', 'liste-priere', 'liste-autres'],
+    hint: 'Désignez la rubrique en doublon ou qui n’existe pas.',
+    defaultMode: 'signaler',
+  },
+  {
+    id: 'categorie_ordre',
+    label: 'Mauvais ordre ou domaine',
+    group: 'category_list',
+    scopes: ['liste-lessons', 'liste-dimanche', 'liste-priere', 'liste-autres'],
+    hint: 'Réordonnez les rubriques ou signalez un classement dans le mauvais domaine.',
+    defaultMode: 'correction',
+  },
+
+  // Liste des cantiques d'une catégorie
+  {
+    id: 'nouveau_cantique',
+    label: 'Cantique manquant (Proposer)',
+    group: 'hymn_list',
+    scopes: ['liste-cantiques'],
+    hint: 'Soumettez un cantique manquant dans cette catégorie.',
+    defaultMode: 'ajout',
+  },
+  {
+    id: 'cantique_en_trop',
+    label: 'Cantique en trop / doublon',
+    group: 'hymn_list',
+    scopes: ['liste-cantiques'],
+    hint: 'Un cantique apparaît en double, n’existe pas ou appartient à une autre catégorie.',
+    defaultMode: 'signaler',
+  },
+  {
+    id: 'cantique_ordre',
+    label: 'Mauvais ordre / Numérotation',
+    group: 'hymn_list',
+    scopes: ['liste-cantiques'],
+    hint: 'Signalez un numéro erroné ou un décalage dans l’ordre de la liste.',
+    defaultMode: 'correction',
+  },
+
+  // Soumissions globales (Plus / Contribuer)
+  {
+    id: 'nouveau_cantique',
+    label: 'Proposer un nouveau cantique',
+    group: 'contribute',
+    scopes: ['global'],
+    hint: 'Soumettez un nouveau cantique complet avec sa catégorie, sa langue et ses paroles.',
+    defaultMode: 'ajout',
+  },
+  {
+    id: 'audio_melodie',
+    label: 'Audio ou mélodie',
+    group: 'contribute',
+    scopes: ['global', 'cantique'],
+    hint: 'Proposez un lien audio de référence ou signalez une erreur de mélodie.',
+    defaultMode: 'ajout',
+  },
+  {
+    id: 'bug_technique',
+    label: 'Bug technique / Hors ligne',
+    group: 'general',
+    scopes: ['global'],
+    hint: 'Problème d’affichage, de recherche, de partage PNG ou de mode hors ligne.',
+    defaultMode: 'signaler',
   },
   {
     id: 'autre',
-    label: 'Autre problème',
-    scopes: ['cantique', 'liste-lessons', 'liste-cantiques', 'liste-dimanche', 'liste-priere', 'global'],
-    hint: 'Décrivez précisément le problème constaté.',
+    label: 'Autre problème / suggestion',
+    group: 'general',
+    scopes: [
+      'cantique',
+      'liste-lessons',
+      'liste-cantiques',
+      'liste-dimanche',
+      'liste-priere',
+      'liste-autres',
+      'global',
+    ],
+    hint: 'Décrivez librement votre remarque ou suggestion.',
+    defaultMode: 'signaler',
   },
 ];
 
+function blockDisplayLabel(block: {type: string; number?: string | number | null}, index: number) {
+  if (block.type === 'refrain') return 'Refrain';
+  if (block.type === 'comment') return `Note${block.number ? ` ${block.number}` : ''}`;
+  return `Couplet ${block.number || index + 1}`;
+}
+
 export function ReportPage() {
   const {params, goBack} = useRouter();
-  const {catalog, showToast} = useApp();
+  const {catalog, searchItems, ensureSearchIndexLoaded, showToast} = useApp();
 
   const rawScope = params.get('scope') as ReportScope | null;
   const hymnId = params.get('hymn') || '';
   const categoryId = params.get('category') || '';
   const versionIdParam = params.get('version') || '';
+  const preselectedTypeParam = params.get('type') as ReportType | null;
 
   const scope: ReportScope =
     rawScope && rawScope in SCOPE_LABELS
@@ -99,66 +343,215 @@ export function ReportPage() {
         ? 'cantique'
         : 'global';
 
-  const [hymn, setHymn] = useState<Hymn | null>(null);
+  const [corpus, setCorpus] = useState<CanonicalCorpus | null>(null);
+  const [selectedVersionId, setSelectedVersionId] = useState<string>(versionIdParam);
   const [selectedType, setSelectedType] = useState<ReportType | null>(null);
   const [mode, setMode] = useState<ReportMode>('signaler');
+
+  // Structured state
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<string>('');
+  const [expectedBlockType, setExpectedBlockType] = useState<string>('');
+  const [missingBlockType, setMissingBlockType] = useState<string>('verse');
+  const [insertPosition, setInsertPosition] = useState<string>('end');
+  const [splitFirstType, setSplitFirstType] = useState<string>('verse');
+  const [splitSecondType, setSplitSecondType] = useState<string>('refrain');
+
   const [targetCategory, setTargetCategory] = useState<string>('');
-  const [proposedText, setProposedText] = useState('');
+  const [customCategoryName, setCustomCategoryName] = useState<string>('');
+  const [targetDomain, setTargetDomain] = useState<string>(SCOPE_TO_DOMAIN[scope] || '');
+  const [expectedLanguage, setExpectedLanguage] = useState<string>('');
+  const [proposedTitle, setProposedTitle] = useState<string>('');
+  const [proposedNumber, setProposedNumber] = useState<string>('');
+  const [proposedText, setProposedText] = useState<string>('');
+  const [duplicateReason, setDuplicateReason] = useState<string>('');
+
+  // Target hymn picker (for merges, detach, duplicates, category hymn removal/order)
+  const [targetHymnQuery, setTargetHymnQuery] = useState<string>('');
+  const [targetHymnId, setTargetHymnId] = useState<string>('');
+  const [targetHymnTitle, setTargetHymnTitle] = useState<string>('');
+
+  // Reordering list (block IDs or category IDs)
+  const [orderIds, setOrderIds] = useState<string[]>([]);
+
+  // Common metadata
   const [message, setMessage] = useState('');
   const [reporterName, setReporterName] = useState('');
   const [reporterContact, setReporterContact] = useState('');
-  const [orderIds, setOrderIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  // Load corpus when categoryId is present
   useEffect(() => {
-    if (scope !== 'cantique' || !hymnId || !categoryId) return;
+    if (!categoryId || (scope !== 'cantique' && scope !== 'liste-cantiques')) {
+      setCorpus(null);
+      return;
+    }
     loadCorpusByCategory(categoryId)
-      .then((corpus) => {
-        const found = corpus.hymns.find((h) => h.id === hymnId) || null;
-        setHymn(found);
-      })
-      .catch(() => setHymn(null));
-  }, [scope, hymnId, categoryId]);
+      .then((data) => setCorpus(data))
+      .catch(() => setCorpus(null));
+  }, [scope, categoryId]);
+
+  const hymn: Hymn | null = useMemo(() => {
+    if (scope !== 'cantique' || !corpus || !hymnId) return null;
+    return corpus.hymns.find((h) => h.id === hymnId) || null;
+  }, [scope, corpus, hymnId]);
+
+  useEffect(() => {
+    if (!hymn) return;
+    if (versionIdParam && hymn.versions.some((v) => v.id === versionIdParam)) {
+      setSelectedVersionId(versionIdParam);
+    } else if (hymn.versions[0]) {
+      setSelectedVersionId(hymn.versions[0].id);
+    }
+  }, [hymn, versionIdParam]);
 
   const activeVersion = useMemo(() => {
     if (!hymn) return null;
-    if (versionIdParam) {
-      return hymn.versions.find((v) => v.id === versionIdParam) || hymn.versions[0] || null;
-    }
-    return hymn.versions[0] || null;
-  }, [hymn, versionIdParam]);
+    return hymn.versions.find((v) => v.id === selectedVersionId) || hymn.versions[0] || null;
+  }, [hymn, selectedVersionId]);
 
-  const blocks = activeVersion?.content || [];
+  const blocks = useMemo(() => activeVersion?.content || [], [activeVersion]);
+  const activeCategoryMeta = useMemo(
+    () => catalog?.categories.find((c) => c.id === categoryId) || null,
+    [catalog, categoryId],
+  );
+
+  const visibleOptions = useMemo(
+    () => TYPE_OPTIONS.filter((t) => t.scopes.includes(scope)),
+    [scope],
+  );
+
+  const groupedOptions = useMemo(() => {
+    const groups: Array<{id: OptionGroupId; title: string; options: TypeOption[]}> = [];
+    for (const opt of visibleOptions) {
+      let existing = groups.find((g) => g.id === opt.group);
+      if (!existing) {
+        existing = {id: opt.group, title: GROUP_TITLES[opt.group], options: []};
+        groups.push(existing);
+      }
+      existing.options.push(opt);
+    }
+    return groups;
+  }, [visibleOptions]);
+
+  // Apply URL pre-selected type when landing from ContributePage
+  useEffect(() => {
+    if (!preselectedTypeParam) return;
+    const match = visibleOptions.find((o) => o.id === preselectedTypeParam);
+    if (match) {
+      setSelectedType(match.id);
+      setMode(match.defaultMode);
+    }
+  }, [preselectedTypeParam, visibleOptions]);
+
+  const selectedTypeObj = visibleOptions.find((t) => t.id === selectedType) || null;
+
+  const currentLangCode = canonicalLanguageCode(activeVersion?.language?.code);
+  const currentLangLabel = canonicalLanguageLabel(
+    activeVersion?.language?.code,
+    activeVersion?.language?.label,
+  );
+
+  const domainCategories = useMemo(() => {
+    const dom = SCOPE_TO_DOMAIN[scope];
+    if (!dom || !catalog) return [];
+    return catalog.categories
+      .filter((c) => c.domain === dom && c.status === 'active')
+      .sort((a, b) => a.order - b.order);
+  }, [catalog, scope]);
+
+  // Preload search index if needed for global hymn search picker
+  const needsGlobalHymnSearch =
+    selectedType === 'fusion_cantique' ||
+    selectedType === 'version_mal_rattachee' ||
+    (selectedType === 'cantique_doublon' && duplicateReason === 'duplicate');
 
   useEffect(() => {
-    if (selectedType === 'ordre') {
-      const verseIds = blocks
-        .filter((b) => (b.type === 'verse' || b.type === 'source_block') && b.id)
-        .map((b) => b.id);
-      setOrderIds(verseIds);
+    if (needsGlobalHymnSearch && searchItems.length === 0) {
+      ensureSearchIndexLoaded().catch(() => undefined);
     }
-  }, [selectedType, blocks]);
+  }, [needsGlobalHymnSearch, searchItems.length, ensureSearchIndexLoaded]);
 
-  const visibleTypes = TYPE_OPTIONS.filter((t) => t.scopes.includes(scope));
-  const selectedTypeObj = visibleTypes.find((t) => t.id === selectedType);
+  const searchedHymns: SearchIndexItem[] = useMemo(() => {
+    if (!needsGlobalHymnSearch || !targetHymnQuery.trim()) return [];
+    return filterSearchItems(searchItems, {query: targetHymnQuery, mode: 'all'})
+      .filter((item) => item.id !== hymn?.id)
+      .slice(0, 8);
+  }, [needsGlobalHymnSearch, searchItems, targetHymnQuery, hymn?.id]);
 
-  const selectableBlocks = useMemo(() => {
-    if (!selectedType) return [];
-    const wanted =
-      selectedType === 'bloc_a_supprimer'
-        ? ['verse', 'source_block', 'refrain', 'comment']
-        : selectedType === 'couplet'
-          ? ['verse', 'source_block']
-          : selectedType === 'refrain'
-            ? ['refrain']
-            : [];
-    if (wanted.length === 0) return [];
-    return blocks
-      .map((b, idx) => ({block: b, idx}))
-      .filter((item) => wanted.includes(item.block.type));
-  }, [blocks, selectedType]);
+  // Initialize dynamic lists/prefills when type changes
+  const resetSubFields = (nextType: ReportType) => {
+    const opt = visibleOptions.find((o) => o.id === nextType);
+    setSelectedType(nextType);
+    setMode(opt?.defaultMode || 'signaler');
+    setSelectedBlockIdx('');
+    setExpectedBlockType('');
+    setMissingBlockType('verse');
+    setInsertPosition('end');
+    setSplitFirstType('verse');
+    setSplitSecondType('refrain');
+    setTargetCategory(nextType === 'nouveau_cantique' && categoryId ? categoryId : '');
+    setCustomCategoryName('');
+    setTargetDomain(nextType === 'categorie_manquante' ? SCOPE_TO_DOMAIN[scope] || '' : '');
+    setExpectedLanguage(
+      nextType === 'fusion_cantique' && currentLangCode !== 'unknown' ? currentLangCode : '',
+    );
+    setProposedTitle('');
+    setProposedNumber('');
+    setProposedText('');
+    setDuplicateReason(
+      nextType === 'cantique_doublon' ||
+        nextType === 'cantique_en_trop' ||
+        nextType === 'categorie_en_trop'
+        ? 'duplicate'
+        : '',
+    );
+    setTargetHymnQuery('');
+    setTargetHymnId('');
+    setTargetHymnTitle('');
+    setMessage('');
+
+    if (nextType === 'titre' && opt?.defaultMode === 'correction') {
+      setProposedText((activeVersion?.title || hymn?.title || '').trim());
+    }
+    if (nextType === 'numero' && opt?.defaultMode === 'correction') {
+      setProposedNumber(
+        activeVersion?.source?.number != null ? String(activeVersion.source.number).trim() : '',
+      );
+    }
+    if (nextType === 'nom_incorrect' && scope === 'liste-cantiques' && activeCategoryMeta) {
+      setTargetCategory(activeCategoryMeta.id);
+      setProposedText(activeCategoryMeta.title);
+    }
+  };
+
+  // Update orderIds when selecting block ordering or category ordering
+  useEffect(() => {
+    if (selectedType === 'ordre') {
+      setOrderIds(blocks.map((b, i) => b.id || String(i)));
+    } else if (selectedType === 'categorie_ordre') {
+      setOrderIds(domainCategories.map((c) => c.id));
+    }
+  }, [selectedType, blocks, domainCategories]);
+
+  // Pre-fill proposedText for bloc_texte when choosing a block in correction mode
+  useEffect(() => {
+    if (selectedType !== 'bloc_texte' || mode !== 'correction') return;
+    if (selectedBlockIdx === '') return;
+    const blk = blocks[Number(selectedBlockIdx)];
+    if (blk) {
+      setProposedText(blk.lines.join('\n'));
+    }
+  }, [selectedType, mode, selectedBlockIdx, blocks]);
+
+  // Pre-fill proposedText for nom_incorrect when choosing a category in correction mode
+  useEffect(() => {
+    if (selectedType !== 'nom_incorrect' || mode !== 'correction' || !targetCategory) return;
+    const cat = catalog?.categories.find((c) => c.id === targetCategory);
+    if (cat) {
+      setProposedText(cat.title);
+    }
+  }, [selectedType, mode, targetCategory, catalog]);
 
   const currentSelectedBlock =
     selectedBlockIdx !== '' ? blocks[Number(selectedBlockIdx)] || null : null;
@@ -171,50 +564,183 @@ export function ReportPage() {
     setOrderIds(copy);
   };
 
+  const requiresBlockSelect =
+    selectedType === 'bloc_texte' ||
+    selectedType === 'bloc_a_supprimer' ||
+    selectedType === 'blocs_melanges' ||
+    selectedType === 'bloc_type_incorrect';
+
   const canSubmit = useMemo(() => {
     if (!selectedType || submitting) return false;
-    if (selectableBlocks.length > 0 && selectedBlockIdx === '') return false;
-    if (selectedType === 'categorie' && !targetCategory) return false;
-    if (selectedType === 'nom_incorrect') return proposedText.trim().length >= 3;
-    if (selectedType === 'ordre') return orderIds.length >= 2;
-    if (mode === 'correction') return proposedText.trim().length >= 5;
-    return message.trim().length >= 5;
+    if (requiresBlockSelect && selectedBlockIdx === '') return false;
+
+    switch (selectedType) {
+      case 'bloc_texte':
+        return mode === 'correction'
+          ? proposedText.trim().length >= 3
+          : message.trim().length >= 5;
+      case 'bloc_manquant':
+        return mode === 'signaler'
+          ? message.trim().length >= 5
+          : proposedText.trim().length >= 3;
+      case 'bloc_a_supprimer':
+        return selectedBlockIdx !== '';
+      case 'blocs_melanges':
+        return Boolean(selectedBlockIdx !== '' && splitFirstType && splitSecondType);
+      case 'bloc_type_incorrect':
+        return Boolean(
+          selectedBlockIdx !== '' &&
+            expectedBlockType &&
+            expectedBlockType !== currentSelectedBlock?.type,
+        );
+      case 'ordre':
+        return orderIds.length >= 2;
+      case 'mauvaise_langue':
+        return Boolean(expectedLanguage && expectedLanguage !== currentLangCode);
+      case 'version_mal_rattachee':
+        return (
+          duplicateReason === 'standalone' ||
+          targetHymnId !== '' ||
+          message.trim().length >= 5
+        );
+      case 'fusion_cantique':
+        return Boolean(expectedLanguage && (targetHymnId !== '' || message.trim().length >= 5));
+      case 'nouvelle_version':
+        return Boolean(expectedLanguage && proposedText.trim().length >= 10);
+      case 'titre':
+        return mode === 'correction'
+          ? proposedText.trim().length >= 2
+          : message.trim().length >= 5;
+      case 'numero':
+        return mode === 'correction'
+          ? proposedNumber.trim().length >= 1
+          : message.trim().length >= 5;
+      case 'categorie':
+        return Boolean(
+          targetCategory &&
+            (targetCategory !== '__other__' || customCategoryName.trim().length >= 3),
+        );
+      case 'cantiques_melanges':
+        return selectedBlockIdx !== '' || message.trim().length >= 5;
+      case 'cantique_doublon':
+        return duplicateReason === 'duplicate'
+          ? targetHymnId !== '' || message.trim().length >= 5
+          : message.trim().length >= 5;
+      case 'nom_incorrect':
+        return (
+          (scope === 'liste-cantiques' || targetCategory !== '') &&
+          (mode === 'correction' ? proposedText.trim().length >= 2 : message.trim().length >= 5)
+        );
+      case 'categorie_manquante':
+        return Boolean(targetDomain && proposedText.trim().length >= 2);
+      case 'categorie_en_trop':
+        return Boolean(targetCategory && (duplicateReason !== '' || message.trim().length >= 3));
+      case 'categorie_ordre':
+        return orderIds.length >= 2 || Boolean(targetCategory && targetDomain);
+      case 'cantique_en_trop':
+        return (
+          (targetHymnId !== '' || message.trim().length >= 5) &&
+          (duplicateReason !== 'wrong_category' || targetCategory !== '')
+        );
+      case 'cantique_ordre':
+        return (
+          (targetHymnId !== '' && (proposedNumber.trim().length >= 1 || message.trim().length >= 5)) ||
+          message.trim().length >= 5
+        );
+      case 'nouveau_cantique':
+        return Boolean(
+          targetCategory &&
+            (targetCategory !== '__other__' || customCategoryName.trim().length >= 2) &&
+            expectedLanguage &&
+            proposedTitle.trim().length >= 2 &&
+            proposedText.trim().length >= 10,
+        );
+      case 'audio_melodie':
+        return proposedText.trim().length >= 5 || message.trim().length >= 5;
+      case 'bug_technique':
+      case 'autre':
+      default:
+        return message.trim().length >= 5;
+    }
   }, [
     selectedType,
     submitting,
-    selectableBlocks.length,
+    requiresBlockSelect,
     selectedBlockIdx,
-    targetCategory,
-    proposedText,
-    orderIds.length,
     mode,
+    proposedText,
     message,
+    splitFirstType,
+    splitSecondType,
+    expectedBlockType,
+    currentSelectedBlock?.type,
+    orderIds.length,
+    expectedLanguage,
+    currentLangCode,
+    duplicateReason,
+    targetHymnId,
+    proposedNumber,
+    targetCategory,
+    customCategoryName,
+    scope,
+    targetDomain,
+    proposedTitle,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedType || !canSubmit) return;
 
+    const effectiveMode: ReportMode =
+      selectedTypeObj?.supportsModeToggle ? mode : selectedTypeObj?.defaultMode || mode;
+
+    const resolvedTargetCategory =
+      targetCategory === '__other__' ? customCategoryName.trim() : targetCategory || undefined;
+
     setSubmitting(true);
     try {
       const res = await submitReport({
         scope,
-        mode: selectedType === 'nom_incorrect' || selectedType === 'ordre' ? 'correction' : mode,
+        mode: effectiveMode,
         type: selectedType,
         cantiqueId: hymn?.id || (hymnId || undefined),
-        cantiqueTitle: activeVersion?.title || hymn?.title,
+        cantiqueTitle: activeVersion?.title || hymn?.title || undefined,
+        cantiqueNumber:
+          activeVersion?.source?.number != null
+            ? String(activeVersion.source.number).trim()
+            : undefined,
         categoryId: categoryId || undefined,
+        categoryLabel: activeCategoryMeta?.title,
+        domainId: SCOPE_TO_DOMAIN[scope] || activeCategoryMeta?.domain,
         scopeContext: scope === 'liste-cantiques' && categoryId ? categoryId : undefined,
         languageCode: activeVersion?.language?.code,
         versionId: activeVersion?.id,
         targetIndex: selectedBlockIdx !== '' ? Number(selectedBlockIdx) : undefined,
         blockId: currentSelectedBlock?.id,
+        blockType: currentSelectedBlock?.type,
         currentText: currentSelectedBlock ? currentSelectedBlock.lines.join('\n') : undefined,
-        proposedText:
-          selectedType === 'categorie'
-            ? targetCategory
-            : proposedText.trim() || undefined,
-        newOrder: selectedType === 'ordre' ? JSON.stringify(orderIds) : undefined,
+        proposedText: proposedText.trim() || undefined,
+        proposedTitle: proposedTitle.trim() || undefined,
+        proposedNumber: proposedNumber.trim() || undefined,
+        expectedLanguage: expectedLanguage || undefined,
+        expectedBlockType:
+          selectedType === 'bloc_manquant'
+            ? missingBlockType
+            : expectedBlockType || undefined,
+        insertPosition: selectedType === 'bloc_manquant' ? insertPosition : undefined,
+        splitConfig:
+          selectedType === 'blocs_melanges'
+            ? {firstType: splitFirstType, secondType: splitSecondType}
+            : undefined,
+        targetCategory: resolvedTargetCategory,
+        targetDomain: targetDomain || undefined,
+        targetHymnId: targetHymnId || undefined,
+        targetHymnTitle: targetHymnTitle || undefined,
+        duplicateReason: duplicateReason || undefined,
+        newOrder:
+          selectedType === 'ordre' || selectedType === 'categorie_ordre'
+            ? JSON.stringify(orderIds)
+            : undefined,
         message: message.trim() || undefined,
         reporterName: reporterName.trim() || undefined,
         reporterContact: reporterContact.trim() || undefined,
@@ -225,12 +751,12 @@ export function ReportPage() {
 
       if (res.ok) {
         setSubmitted(true);
-        showToast('Signalement transmis. Merci !', 'success');
+        showToast('Contribution transmise. Merci !', 'success');
       } else {
         showToast(res.error || 'Envoi impossible pour le moment.', 'error');
       }
     } catch {
-      showToast('Erreur réseau lors de l’envoi du signalement.', 'error');
+      showToast('Erreur réseau lors de l’envoi.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -243,22 +769,36 @@ export function ReportPage() {
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
           Merci pour votre contribution
         </h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Votre signalement a été transmis à l’équipe de modération.
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          Votre signalement ou proposition a bien été transmis à l’équipe de modération.
         </p>
-        <button
-          type="button"
-          onClick={() => goBack('/')}
-          className="inline-flex min-h-[46px] items-center rounded-xl bg-[var(--accent-primary)] px-6 text-sm font-semibold text-[var(--text-inverse)]"
-        >
-          Retourner au recueil
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              setSelectedType(null);
+            }}
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--text-primary)]"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Autre signalement</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => goBack('/')}
+            className="inline-flex min-h-[46px] items-center rounded-xl bg-[var(--accent-primary)] px-6 text-sm font-semibold text-[var(--text-inverse)]"
+          >
+            Retourner au recueil
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 space-y-6">
+      {/* Header */}
       <div className="flex items-start gap-3">
         <button
           type="button"
@@ -268,63 +808,107 @@ export function ReportPage() {
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
-            Signaler ou corriger
+            Signaler ou proposer
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {hymn ? `${activeVersion?.title || hymn.title} · ` : ''}
-            {SCOPE_LABELS[scope]}
+            {hymn
+              ? `${activeVersion?.title || hymn.title}${
+                  activeVersion?.source?.number != null ? ` (N° ${activeVersion.source.number})` : ''
+                } · ${currentLangLabel}`
+              : activeCategoryMeta
+                ? `${activeCategoryMeta.title} · ${SCOPE_LABELS[scope]}`
+                : SCOPE_LABELS[scope]}
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Step 1: Type */}
-        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            1. Nature du signalement
-          </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {visibleTypes.map((opt) => {
-              const active = selectedType === opt.id;
+      {/* Optional version switcher when a multilingual hymn has multiple versions */}
+      {hymn && hymn.versions.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-3">
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">
+            Version concernée :
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {hymn.versions.map((ver) => {
+              const active = ver.id === activeVersion?.id;
               return (
                 <button
-                  key={opt.id}
+                  key={ver.id}
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    setSelectedType(opt.id);
+                    setSelectedVersionId(ver.id);
                     setSelectedBlockIdx('');
                   }}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition ${
+                  className={`min-h-[36px] rounded-lg border px-3 text-xs font-semibold transition ${
                     active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-inverse)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  {opt.label}
+                  {canonicalLanguageLabel(ver.language?.code, ver.language?.label)}
                 </button>
               );
             })}
           </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Step 1: Grouped Type Selection */}
+        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-5 sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+            1. Que souhaitez-vous signaler ou proposer ?
+          </p>
+
+          <div className="space-y-4">
+            {groupedOptions.map((grp) => (
+              <div key={grp.id} className="space-y-2">
+                {groupedOptions.length > 1 && (
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">{grp.title}</p>
+                )}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {grp.options.map((opt) => {
+                    const active = selectedType === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => resetSubFields(opt.id)}
+                        className={`min-h-[46px] rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition ${
+                          active
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                            : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
-        {/* Step 2: Details */}
-        {selectedType && (
+        {/* Step 2: Structured Details */}
+        {selectedType && selectedTypeObj && (
           <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                2. Précisions
+                2. Précisions — {selectedTypeObj.label}
               </p>
 
-              {selectedType !== 'ordre' && selectedType !== 'nom_incorrect' && (
+              {selectedTypeObj.supportsModeToggle && (
                 <div className="flex flex-wrap rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-0.5 text-xs font-semibold">
                   <button
                     type="button"
                     aria-pressed={mode === 'signaler'}
                     onClick={() => setMode('signaler')}
-                    className={`min-h-[44px] rounded-lg px-3 py-1 transition sm:px-3.5 ${
+                    className={`min-h-[40px] rounded-lg px-3 py-1 transition ${
                       mode === 'signaler'
                         ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-sm'
                         : 'text-[var(--text-secondary)]'
@@ -334,81 +918,161 @@ export function ReportPage() {
                   </button>
                   <button
                     type="button"
-                    aria-pressed={mode === 'correction'}
-                    onClick={() => setMode('correction')}
-                    className={`min-h-[44px] rounded-lg px-3 py-1 transition sm:px-3.5 ${
-                      mode === 'correction'
+                    aria-pressed={mode !== 'signaler'}
+                    onClick={() =>
+                      setMode(selectedType === 'bloc_manquant' ? 'ajout' : 'correction')
+                    }
+                    className={`min-h-[40px] rounded-lg px-3 py-1 transition ${
+                      mode !== 'signaler'
                         ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-sm'
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    Proposer une correction
+                    {selectedType === 'bloc_manquant' ? 'Proposer le texte' : 'Proposer la correction'}
                   </button>
                 </div>
               )}
             </div>
 
-            {selectedTypeObj && (
-              <p className="rounded-xl bg-[var(--bg-page-alt)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
-                {selectedTypeObj.hint}
-              </p>
-            )}
+            <p className="rounded-xl bg-[var(--bg-page-alt)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {selectedTypeObj.hint}
+            </p>
 
-            {selectableBlocks.length > 0 && (
+            {/* Block Selector (bloc_texte, bloc_a_supprimer, blocs_melanges, bloc_type_incorrect, cantiques_melanges) */}
+            {(requiresBlockSelect || selectedType === 'cantiques_melanges') && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                  Bloc concerné *
+                  {selectedType === 'cantiques_melanges'
+                    ? 'Bloc où commence le second cantique (optionnel)'
+                    : 'Bloc concerné *'}
                 </label>
                 <select
                   value={selectedBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="">— Choisir —</option>
-                  {selectableBlocks.map(({block, idx}) => (
+                  <option value="">— Choisir un bloc —</option>
+                  {blocks.map((block, idx) => (
                     <option key={block.id || idx} value={idx}>
-                      {block.type === 'refrain'
-                        ? 'Refrain'
-                        : block.type === 'comment'
-                          ? `Note ${block.number || idx + 1}`
-                          : `Couplet ${block.number || idx + 1}`}
+                      {blockDisplayLabel(block, idx)} — {block.lines[0]?.slice(0, 46) || ''}
                     </option>
                   ))}
                 </select>
                 {currentSelectedBlock && (
-                  <p className="mt-2 whitespace-pre-line rounded-xl bg-[var(--bg-page-alt)] p-3 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-2 whitespace-pre-line rounded-xl bg-[var(--bg-page-alt)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {currentSelectedBlock.lines.join('\n')}
                   </p>
                 )}
               </div>
             )}
 
-            {selectedType === 'categorie' && (
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                  Catégorie suggérée *
-                </label>
-                <select
-                  value={targetCategory}
-                  onChange={(e) => setTargetCategory(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                >
-                  <option value="">— Choisir une catégorie —</option>
-                  {(catalog?.categories || [])
-                    .filter((c) => c.status === 'active' && c.id !== categoryId)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
+            {/* Split Configuration (blocs_melanges) */}
+            {selectedType === 'blocs_melanges' && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    1er bloc contenu *
+                  </label>
+                  <select
+                    value={splitFirstType}
+                    onChange={(e) => setSplitFirstType(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  >
+                    {BLOCK_TYPE_CHOICES.map((c) => (
+                      <option key={c.value} value={c.value}>
                         {c.label}
                       </option>
                     ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    2e bloc contenu *
+                  </label>
+                  <select
+                    value={splitSecondType}
+                    onChange={(e) => setSplitSecondType(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  >
+                    {BLOCK_TYPE_CHOICES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Expected Block Type (bloc_type_incorrect) */}
+            {selectedType === 'bloc_type_incorrect' && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  Type attendu pour ce bloc *
+                </label>
+                <select
+                  value={expectedBlockType}
+                  onChange={(e) => setExpectedBlockType(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="">— Choisir le bon type —</option>
+                  {BLOCK_TYPE_CHOICES.filter((c) => c.value !== currentSelectedBlock?.type).map(
+                    (c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ),
+                  )}
                 </select>
               </div>
             )}
 
+            {/* Missing Block (bloc_manquant) */}
+            {selectedType === 'bloc_manquant' && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    Type de bloc manquant *
+                  </label>
+                  <select
+                    value={missingBlockType}
+                    onChange={(e) => setMissingBlockType(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  >
+                    {BLOCK_TYPE_CHOICES.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    Emplacement dans le cantique *
+                  </label>
+                  <select
+                    value={insertPosition}
+                    onChange={(e) => setInsertPosition(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  >
+                    <option value="start">Au tout début</option>
+                    {blocks.map((b, idx) => (
+                      <option key={b.id || idx} value={`after:${b.id || idx}`}>
+                        Après {blockDisplayLabel(b, idx)}
+                      </option>
+                    ))}
+                    <option value="end">À la fin</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Block Ordering (ordre) — includes verses, refrains, AND notes */}
             {selectedType === 'ordre' && orderIds.length > 0 && (
               <div className="space-y-2">
                 {orderIds.map((id, pos) => {
-                  const blk = blocks.find((b) => b.id === id);
+                  const origIdx = blocks.findIndex((b, idx) => (b.id || String(idx)) === id);
+                  const blk = origIdx >= 0 ? blocks[origIdx] : null;
                   return (
                     <div
                       key={id}
@@ -416,7 +1080,7 @@ export function ReportPage() {
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-[var(--accent-primary)]">
-                          {pos + 1}. Couplet {blk?.number || ''}
+                          {pos + 1}. {blk ? blockDisplayLabel(blk, origIdx) : 'Bloc'}
                         </p>
                         <p className="truncate text-xs text-[var(--text-secondary)]">
                           {blk?.lines?.[0] || ''}
@@ -448,38 +1112,491 @@ export function ReportPage() {
               </div>
             )}
 
-            {(mode === 'correction' || selectedType === 'nom_incorrect') &&
-              selectedType !== 'ordre' &&
-              selectedType !== 'categorie' && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    {selectedType === 'nom_incorrect' ? 'Nouveau nom proposé *' : 'Texte corrigé *'}
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={proposedText}
-                    onChange={(e) => setProposedText(e.target.value)}
-                    placeholder="Saisissez le texte exact corrigé…"
-                    className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)]"
-                  />
+            {/* Language Selector (mauvaise_langue, fusion_cantique, nouvelle_version, nouveau_cantique) */}
+            {(selectedType === 'mauvaise_langue' ||
+              selectedType === 'fusion_cantique' ||
+              selectedType === 'nouvelle_version' ||
+              selectedType === 'nouveau_cantique') && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  {selectedType === 'mauvaise_langue'
+                    ? `Langue réelle du texte (actuellement : ${currentLangLabel}) *`
+                    : selectedType === 'fusion_cantique'
+                      ? 'Langue de ce cantique à fusionner *'
+                      : 'Langue de la version proposée *'}
+                </label>
+                <select
+                  value={expectedLanguage}
+                  onChange={(e) => setExpectedLanguage(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="">— Choisir une langue —</option>
+                  {LANGUAGE_CHOICES.filter(
+                    (l) => selectedType !== 'mauvaise_langue' || l.code !== currentLangCode,
+                  ).map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Duplicate Reason (cantique_doublon, cantique_en_trop, version_mal_rattachee, categorie_en_trop) */}
+            {selectedType === 'cantique_doublon' && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  Nature du problème *
+                </label>
+                <select
+                  value={duplicateReason}
+                  onChange={(e) => setDuplicateReason(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="duplicate">Doublon d’un autre cantique existant</option>
+                  <option value="nonexistent">Cantique inexistant / erroné à supprimer</option>
+                </select>
+              </div>
+            )}
+
+            {selectedType === 'version_mal_rattachee' && (
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]">
+                <input
+                  type="checkbox"
+                  checked={duplicateReason === 'standalone'}
+                  onChange={(e) => {
+                    setDuplicateReason(e.target.checked ? 'standalone' : '');
+                    if (e.target.checked) {
+                      setTargetHymnId('');
+                      setTargetHymnTitle('');
+                    }
+                  }}
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
+                />
+                <span>Cette version est un cantique distinct (pas encore créé séparément)</span>
+              </label>
+            )}
+
+            {/* Global Hymn Picker (fusion_cantique, version_mal_rattachee, cantique_doublon) */}
+            {needsGlobalHymnSearch && duplicateReason !== 'standalone' && (
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                  {selectedType === 'fusion_cantique'
+                    ? 'Cantique cible avec lequel fusionner'
+                    : selectedType === 'version_mal_rattachee'
+                      ? 'Cantique auquel rattacher cette version'
+                      : 'Cantique original conservé'}
+                </label>
+
+                {targetHymnId ? (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--accent-primary)]">
+                    <span className="truncate">{targetHymnTitle}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTargetHymnId('');
+                        setTargetHymnTitle('');
+                      }}
+                      className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg hover:bg-black/5"
+                      aria-label="Retirer la sélection"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3">
+                      <Search className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                      <input
+                        type="search"
+                        value={targetHymnQuery}
+                        onChange={(e) => setTargetHymnQuery(e.target.value)}
+                        placeholder="Rechercher par numéro, titre ou paroles…"
+                        className="min-h-[44px] w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                      />
+                    </div>
+                    {searchedHymns.length > 0 && (
+                      <div className="max-h-56 divide-y divide-[var(--border-soft)] overflow-y-auto rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
+                        {searchedHymns.map((item) => (
+                          <button
+                            key={`${item.primaryCategory}-${item.id}`}
+                            type="button"
+                            onClick={() => {
+                              setTargetHymnId(item.id);
+                              setTargetHymnTitle(
+                                `${item.number ? `N° ${item.number} · ` : ''}${item.title}`,
+                              );
+                            }}
+                            className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition hover:bg-[var(--bg-page-alt)]"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-[var(--text-primary)]">
+                                {item.number ? `N° ${item.number} · ` : ''}
+                                {item.title}
+                              </p>
+                              <p className="truncate text-[11px] text-[var(--text-tertiary)]">
+                                {item.languages.map((l) => l.label).join(', ')}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Category Hymn Picker (cantique_en_trop, cantique_ordre) */}
+            {(selectedType === 'cantique_en_trop' || selectedType === 'cantique_ordre') &&
+              corpus && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                      Cantique concerné {selectedType === 'cantique_en_trop' ? '*' : '(optionnel)'}
+                    </label>
+                    <select
+                      value={targetHymnId}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTargetHymnId(val);
+                        const found = corpus.hymns.find((item) => item.id === val);
+                        setTargetHymnTitle(
+                          found ? found.versions?.[0]?.title || found.title : '',
+                        );
+                      }}
+                      className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                    >
+                      <option value="">— Choisir un cantique —</option>
+                      {corpus.hymns.map((item) => {
+                        const v = item.versions?.[0];
+                        const num = v?.source?.number ? `N° ${v.source.number} · ` : '';
+                        return (
+                          <option key={item.id} value={item.id}>
+                            {num}
+                            {v?.title || item.title}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  {selectedType === 'cantique_en_trop' && (
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Raison
+                      </label>
+                      <select
+                        value={duplicateReason}
+                        onChange={(e) => setDuplicateReason(e.target.value)}
+                        className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      >
+                        <option value="duplicate">Doublon dans cette catégorie</option>
+                        <option value="wrong_category">Appartient à une autre catégorie</option>
+                        <option value="nonexistent">Cantique inexistant / erroné</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
               )}
 
-            {selectedType !== 'nom_incorrect' && (
+            {/* Category Picker (categorie, nom_incorrect in liste-*, categorie_en_trop, nouveau_cantique, wrong_category) */}
+            {(selectedType === 'categorie' ||
+              selectedType === 'nouveau_cantique' ||
+              (selectedType === 'cantique_en_trop' && duplicateReason === 'wrong_category') ||
+              ((selectedType === 'nom_incorrect' || selectedType === 'categorie_en_trop') &&
+                scope !== 'liste-cantiques')) && (
+              <div className="space-y-3">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    {selectedType === 'categorie' || duplicateReason === 'wrong_category'
+                      ? 'Catégorie de destination suggérée *'
+                      : selectedType === 'nouveau_cantique'
+                        ? 'Catégorie du cantique *'
+                        : 'Catégorie concernée *'}
+                  </label>
+                  <select
+                    value={targetCategory}
+                    onChange={(e) => setTargetCategory(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  >
+                    <option value="">— Choisir une catégorie —</option>
+                    {(scope !== 'cantique' &&
+                    scope !== 'liste-cantiques' &&
+                    scope !== 'global' &&
+                    selectedType !== 'nouveau_cantique'
+                      ? domainCategories
+                      : (catalog?.categories || []).filter(
+                          (c) =>
+                            c.status === 'active' &&
+                            (selectedType !== 'categorie' || c.id !== categoryId),
+                        )
+                    ).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                    {(selectedType === 'categorie' || selectedType === 'nouveau_cantique') && (
+                      <option value="__other__">Autre / Catégorie absente de la liste</option>
+                    )}
+                  </select>
+                </div>
+
+                {targetCategory === '__other__' && (
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                      Nom de la catégorie souhaitée *
+                    </label>
+                    <input
+                      type="text"
+                      value={customCategoryName}
+                      onChange={(e) => setCustomCategoryName(e.target.value)}
+                      placeholder="Ex. Leçon 14 — ..."
+                      className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                    />
+                  </div>
+                )}
+
+                {selectedType === 'categorie_en_trop' && (
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                      Raison
+                    </label>
+                    <select
+                      value={duplicateReason}
+                      onChange={(e) => setDuplicateReason(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                    >
+                      <option value="duplicate">Doublon d’une autre catégorie</option>
+                      <option value="nonexistent">Catégorie qui n’existe pas / vide</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Domain Picker (categorie_manquante) */}
+            {selectedType === 'categorie_manquante' && (
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                  Description {mode === 'signaler' && selectedType !== 'ordre' ? '*' : '(optionnel)'}
+                  Domaine concerné *
                 </label>
-                <textarea
-                  rows={3}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Expliquez brièvement le problème constaté…"
-                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)]"
+                <select
+                  value={targetDomain}
+                  onChange={(e) => setTargetDomain(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="">— Choisir un domaine —</option>
+                  {(catalog?.domains || []).map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Category Reordering (categorie_ordre) */}
+            {selectedType === 'categorie_ordre' && (
+              <div className="space-y-4">
+                {orderIds.length > 0 && (
+                  <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                    {orderIds.map((id, pos) => {
+                      const cat = domainCategories.find((c) => c.id === id);
+                      return (
+                        <div
+                          key={id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3.5 py-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                              {pos + 1}. {cat?.title || id}
+                            </p>
+                          </div>
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              disabled={pos === 0}
+                              onClick={() => moveOrder(pos, -1)}
+                              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
+                              aria-label="Monter"
+                            >
+                              <ArrowUp className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={pos === orderIds.length - 1}
+                              onClick={() => moveOrder(pos, 1)}
+                              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
+                              aria-label="Descendre"
+                            >
+                              <ArrowDown className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      Déplacer une rubrique ? (optionnel)
+                    </label>
+                    <select
+                      value={targetCategory}
+                      onChange={(e) => setTargetCategory(e.target.value)}
+                      className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="">— Aucune —</option>
+                      {domainCategories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      Vers quel domaine ?
+                    </label>
+                    <select
+                      value={targetDomain}
+                      onChange={(e) => setTargetDomain(e.target.value)}
+                      className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="">— Choisir —</option>
+                      {(catalog?.domains || [])
+                        .filter((d) => d.id !== SCOPE_TO_DOMAIN[scope])
+                        .map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.label}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Proposed Title & Number (nouveau_cantique, nouvelle_version, numero, cantique_ordre) */}
+            {(selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version') && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    Titre {selectedType === 'nouveau_cantique' ? '*' : '(si différent)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={proposedTitle}
+                    onChange={(e) => setProposedTitle(e.target.value)}
+                    placeholder="Titre exact du cantique"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    Numéro (optionnel)
+                  </label>
+                  <input
+                    type="text"
+                    value={proposedNumber}
+                    onChange={(e) => setProposedNumber(e.target.value)}
+                    placeholder="Ex. 42"
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                  />
+                </div>
+              </div>
+            )}
+
+            {((selectedType === 'numero' && mode === 'correction') ||
+              selectedType === 'cantique_ordre') && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  Numéro ou position exacte {selectedType === 'numero' ? '*' : '(optionnel)'}
+                </label>
+                <input
+                  type="text"
+                  value={proposedNumber}
+                  onChange={(e) => setProposedNumber(e.target.value)}
+                  placeholder="Ex. N° 18 (ou après le N° 17)"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 />
               </div>
             )}
 
+            {/* Main Textarea for Proposed / Corrected Text */}
+            {((selectedType === 'bloc_texte' && mode === 'correction') ||
+              (selectedType === 'bloc_manquant' && mode !== 'signaler') ||
+              (selectedType === 'titre' && mode === 'correction') ||
+              (selectedType === 'nom_incorrect' && mode === 'correction') ||
+              selectedType === 'blocs_melanges' ||
+              selectedType === 'categorie_manquante' ||
+              selectedType === 'nouvelle_version' ||
+              selectedType === 'nouveau_cantique' ||
+              selectedType === 'audio_melodie') && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  {selectedType === 'nom_incorrect' || selectedType === 'categorie_manquante'
+                    ? 'Nom exact de la catégorie *'
+                    : selectedType === 'titre'
+                      ? 'Titre corrigé *'
+                      : selectedType === 'blocs_melanges'
+                        ? 'Texte séparé en deux blocs (optionnel — séparez par ---)'
+                        : selectedType === 'audio_melodie'
+                          ? 'Lien audio ou référence (optionnel)'
+                          : selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
+                            ? 'Paroles complètes (séparez les couplets par une ligne vide, précisez "Refrain :" si besoin) *'
+                            : 'Texte corrigé / proposé *'}
+                </label>
+                <textarea
+                  rows={
+                    selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
+                      ? 7
+                      : selectedType === 'titre' ||
+                          selectedType === 'nom_incorrect' ||
+                          selectedType === 'categorie_manquante' ||
+                          selectedType === 'audio_melodie'
+                        ? 2
+                        : 5
+                  }
+                  value={proposedText}
+                  onChange={(e) => setProposedText(e.target.value)}
+                  placeholder={
+                    selectedType === 'blocs_melanges'
+                      ? 'Bloc 1...\n---\nBloc 2...'
+                      : selectedType === 'audio_melodie'
+                        ? 'https://...'
+                        : 'Saisissez le texte exact…'
+                  }
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
+                />
+              </div>
+            )}
+
+            {/* Description / Comment */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                Description / Précisions{' '}
+                {(selectedTypeObj.supportsModeToggle && mode === 'signaler') ||
+                selectedType === 'cantiques_melanges' ||
+                selectedType === 'cantique_doublon' ||
+                selectedType === 'bug_technique' ||
+                selectedType === 'autre'
+                  ? '*'
+                  : '(optionnel)'}
+              </label>
+              <textarea
+                rows={3}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Expliquez brièvement le contexte ou tout détail utile pour la modération…"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm text-[var(--text-primary)]"
+              />
+            </div>
+
+            {/* Reporter Contact */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
@@ -511,7 +1628,13 @@ export function ReportPage() {
               className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
             >
               <Send className="h-4 w-4" />
-              <span>{submitting ? 'Envoi en cours…' : 'Envoyer le signalement'}</span>
+              <span>
+                {submitting
+                  ? 'Envoi en cours…'
+                  : selectedTypeObj.defaultMode === 'ajout' || mode === 'ajout'
+                    ? 'Envoyer la proposition'
+                    : 'Envoyer le signalement'}
+              </span>
             </button>
           </section>
         )}

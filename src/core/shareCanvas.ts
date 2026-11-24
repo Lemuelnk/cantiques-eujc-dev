@@ -19,6 +19,7 @@ export interface ShareFormatSpec {
 export interface ShareThemeSpec {
   id: ShareThemeId;
   label: string;
+  assetSlug: string;
   background: string;
   overlay: string;
   logoVariant: 'dark' | 'white';
@@ -44,6 +45,7 @@ export const SHARE_THEMES: ShareThemeSpec[] = (
 ).map(([id, theme]) => ({
   id,
   label: theme.label || id,
+  assetSlug: theme.assetSlug || id,
   background: theme.background,
   overlay: theme.overlay,
   logoVariant: theme.logoVariant === 'white' ? 'white' : 'dark',
@@ -382,12 +384,14 @@ export async function renderShareImage(
 
   const [bgImage, logoImg] = await Promise.all([
     loadFirstImage([
+      `/assets/share/themes/theme-${palette.assetSlug}-${format.imageKey}.jpg`,
+      `/assets/share/themes/theme-${palette.assetSlug}-${format.imageKey}.png`,
       `/assets/share/themes/theme-${palette.id}-${format.imageKey}.jpg`,
-      `/assets/share/themes/theme-${palette.id}-${format.imageKey}.png`,
       `/assets/share/themes/theme-${palette.id}.jpg`,
-      `/assets/share/themes/theme-${palette.id}.png`,
     ]),
     loadFirstImage([
+      `/assets/share/logo/logo-cantiques-eujc-${palette.assetSlug}.png`,
+      `/assets/share/logo/logo-cantiques-eujc-${palette.assetSlug}.svg`,
       `/assets/share/logo/logo-share-${palette.logoVariant}.png`,
       `/assets/share/logo/logo-share-${palette.logoVariant}.svg`,
     ]),
@@ -431,6 +435,17 @@ export async function renderShareImage(
     drawImageCover(ctx, bgImage, width, height);
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, width, height);
+
+    // Subtle vertical scrim anchoring readability across bright Bible pages & footer
+    ctx.save();
+    const scrim = ctx.createLinearGradient(0, 0, 0, height);
+    scrim.addColorStop(0, 'transparent');
+    scrim.addColorStop(0.55, 'transparent');
+    scrim.addColorStop(1, palette.background);
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
   } else {
     ctx.save();
     ctx.strokeStyle = palette.accent;
@@ -551,7 +566,11 @@ export async function renderShareImage(
   setFont(ctx, '600', Math.round(13 * scale), bodyFont);
   ctx.fillStyle = palette.accent;
   ctx.textAlign = 'right';
-  const host = typeof window !== 'undefined' && window.location.host ? window.location.host : 'cantiques-eujc';
+  const rawHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  const host =
+    rawHost && rawHost !== 'localhost' && !rawHost.startsWith('127.') && !rawHost.endsWith('.run.app')
+      ? window.location.host
+      : 'cantiques-eujc.lnk-studio.com';
   ctx.fillText(host, width - layout.marginX, footY + 2);
 
   return {width, height};

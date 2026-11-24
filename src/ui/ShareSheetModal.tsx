@@ -25,10 +25,10 @@ export function ShareSheetModal({
   version: HymnVersion;
   categoryLabel: string;
 }) {
-  const {preferences, showToast} = useApp();
+  const {preferences, effectiveTheme, showToast} = useApp();
   const [formatId, setFormatId] = useState<ShareFormatId>(() => autoShareFormatFor(version));
   const [themeId, setThemeId] = useState<ShareThemeId>(() =>
-    preferences.theme === 'dark' ? 'midnight' : 'cream',
+    effectiveTheme === 'dark' ? 'midnight' : 'cream',
   );
   const activeFormatSpec =
     SHARE_FORMATS.find((f) => f.id === formatId) || SHARE_FORMATS[0];
@@ -42,7 +42,14 @@ export function ShareSheetModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dialogRef = useModalAccessibility(open, onClose);
 
-  const canonicalUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const canonicalUrl =
+    typeof window !== 'undefined'
+      ? window.location.hostname === 'localhost' ||
+        window.location.hostname.startsWith('127.') ||
+        window.location.hostname.endsWith('.run.app')
+        ? `https://cantiques-eujc.lnk-studio.com${window.location.pathname}${window.location.search}${window.location.hash}`
+        : window.location.href
+      : 'https://cantiques-eujc.lnk-studio.com';
 
   useEffect(() => {
     if (!open) return;

@@ -91,6 +91,7 @@ function generateKotlin(tokens) {
       return `        "${id}" to ShareThemeToken(
             id = "${id}",
             label = "${escapeString(theme.label)}",
+            assetSlug = "${escapeString(theme.assetSlug || id)}",
             logoVariant = "${theme.logoVariant}",
             background = ${bg.argb}L,
             overlay = ${ov.argb}L,
@@ -168,6 +169,7 @@ ${scaleEntries}
     data class ShareThemeToken(
         val id: String,
         val label: String,
+        val assetSlug: String,
         val logoVariant: String,
         val background: Long,
         val overlay: Long,
@@ -217,6 +219,7 @@ function generateSwift(tokens) {
       ([id, theme]) => `        "${id}": ShareThemeToken(
             id: "${id}",
             label: "${escapeString(theme.label)}",
+            assetSlug: "${escapeString(theme.assetSlug || id)}",
             logoVariant: "${theme.logoVariant}",
             background: ${swiftColorSpec(theme.background)},
             overlay: ${swiftColorSpec(theme.overlay)},
@@ -275,6 +278,7 @@ public enum ThemeTokens {
     public struct ShareThemeToken: Sendable, Identifiable {
         public let id: String
         public let label: String
+        public let assetSlug: String
         public let logoVariant: String
         public let background: HexColor
         public let overlay: HexColor

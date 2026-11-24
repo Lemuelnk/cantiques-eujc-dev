@@ -35,6 +35,7 @@ public enum ThemeTokens {
     public struct ShareThemeToken: Sendable, Identifiable {
         public let id: String
         public let label: String
+        public let assetSlug: String
         public let logoVariant: String
         public let background: HexColor
         public let overlay: HexColor
@@ -153,57 +154,61 @@ public enum ThemeTokens {
         "cream": ShareThemeToken(
             id: "cream",
             label: "Albâtre & Or",
+            assetSlug: "albatre-or",
             logoVariant: "dark",
             background: HexColor(hex: 0xF8F6F0, alpha: 1),
-            overlay: HexColor(hex: 0xF8F6F0, alpha: 0.22),
+            overlay: HexColor(hex: 0xF8F6F0, alpha: 0.68),
             title: HexColor(hex: 0x102857, alpha: 1),
             text: HexColor(hex: 0x101726, alpha: 1),
             muted: HexColor(hex: 0x48556B, alpha: 1),
             accent: HexColor(hex: 0x16428B, alpha: 1),
             accentLight: HexColor(hex: 0x8E631F, alpha: 1),
-            refrain: HexColor(hex: 0x16428B, alpha: 0.07),
+            refrain: HexColor(hex: 0x16428B, alpha: 0.08),
             comment: HexColor(hex: 0x48556B, alpha: 1)
         ),
         "midnight": ShareThemeToken(
             id: "midnight",
             label: "Sanctuaire",
+            assetSlug: "sanctuaire",
             logoVariant: "white",
             background: HexColor(hex: 0x091326, alpha: 1),
-            overlay: HexColor(hex: 0x091326, alpha: 0.26),
+            overlay: HexColor(hex: 0x091326, alpha: 0.58),
             title: HexColor(hex: 0xF5F7FC, alpha: 1),
             text: HexColor(hex: 0xEAEEF7, alpha: 1),
             muted: HexColor(hex: 0xB6C3D8, alpha: 1),
             accent: HexColor(hex: 0xE5BF73, alpha: 1),
             accentLight: HexColor(hex: 0x75A4FF, alpha: 1),
-            refrain: HexColor(hex: 0xE5BF73, alpha: 0.13),
+            refrain: HexColor(hex: 0xE5BF73, alpha: 0.15),
             comment: HexColor(hex: 0xB6C3D8, alpha: 1)
         ),
         "forest": ShareThemeToken(
             id: "forest",
             label: "Cèdre",
+            assetSlug: "cedre",
             logoVariant: "white",
             background: HexColor(hex: 0x0B1E1B, alpha: 1),
-            overlay: HexColor(hex: 0x0B1E1B, alpha: 0.24),
+            overlay: HexColor(hex: 0x0B1E1B, alpha: 0.64),
             title: HexColor(hex: 0xF5F7F4, alpha: 1),
             text: HexColor(hex: 0xEBF2ED, alpha: 1),
             muted: HexColor(hex: 0xBDCEC4, alpha: 1),
             accent: HexColor(hex: 0xE5BF73, alpha: 1),
             accentLight: HexColor(hex: 0x6EC0AE, alpha: 1),
-            refrain: HexColor(hex: 0xE5BF73, alpha: 0.14),
+            refrain: HexColor(hex: 0xE5BF73, alpha: 0.16),
             comment: HexColor(hex: 0xBDCEC4, alpha: 1)
         ),
         "botanical": ShareThemeToken(
             id: "botanical",
             label: "Lin & Laiton",
+            assetSlug: "lin-laiton",
             logoVariant: "dark",
             background: HexColor(hex: 0xF3F0E8, alpha: 1),
-            overlay: HexColor(hex: 0xF3F0E8, alpha: 0.18),
+            overlay: HexColor(hex: 0xF3F0E8, alpha: 0.68),
             title: HexColor(hex: 0x1B2C26, alpha: 1),
             text: HexColor(hex: 0x18221D, alpha: 1),
             muted: HexColor(hex: 0x4D5C54, alpha: 1),
             accent: HexColor(hex: 0x8E631F, alpha: 1),
             accentLight: HexColor(hex: 0xC89B47, alpha: 1),
-            refrain: HexColor(hex: 0x8E631F, alpha: 0.1),
+            refrain: HexColor(hex: 0x8E631F, alpha: 0.11),
             comment: HexColor(hex: 0x4D5C54, alpha: 1)
         )
     ]
