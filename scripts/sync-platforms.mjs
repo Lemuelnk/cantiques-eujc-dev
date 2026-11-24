@@ -15,6 +15,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 const TOKENS_PATH = path.join(ROOT, 'shared', 'tokens', 'design-tokens.json');
+const I18N_LANGUAGES_PATH = path.join(ROOT, 'shared', 'i18n', 'languages.json');
 const ANDROID_OUT = path.join(ROOT, 'platforms', 'android', 'shared-tokens', 'ThemeTokens.kt');
 const IOS_OUT = path.join(ROOT, 'platforms', 'ios', 'SharedTokens', 'ThemeTokens.swift');
 
@@ -58,7 +59,7 @@ function escapeString(s) {
   return String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-function generateKotlin(tokens) {
+function generateKotlin(tokens, i18nConfig) {
   const themeLines = (themeObj) =>
     Object.entries(themeObj)
       .map(([k, v]) => {
@@ -182,6 +183,17 @@ ${scaleEntries}
         val comment: Long
     )
 
+    data class UiLocaleToken(val code: String, val nativeLabel: String, val englishLabel: String)
+
+    val uiLocales = listOf(
+${(i18nConfig.locales || [])
+  .map(
+    (l) =>
+      `        UiLocaleToken(code = "${escapeString(l.code)}", nativeLabel = "${escapeString(l.nativeLabel)}", englishLabel = "${escapeString(l.englishLabel)}")`,
+  )
+  .join(',\n')}
+    )
+
     val shareFormats = listOf(
 ${formatEntries}
     )
@@ -193,7 +205,7 @@ ${shareThemeEntries}
 `;
 }
 
-function generateSwift(tokens) {
+function generateSwift(tokens, i18nConfig) {
   const swiftColorSpec = (raw) => {
     const parsed = normalizeColorValue(raw);
     if (parsed.kind === 'hex' || parsed.kind === 'rgba') {
@@ -268,6 +280,13 @@ public enum ThemeTokens {
         public let multiplier: Double
     }
 
+    public struct UiLocaleToken: Sendable, Identifiable {
+        public var id: String { code }
+        public let code: String
+        public let nativeLabel: String
+        public let englishLabel: String
+    }
+
     public struct ShareFormatToken: Sendable, Identifiable {
         public let id: String
         public let width: Int
@@ -329,6 +348,15 @@ ${scaleEntries}
         public static let xl: Double = ${tokens.radii.xl}
     }
 
+    public static let uiLocales: [UiLocaleToken] = [
+${(i18nConfig.locales || [])
+  .map(
+    (l) =>
+      `        UiLocaleToken(code: "${escapeString(l.code)}", nativeLabel: "${escapeString(l.nativeLabel)}", englishLabel: "${escapeString(l.englishLabel)}")`,
+  )
+  .join(',\n')}
+    ]
+
     public static let shareFormats: [ShareFormatToken] = [
 ${formatEntries}
     ]
@@ -345,14 +373,17 @@ function main() {
     throw new Error(`Fichier introuvable : ${TOKENS_PATH}`);
   }
   const tokens = JSON.parse(fs.readFileSync(TOKENS_PATH, 'utf8'));
+  const i18nConfig = fs.existsSync(I18N_LANGUAGES_PATH)
+    ? JSON.parse(fs.readFileSync(I18N_LANGUAGES_PATH, 'utf8'))
+    : { locales: [] };
 
   ensureDir(path.dirname(ANDROID_OUT));
-  fs.writeFileSync(ANDROID_OUT, generateKotlin(tokens), 'utf8');
+  fs.writeFileSync(ANDROID_OUT, generateKotlin(tokens, i18nConfig), 'utf8');
 
   ensureDir(path.dirname(IOS_OUT));
-  fs.writeFileSync(IOS_OUT, generateSwift(tokens), 'utf8');
+  fs.writeFileSync(IOS_OUT, generateSwift(tokens, i18nConfig), 'utf8');
 
-  console.log('[sync-platforms] OK: ThemeTokens.kt et ThemeTokens.swift générés depuis shared/tokens/design-tokens.json.');
+  console.log('[sync-platforms] OK: ThemeTokens.kt et ThemeTokens.swift générés depuis shared/tokens/design-tokens.json et shared/i18n/languages.json.');
 }
 
 main();

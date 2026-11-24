@@ -1,5 +1,6 @@
 import {ArrowRight, Clock, Heart, Trash2} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
+import {formatCount} from '../core/i18n';
 import type {SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {Link} from '../ui/router';
@@ -10,6 +11,8 @@ export function FavoritesPage() {
     catalog,
     searchItems,
     searchLoading,
+    uiLanguage,
+    t,
     ensureSearchIndexLoaded,
     toggleFavorite,
     clearFavorites,
@@ -50,11 +53,12 @@ export function FavoritesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            Favoris
+            {t('favorites.title')}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {displayCount} cantique{displayCount > 1 ? 's' : ''} enregistré
-            {displayCount > 1 ? 's' : ''}
+            {t(displayCount > 1 ? 'favorites.countPlural' : 'favorites.count', {
+              count: formatCount(uiLanguage, displayCount),
+            })}
           </p>
         </div>
 
@@ -66,7 +70,7 @@ export function FavoritesPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
             >
               <Trash2 className="h-4 w-4" />
-              <span>Tout effacer</span>
+              <span>{t('favorites.clearAll')}</span>
             </button>
           ) : (
             <div className="flex items-center gap-2">
@@ -75,18 +79,18 @@ export function FavoritesPage() {
                 onClick={() => {
                   clearFavorites();
                   setConfirmClear(false);
-                  showToast('Favoris effacés.', 'info');
+                  showToast(t('favorites.clearedToast'), 'info');
                 }}
                 className="min-h-[44px] rounded-xl bg-[#B4303A] px-3.5 text-xs font-semibold text-white"
               >
-                Confirmer
+                {t('favorites.confirm')}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
                 className="min-h-[44px] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-secondary)]"
               >
-                Annuler
+                {t('favorites.cancel')}
               </button>
             </div>
           ))}
@@ -97,22 +101,22 @@ export function FavoritesPage() {
           <Heart className="mx-auto h-8 w-8 text-[var(--accent-brass)]" />
           <div className="space-y-1">
             <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-              Aucun cantique en favori
+              {t('favorites.emptyTitle')}
             </p>
             <p className="text-sm text-[var(--text-secondary)]">
-              Touchez le cœur sur n’importe quel cantique pour le retrouver rapidement ici.
+              {t('favorites.emptyDesc')}
             </p>
           </div>
           <Link
             to="/bibliotheque"
             className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)]"
           >
-            Parcourir la bibliothèque
+            {t('favorites.browseLibrary')}
           </Link>
         </div>
       ) : searchLoading && searchItems.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
-          Chargement des favoris…
+          {t('favorites.loading')}
         </div>
       ) : (
         <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
@@ -150,9 +154,9 @@ export function FavoritesPage() {
                   type="button"
                   onClick={() => {
                     toggleFavorite(item.id, targetCat);
-                    showToast('Retiré des favoris.', 'info');
+                    showToast(t('hymn.favRemovedToast'), 'info');
                   }}
-                  aria-label="Retirer des favoris"
+                  aria-label={t('hymn.favRemove')}
                   className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--accent-brass)] hover:bg-[var(--bg-page)]"
                 >
                   <Heart className="h-4 w-4 fill-current" />
@@ -172,6 +176,7 @@ export function HistoryPage() {
     catalog,
     searchItems,
     searchLoading,
+    t,
     ensureSearchIndexLoaded,
     clearRecents,
     showToast,
@@ -208,10 +213,10 @@ export function HistoryPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            Historique récent
+            {t('history.title')}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Vos 20 derniers cantiques consultés
+            {t('history.subtitle')}
           </p>
         </div>
 
@@ -223,7 +228,7 @@ export function HistoryPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
             >
               <Trash2 className="h-4 w-4" />
-              <span>Tout effacer</span>
+              <span>{t('favorites.clearAll')}</span>
             </button>
           ) : (
             <div className="flex items-center gap-2">
@@ -232,18 +237,18 @@ export function HistoryPage() {
                 onClick={() => {
                   clearRecents();
                   setConfirmClear(false);
-                  showToast('Historique effacé.', 'info');
+                  showToast(t('history.clearedToast'), 'info');
                 }}
                 className="min-h-[44px] rounded-xl bg-[#B4303A] px-3.5 text-xs font-semibold text-white"
               >
-                Confirmer
+                {t('favorites.confirm')}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
                 className="min-h-[44px] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-secondary)]"
               >
-                Annuler
+                {t('favorites.cancel')}
               </button>
             </div>
           ))}
@@ -253,18 +258,18 @@ export function HistoryPage() {
         <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-10 text-center space-y-4">
           <Clock className="mx-auto h-8 w-8 text-[var(--text-tertiary)]" />
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Aucun cantique consulté récemment
+            {t('history.emptyTitle')}
           </p>
           <Link
             to="/recherche"
             className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)]"
           >
-            Rechercher un cantique
+            {t('history.searchHymn')}
           </Link>
         </div>
       ) : searchLoading && searchItems.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
-          Chargement de l’historique…
+          {t('history.loading')}
         </div>
       ) : (
         <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">

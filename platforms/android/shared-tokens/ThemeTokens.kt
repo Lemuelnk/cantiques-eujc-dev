@@ -120,6 +120,16 @@ object ThemeTokens {
         val comment: Long
     )
 
+    data class UiLocaleToken(val code: String, val nativeLabel: String, val englishLabel: String)
+
+    val uiLocales = listOf(
+        UiLocaleToken(code = "fr", nativeLabel = "Français", englishLabel = "French"),
+        UiLocaleToken(code = "en", nativeLabel = "English", englishLabel = "English"),
+        UiLocaleToken(code = "sw", nativeLabel = "Kiswahili", englishLabel = "Swahili"),
+        UiLocaleToken(code = "ln", nativeLabel = "Lingála", englishLabel = "Lingala"),
+        UiLocaleToken(code = "kg", nativeLabel = "Kikongo", englishLabel = "Kikongo")
+    )
+
     val shareFormats = listOf(
         ShareFormatToken(id = "1:1", width = 1080, height = 1080, label = "Court"),
         ShareFormatToken(id = "4:5", width = 1080, height = 1350, label = "Moyen"),

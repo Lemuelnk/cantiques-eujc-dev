@@ -5,6 +5,7 @@ Ce dossier regroupe les **bases communes** pour les déclinaisons natives de **C
 ## Principes communs
 - **Source de vérité** :
   - Données canoniques (`37` catégories, `1 746` cantiques) : `shared/data/` et `public/data/canonical/`
+  - Traductions d’interface (`fr`, `en`, `sw`, `ln`, `kg`) : `shared/i18n/`
   - Tokens de design (couleurs Albâtre/Lapis/Laiton/Sanctuaire, échelles, cartes de partage) : `shared/tokens/design-tokens.json`
   - Spécifications fonctionnelles : `shared/specs/` (`SEARCH_AND_ROUTING.md`, `HYMN_RENDERING_AND_SHARE.md`, `USER_STORAGE_AND_SYNC.md`, `REPORT_API.md`)
 - **Synchronisation des tokens** :

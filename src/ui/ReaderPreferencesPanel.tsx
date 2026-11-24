@@ -2,55 +2,55 @@ import {Monitor, Moon, Smartphone, Sun} from 'lucide-react';
 import type {FontPreference, TextScaleOption, ThemePreference} from '../core/types';
 import {useApp} from '../services/AppContext';
 
-const THEME_OPTIONS: Array<{id: ThemePreference; label: string; icon: typeof Sun}> = [
-  {id: 'system', label: 'Système', icon: Monitor},
-  {id: 'light', label: 'Albâtre', icon: Sun},
-  {id: 'dark', label: 'Nocturne', icon: Moon},
-];
-
-const SCALE_OPTIONS: Array<{value: TextScaleOption; label: string; sample: string}> = [
-  {value: 0.85, label: 'Petit', sample: 'A'},
-  {value: 1, label: 'Normal', sample: 'A'},
-  {value: 1.15, label: 'Grand', sample: 'A'},
-  {value: 1.3, label: 'Très grand', sample: 'A'},
-];
-
-const FONT_OPTIONS: Array<{id: FontPreference; label: string; desc: string}> = [
-  {id: 'open-sans', label: 'Open Sans', desc: 'Claire et équilibrée'},
-  {id: 'lora', label: 'Lora', desc: 'Sérif éditoriale classique'},
-  {id: 'atkinson', label: 'Atkinson', desc: 'Lisibilité maximale'},
-  {id: 'system', label: 'Système', desc: 'Police native de l’appareil'},
-];
-
 export function ReaderPreferencesPanel({
   wakeLockSwitchId = 'wake-lock-switch',
 }: {
   wakeLockSwitchId?: string;
 }) {
-  const {preferences, updatePreferences} = useApp();
+  const {preferences, t, updatePreferences} = useApp();
+
+  const themeOptions: Array<{id: ThemePreference; label: string; icon: typeof Sun}> = [
+    {id: 'system', label: t('theme.system'), icon: Monitor},
+    {id: 'light', label: t('theme.light'), icon: Sun},
+    {id: 'dark', label: t('theme.dark'), icon: Moon},
+  ];
+
+  const scaleOptions: Array<{value: TextScaleOption; label: string; sample: string}> = [
+    {value: 0.85, label: t('prefs.scaleSm'), sample: 'A'},
+    {value: 1, label: t('prefs.scaleMd'), sample: 'A'},
+    {value: 1.15, label: t('prefs.scaleLg'), sample: 'A'},
+    {value: 1.3, label: t('prefs.scaleXl'), sample: 'A'},
+  ];
+
+  const fontOptions: Array<{id: FontPreference; label: string; desc: string}> = [
+    {id: 'open-sans', label: 'Open Sans', desc: t('prefs.fontOpenSansDesc')},
+    {id: 'lora', label: 'Lora', desc: t('prefs.fontLoraDesc')},
+    {id: 'atkinson', label: 'Atkinson', desc: t('prefs.fontAtkinsonDesc')},
+    {id: 'system', label: t('prefs.fontSystem'), desc: t('prefs.fontSystemDesc')},
+  ];
 
   return (
     <div className="space-y-6">
       {/* Live Typography Preview */}
       <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-3.5">
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Aperçu des paroles
+          {t('prefs.previewLabel')}
         </p>
         <p
           className="font-reader leading-relaxed text-[var(--text-primary)]"
           style={{fontSize: 'calc(16px * var(--reader-scale))'}}
         >
-          Bénis soit l’Éternel, notre Rocher, qui éclaire nos sentiers de sa paix.
+          {t('prefs.previewSample')}
         </p>
       </div>
 
       {/* Theme */}
       <div>
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Apparence
+          {t('prefs.appearance')}
         </p>
         <div className="grid grid-cols-3 gap-2">
-          {THEME_OPTIONS.map((opt) => {
+          {themeOptions.map((opt) => {
             const Icon = opt.icon;
             const active = preferences.theme === opt.id;
             return (
@@ -77,14 +77,14 @@ export function ReaderPreferencesPanel({
       <div>
         <div className="mb-2.5 flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Taille des paroles
+            {t('prefs.textSize')}
           </p>
           <span className="text-xs font-semibold tabular-nums text-[var(--accent-primary)]">
             {Math.round(preferences.textScale * 100)} %
           </span>
         </div>
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-          {SCALE_OPTIONS.map((opt) => {
+          {scaleOptions.map((opt) => {
             const active = preferences.textScale === opt.value;
             return (
               <button
@@ -114,10 +114,10 @@ export function ReaderPreferencesPanel({
       {/* Font Family */}
       <div>
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-          Typographie des paroles
+          {t('prefs.fontTitle')}
         </p>
         <div className="grid grid-cols-2 gap-2">
-          {FONT_OPTIONS.map((opt) => {
+          {fontOptions.map((opt) => {
             const active = preferences.font === opt.id;
             return (
               <button
@@ -150,10 +150,10 @@ export function ReaderPreferencesPanel({
           <Smartphone className="h-5 w-5 shrink-0 text-[var(--accent-primary)]" />
           <div>
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Garder l’écran allumé
+              {t('hymn.keepScreenOn')}
             </p>
             <p className="text-xs text-[var(--text-secondary)]">
-              Empêche la mise en veille pendant la louange
+              {t('prefs.wakeLockDesc')}
             </p>
           </div>
         </div>

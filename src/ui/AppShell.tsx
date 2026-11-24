@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import React from 'react';
+import {formatCount} from '../core/i18n';
 import {useApp} from '../services/AppContext';
 import {useOnlineStatus, usePWAUpdate} from '../services/pwaHooks';
 import {PWAInstallButton} from './PWAInstallButton';
@@ -18,7 +19,8 @@ import {Link, useRouter} from './router';
 
 export function AppShell({children}: {children: React.ReactNode}) {
   const {pathname} = useRouter();
-  const {effectiveTheme, updatePreferences, toasts, dismissToast, favorites} = useApp();
+  const {effectiveTheme, uiLanguage, t, updatePreferences, toasts, dismissToast, favorites} =
+    useApp();
   const isOnline = useOnlineStatus();
   const {needRefresh, applyUpdate, dismissUpdate} = usePWAUpdate();
 
@@ -42,7 +44,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--text-inverse)] focus:shadow-lg"
       >
-        Aller au contenu principal
+        {t('app.skipToContent')}
       </a>
 
       {/* Top Header (compact on mobile to stay well within 15% sticky surface cap) */}
@@ -59,17 +61,22 @@ export function AppShell({children}: {children: React.ReactNode}) {
               className="h-8 w-8 shrink-0 rounded-full object-contain lg:h-9 lg:w-9"
             />
             <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
-              Cantiques EUJC
+              {t('app.name')}
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.primaryAria')}>
             {[
-              {to: '/', label: 'Accueil'},
-              {to: '/recherche', label: 'Recherche'},
-              {to: '/bibliotheque', label: 'Bibliothèque'},
-              {to: '/favoris', label: `Favoris${favorites.length ? ` (${favorites.length})` : ''}`},
-              {to: '/parametres', label: 'Paramètres'},
+              {to: '/', label: t('nav.home')},
+              {to: '/recherche', label: t('nav.search')},
+              {to: '/bibliotheque', label: t('nav.library')},
+              {
+                to: '/favoris',
+                label: favorites.length
+                  ? t('nav.favoritesCount', {count: formatCount(uiLanguage, favorites.length)})
+                  : t('nav.favorites'),
+              },
+              {to: '/parametres', label: t('nav.settings')},
             ].map((item) => {
               const active = isActive(item.to);
               return (
@@ -95,7 +102,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
               <Link
                 to="/recherche"
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] lg:hidden"
-                aria-label="Rechercher un cantique"
+                aria-label={t('home.searchAria')}
               >
                 <Search className="h-5 w-5" />
               </Link>
@@ -104,8 +111,8 @@ export function AppShell({children}: {children: React.ReactNode}) {
               type="button"
               onClick={toggleTheme}
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
-              aria-label={effectiveTheme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
-              title={effectiveTheme === 'dark' ? 'Thème clair' : 'Thème sombre'}
+              aria-label={effectiveTheme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+              title={effectiveTheme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
             >
               {effectiveTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
@@ -124,13 +131,13 @@ export function AppShell({children}: {children: React.ReactNode}) {
             {!isOnline ? (
               <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                 <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
-                <span>Mode hors ligne — les cantiques enregistrés restent consultables.</span>
+                <span>{t('app.offlineBanner')}</span>
               </div>
             ) : (
               <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3">
                 <span className="flex min-w-0 items-center gap-2 font-medium text-[var(--text-primary)]">
                   <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-                  <span className="truncate">Une nouvelle version du recueil est disponible.</span>
+                  <span className="truncate">{t('app.updateBanner')}</span>
                 </span>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
@@ -138,13 +145,13 @@ export function AppShell({children}: {children: React.ReactNode}) {
                     onClick={applyUpdate}
                     className="min-h-[36px] rounded-lg bg-[var(--accent-primary)] px-3 py-1 font-semibold text-[var(--text-inverse)] whitespace-nowrap"
                   >
-                    Mettre à jour
+                    {t('app.updateAction')}
                   </button>
                   <button
                     type="button"
                     onClick={dismissUpdate}
                     className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-                    aria-label="Ignorer"
+                    aria-label={t('app.dismiss')}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -168,14 +175,14 @@ export function AppShell({children}: {children: React.ReactNode}) {
       {!hideNav && (
         <nav
           className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
-          aria-label="Navigation mobile"
+          aria-label={t('nav.mobileAria')}
         >
           <div className="mx-auto grid h-14 max-w-lg grid-cols-4 items-center pb-safe">
             {[
-              {to: '/', label: 'Accueil', icon: Home},
-              {to: '/recherche', label: 'Recherche', icon: Search},
-              {to: '/bibliotheque', label: 'Recueil', icon: BookOpen},
-              {to: '/plus', label: 'Plus', icon: Menu},
+              {to: '/', label: t('nav.home'), icon: Home},
+              {to: '/recherche', label: t('nav.search'), icon: Search},
+              {to: '/bibliotheque', label: t('nav.libraryShort'), icon: BookOpen},
+              {to: '/plus', label: t('nav.more'), icon: Menu},
             ].map((tab) => {
               const Icon = tab.icon;
               const active =
@@ -221,7 +228,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 className="ml-1 rounded-lg p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-                aria-label="Fermer la notification"
+                aria-label={t('app.closeNotification')}
               >
                 <X className="h-4 w-4" />
               </button>

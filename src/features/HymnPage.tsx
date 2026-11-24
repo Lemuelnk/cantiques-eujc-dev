@@ -28,6 +28,7 @@ export function HymnPage({
   const {
     catalog,
     preferences,
+    t,
     updatePreferences,
     isFavorite,
     toggleFavorite,
@@ -141,7 +142,7 @@ export function HymnPage({
   if (loading) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center text-sm text-[var(--text-secondary)]">
-        Chargement du cantique…
+        {t('hymn.loading')}
       </div>
     );
   }
@@ -150,20 +151,20 @@ export function HymnPage({
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center space-y-4">
         <p className="font-display text-xl font-semibold text-[var(--text-primary)]">
-          {error || 'Ce cantique est introuvable dans cette catégorie.'}
+          {error || t('hymn.notFound')}
         </p>
         <div className="flex justify-center gap-3">
           <Link
             to={`/categorie/${encodeURIComponent(categoryId)}`}
             className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)]"
           >
-            Voir la catégorie
+            {t('hymn.viewCategory')}
           </Link>
           <Link
             to="/recherche"
             className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-sm font-semibold text-[var(--text-primary)]"
           >
-            Rechercher
+            {t('nav.search')}
           </Link>
         </div>
       </div>
@@ -190,7 +191,7 @@ export function HymnPage({
           className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] sm:px-2.5"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" />
-          <span className="truncate">{categoryMeta?.shortLabel || 'Catégorie'}</span>
+          <span className="truncate">{categoryMeta?.shortLabel || t('hymn.categoryFallback')}</span>
         </Link>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -202,12 +203,12 @@ export function HymnPage({
                 const next = !preferences.keepScreenOn;
                 updatePreferences({keepScreenOn: next});
                 showToast(
-                  next ? 'Écran maintenu allumé pendant la lecture.' : 'Mise en veille normale réactivée.',
+                  next ? t('hymn.wakeLockOnToast') : t('hymn.wakeLockOffToast'),
                   'info',
                 );
               }}
-              aria-label="Garder l’écran allumé"
-              title="Garder l’écran allumé"
+              aria-label={t('hymn.keepScreenOn')}
+              title={t('hymn.keepScreenOn')}
               className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition ${
                 preferences.keepScreenOn
                   ? 'bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
@@ -216,7 +217,7 @@ export function HymnPage({
             >
               <Smartphone className="h-5 w-5 shrink-0" />
               <span className="hidden sm:inline">
-                {preferences.keepScreenOn ? 'Écran actif' : 'Veille auto'}
+                {preferences.keepScreenOn ? t('hymn.screenActive') : t('hymn.screenAuto')}
               </span>
             </button>
           )}
@@ -227,10 +228,10 @@ export function HymnPage({
             aria-pressed={fav}
             onClick={() => {
               const added = toggleFavorite(hymn.id, categoryId);
-              showToast(added ? 'Ajouté aux favoris.' : 'Retiré des favoris.', added ? 'success' : 'info');
+              showToast(added ? t('hymn.favAddedToast') : t('hymn.favRemovedToast'), added ? 'success' : 'info');
             }}
-            aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-            title={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-label={fav ? t('hymn.favRemove') : t('hymn.favAdd')}
+            title={fav ? t('hymn.favRemove') : t('hymn.favAdd')}
             className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <Heart
@@ -243,8 +244,8 @@ export function HymnPage({
           <button
             type="button"
             onClick={() => setShowShare(true)}
-            aria-label="Partager"
-            title="Partager"
+            aria-label={t('hymn.share')}
+            title={t('hymn.share')}
             className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <Share2 className="h-5 w-5" />
@@ -253,8 +254,8 @@ export function HymnPage({
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            aria-label="Confort de lecture"
-            title="Taille et police"
+            aria-label={t('prefs.sheetTitle')}
+            title={t('prefs.sheetTitle')}
             className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <SlidersHorizontal className="h-5 w-5" />
@@ -278,7 +279,7 @@ export function HymnPage({
           </p>
 
           {hymn.versions.length > 1 && (
-            <div className="flex flex-wrap gap-2 pt-2" role="group" aria-label="Versions linguistiques">
+            <div className="flex flex-wrap gap-2 pt-2" role="group" aria-label={t('hymn.versionsAria')}>
               {hymn.versions.map((ver, idx) => {
                 const active = idx === versionIndex;
                 const label = canonicalLanguageLabel(ver.language?.code, ver.language?.label);
@@ -324,7 +325,7 @@ export function HymnPage({
                   className="rounded-2xl border border-[var(--accent-brass)]/25 bg-[var(--accent-brass-soft)] px-4 py-3.5 sm:px-5 sm:py-4"
                 >
                   <p className="mb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-brass)]">
-                    Refrain
+                    {t('hymn.refrain')}
                   </p>
                   <div className="space-y-1 font-medium text-[var(--text-primary)]">
                     {lines.map((line, idx) => (
@@ -342,7 +343,7 @@ export function HymnPage({
                   className="rounded-xl bg-[var(--bg-page-alt)] px-4 py-3 text-[0.92em] italic text-[var(--text-secondary)]"
                 >
                   <p className="mb-1 not-italic font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
-                    Note
+                    {t('hymn.note')}
                   </p>
                   <div className="space-y-1">
                     {lines.map((line, idx) => (
@@ -376,13 +377,13 @@ export function HymnPage({
 
         {/* Report CTA */}
         <footer className="no-print mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-soft)] pt-6 text-xs text-[var(--text-tertiary)]">
-          <span>Une coquille dans les paroles ou le numéro ?</span>
+          <span>{t('hymn.reportPrompt')}</span>
           <Link
             to={`/signaler?scope=cantique&category=${encodeURIComponent(categoryId)}&hymn=${encodeURIComponent(hymn.id)}&version=${encodeURIComponent(activeVersion.id)}`}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
           >
             <Flag className="h-3.5 w-3.5" />
-            <span>Signaler ou corriger</span>
+            <span>{t('hymn.reportAction')}</span>
           </Link>
         </footer>
       </article>
@@ -391,7 +392,7 @@ export function HymnPage({
       {(prevHymn || nextHymn) && (
         <nav
           className="no-print mx-auto mt-6 hidden max-w-2xl grid-cols-2 gap-3 lg:grid"
-          aria-label="Cantique précédent et suivant"
+          aria-label={`${t('hymn.prevAria')} / ${t('hymn.nextAria')}`}
         >
           {prevHymn ? (
             <button
@@ -406,7 +407,7 @@ export function HymnPage({
             >
               <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Précédent</p>
+                <p className="text-[11px] font-medium text-[var(--text-tertiary)]">{t('hymn.prev')}</p>
                 <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {prevHymn.versions?.[0]?.title || prevHymn.title}
                 </p>
@@ -428,7 +429,7 @@ export function HymnPage({
               className="flex min-h-[56px] min-w-0 items-center justify-end gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3 py-3 text-right transition hover:border-[var(--border-strong)] sm:gap-2.5 sm:px-4"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Suivant</p>
+                <p className="text-[11px] font-medium text-[var(--text-tertiary)]">{t('hymn.next')}</p>
                 <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {nextHymn.versions?.[0]?.title || nextHymn.title}
                 </p>
@@ -444,7 +445,7 @@ export function HymnPage({
       {/* Mobile Docked Thumb-Zone Worship Bar */}
       <nav
         className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
-        aria-label="Actions rapides du cantique"
+        aria-label={t('nav.mobileAria')}
       >
         <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center pb-safe">
           <button
@@ -457,11 +458,11 @@ export function HymnPage({
                 replace: true,
               });
             }}
-            aria-label="Cantique précédent"
+            aria-label={t('hymn.prevAria')}
             className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
           >
             <ArrowLeft className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Précédent</span>
+            <span className="text-[10px] font-medium leading-none">{t('hymn.prev')}</span>
           </button>
 
           <button
@@ -469,35 +470,35 @@ export function HymnPage({
             aria-pressed={fav}
             onClick={() => {
               const added = toggleFavorite(hymn.id, categoryId);
-              showToast(added ? 'Ajouté aux favoris.' : 'Retiré des favoris.', added ? 'success' : 'info');
+              showToast(added ? t('hymn.favAddedToast') : t('hymn.favRemovedToast'), added ? 'success' : 'info');
             }}
-            aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-label={fav ? t('hymn.favRemove') : t('hymn.favAdd')}
             className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 ${
               fav ? 'text-[var(--accent-brass)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             <Heart className={`h-5 w-5 ${fav ? 'fill-[var(--accent-brass)]' : ''}`} />
-            <span className="text-[10px] font-medium leading-none">Favori</span>
+            <span className="text-[10px] font-medium leading-none">{t('hymn.favorite')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowShare(true)}
-            aria-label="Partager le cantique"
+            aria-label={t('hymn.share')}
             className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
           >
             <Share2 className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Partager</span>
+            <span className="text-[10px] font-medium leading-none">{t('hymn.share')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowSettings(true)}
-            aria-label="Confort de lecture"
+            aria-label={t('prefs.sheetTitle')}
             className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
           >
             <SlidersHorizontal className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Confort</span>
+            <span className="text-[10px] font-medium leading-none">{t('hymn.comfort')}</span>
           </button>
 
           <button
@@ -510,11 +511,11 @@ export function HymnPage({
                 replace: true,
               });
             }}
-            aria-label="Cantique suivant"
+            aria-label={t('hymn.nextAria')}
             className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
           >
             <ArrowRight className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none">Suivant</span>
+            <span className="text-[10px] font-medium leading-none">{t('hymn.next')}</span>
           </button>
         </div>
       </nav>

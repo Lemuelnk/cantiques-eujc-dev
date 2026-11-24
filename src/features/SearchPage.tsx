@@ -1,20 +1,12 @@
 import {ArrowRight, Filter, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {formatCount} from '../core/i18n';
 import {computeSearchCounts, filterSearchItems} from '../core/search';
 import {normalizeText} from '../core/text';
 import type {CanonicalLanguageCode, DomainId, SearchMode} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {HighlightText} from '../ui/HighlightText';
 import {Link, useRouter} from '../ui/router';
-
-const LANGUAGE_FILTERS: Array<{code: CanonicalLanguageCode | ''; label: string; shortLabel: string}> = [
-  {code: '', label: 'Toutes les langues', shortLabel: 'Toutes'},
-  {code: 'lua', label: 'Tshiluba', shortLabel: 'Tshiluba'},
-  {code: 'sw', label: 'Swahili', shortLabel: 'Swahili'},
-  {code: 'ln', label: 'Lingala', shortLabel: 'Lingala'},
-  {code: 'fr', label: 'Français', shortLabel: 'Français'},
-  {code: 'autres', label: 'Autres', shortLabel: 'Autres'},
-];
 
 function extractLyricSnippet(normalizedLyrics: string, rawQuery: string): string | null {
   const normQ = normalizeText(rawQuery.trim());
@@ -43,8 +35,18 @@ function extractLyricSnippet(normalizedLyrics: string, rawQuery: string): string
 
 export function SearchPage() {
   const {params, navigate} = useRouter();
-  const {catalog, searchItems, searchLoading, searchError, ensureSearchIndexLoaded} = useApp();
+  const {catalog, searchItems, searchLoading, searchError, uiLanguage, t, ensureSearchIndexLoaded} =
+    useApp();
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const languageFilters: Array<{code: CanonicalLanguageCode | ''; label: string; shortLabel: string}> = [
+    {code: '', label: t('search.langAllFull'), shortLabel: t('search.langAll')},
+    {code: 'lua', label: 'Tshiluba', shortLabel: 'Tshiluba'},
+    {code: 'sw', label: 'Swahili', shortLabel: 'Swahili'},
+    {code: 'ln', label: 'Lingala', shortLabel: 'Lingala'},
+    {code: 'fr', label: 'Français', shortLabel: 'Français'},
+    {code: 'autres', label: t('search.langOthers'), shortLabel: t('search.langOthers')},
+  ];
 
   const [query, setQuery] = useState<string>(() => params.get('q') || '');
   const [mode, setMode] = useState<SearchMode>(() => {
@@ -148,7 +150,7 @@ export function SearchPage() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            Rechercher
+            {t('search.title')}
           </h1>
           <button
             type="button"
@@ -161,7 +163,10 @@ export function SearchPage() {
             }`}
           >
             <Filter className="h-4 w-4" />
-            <span>Recueils{domain || category ? ` (${[domain, category].filter(Boolean).length})` : ''}</span>
+            <span>
+              {t('search.filtersButton')}
+              {domain || category ? ` (${[domain, category].filter(Boolean).length})` : ''}
+            </span>
           </button>
         </div>
 
@@ -172,8 +177,8 @@ export function SearchPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Titre, paroles, ou numéro (ex. 12, 176)..."
-            aria-label="Rechercher dans tout le recueil"
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.inputAria')}
             className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
           />
           {query && (
@@ -184,7 +189,7 @@ export function SearchPage() {
                 inputRef.current?.focus();
               }}
               className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
-              aria-label="Effacer la recherche"
+              aria-label={t('search.clear')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -196,12 +201,12 @@ export function SearchPage() {
           <div
             className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
             role="group"
-            aria-label="Portée de la recherche"
+            aria-label={t('search.title')}
           >
             {[
-              {id: 'all' as const, label: 'Tout', count: counts.all},
-              {id: 'title' as const, label: 'Titres & N°', count: counts.title},
-              {id: 'content' as const, label: 'Paroles', count: counts.content},
+              {id: 'all' as const, label: t('search.modeAll'), count: counts.all},
+              {id: 'title' as const, label: t('search.modeTitle'), count: counts.title},
+              {id: 'content' as const, label: t('search.modeContent'), count: counts.content},
             ].map((tab) => {
               const active = mode === tab.id;
               return (
@@ -217,7 +222,7 @@ export function SearchPage() {
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className="tabular-nums opacity-80">({tab.count})</span>
+                  <span className="tabular-nums opacity-80">({formatCount(uiLanguage, tab.count)})</span>
                 </button>
               );
             })}
@@ -227,9 +232,9 @@ export function SearchPage() {
           <div
             className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
             role="group"
-            aria-label="Filtrer par langue"
+            aria-label={t('search.langAllFull')}
           >
-            {LANGUAGE_FILTERS.map((lang) => {
+            {languageFilters.map((lang) => {
               const active = language === lang.code;
               return (
                 <button
@@ -258,7 +263,7 @@ export function SearchPage() {
                 htmlFor="filter-domain"
                 className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]"
               >
-                Recueil
+                {t('search.domainLabel')}
               </label>
               <select
                 id="filter-domain"
@@ -270,10 +275,10 @@ export function SearchPage() {
                 }}
                 className="min-h-[44px] w-full truncate rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
               >
-                <option value="">Tous les recueils</option>
+                <option value="">{t('search.allDomains')}</option>
                 {(catalog?.domains || []).map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.label}
+                    {t(`domains.${d.id}.label`)}
                   </option>
                 ))}
               </select>
@@ -284,7 +289,7 @@ export function SearchPage() {
                 htmlFor="filter-category"
                 className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]"
               >
-                Catégorie / Leçon
+                {t('search.categoryLabel')}
               </label>
               <select
                 id="filter-category"
@@ -292,7 +297,7 @@ export function SearchPage() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="min-h-[44px] w-full truncate rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
               >
-                <option value="">Toutes les catégories</option>
+                <option value="">{t('search.allCategories')}</option>
                 {availableCategories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
@@ -308,7 +313,7 @@ export function SearchPage() {
                   onClick={resetFilters}
                   className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                 >
-                  Réinitialiser les filtres
+                  {t('search.resetFilters')}
                 </button>
               </div>
             )}
@@ -319,19 +324,19 @@ export function SearchPage() {
       {/* Results */}
       {searchLoading ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
-          Chargement de l’index des cantiques…
+          {t('search.loadingIndex')}
         </div>
       ) : searchError ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Index de recherche indisponible
+            {t('search.indexUnavailable')}
           </p>
           <p className="text-sm text-[var(--text-secondary)]">{searchError}</p>
         </div>
       ) : searchItems.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Index en attente de synchronisation
+            {t('search.indexUnavailable')}
           </p>
           <p className="text-sm text-[var(--text-secondary)]">
             Ajoutez vos fichiers dans{' '}
@@ -348,10 +353,10 @@ export function SearchPage() {
       ) : results.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-3">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Aucun cantique trouvé
+            {t('search.emptyTitle')}
           </p>
           <p className="text-sm text-[var(--text-secondary)]">
-            Essayez un autre mot-clé, un numéro ou élargissez vos filtres.
+            {t('search.emptyDesc')}
           </p>
           {(activeFilterCount > 0 || query.trim()) && (
             <div className="flex flex-wrap justify-center gap-2">
@@ -361,7 +366,7 @@ export function SearchPage() {
                   onClick={resetFilters}
                   className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
                 >
-                  Effacer les filtres
+                  {t('search.clearFilters')}
                 </button>
               )}
               {query.trim() && (
@@ -373,7 +378,7 @@ export function SearchPage() {
                   }}
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"
                 >
-                  Nouvelle recherche
+                  {t('search.newSearch')}
                 </button>
               )}
             </div>
@@ -382,7 +387,9 @@ export function SearchPage() {
       ) : (
         <div className="space-y-3">
           <p className="text-xs font-medium text-[var(--text-tertiary)] tabular-nums" role="status">
-            {results.length.toLocaleString('fr-FR')} résultat{results.length > 1 ? 's' : ''}
+            {t(results.length > 1 ? 'search.resultPlural' : 'search.resultSingular', {
+              count: formatCount(uiLanguage, results.length),
+            })}
           </p>
 
           <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
@@ -446,7 +453,7 @@ export function SearchPage() {
                 onClick={() => setVisibleLimit((n) => n + 50)}
                 className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
               >
-                Afficher 50 suivants ({results.length - visibleLimit} restants)
+                {t('search.showMore', {remaining: formatCount(uiLanguage, results.length - visibleLimit)})}
               </button>
             </div>
           )}

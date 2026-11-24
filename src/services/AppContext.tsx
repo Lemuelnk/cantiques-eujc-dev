@@ -6,8 +6,15 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import {
+  resolveUiLanguage,
+  translate,
+  type TranslationKey,
+  type TranslationVars,
+} from '../core/i18n';
 import type {
   CatalogData,
+  EffectiveUiLanguage,
   FontPreference,
   SearchIndexItem,
   StatsData,
@@ -42,6 +49,8 @@ interface AppContextValue {
   ensureSearchIndexLoaded: () => Promise<SearchIndexItem[]>;
   preferences: UserPreferences;
   effectiveTheme: 'light' | 'dark';
+  uiLanguage: EffectiveUiLanguage;
+  t: (key: TranslationKey | (string & {}), vars?: TranslationVars) => string;
   updatePreferences: (patch: Partial<UserPreferences>) => void;
   favorites: StoredHymnRef[];
   favoriteIds: Set<string>;
@@ -128,14 +137,26 @@ export function AppProvider({children}: {children: React.ReactNode}) {
   const effectiveTheme: 'light' | 'dark' =
     preferences.theme === 'system' ? (systemDark ? 'dark' : 'light') : preferences.theme;
 
-  // Apply theme, reader font, and text scale cleanly to document root
+  const uiLanguage: EffectiveUiLanguage = useMemo(
+    () => resolveUiLanguage(preferences.uiLanguage),
+    [preferences.uiLanguage],
+  );
+
+  const t = useCallback(
+    (key: TranslationKey | (string & {}), vars?: TranslationVars) =>
+      translate(uiLanguage, key, vars),
+    [uiLanguage],
+  );
+
+  // Apply theme, language, reader font, and text scale cleanly to document root
   useEffect(() => {
     const root = document.documentElement;
+    root.lang = uiLanguage;
     root.classList.toggle('dark', effectiveTheme === 'dark');
     root.dataset.theme = effectiveTheme;
     root.style.setProperty('--reader-scale', String(preferences.textScale));
     root.style.setProperty('--font-reader', READER_FONT_CSS[preferences.font]);
-  }, [effectiveTheme, preferences.textScale, preferences.font]);
+  }, [effectiveTheme, uiLanguage, preferences.textScale, preferences.font]);
 
   const ensureSearchIndexLoaded = useCallback(async (): Promise<SearchIndexItem[]> => {
     if (searchItems.length > 0) return searchItems;
@@ -227,6 +248,8 @@ export function AppProvider({children}: {children: React.ReactNode}) {
     ensureSearchIndexLoaded,
     preferences,
     effectiveTheme,
+    uiLanguage,
+    t,
     updatePreferences,
     favorites,
     favoriteIds,

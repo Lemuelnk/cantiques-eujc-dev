@@ -1,8 +1,10 @@
+import {isValidUiLanguage} from '../core/i18n';
 import type {
   FontPreference,
   StoredHymnRef,
   TextScaleOption,
   ThemePreference,
+  UiLanguagePreference,
   UserDataExport,
   UserPreferences,
 } from '../core/types';
@@ -20,6 +22,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   textScale: 1,
   font: 'open-sans',
   keepScreenOn: false,
+  uiLanguage: 'system',
 };
 
 const VALID_THEMES = new Set<ThemePreference>(['light', 'dark', 'system']);
@@ -43,11 +46,15 @@ export function normalizePreferences(raw: unknown): UserPreferences {
   const font = VALID_FONTS.has(obj.font as FontPreference)
     ? (obj.font as FontPreference)
     : DEFAULT_PREFERENCES.font;
+  const uiLanguage: UiLanguagePreference = isValidUiLanguage(obj.uiLanguage)
+    ? obj.uiLanguage
+    : (DEFAULT_PREFERENCES.uiLanguage ?? 'system');
   return {
     theme,
     textScale: normalizeScale(obj.textScale),
     font,
     keepScreenOn: Boolean(obj.keepScreenOn),
+    uiLanguage,
   };
 }
 

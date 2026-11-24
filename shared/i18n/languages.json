@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "defaultLocale": "fr",
+  "fallbackLocale": "fr",
+  "locales": [
+    { "code": "fr", "nativeLabel": "Français", "englishLabel": "French" },
+    { "code": "en", "nativeLabel": "English", "englishLabel": "English" },
+    { "code": "sw", "nativeLabel": "Kiswahili", "englishLabel": "Swahili" },
+    { "code": "ln", "nativeLabel": "Lingála", "englishLabel": "Lingala" },
+    { "code": "kg", "nativeLabel": "Kikongo", "englishLabel": "Kikongo" }
+  ]
+}

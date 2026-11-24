@@ -47,8 +47,31 @@ function main() {
     }
   }
 
+  const i18nMeta = readJson('shared/i18n/languages.json');
+  assert(
+    Array.isArray(i18nMeta.locales) && i18nMeta.locales.length >= 5,
+    'shared/i18n/languages.json: au moins 5 locales attendues',
+  );
+  const frDict = readJson('shared/i18n/fr.json');
+  const frKeys = Object.keys(frDict);
+  assert(frKeys.length > 0, 'shared/i18n/fr.json ne peut pas être vide');
+
+  for (const loc of i18nMeta.locales) {
+    assert(typeof loc.code === 'string' && loc.code.length > 0, 'Locale sans code dans languages.json');
+    const dict = readJson(`shared/i18n/${loc.code}.json`);
+    if (loc.code === 'en') {
+      for (const k of frKeys) {
+        assert(typeof dict[k] === 'string' && dict[k].length > 0, `shared/i18n/en.json: clé manquante "${k}"`);
+      }
+    }
+    for (const k of Object.keys(dict)) {
+      assert(typeof dict[k] === 'string', `shared/i18n/${loc.code}.json: valeur non textuelle pour "${k}"`);
+      assert(Object.prototype.hasOwnProperty.call(frDict, k), `shared/i18n/${loc.code}.json: clé inconnue "${k}"`);
+    }
+  }
+
   console.log(
-    `[validate-shared] OK (${catalog.categories.length} catégories, ${searchIdx.items.length} cantiques indexés, public/data/canonical: ${
+    `[validate-shared] OK (${catalog.categories.length} catégories, ${searchIdx.items.length} cantiques indexés, ${i18nMeta.locales.length} langues UI, public/data/canonical: ${
       fs.existsSync(publicCanonicalDir) ? fs.readdirSync(publicCanonicalDir).length : 0
     } fichiers).`,
   );

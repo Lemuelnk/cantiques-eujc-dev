@@ -15,7 +15,8 @@ cantiques-eujc/
 │   └── assets/share/             # Source de synchronisation des visuels de partage
 ├── shared/                       # Socle commun Web / Android / iOS
 │   ├── data/                     # catalog.json, stats.json, search-index.json (générés)
-│   ├── schemas/                  # Schémas JSON (corpus, sauvegarde portable)
+│   ├── i18n/                     # Dictionnaires UI (fr, en, sw, ln, kg) & guide de contribution
+│   ├── schemas/                  # Schémas JSON (corpus, sauvegarde portable, signalements)
 │   ├── specs/                    # Règles métier partagées (recherche, rendu, API)
 │   └── tokens/design-tokens.json # Couleurs, typographie, formats et thèmes de partage
 ├── scripts/
@@ -88,3 +89,15 @@ Les applications natives consomment directement le dossier `shared/` sans serveu
 - **Android (`platforms/android/`)** : Kotlin + Jetpack Compose + Material 3, Room/FTS4 ou index JSON précompilé depuis `shared/data/`, export/import JSON compatible avec le Web (`schemaVersion: "2.0.0"`).
 - **iOS (`platforms/ios/`)** : Swift 6 + SwiftUI, persistance SwiftData / JSON locale compatible `schemaVersion: "2.0.0"`, rendu Share Card via `ImageRenderer`.
 - **Signalement unifié** : toutes les plateformes communiquent avec le même endpoint `POST https://lnk-studio.com/api/cantiques-reports` décrit dans `shared/specs/REPORT_API.md`.
+
+---
+
+## 7. Internationalisation (i18n) & Pistes audio futures
+
+- **Socle i18n (`shared/i18n/`)** :
+  - 5 langues d’interface supportées : **Français (`fr`)** (référence et repli automatique), **English (`en`)**, **Kiswahili (`sw`)**, **Lingála (`ln`)** et **Kikongo (`kg`)**, plus le mode `system`.
+  - Les paroles et titres des cantiques restent strictement dans leur langue d’origine afin de ne jamais altérer le texte chanté.
+  - La préférence `uiLanguage` est stockée dans `UserPreferences` et exportée dans la sauvegarde JSON portable.
+- **Évolution audio optionnelle (sans lecteur UI pour l’instant)** :
+  - `shared/schemas/canonical-corpus.schema.json` prévoit un tableau optionnel `audio?: AudioTrack[]` (`local_ref`, `hosted_audio`, `youtube_ref`) sur `Hymn` et `HymnVersion`.
+  - Conformément aux choix produit (« recueil seulement » pour le lancement), aucun lecteur audio n’est affiché dans l’interface tant que la communauté n’en fait pas la demande. Pour une future intégration, privilégier des fichiers audio locaux (`<input type="file" accept="audio/*">` / IndexedDB) ou des flux MP3/AAC/OGG auto-hébergés plutôt que l’extraction audio cachée depuis YouTube (interdite par les conditions d’utilisation YouTube et bloquée sur mobile).
