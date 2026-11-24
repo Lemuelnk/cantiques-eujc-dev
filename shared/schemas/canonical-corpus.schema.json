@@ -109,7 +109,28 @@
               "items": { "type": "string" }
             }
           }
+        },
+        "audio": {
+          "type": "array",
+          "description": "Pistes audio optionnelles associées à cette version (réservé pour évolution future).",
+          "items": { "$ref": "#/$defs/AudioTrack" }
         }
+      }
+    },
+    "AudioTrack": {
+      "type": "object",
+      "required": ["id", "url", "source_type"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "source_type": {
+          "type": "string",
+          "enum": ["local_ref", "hosted_audio", "youtube_ref"]
+        },
+        "language_code": { "type": "string" },
+        "duration_sec": { "type": "integer", "minimum": 1 },
+        "attribution": { "type": "string" }
       }
     },
     "MergeProvenance": {
@@ -172,6 +193,11 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/HymnVersion" }
+        },
+        "audio": {
+          "type": "array",
+          "description": "Pistes audio optionnelles au niveau du cantique (réservé pour évolution future).",
+          "items": { "$ref": "#/$defs/AudioTrack" }
         }
       }
     }

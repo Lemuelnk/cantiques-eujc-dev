@@ -1,8 +1,10 @@
 import {X} from 'lucide-react';
+import {useApp} from '../services/AppContext';
 import {ReaderPreferencesPanel} from './ReaderPreferencesPanel';
 import {useModalAccessibility} from './useModalAccessibility';
 
 export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: () => void}) {
+  const {t} = useApp();
   const dialogRef = useModalAccessibility(open, onClose);
 
   if (!open) return null;
@@ -29,17 +31,17 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
               id="reader-settings-title"
               className="font-display text-xl font-semibold text-[var(--text-primary)]"
             >
-              Confort de lecture
+              {t('prefs.sheetTitle')}
             </h2>
             <p className="text-sm text-[var(--text-secondary)]">
-              Réglages synchronisés sur tout le recueil
+              {t('prefs.sheetSubtitle')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
-            aria-label="Fermer les réglages"
+            aria-label={t('prefs.sheetClose')}
           >
             <X className="h-5 w-5" />
           </button>

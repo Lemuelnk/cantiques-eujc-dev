@@ -1,18 +1,31 @@
-import {CheckCircle2, Download, HardDriveDownload, Upload} from 'lucide-react';
+import {CheckCircle2, Download, Globe, HardDriveDownload, Upload} from 'lucide-react';
 import React, {useRef, useState} from 'react';
+import {formatCount, isPartialLocale, UI_LANGUAGES} from '../core/i18n';
+import type {UiLanguagePreference} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {precacheAllOfflineData} from '../services/catalogService';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
 import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 
 export function SettingsPage() {
-  const {stats, exportUserDataJson, importUserDataJson, showToast} = useApp();
+  const {
+    stats,
+    preferences,
+    uiLanguage,
+    t,
+    updatePreferences,
+    exportUserDataJson,
+    importUserDataJson,
+    showToast,
+  } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [offlineSyncing, setOfflineSyncing] = useState(false);
   const [offlineProgress, setOfflineProgress] = useState<{done: number; total: number} | null>(
     null,
   );
+
+  const selectedLangPref: UiLanguagePreference = preferences.uiLanguage ?? 'system';
 
   const handleExport = () => {
     const json = exportUserDataJson();
@@ -25,7 +38,7 @@ export function SettingsPage() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('Sauvegarde exportée en JSON.', 'success');
+    showToast(t('settings.exportSuccess'), 'success');
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,9 +47,9 @@ export function SettingsPage() {
     try {
       const text = await file.text();
       importUserDataJson(text);
-      showToast('Préférences, favoris et historique restaurés.', 'success');
+      showToast(t('settings.importSuccess'), 'success');
     } catch {
-      showToast('Le fichier JSON sélectionné n’est pas valide.', 'error');
+      showToast(t('settings.importError'), 'error');
     } finally {
       e.target.value = '';
     }
@@ -49,11 +62,11 @@ export function SettingsPage() {
         setOfflineProgress({done, total});
       });
       showToast(
-        `${result.cached} recueils préparés pour la lecture hors ligne.`,
+        t('settings.offlineDoneToast', {count: formatCount(uiLanguage, result.cached)}),
         'success',
       );
     } catch {
-      showToast('Impossible de télécharger tous les recueils hors ligne.', 'error');
+      showToast(t('settings.offlineErrorToast'), 'error');
     } finally {
       setOfflineSyncing(false);
     }
@@ -63,17 +76,74 @@ export function SettingsPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-8">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-          Paramètres
+          {t('settings.title')}
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Apparence, confort de lecture, stockage hors ligne et sauvegarde
+          {t('settings.subtitle')}
         </p>
       </div>
+
+      {/* Interface Language */}
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
+        <div className="flex items-center gap-2.5">
+          <Globe className="h-5 w-5 shrink-0 text-[var(--accent-primary)]" />
+          <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+            {t('settings.languageTitle')}
+          </h2>
+        </div>
+        <p className="text-sm text-[var(--text-secondary)]">{t('settings.languageDesc')}</p>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('settings.languageTitle')}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedLangPref === 'system'}
+            onClick={() => updatePreferences({uiLanguage: 'system'})}
+            className={`flex min-h-[52px] flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition ${
+              selectedLangPref === 'system'
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <span className="text-sm font-semibold">{t('settings.languageSystem')}</span>
+            <span className="text-[11px] uppercase tracking-wider text-[var(--text-tertiary)]">
+              {uiLanguage}
+            </span>
+          </button>
+
+          {UI_LANGUAGES.map((lang) => {
+            const active = selectedLangPref === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => updatePreferences({uiLanguage: lang.code})}
+                className={`flex min-h-[52px] flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition ${
+                  active
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <span className="text-sm font-semibold">{lang.nativeLabel}</span>
+                <span className="text-[11px] text-[var(--text-secondary)]">{lang.englishLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {isPartialLocale(uiLanguage) && (
+          <p className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+            {t('settings.languagePartialNotice')}
+          </p>
+        )}
+      </section>
 
       {/* Appearance & Reading Comfort */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-          Affichage et lecture
+          {t('settings.displayTitle')}
         </h2>
         <ReaderPreferencesPanel wakeLockSwitchId="settings-wake-lock-switch" />
       </section>
@@ -81,13 +151,13 @@ export function SettingsPage() {
       {/* Offline & PWA */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-          Application et mode hors ligne
+          {t('settings.offlineTitle')}
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
-          Préparez l’ensemble des{' '}
-          {stats ? `${stats.activeCategories} recueils` : 'recueils'} et{' '}
-          {stats ? `${stats.uniqueHymns.toLocaleString('fr-FR')} cantiques` : 'cantiques'} en
-          cache local pour chanter même dans les lieux sans réseau.
+          {t('settings.offlineDesc', {
+            categories: stats ? formatCount(uiLanguage, stats.activeCategories) : '—',
+            hymns: stats ? formatCount(uiLanguage, stats.uniqueHymns) : '—',
+          })}
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -100,8 +170,11 @@ export function SettingsPage() {
             <HardDriveDownload className="h-4 w-4 shrink-0" />
             <span>
               {offlineSyncing && offlineProgress
-                ? `Mise en cache (${offlineProgress.done}/${offlineProgress.total})…`
-                : 'Télécharger tout le recueil hors ligne'}
+                ? t('settings.offlineProgress', {
+                    done: formatCount(uiLanguage, offlineProgress.done),
+                    total: formatCount(uiLanguage, offlineProgress.total),
+                  })
+                : t('settings.offlineButton')}
             </span>
           </button>
 
@@ -111,7 +184,7 @@ export function SettingsPage() {
         {offlineProgress && offlineProgress.done === offlineProgress.total && !offlineSyncing && (
           <p className="flex items-center gap-2 text-xs font-medium text-[#1F6F50] dark:text-[#59C99B]">
             <CheckCircle2 className="h-4 w-4" />
-            <span>Tous les recueils sont disponibles hors ligne.</span>
+            <span>{t('settings.offlineReady')}</span>
           </p>
         )}
       </section>
@@ -119,12 +192,9 @@ export function SettingsPage() {
       {/* User Data Export / Import */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-          Sauvegarde et transfert
+          {t('settings.backupTitle')}
         </h2>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Exportez vos favoris, votre historique et vos préférences dans un fichier JSON portable
-          (compatible Web, Android et iOS).
-        </p>
+        <p className="text-sm text-[var(--text-secondary)]">{t('settings.backupDesc')}</p>
 
         <div className="flex flex-wrap gap-3">
           <button
@@ -133,7 +203,7 @@ export function SettingsPage() {
             className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)] sm:w-auto"
           >
             <Download className="h-4 w-4" />
-            <span>Exporter JSON</span>
+            <span>{t('settings.exportJson')}</span>
           </button>
 
           <button
@@ -142,7 +212,7 @@ export function SettingsPage() {
             className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)] sm:w-auto"
           >
             <Upload className="h-4 w-4" />
-            <span>Importer une sauvegarde</span>
+            <span>{t('settings.importJson')}</span>
           </button>
           <input
             ref={fileInputRef}

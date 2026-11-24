@@ -13,33 +13,35 @@ import {AboutPage, ContributePage, MorePage} from './features/MoreAboutContribut
 import {ReportPage} from './features/ReportPage';
 import {SearchPage} from './features/SearchPage';
 import {SettingsPage} from './features/SettingsPage';
-import {AppProvider} from './services/AppContext';
+import {AppProvider, useApp} from './services/AppContext';
 import {AppShell} from './ui/AppShell';
 import {Link, RouterProvider, useRouter} from './ui/router';
 
-const STATIC_ROUTE_TITLES: Record<string, string> = {
-  '/': 'Cantiques EUJC — Le recueil dans votre poche',
-  '/recherche': 'Rechercher — Cantiques EUJC',
-  '/bibliotheque': 'Bibliothèque — Cantiques EUJC',
-  '/favoris': 'Favoris — Cantiques EUJC',
-  '/historique': 'Historique récent — Cantiques EUJC',
-  '/parametres': 'Paramètres — Cantiques EUJC',
-  '/plus': 'Plus — Cantiques EUJC',
-  '/apropos': 'À propos — Cantiques EUJC',
-  '/contribuer': 'Contribuer — Cantiques EUJC',
-  '/signaler': 'Signaler ou proposer — Cantiques EUJC',
-};
-
 function AppRoutes() {
   const {pathname} = useRouter();
+  const {t} = useApp();
 
   useEffect(() => {
-    if (pathname in STATIC_ROUTE_TITLES) {
-      document.title = STATIC_ROUTE_TITLES[pathname];
+    const appName = t('app.name');
+    const titleMap: Record<string, string> = {
+      '/': `${appName} — ${t('app.tagline')}`,
+      '/recherche': `${t('search.title')} — ${appName}`,
+      '/bibliotheque': `${t('library.title')} — ${appName}`,
+      '/favoris': `${t('favorites.title')} — ${appName}`,
+      '/historique': `${t('history.title')} — ${appName}`,
+      '/parametres': `${t('settings.title')} — ${appName}`,
+      '/plus': `${t('more.title')} — ${appName}`,
+      '/apropos': `${t('more.about')} — ${appName}`,
+      '/contribuer': `${t('contribute.title')}`,
+      '/signaler': `${t('more.report')} — ${appName}`,
+    };
+
+    if (pathname in titleMap) {
+      document.title = titleMap[pathname];
     } else if (!pathname.startsWith('/categorie/') && !pathname.startsWith('/cantique/')) {
-      document.title = 'Page introuvable — Cantiques EUJC';
+      document.title = `${t('app.notFoundTitle')} — ${appName}`;
     }
-  }, [pathname]);
+  }, [pathname, t]);
 
   if (pathname === '/') {
     return <HomePage />;
@@ -90,16 +92,16 @@ function AppRoutes() {
   return (
     <div className="mx-auto max-w-xl px-4 py-16 text-center space-y-4">
       <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
-        Page introuvable
+        {t('app.notFoundTitle')}
       </h1>
       <p className="text-sm text-[var(--text-secondary)]">
-        L’adresse demandée ne correspond à aucun cantique ou rubrique.
+        {t('app.notFoundDesc')}
       </p>
       <Link
         to="/"
         className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)]"
       >
-        Retour à l’accueil
+        {t('app.backHome')}
       </Link>
     </div>
   );

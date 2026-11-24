@@ -25,7 +25,7 @@ export function ShareSheetModal({
   version: HymnVersion;
   categoryLabel: string;
 }) {
-  const {preferences, effectiveTheme, showToast} = useApp();
+  const {preferences, effectiveTheme, t, showToast} = useApp();
   const [formatId, setFormatId] = useState<ShareFormatId>(() => autoShareFormatFor(version));
   const [themeId, setThemeId] = useState<ShareThemeId>(() =>
     effectiveTheme === 'dark' ? 'midnight' : 'cream',
@@ -86,10 +86,10 @@ export function ShareSheetModal({
     try {
       await navigator.clipboard.writeText(plainText);
       setCopiedText(true);
-      showToast('Paroles copiées dans le presse-papiers.', 'success');
+      showToast(t('share.copiedLyricsToast'), 'success');
       window.setTimeout(() => setCopiedText(false), 2000);
     } catch {
-      showToast('Copie impossible sur ce navigateur.', 'error');
+      showToast(t('share.copyErrorToast'), 'error');
     }
   };
 
@@ -97,10 +97,10 @@ export function ShareSheetModal({
     try {
       await navigator.clipboard.writeText(canonicalUrl);
       setCopiedLink(true);
-      showToast('Lien du cantique copié.', 'success');
+      showToast(t('share.copiedLinkToast'), 'success');
       window.setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      showToast('Copie impossible sur ce navigateur.', 'error');
+      showToast(t('share.copyErrorToast'), 'error');
     }
   };
 
@@ -117,7 +117,7 @@ export function ShareSheetModal({
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast('Image téléchargée.', 'success');
+    showToast(t('share.downloadedToast'), 'success');
   };
 
   const handleNativeShareImage = async () => {
@@ -161,7 +161,7 @@ export function ShareSheetModal({
               id="share-sheet-title"
               className="font-display text-base font-semibold text-[var(--text-primary)] sm:text-lg"
             >
-              Partager ce cantique
+              {t('share.title')}
             </h2>
             <p className="truncate text-xs text-[var(--text-secondary)]">
               {version.title || hymn.title}
@@ -171,7 +171,7 @@ export function ShareSheetModal({
             type="button"
             onClick={onClose}
             className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
-            aria-label="Fermer"
+            aria-label={t('share.close')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -186,7 +186,7 @@ export function ShareSheetModal({
               className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] sm:gap-2 sm:px-4 sm:text-sm"
             >
               {copiedText ? <Check className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" /> : <Copy className="h-4 w-4 shrink-0" />}
-              <span className="truncate">{copiedText ? 'Paroles copiées' : 'Copier paroles'}</span>
+              <span className="truncate">{copiedText ? t('share.copiedLyrics') : t('share.copyLyrics')}</span>
             </button>
             <button
               type="button"
@@ -194,7 +194,7 @@ export function ShareSheetModal({
               className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] sm:gap-2 sm:px-4 sm:text-sm"
             >
               {copiedLink ? <Check className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" /> : <Share2 className="h-4 w-4 shrink-0" />}
-              <span className="truncate">{copiedLink ? 'Lien copié' : 'Copier le lien'}</span>
+              <span className="truncate">{copiedLink ? t('share.copiedLink') : t('share.copyLink')}</span>
             </button>
           </div>
 
@@ -203,14 +203,14 @@ export function ShareSheetModal({
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                 <ImageIcon className="h-4 w-4" />
-                Carte illustrée (PNG)
+                {t('share.cardLabel')}
               </span>
               <button
                 type="button"
                 onClick={() => setFormatId(autoShareFormatFor(version))}
                 className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
               >
-                Format auto
+                {t('share.autoFormat')}
               </button>
             </div>
 
@@ -276,7 +276,7 @@ export function ShareSheetModal({
                       aria-live="polite"
                       className="pointer-events-none absolute right-3 top-3 z-10 rounded-lg bg-[var(--bg-sheet)]/90 px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-sm"
                     >
-                      Mise en page…
+                      {t('share.rendering')}
                     </span>
                   )}
                   <canvas
@@ -304,7 +304,7 @@ export function ShareSheetModal({
             className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Download className="h-4 w-4 shrink-0" />
-            <span>Télécharger</span>
+            <span>{t('share.download')}</span>
           </button>
           <button
             type="button"
@@ -313,7 +313,7 @@ export function ShareSheetModal({
             className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
             <Share2 className="h-4 w-4 shrink-0" />
-            <span>Partager</span>
+            <span>{t('share.shareButton')}</span>
           </button>
         </div>
       </div>

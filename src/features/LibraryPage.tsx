@@ -1,5 +1,6 @@
 import {ArrowRight, Flag, Lock, Search, X} from 'lucide-react';
 import {useMemo, useState} from 'react';
+import {formatCount} from '../core/i18n';
 import {canonicalLanguageLabel, normalizeText} from '../core/text';
 import type {DomainId} from '../core/types';
 import {useApp} from '../services/AppContext';
@@ -7,7 +8,7 @@ import {Link, useRouter} from '../ui/router';
 
 export function LibraryPage() {
   const {params, navigate} = useRouter();
-  const {catalog} = useApp();
+  const {catalog, uiLanguage, t} = useApp();
   const [filterText, setFilterText] = useState('');
 
   const activeDomain = (params.get('domain') as DomainId) || 'lessons';
@@ -53,10 +54,10 @@ export function LibraryPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-          Bibliothèque
+          {t('library.title')}
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          {currentDomainObj?.description || 'Parcourez l’ensemble des rubriques du recueil.'}
+          {currentDomainObj ? t(`domains.${currentDomainObj.id}.description`) : t('library.subtitleFallback')}
         </p>
       </div>
 
@@ -65,7 +66,7 @@ export function LibraryPage() {
         <div
           className="no-scrollbar flex gap-2 overflow-x-auto pb-1"
           role="tablist"
-          aria-label="Domaines du recueil"
+          aria-label={t('search.domainLabel')}
         >
           {domains.map((dom) => {
             const active = dom.id === activeDomain;
@@ -86,8 +87,8 @@ export function LibraryPage() {
                     : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                <span>{dom.label}</span>
-                <span className="tabular-nums text-xs opacity-80">({activeCount})</span>
+                <span>{t(`domains.${dom.id}.label`)}</span>
+                <span className="tabular-nums text-xs opacity-80">({formatCount(uiLanguage, activeCount)})</span>
               </button>
             );
           })}
@@ -99,8 +100,8 @@ export function LibraryPage() {
             type="search"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            placeholder="Filtrer une rubrique ou leçon…"
-            aria-label="Filtrer les rubriques"
+            placeholder={t('library.filterPlaceholder')}
+            aria-label={t('library.filterAria')}
             className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
           />
           {filterText && (
@@ -108,7 +109,7 @@ export function LibraryPage() {
               type="button"
               onClick={() => setFilterText('')}
               className="p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-              aria-label="Effacer le filtre"
+              aria-label={t('search.clear')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -120,9 +121,7 @@ export function LibraryPage() {
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            {filterText.trim()
-              ? 'Aucune rubrique ne correspond à votre filtre'
-              : 'Aucune rubrique synchronisée dans ce domaine'}
+            {filterText.trim() ? t('library.emptyFilter') : t('library.emptyDomain')}
           </p>
           {filterText.trim() ? (
             <button
@@ -130,7 +129,7 @@ export function LibraryPage() {
               onClick={() => setFilterText('')}
               className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
             >
-              Afficher toutes les rubriques
+              {t('library.showAll')}
             </button>
           ) : (
             <p className="text-sm text-[var(--text-secondary)]">
@@ -163,7 +162,7 @@ export function LibraryPage() {
                     <p className="mt-0.5 truncate text-sm font-semibold text-[var(--text-secondary)]">
                       {cat.title}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">Bientôt disponible</p>
+                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">{t('library.comingSoon')}</p>
                   </div>
                   <Lock className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                 </div>
@@ -186,7 +185,9 @@ export function LibraryPage() {
                     {cat.title}
                   </h2>
                   <p className="mt-1 text-xs text-[var(--text-tertiary)] tabular-nums">
-                    {cat.hymnCount} cantique{cat.hymnCount > 1 ? 's' : ''}
+                    {t(cat.hymnCount > 1 ? 'library.hymnPlural' : 'library.hymnSingular', {
+                      count: formatCount(uiLanguage, cat.hymnCount),
+                    })}
                     {langs ? ` · ${langs}` : ''}
                   </p>
                 </div>
@@ -198,13 +199,13 @@ export function LibraryPage() {
       )}
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-tertiary)]">
-        <span>Une rubrique mal nommée, manquante ou mal ordonnée ?</span>
+        <span>{t('library.reportPrompt')}</span>
         <Link
           to={`/signaler?scope=${reportScope}`}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
         >
           <Flag className="h-3.5 w-3.5" />
-          <span>Signaler ou proposer</span>
+          <span>{t('library.reportAction')}</span>
         </Link>
       </footer>
     </div>

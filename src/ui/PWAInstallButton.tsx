@@ -12,7 +12,7 @@ export function PWAInstallButton({
   className?: string;
 }) {
   const {canInstallNatively, isIOSInstallable, isInstalled, promptInstall} = usePWAInstall();
-  const {showToast} = useApp();
+  const {t, showToast} = useApp();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const closeIOSGuide = useCallback(() => setShowIOSGuide(false), []);
   const dialogRef = useModalAccessibility(showIOSGuide, closeIOSGuide);
@@ -24,7 +24,7 @@ export function PWAInstallButton({
     if (canInstallNatively) {
       const outcome = await promptInstall();
       if (outcome === 'accepted') {
-        showToast('Cantiques EUJC est en cours d’installation.', 'success');
+        showToast(t('pwa.installingToast'), 'success');
       }
       return;
     }
@@ -39,10 +39,10 @@ export function PWAInstallButton({
         type="button"
         onClick={handleClick}
         className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)] whitespace-nowrap ${className}`}
-        title="Installer l’application hors ligne"
+        title={t('pwa.installTitle')}
       >
         <Download className="h-4 w-4 shrink-0" />
-        <span>{compact ? 'Installer' : 'Installer l’app'}</span>
+        <span>{compact ? t('pwa.installCompact') : t('pwa.installFull')}</span>
       </button>
 
       {showIOSGuide && (
@@ -65,17 +65,17 @@ export function PWAInstallButton({
                   id="ios-install-title"
                   className="font-display text-lg font-semibold text-[var(--text-primary)]"
                 >
-                  Installer sur iPhone / iPad
+                  {t('pwa.iosTitle')}
                 </h2>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  Accédez à tout le recueil hors ligne depuis votre écran d’accueil.
+                  {t('pwa.iosDesc')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
-                aria-label="Fermer"
+                aria-label={t('share.close')}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -86,7 +86,9 @@ export function PWAInstallButton({
                   1
                 </span>
                 <span>
-                  Touchez le bouton <Share className="mx-1 inline h-4 w-4 align-text-bottom text-[var(--accent-primary)]" /> <strong>Partager</strong> dans la barre Safari.
+                  {t('pwa.iosStep1Prefix')}{' '}
+                  <Share className="mx-1 inline h-4 w-4 align-text-bottom text-[var(--accent-primary)]" />{' '}
+                  <strong>{t('pwa.iosStep1Action')}</strong> {t('pwa.iosStep1Suffix')}
                 </span>
               </li>
               <li className="flex items-center gap-3 rounded-xl bg-[var(--bg-page-alt)] p-3">
@@ -94,7 +96,8 @@ export function PWAInstallButton({
                   2
                 </span>
                 <span>
-                  Sélectionnez <strong>Sur l’écran d’accueil</strong> puis confirmez <strong>Ajouter</strong>.
+                  {t('pwa.iosStep2Prefix')} <strong>{t('pwa.iosStep2Option')}</strong>{' '}
+                  {t('pwa.iosStep2Mid')} <strong>{t('pwa.iosStep2Confirm')}</strong>.
                 </span>
               </li>
             </ol>

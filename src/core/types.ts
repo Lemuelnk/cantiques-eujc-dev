@@ -76,6 +76,18 @@ export interface HymnSource {
   updated_from?: string;
 }
 
+export type AudioSourceType = 'local_ref' | 'hosted_audio' | 'youtube_ref';
+
+export interface AudioTrack {
+  id: string;
+  title?: string;
+  url: string;
+  source_type: AudioSourceType;
+  language_code?: string;
+  duration_sec?: number;
+  attribution?: string;
+}
+
 export interface HymnVersion {
   id: string;
   language: LanguageInfo;
@@ -89,6 +101,7 @@ export interface HymnVersion {
     lesson_label?: string | null;
   };
   content: ContentBlock[];
+  audio?: AudioTrack[];
 }
 
 export interface Hymn {
@@ -97,6 +110,7 @@ export interface Hymn {
   title: string;
   status?: string;
   versions: HymnVersion[];
+  audio?: AudioTrack[];
 }
 
 export interface CanonicalCorpus {
@@ -142,12 +156,15 @@ export interface SearchIndexData {
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type TextScaleOption = 0.85 | 1 | 1.15 | 1.3;
 export type FontPreference = 'system' | 'open-sans' | 'lora' | 'atkinson';
+export type EffectiveUiLanguage = 'fr' | 'en' | 'sw' | 'ln' | 'kg';
+export type UiLanguagePreference = 'system' | EffectiveUiLanguage;
 
 export interface UserPreferences {
   theme: ThemePreference;
   textScale: TextScaleOption;
   font: FontPreference;
   keepScreenOn: boolean;
+  uiLanguage?: UiLanguagePreference;
 }
 
 export interface StoredHymnRef {

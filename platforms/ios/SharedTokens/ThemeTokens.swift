@@ -25,6 +25,13 @@ public enum ThemeTokens {
         public let multiplier: Double
     }
 
+    public struct UiLocaleToken: Sendable, Identifiable {
+        public var id: String { code }
+        public let code: String
+        public let nativeLabel: String
+        public let englishLabel: String
+    }
+
     public struct ShareFormatToken: Sendable, Identifiable {
         public let id: String
         public let width: Int
@@ -138,6 +145,14 @@ public enum ThemeTokens {
         public static let lg: Double = 16
         public static let xl: Double = 20
     }
+
+    public static let uiLocales: [UiLocaleToken] = [
+        UiLocaleToken(code: "fr", nativeLabel: "Français", englishLabel: "French"),
+        UiLocaleToken(code: "en", nativeLabel: "English", englishLabel: "English"),
+        UiLocaleToken(code: "sw", nativeLabel: "Kiswahili", englishLabel: "Swahili"),
+        UiLocaleToken(code: "ln", nativeLabel: "Lingála", englishLabel: "Lingala"),
+        UiLocaleToken(code: "kg", nativeLabel: "Kikongo", englishLabel: "Kikongo")
+    ]
 
     public static let shareFormats: [ShareFormatToken] = [
         ShareFormatToken(id: "1:1", width: 1080, height: 1080, label: "Court"),

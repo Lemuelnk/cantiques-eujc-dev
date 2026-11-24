@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
+import {formatCount} from '../core/i18n';
 import {filterSearchItems} from '../core/search';
 import type {DomainId, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
@@ -48,7 +49,8 @@ const STARTER_CATEGORY_IDS = ['dimanche-louange', 'priere-invocation', 'lesson-1
 
 export function HomePage() {
   const {navigate} = useRouter();
-  const {catalog, stats, recents, favorites, searchItems, ensureSearchIndexLoaded} = useApp();
+  const {catalog, stats, recents, favorites, searchItems, uiLanguage, t, ensureSearchIndexLoaded} =
+    useApp();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -124,19 +126,21 @@ export function HomePage() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-2.5 sm:space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
-              Église Universelle de Jésus-Christ
+              {t('app.church')}
             </p>
             <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Le recueil dans votre poche
+              {t('app.tagline')}
             </h1>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Louange, prière et leçons bibliques en Swahili, Tshiluba, Lingala et Français —
-              consultables instantanément, même sans connexion.
+              {t('home.subtitle')}
             </p>
             {stats && stats.uniqueHymns > 0 && (
               <p className="pt-1 text-xs font-medium tracking-wide text-[var(--text-tertiary)] tabular-nums">
-                {stats.uniqueHymns.toLocaleString('fr-FR')} cantiques ·{' '}
-                {stats.activeCategories} recueils · {stats.knownLanguagesCount} langues
+                {t('home.statsSummary', {
+                  hymns: formatCount(uiLanguage, stats.uniqueHymns),
+                  categories: formatCount(uiLanguage, stats.activeCategories),
+                  languages: formatCount(uiLanguage, stats.knownLanguagesCount),
+                })}
               </p>
             )}
           </div>
@@ -148,7 +152,7 @@ export function HomePage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
             >
               <Heart className="h-4 w-4 text-[var(--accent-brass)]" />
-              <span>Favoris ({favorites.length})</span>
+              <span>{t('nav.favoritesCount', {count: formatCount(uiLanguage, favorites.length)})}</span>
             </Link>
           </div>
         </div>
@@ -164,8 +168,8 @@ export function HomePage() {
                 if (searchItems.length === 0) void ensureSearchIndexLoaded();
               }}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Titre, couplet ou n° (ex. 176)…"
-              aria-label="Rechercher un cantique"
+              placeholder={t('home.searchPlaceholder')}
+              aria-label={t('home.searchAria')}
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none sm:py-2.5 sm:text-base"
             />
             {query && (
@@ -173,17 +177,17 @@ export function HomePage() {
                 type="button"
                 onClick={() => setQuery('')}
                 className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
-                aria-label="Effacer la saisie"
+                aria-label={t('home.searchClear')}
               >
                 <X className="h-4 w-4" />
               </button>
             )}
             <button
               type="submit"
-              aria-label="Rechercher"
+              aria-label={t('home.searchSubmit')}
               className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] sm:px-4 whitespace-nowrap"
             >
-              <span className="hidden sm:inline">Chercher</span>
+              <span className="hidden sm:inline">{t('home.searchSubmit')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -193,9 +197,7 @@ export function HomePage() {
             <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
               {instantMatches.length === 0 ? (
                 <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">
-                  {searchItems.length === 0
-                    ? 'Chargement de l’index…'
-                    : 'Aucun résultat immédiat — appuyez sur Chercher pour explorer avec filtres.'}
+                  {searchItems.length === 0 ? t('home.indexLoading') : t('home.noInstantMatch')}
                 </p>
               ) : (
                 <>
@@ -232,7 +234,9 @@ export function HomePage() {
                       className="flex min-h-[44px] items-center justify-center gap-1.5 border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                     >
                       <span>
-                        Voir les {instantMatches.length.toLocaleString('fr-FR')} résultats
+                        {t('home.seeAllResults', {
+                          count: formatCount(uiLanguage, instantMatches.length),
+                        })}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -266,13 +270,13 @@ export function HomePage() {
       <section className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
-            Explorer le recueil
+            {t('home.exploreTitle')}
           </h2>
           <Link
             to="/bibliotheque"
             className="inline-flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
           >
-            <span>Tout voir</span>
+            <span>{t('home.seeAll')}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -296,17 +300,20 @@ export function HomePage() {
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-lg font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
-                    {domain.label}
+                    {t(`domains.${domain.id}.label`)}
                   </h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {domain.description}
+                    {t(`domains.${domain.id}.description`)}
                   </p>
                 </div>
 
                 {counts && (
                   <div className="mt-5 flex items-center justify-between border-t border-[var(--border-soft)] pt-3 text-xs font-medium text-[var(--text-tertiary)] tabular-nums">
                     <span>
-                      {counts.categories} rubriques · {counts.hymns} cantiques
+                      {t('home.domainCounts', {
+                        categories: formatCount(uiLanguage, counts.categories),
+                        hymns: formatCount(uiLanguage, counts.hymns),
+                      })}
                     </span>
                     <ArrowRight className="h-4 w-4 text-[var(--text-tertiary)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-primary)]" />
                   </div>
@@ -322,14 +329,14 @@ export function HomePage() {
         <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
-              {recentEntries.length > 0 ? 'Récemment lus' : 'Accès direct'}
+              {recentEntries.length > 0 ? t('home.recentReads') : t('home.quickStarts')}
             </h2>
             {recentEntries.length > 0 && (
               <Link
                 to="/historique"
                 className="inline-flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
               >
-                <span>Historique complet</span>
+                <span>{t('home.fullHistory')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             )}
@@ -357,7 +364,7 @@ export function HomePage() {
                         </p>
                       </div>
                       <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                        {item.languages.map((l) => l.label).join(', ')} · {item.previewLine || 'Ouvrir'}
+                        {item.languages.map((l) => l.label).join(', ')} · {item.previewLine || t('home.open')}
                       </p>
                     </div>
                     <Clock className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
@@ -376,7 +383,10 @@ export function HomePage() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{cat.title}</p>
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
-                      {cat.shortLabel} · {cat.hymnCount} cantique{cat.hymnCount > 1 ? 's' : ''}
+                      {cat.shortLabel} ·{' '}
+                      {t(cat.hymnCount > 1 ? 'library.hymnPlural' : 'library.hymnSingular', {
+                        count: formatCount(uiLanguage, cat.hymnCount),
+                      })}
                     </p>
                   </div>
                   <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
