@@ -190,7 +190,7 @@ export function AboutPage() {
 
       <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)]">
         <a
-          href="https://cantiques-eujc.lnk-studio.com"
+          href="https://dev-cantiques-eujc.lnk-studio.com"
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
@@ -329,7 +329,7 @@ export function ContributePage() {
             <span>{t('contribute.reportOrFix')}</span>
           </Link>
           <a
-            href="https://github.com/Lemuelnk/cantiques-eujc"
+            href="https://github.com/Lemuelnk/cantiques-eujc-dev"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"

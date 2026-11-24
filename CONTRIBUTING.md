@@ -29,8 +29,8 @@ Merci de votre intérêt pour **Cantiques EUJC** ! Ce projet communautaire open 
 
 ### Démarrage
 ```bash
-git clone https://github.com/Lemuelnk/cantiques-eujc.git
-cd cantiques-eujc
+git clone https://github.com/Lemuelnk/cantiques-eujc-dev.git
+cd cantiques-eujc-dev
 npm install
 npm run dev
 ```
@@ -84,6 +84,6 @@ npm run build
 
 ## 6. Signaler une anomalie ou proposer une amélioration
 
-- Via l’application en ligne : **[cantiques-eujc.lnk-studio.com/signaler](https://cantiques-eujc.lnk-studio.com/signaler?scope=global)**
+- Via l’application de développement : **[dev-cantiques-eujc.lnk-studio.com/signaler](https://dev-cantiques-eujc.lnk-studio.com/signaler?scope=global)**
 - Via GitHub Issues sur ce dépôt.
 - Contact mainteneur : `contact@lnk-studio.com` ([LNK Studio](https://lnk-studio.com)).

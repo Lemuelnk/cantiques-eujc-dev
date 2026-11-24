@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cantiques-eujc.lnk-studio.com/schemas/canonical-corpus.schema.json",
+  "$id": "https://dev-cantiques-eujc.lnk-studio.com/schemas/canonical-corpus.schema.json",
   "title": "Cantiques EUJC Canonical Corpus (v1.1 Extension)",
   "description": "Extension du schéma canonique des recueils avec traçabilité des corrections, fusions de cantiques, scissions et déplacements de versions.",
   "type": "object",

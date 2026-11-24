@@ -7,7 +7,7 @@ Ce document décrit l’architecture multiplateforme de **Cantiques EUJC**, con�
 ## 1. Vue d’ensemble du dépôt
 
 ```text
-cantiques-eujc/
+cantiques-eujc-dev/
 ├── .github/                      # Bannière sociale du dépôt & workflows éventuels
 ├── docs/                         # Guides d'installation, Termux & architecture
 ├── legacy-pwa/app/

@@ -570,7 +570,7 @@ export async function renderShareImage(
   const host =
     rawHost && rawHost !== 'localhost' && !rawHost.startsWith('127.') && !rawHost.endsWith('.run.app')
       ? window.location.host
-      : 'cantiques-eujc.lnk-studio.com';
+      : 'dev-cantiques-eujc.lnk-studio.com';
   ctx.fillText(host, width - layout.marginX, footY + 2);
 
   return {width, height};
