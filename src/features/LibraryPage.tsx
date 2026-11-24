@@ -1,6 +1,6 @@
-import {ArrowRight, Flag, Lock} from 'lucide-react';
-import {useMemo} from 'react';
-import {canonicalLanguageLabel} from '../core/text';
+import {ArrowRight, Flag, Lock, Search, X} from 'lucide-react';
+import {useMemo, useState} from 'react';
+import {canonicalLanguageLabel, normalizeText} from '../core/text';
 import type {DomainId} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {Link, useRouter} from '../ui/router';
@@ -8,15 +8,35 @@ import {Link, useRouter} from '../ui/router';
 export function LibraryPage() {
   const {params, navigate} = useRouter();
   const {catalog} = useApp();
+  const [filterText, setFilterText] = useState('');
 
   const activeDomain = (params.get('domain') as DomainId) || 'lessons';
 
   const domains = catalog?.domains || [];
+
+  const activeCountsByDomain = useMemo(() => {
+    const counts = new Map<DomainId, number>();
+    for (const c of catalog?.categories || []) {
+      if (c.status === 'active') {
+        counts.set(c.domain, (counts.get(c.domain) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [catalog]);
+
   const categories = useMemo(() => {
-    return (catalog?.categories || [])
+    const list = (catalog?.categories || [])
       .filter((c) => c.domain === activeDomain)
       .sort((a, b) => a.order - b.order);
-  }, [catalog, activeDomain]);
+    const norm = normalizeText(filterText.trim());
+    if (!norm) return list;
+    return list.filter(
+      (c) =>
+        normalizeText(c.title).includes(norm) ||
+        normalizeText(c.shortLabel).includes(norm) ||
+        normalizeText(c.label).includes(norm),
+    );
+  }, [catalog, activeDomain, filterText]);
 
   const currentDomainObj = domains.find((d) => d.id === activeDomain);
 
@@ -31,63 +51,100 @@ export function LibraryPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            Bibliothèque
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {currentDomainObj?.description || 'Parcourez l’ensemble des rubriques du recueil.'}
-          </p>
-        </div>
-
-        <Link
-          to={`/signaler?scope=${reportScope}`}
-          className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
-        >
-          <Flag className="h-3.5 w-3.5" />
-          <span>Signaler une anomalie</span>
-        </Link>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+          Bibliothèque
+        </h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          {currentDomainObj?.description || 'Parcourez l’ensemble des rubriques du recueil.'}
+        </p>
       </div>
 
-      {/* Domain Switcher Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {domains.map((dom) => {
-          const active = dom.id === activeDomain;
-          return (
+      {/* Domain Switcher Tabs + Quick Filter */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="no-scrollbar flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="Domaines du recueil"
+        >
+          {domains.map((dom) => {
+            const active = dom.id === activeDomain;
+            const activeCount = activeCountsByDomain.get(dom.id) || 0;
+            return (
+              <button
+                key={dom.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setFilterText('');
+                  navigate(`/bibliotheque?domain=${dom.id}`);
+                }}
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition whitespace-nowrap ${
+                  active
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <span>{dom.label}</span>
+                <span className="tabular-nums text-xs opacity-80">({activeCount})</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1 focus-within:border-[var(--accent-primary)] lg:w-72">
+          <Search className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+          <input
+            type="search"
+            value={filterText}
+            onChange={(e) => setFilterText(e.target.value)}
+            placeholder="Filtrer une rubrique ou leçon…"
+            aria-label="Filtrer les rubriques"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+          />
+          {filterText && (
             <button
-              key={dom.id}
               type="button"
-              onClick={() => navigate(`/bibliotheque?domain=${dom.id}`)}
-              className={`min-h-[44px] shrink-0 rounded-xl border px-4 text-sm font-medium transition whitespace-nowrap ${
-                active
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
-                  : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-              }`}
+              onClick={() => setFilterText('')}
+              className="p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              aria-label="Effacer le filtre"
             >
-              {dom.label}
+              <X className="h-4 w-4" />
             </button>
-          );
-        })}
+          )}
+        </div>
       </div>
 
       {/* Categories Grid */}
       {categories.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            Aucune rubrique synchronisée dans ce domaine
+            {filterText.trim()
+              ? 'Aucune rubrique ne correspond à votre filtre'
+              : 'Aucune rubrique synchronisée dans ce domaine'}
           </p>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Ajoutez vos fichiers JSON dans{' '}
-            <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
-              legacy-pwa/app/data/canonical/
-            </code>{' '}
-            puis exécutez{' '}
-            <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
-              npm run data:build
-            </code>
-            .
-          </p>
+          {filterText.trim() ? (
+            <button
+              type="button"
+              onClick={() => setFilterText('')}
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
+            >
+              Afficher toutes les rubriques
+            </button>
+          ) : (
+            <p className="text-sm text-[var(--text-secondary)]">
+              Ajoutez vos fichiers JSON dans{' '}
+              <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
+                legacy-pwa/app/data/canonical/
+              </code>{' '}
+              puis exécutez{' '}
+              <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
+                npm run data:build
+              </code>
+              .
+            </p>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -106,9 +163,7 @@ export function LibraryPage() {
                     <p className="mt-0.5 truncate text-sm font-semibold text-[var(--text-secondary)]">
                       {cat.title}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">
-                      Bientôt disponible
-                    </p>
+                    <p className="mt-1 text-xs text-[var(--text-tertiary)]">Bientôt disponible</p>
                   </div>
                   <Lock className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                 </div>
@@ -141,6 +196,17 @@ export function LibraryPage() {
           })}
         </div>
       )}
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-tertiary)]">
+        <span>Une rubrique mal nommée ou manquante ?</span>
+        <Link
+          to={`/signaler?scope=${reportScope}`}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          <span>Signaler une anomalie</span>
+        </Link>
+      </footer>
     </div>
   );
 }

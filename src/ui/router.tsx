@@ -46,13 +46,13 @@ function normalizePathAndSearch(rawHref: string): RouteState {
   if (pathname === '/contribuer.html') pathname = '/contribuer';
   if (pathname === '/signaler.html') pathname = '/signaler';
   if (pathname === '/cantiques.html' || pathname === '/categorie') {
-    const cat = params.get('category');
+    const cat = params.get('category') || params.get('cat');
     if (cat) pathname = `/categorie/${encodeURIComponent(cat)}`;
     else pathname = '/bibliotheque';
   }
   if (pathname === '/cantique.html' || pathname === '/cantique') {
-    const hymn = params.get('hymn');
-    const cat = params.get('category');
+    const hymn = params.get('hymn') || params.get('n');
+    const cat = params.get('category') || params.get('cat');
     if (hymn && cat) {
       pathname = `/cantique/${encodeURIComponent(cat)}/${encodeURIComponent(hymn)}`;
     }
@@ -87,7 +87,9 @@ export function RouterProvider({children}: {children: React.ReactNode}) {
       window.history.pushState({}, '', targetUrl);
     }
     setRoute(next);
-    window.scrollTo({top: 0, behavior: 'auto'});
+    if (!options?.replace) {
+      window.scrollTo({top: 0, behavior: 'auto'});
+    }
   }, []);
 
   const goBack = useCallback(

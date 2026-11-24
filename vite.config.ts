@@ -23,7 +23,7 @@ export default defineConfig(() => {
           theme_color: '#16428B',
           background_color: '#F7F8FB',
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'any',
           start_url: '/',
           scope: '/',
           categories: ['books', 'music', 'education'],
@@ -50,7 +50,7 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}', 'data/*.json'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2}', 'data/*.json'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/data\//],
           runtimeCaching: [

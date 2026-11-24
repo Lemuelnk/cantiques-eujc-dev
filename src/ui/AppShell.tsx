@@ -38,20 +38,25 @@ export function AppShell({children}: {children: React.ReactNode}) {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
-      {/* Desktop Top Header */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--text-inverse)] focus:shadow-lg"
+      >
+        Aller au contenu principal
+      </a>
+
+      {/* Top Header (compact on mobile to stay well within 15% sticky surface cap) */}
       <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-3 whitespace-nowrap shrink-0">
+        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap shrink-0">
             <img
               src="/assets/logo/logo-cantiques-eujc.svg"
               alt="EUJC"
-              className="h-9 w-9 shrink-0 rounded-full bg-white p-0.5 ring-1 ring-[var(--border-soft)]"
+              className="h-8 w-8 shrink-0 rounded-full bg-white p-0.5 ring-1 ring-[var(--border-soft)] lg:h-9 lg:w-9"
             />
-            <div className="leading-tight">
-              <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
-                Cantiques EUJC
-              </span>
-            </div>
+            <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] sm:text-lg">
+              Cantiques EUJC
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
@@ -67,10 +72,11 @@ export function AppShell({children}: {children: React.ReactNode}) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`inline-flex min-h-[40px] items-center rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex min-h-[42px] items-center rounded-lg px-3.5 py-2 text-sm transition whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]'
+                      ? 'font-semibold text-[var(--accent-primary)] after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[var(--accent-primary)]'
+                      : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {item.label}
@@ -79,15 +85,17 @@ export function AppShell({children}: {children: React.ReactNode}) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <PWAInstallButton compact className="hidden sm:inline-flex" />
-            <Link
-              to="/recherche"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] lg:hidden"
-              aria-label="Rechercher un cantique"
-            >
-              <Search className="h-5 w-5" />
-            </Link>
+            {hideNav && (
+              <Link
+                to="/recherche"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] lg:hidden"
+                aria-label="Rechercher un cantique"
+              >
+                <Search className="h-5 w-5" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={toggleTheme}
@@ -103,7 +111,11 @@ export function AppShell({children}: {children: React.ReactNode}) {
 
       {/* Offline or SW update notification strip (only visible when relevant) */}
       {(!isOnline || needRefresh) && (
-        <div className="no-print border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-xs">
+        <div
+          className="no-print border-b border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-xs"
+          role="status"
+          aria-live="polite"
+        >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             {!isOnline ? (
               <div className="flex items-center gap-2 text-[var(--text-secondary)]">
@@ -111,23 +123,23 @@ export function AppShell({children}: {children: React.ReactNode}) {
                 <span>Mode hors ligne — les cantiques enregistrés restent consultables.</span>
               </div>
             ) : (
-              <div className="flex w-full items-center justify-between gap-3">
-                <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
-                  <RefreshCw className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                  Une nouvelle version du recueil est disponible.
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <span className="flex min-w-0 items-center gap-2 font-medium text-[var(--text-primary)]">
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                  <span className="truncate">Une nouvelle version du recueil est disponible.</span>
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={applyUpdate}
-                    className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 font-semibold text-[var(--text-inverse)]"
+                    className="min-h-[36px] rounded-lg bg-[var(--accent-primary)] px-3 py-1 font-semibold text-[var(--text-inverse)] whitespace-nowrap"
                   >
                     Mettre à jour
                   </button>
                   <button
                     type="button"
                     onClick={dismissUpdate}
-                    className="p-1 text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                    className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
                     aria-label="Ignorer"
                   >
                     <X className="h-4 w-4" />
@@ -140,7 +152,13 @@ export function AppShell({children}: {children: React.ReactNode}) {
       )}
 
       {/* Main Content */}
-      <main className={`flex-1 ${hideNav ? 'pb-8' : 'pb-24 lg:pb-12'}`}>{children}</main>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`flex-1 outline-none ${hideNav ? 'pb-24 lg:pb-12' : 'pb-22 lg:pb-12'}`}
+      >
+        {children}
+      </main>
 
       {/* Mobile Bottom Tab Bar */}
       {!hideNav && (
@@ -148,7 +166,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
           className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
           aria-label="Navigation mobile"
         >
-          <div className="mx-auto grid h-16 max-w-lg grid-cols-4 items-center pb-safe">
+          <div className="mx-auto grid h-14 max-w-lg grid-cols-4 items-center pb-safe">
             {[
               {to: '/', label: 'Accueil', icon: Home},
               {to: '/recherche', label: 'Recherche', icon: Search},
@@ -166,7 +184,8 @@ export function AppShell({children}: {children: React.ReactNode}) {
                 <Link
                   key={tab.to}
                   to={tab.to}
-                  className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition ${
                     active ? 'text-[var(--accent-primary)]' : 'text-[var(--text-tertiary)]'
                   }`}
                 >
@@ -184,7 +203,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
       {/* Non-blocking Toasts */}
       {toasts.length > 0 && (
         <div
-          className="no-print pointer-events-none fixed bottom-20 left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6"
+          className="no-print pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6"
           aria-live="polite"
         >
           {toasts.map((toast) => (

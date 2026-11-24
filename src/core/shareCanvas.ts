@@ -63,7 +63,7 @@ const BODY_FONT_STACKS: Record<FontPreference, string> = {
   atkinson: "'Atkinson Hyperlegible', 'Open Sans', sans-serif",
 };
 
-const TITLE_FONT = "'Kalam', 'Lora', cursive";
+const TITLE_FONT = "'Lora', Georgia, serif";
 const TAGLINE_FONT = "'Lora', Georgia, serif";
 
 const imageCache = new Map<string, HTMLImageElement | null>();
@@ -86,6 +86,14 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+async function loadFirstImage(candidates: string[]): Promise<HTMLImageElement | null> {
+  for (const src of candidates) {
+    const img = await loadImage(src);
+    if (img) return img;
+  }
+  return null;
+}
+
 async function waitForCanvasFonts(bodyFontPref: FontPreference): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts?.load) return;
   try {
@@ -96,7 +104,7 @@ async function waitForCanvasFonts(bodyFontPref: FontPreference): Promise<void> {
           ? '"Atkinson Hyperlegible"'
           : '"Open Sans"';
     await Promise.allSettled([
-      document.fonts.load(`700 38px "Kalam"`),
+      document.fonts.load(`700 38px "Lora"`),
       document.fonts.load(`600 22px ${family}`),
       document.fonts.load(`italic 18px "Lora"`),
     ]);
@@ -324,6 +332,24 @@ function drawImageCover(
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
 }
 
+function drawImageContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  centerX: number,
+  topY: number,
+  maxSize: number,
+): void {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const ratio = Math.min(maxSize / iw, maxSize / ih);
+  const drawW = iw * ratio;
+  const drawH = ih * ratio;
+  const drawX = centerX - drawW / 2;
+  const drawY = topY + (maxSize - drawH) / 2;
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+}
+
 export function autoShareFormatFor(version: HymnVersion): ShareFormatId {
   const blocks = version.content || [];
   const characters = blocks.reduce(
@@ -347,7 +373,7 @@ export async function renderShareImage(
   formatId: ShareFormatId,
   themeId: ShareThemeId,
   bodyFontPref: FontPreference,
-): Promise<void> {
+): Promise<{width: number; height: number}> {
   await waitForCanvasFonts(bodyFontPref);
 
   const format = SHARE_FORMATS.find((f) => f.id === formatId) || SHARE_FORMATS[0];
@@ -355,13 +381,21 @@ export async function renderShareImage(
   const bodyFont = BODY_FONT_STACKS[bodyFontPref] || BODY_FONT_STACKS['open-sans'];
 
   const [bgImage, logoImg] = await Promise.all([
-    loadImage(`/assets/share/themes/theme-${palette.id}-${format.imageKey}.jpg`),
-    loadImage(`/assets/share/logo/logo-share-${palette.logoVariant}.png`),
+    loadFirstImage([
+      `/assets/share/themes/theme-${palette.id}-${format.imageKey}.jpg`,
+      `/assets/share/themes/theme-${palette.id}-${format.imageKey}.png`,
+      `/assets/share/themes/theme-${palette.id}.jpg`,
+      `/assets/share/themes/theme-${palette.id}.png`,
+    ]),
+    loadFirstImage([
+      `/assets/share/logo/logo-share-${palette.logoVariant}.png`,
+      `/assets/share/logo/logo-share-${palette.logoVariant}.svg`,
+    ]),
   ]);
 
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
-  if (!measureCtx) return;
+  if (!measureCtx) return {width: format.width, height: format.height};
 
   let scale = 1;
   let layout = prepareLayout(measureCtx, hymn, version, format.width, scale, bodyFont);
@@ -386,7 +420,7 @@ export async function renderShareImage(
   canvas.height = height * pixelRatio;
 
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return {width, height};
   ctx.scale(pixelRatio, pixelRatio);
   ctx.textBaseline = 'top';
 
@@ -397,29 +431,29 @@ export async function renderShareImage(
     drawImageCover(ctx, bgImage, width, height);
     ctx.fillStyle = palette.overlay;
     ctx.fillRect(0, 0, width, height);
+  } else {
+    ctx.save();
+    ctx.strokeStyle = palette.accent;
+    ctx.globalAlpha = 0.2;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(32, 32, width - 64, height - 64);
+    ctx.restore();
   }
 
-  ctx.save();
-  ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.22;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(28, 28, width - 56, height - 56);
-  ctx.restore();
-
   const centerX = width / 2;
-  const logoSize = Math.round(64 * scale);
+  const logoSize = Math.round(68 * scale);
   if (logoImg) {
-    ctx.drawImage(logoImg, centerX - logoSize / 2, Math.round(42 * scale), logoSize, logoSize);
+    drawImageContain(ctx, logoImg, centerX, Math.round(44 * scale), logoSize);
   }
 
   setFont(ctx, '700', Math.round(23 * scale), TITLE_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.title;
-  ctx.fillText('Cantiques EUJC', centerX, Math.round(116 * scale));
+  ctx.fillText('Cantiques EUJC', centerX, Math.round(124 * scale));
 
-  setFont(ctx, 'italic', Math.round(13 * scale), TAGLINE_FONT);
+  setFont(ctx, 'italic', Math.round(14 * scale), TAGLINE_FONT);
   ctx.fillStyle = palette.muted;
-  ctx.fillText('Le recueil dans votre poche', centerX, Math.round(145 * scale));
+  ctx.fillText('Le recueil dans votre poche', centerX, Math.round(154 * scale));
 
   for (const el of layout.elements) {
     if (el.type === 'source-number') {
@@ -443,14 +477,16 @@ export async function renderShareImage(
       ctx.textAlign = 'center';
       ctx.fillText(el.text, centerX, el.y);
     } else if (el.type === 'divider') {
+      const halfDiv = Math.round(44 * scale);
       ctx.strokeStyle = palette.accentLight;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(centerX - 44, el.y);
-      ctx.lineTo(centerX + 44, el.y);
+      ctx.moveTo(centerX - halfDiv, el.y);
+      ctx.lineTo(centerX + halfDiv, el.y);
       ctx.stroke();
     } else if (el.type === 'refrain') {
-      const boxX = layout.marginX - 16;
+      const padX = Math.round(16 * scale);
+      const boxX = layout.marginX - padX;
       const boxW = width - boxX * 2;
       ctx.fillStyle = palette.refrain;
       drawRoundedRect(ctx, boxX, el.y, boxW, el.height, 16);
@@ -517,6 +553,8 @@ export async function renderShareImage(
   ctx.textAlign = 'right';
   const host = typeof window !== 'undefined' && window.location.host ? window.location.host : 'cantiques-eujc';
   ctx.fillText(host, width - layout.marginX, footY + 2);
+
+  return {width, height};
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {

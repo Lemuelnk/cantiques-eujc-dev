@@ -125,24 +125,24 @@ export function AboutPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 text-center">
-            <p className="font-display text-2xl font-bold tabular-nums text-[var(--accent-primary)]">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3 text-center sm:p-5">
+            <p className="font-display text-xl font-bold tabular-nums text-[var(--accent-primary)] sm:text-2xl">
               {stats.uniqueHymns.toLocaleString('fr-FR')}
             </p>
-            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">Cantiques</p>
+            <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)] sm:text-xs">Cantiques</p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 text-center">
-            <p className="font-display text-2xl font-bold tabular-nums text-[var(--accent-primary)]">
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3 text-center sm:p-5">
+            <p className="font-display text-xl font-bold tabular-nums text-[var(--accent-primary)] sm:text-2xl">
               {stats.activeCategories}
             </p>
-            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">Recueils actifs</p>
+            <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)] sm:text-xs">Recueils actifs</p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 text-center">
-            <p className="font-display text-2xl font-bold tabular-nums text-[var(--accent-primary)]">
+          <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3 text-center sm:p-5">
+            <p className="font-display text-xl font-bold tabular-nums text-[var(--accent-primary)] sm:text-2xl">
               {stats.knownLanguagesCount}
             </p>
-            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">Langues</p>
+            <p className="mt-1 text-[11px] font-medium text-[var(--text-secondary)] sm:text-xs">Langues</p>
           </div>
         </div>
       )}

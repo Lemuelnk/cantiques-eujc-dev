@@ -10,7 +10,7 @@ export interface ReportPayload {
   type: ReportType;
   cantiqueId?: string;
   cantiqueTitle?: string;
-  categoryId: string;
+  categoryId?: string;
   scopeContext?: string;
   languageCode?: string;
   versionId?: string;

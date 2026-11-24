@@ -169,19 +169,21 @@ export function AppProvider({children}: {children: React.ReactNode}) {
 
   const isFavorite = useCallback((id: string) => favoriteIds.has(id), [favoriteIds]);
 
-  const toggleFavorite = useCallback((id: string, category: string): boolean => {
-    let added = false;
-    setFavorites((prev) => {
-      const exists = prev.some((f) => f.id === id);
-      const next = exists
-        ? prev.filter((f) => f.id !== id)
-        : [{id, category, ts: Date.now()}, ...prev];
-      added = !exists;
-      saveFavorites(next);
-      return next;
-    });
-    return added;
-  }, []);
+  const toggleFavorite = useCallback(
+    (id: string, category: string): boolean => {
+      const added = !favoriteIds.has(id);
+      setFavorites((prev) => {
+        const exists = prev.some((f) => f.id === id);
+        const next = exists
+          ? prev.filter((f) => f.id !== id)
+          : [{id, category, ts: Date.now()}, ...prev];
+        saveFavorites(next);
+        return next;
+      });
+      return added;
+    },
+    [favoriteIds],
+  );
 
   const clearFavorites = useCallback(() => {
     setFavorites([]);

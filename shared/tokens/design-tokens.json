@@ -66,8 +66,8 @@
       "bgPageTranslucent": "rgba(247, 248, 251, 0.90)",
       "bgElevatedTranslucent": "rgba(255, 255, 255, 0.78)",
       "textPrimary": "#101726",
-      "textSecondary": "#48556B",
-      "textTertiary": "#677389",
+      "textSecondary": "#435066",
+      "textTertiary": "#56637A",
       "textInverse": "#F7F8FB",
       "accentPrimary": "#16428B",
       "accentPrimarySoft": "rgba(22, 66, 139, 0.08)",
@@ -94,8 +94,8 @@
       "bgPageTranslucent": "rgba(11, 17, 29, 0.90)",
       "bgElevatedTranslucent": "rgba(23, 34, 56, 0.78)",
       "textPrimary": "#F0F4FA",
-      "textSecondary": "#A6B3C9",
-      "textTertiary": "#7E8BA3",
+      "textSecondary": "#B2BFD4",
+      "textTertiary": "#94A2BA",
       "textInverse": "#0B111D",
       "accentPrimary": "#75A4FF",
       "accentPrimarySoft": "rgba(117, 164, 255, 0.14)",
@@ -146,11 +146,11 @@
         "iosFamily": "AtkinsonHyperlegible"
       },
       "shareDisplay": {
-        "id": "kalam",
-        "label": "Kalam",
-        "webStack": "'Kalam', 'Caveat', cursive",
-        "androidFamily": "Kalam",
-        "iosFamily": "Kalam"
+        "id": "lora",
+        "label": "Lora",
+        "webStack": "'Lora', Georgia, serif",
+        "androidFamily": "Lora",
+        "iosFamily": "Lora"
       }
     },
     "defaultFont": "open-sans",
@@ -163,7 +163,7 @@
     "defaultScale": 1.0,
     "lyrics": {
       "baseFontSizePx": 17,
-      "lineHeight": 1.65,
+      "lineHeight": 1.68,
       "blockGapPx": 20,
       "titleFontSizePx": 26,
       "titleLineHeight": 1.15
@@ -199,56 +199,56 @@
     ],
     "themes": {
       "cream": {
-        "label": "Albâtre",
-        "background": "#F7F8FB",
-        "overlay": "rgba(247, 248, 251, 0.78)",
+        "label": "Albâtre & Or",
+        "background": "#F8F6F0",
+        "overlay": "rgba(248, 246, 240, 0.22)",
         "logoVariant": "dark",
         "title": "#102857",
         "text": "#101726",
         "muted": "#48556B",
         "accent": "#16428B",
         "accentLight": "#8E631F",
-        "refrain": "rgba(22, 66, 139, 0.08)",
+        "refrain": "rgba(22, 66, 139, 0.07)",
         "comment": "#48556B"
       },
       "midnight": {
         "label": "Sanctuaire",
-        "background": "#0B111D",
-        "overlay": "rgba(11, 17, 29, 0.72)",
+        "background": "#091326",
+        "overlay": "rgba(9, 19, 38, 0.26)",
         "logoVariant": "white",
-        "title": "#F0F4FA",
-        "text": "#E4EAF5",
-        "muted": "#A6B3C9",
+        "title": "#F5F7FC",
+        "text": "#EAEEF7",
+        "muted": "#B6C3D8",
         "accent": "#E5BF73",
         "accentLight": "#75A4FF",
-        "refrain": "rgba(229, 191, 115, 0.14)",
-        "comment": "#A6B3C9"
+        "refrain": "rgba(229, 191, 115, 0.13)",
+        "comment": "#B6C3D8"
       },
       "forest": {
         "label": "Cèdre",
-        "background": "#0D1F1D",
-        "overlay": "rgba(13, 31, 29, 0.68)",
+        "background": "#0B1E1B",
+        "overlay": "rgba(11, 30, 27, 0.24)",
         "logoVariant": "white",
         "title": "#F5F7F4",
-        "text": "#E8EFEA",
-        "muted": "#B8C7BE",
+        "text": "#EBF2ED",
+        "muted": "#BDCEC4",
         "accent": "#E5BF73",
         "accentLight": "#6EC0AE",
         "refrain": "rgba(229, 191, 115, 0.14)",
-        "comment": "#B8C7BE"
+        "comment": "#BDCEC4"
       },
       "botanical": {
         "label": "Lin & Laiton",
-        "background": "#F2F1EB",
-        "overlay": "rgba(242, 241, 235, 0.74)",
+        "background": "#F3F0E8",
+        "overlay": "rgba(243, 240, 232, 0.18)",
         "logoVariant": "dark",
         "title": "#1B2C26",
-        "text": "#1F2924",
-        "muted": "#55635C",
+        "text": "#18221D",
+        "muted": "#4D5C54",
         "accent": "#8E631F",
         "accentLight": "#C89B47",
-        "refrain": "rgba(142, 99, 31, 0.12)",
-        "comment": "#55635C"
+        "refrain": "rgba(142, 99, 31, 0.10)",
+        "comment": "#4D5C54"
       }
     }
   }
