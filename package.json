@@ -10,7 +10,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "data:build": "node scripts/build-shared-data.mjs",
-    "data:validate": "node scripts/validate-shared.mjs"
+    "data:validate": "node scripts/validate-shared.mjs",
+    "platforms:sync": "node scripts/sync-platforms.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -33,7 +34,7 @@
     "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "vite-plugin-pwa": "^1.0.0"
   }
 }

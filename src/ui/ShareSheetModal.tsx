@@ -10,6 +10,7 @@ import {
 import {formatHymnPlainText, getShareFilename} from '../core/shareFormat';
 import type {Hymn, HymnVersion, ShareFormatId, ShareThemeId} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {useModalAccessibility} from './useModalAccessibility';
 
 export function ShareSheetModal({
   open,
@@ -29,10 +30,17 @@ export function ShareSheetModal({
   const [themeId, setThemeId] = useState<ShareThemeId>(() =>
     preferences.theme === 'dark' ? 'midnight' : 'cream',
   );
+  const activeFormatSpec =
+    SHARE_FORMATS.find((f) => f.id === formatId) || SHARE_FORMATS[0];
+  const [canvasDims, setCanvasDims] = useState<{width: number; height: number}>({
+    width: activeFormatSpec.width,
+    height: activeFormatSpec.height,
+  });
   const [rendering, setRendering] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dialogRef = useModalAccessibility(open, onClose);
 
   const canonicalUrl = typeof window !== 'undefined' ? window.location.href : '';
 
@@ -44,8 +52,14 @@ export function ShareSheetModal({
   useEffect(() => {
     if (!open || !canvasRef.current) return;
     let cancelled = false;
+    setCanvasDims({width: activeFormatSpec.width, height: activeFormatSpec.height});
     setRendering(true);
     renderShareImage(canvasRef.current, hymn, version, formatId, themeId, preferences.font)
+      .then((dims) => {
+        if (!cancelled && dims) {
+          setCanvasDims(dims);
+        }
+      })
       .catch((err) => {
         console.error('[ShareSheet] Canvas render error:', err);
       })
@@ -55,7 +69,7 @@ export function ShareSheetModal({
     return () => {
       cancelled = true;
     };
-  }, [open, hymn, version, formatId, themeId, preferences.font]);
+  }, [open, hymn, version, formatId, activeFormatSpec, themeId, preferences.font]);
 
   if (!open) return null;
 
@@ -128,46 +142,52 @@ export function ShareSheetModal({
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Partager le cantique"
+      aria-labelledby="share-sheet-title"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center justify-between border-b border-[var(--border-soft)] px-6 py-4">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+      <div
+        ref={dialogRef}
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-soft)] px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h2
+              id="share-sheet-title"
+              className="font-display text-base font-semibold text-[var(--text-primary)] sm:text-lg"
+            >
               Partager ce cantique
             </h2>
-            <p className="text-xs text-[var(--text-secondary)] truncate max-w-xs sm:max-w-md">
+            <p className="truncate text-xs text-[var(--text-secondary)]">
               {version.title || hymn.title}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
             aria-label="Fermer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 space-y-5 sm:p-6 sm:space-y-6">
           {/* Quick text & link copy */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={handleCopyText}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)]"
+              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] sm:gap-2 sm:px-4 sm:text-sm"
             >
-              {copiedText ? <Check className="h-4 w-4 text-[var(--accent-primary)]" /> : <Copy className="h-4 w-4" />}
-              <span>{copiedText ? 'Paroles copiées' : 'Copier les paroles'}</span>
+              {copiedText ? <Check className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" /> : <Copy className="h-4 w-4 shrink-0" />}
+              <span className="truncate">{copiedText ? 'Paroles copiées' : 'Copier paroles'}</span>
             </button>
             <button
               type="button"
               onClick={handleCopyLink}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)]"
+              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] sm:gap-2 sm:px-4 sm:text-sm"
             >
-              {copiedLink ? <Check className="h-4 w-4 text-[var(--accent-primary)]" /> : <Share2 className="h-4 w-4" />}
-              <span>{copiedLink ? 'Lien copié' : 'Copier le lien'}</span>
+              {copiedLink ? <Check className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" /> : <Share2 className="h-4 w-4 shrink-0" />}
+              <span className="truncate">{copiedLink ? 'Lien copié' : 'Copier le lien'}</span>
             </button>
           </div>
 
@@ -195,6 +215,7 @@ export function ShareSheetModal({
                   <button
                     key={theme.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setThemeId(theme.id)}
                     className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
                       active
@@ -213,15 +234,16 @@ export function ShareSheetModal({
             </div>
 
             {/* Format selector */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
               {SHARE_FORMATS.map((fmt) => {
                 const active = formatId === fmt.id;
                 return (
                   <button
                     key={fmt.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setFormatId(fmt.id)}
-                    className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                    className={`min-h-[44px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition whitespace-nowrap ${
                       active
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
                         : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)]'
@@ -233,35 +255,58 @@ export function ShareSheetModal({
               })}
             </div>
 
-            {/* Canvas preview */}
-            <div className="relative flex max-h-[380px] justify-center overflow-auto rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-4">
-              <canvas
-                ref={canvasRef}
-                className={`max-w-[260px] rounded-xl shadow-md transition-opacity ${
-                  rendering ? 'opacity-60' : 'opacity-100'
-                }`}
-                style={{height: 'auto'}}
-              />
-            </div>
+            {/* Canvas preview (strictly preserves aspect ratio without flex stretching) */}
+            {(() => {
+              const isExtraTall = canvasDims.height / canvasDims.width > 2.15;
+              return (
+                <div
+                  className={`relative flex max-h-[46dvh] min-h-[200px] justify-center overflow-y-auto overflow-x-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3 sm:max-h-[460px] sm:p-4 ${
+                    isExtraTall ? 'items-start' : 'items-center'
+                  }`}
+                >
+                  {rendering && (
+                    <span
+                      aria-live="polite"
+                      className="pointer-events-none absolute right-3 top-3 z-10 rounded-lg bg-[var(--bg-sheet)]/90 px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] shadow-sm"
+                    >
+                      Mise en page…
+                    </span>
+                  )}
+                  <canvas
+                    ref={canvasRef}
+                    className={`block shrink-0 rounded-xl shadow-md transition-opacity ${
+                      isExtraTall
+                        ? 'h-auto w-full max-w-[300px] sm:max-w-[340px]'
+                        : 'h-auto w-auto max-w-full max-h-[calc(46dvh-1.5rem)] sm:max-h-[428px]'
+                    } ${rendering ? 'opacity-60' : 'opacity-100'}`}
+                    style={{
+                      aspectRatio: `${canvasDims.width} / ${canvasDims.height}`,
+                    }}
+                  />
+                </div>
+              );
+            })()}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 border-t border-[var(--border-soft)] px-6 py-4">
+        <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--border-soft)] px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
           <button
             type="button"
+            disabled={rendering}
             onClick={handleDownloadImage}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
+            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 shrink-0" />
             <span>Télécharger</span>
           </button>
           <button
             type="button"
+            disabled={rendering}
             onClick={handleNativeShareImage}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)]"
+            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50 sm:gap-2 sm:px-4 sm:text-sm"
           >
-            <Share2 className="h-4 w-4" />
-            <span>Partager l’image</span>
+            <Share2 className="h-4 w-4 shrink-0" />
+            <span>Partager</span>
           </button>
         </div>
       </div>

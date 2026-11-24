@@ -1,7 +1,8 @@
 import {Download, Share, X} from 'lucide-react';
-import {useState} from 'react';
+import {useCallback, useState} from 'react';
 import {useApp} from '../services/AppContext';
 import {usePWAInstall} from '../services/pwaHooks';
+import {useModalAccessibility} from './useModalAccessibility';
 
 export function PWAInstallButton({
   compact = false,
@@ -13,6 +14,8 @@ export function PWAInstallButton({
   const {canInstallNatively, isIOSInstallable, isInstalled, promptInstall} = usePWAInstall();
   const {showToast} = useApp();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const closeIOSGuide = useCallback(() => setShowIOSGuide(false), []);
+  const dialogRef = useModalAccessibility(showIOSGuide, closeIOSGuide);
 
   if (isInstalled) return null;
   if (!canInstallNatively && !isIOSInstallable) return null;
@@ -45,14 +48,23 @@ export function PWAInstallButton({
       {showIOSGuide && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-sm sm:items-center"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeIOSGuide();
+          }}
           role="dialog"
           aria-modal="true"
-          aria-label="Installer sur iOS"
+          aria-labelledby="ios-install-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-6 shadow-xl">
+          <div
+            ref={dialogRef}
+            className="w-full max-w-md rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-6 shadow-xl"
+          >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                <h2
+                  id="ios-install-title"
+                  className="font-display text-lg font-semibold text-[var(--text-primary)]"
+                >
                   Installer sur iPhone / iPad
                 </h2>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">

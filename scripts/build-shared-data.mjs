@@ -148,6 +148,9 @@ function writeJson(target, data) {
 
 function copyDirectoryIfExists(srcDir, destDir) {
   if (!fs.existsSync(srcDir)) return 0;
+  if (fs.existsSync(destDir)) {
+    fs.rmSync(destDir, { recursive: true, force: true });
+  }
   ensureDir(destDir);
   fs.cpSync(srcDir, destDir, { recursive: true, force: true });
   return fs.readdirSync(srcDir).length;

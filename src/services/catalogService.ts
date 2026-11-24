@@ -16,21 +16,30 @@ async function fetchJson<T>(url: string): Promise<T> {
 
 export function loadCatalog(): Promise<CatalogData> {
   if (!catalogPromise) {
-    catalogPromise = fetchJson<CatalogData>('/data/catalog.json');
+    catalogPromise = fetchJson<CatalogData>('/data/catalog.json').catch((err) => {
+      catalogPromise = null;
+      throw err;
+    });
   }
   return catalogPromise;
 }
 
 export function loadStats(): Promise<StatsData> {
   if (!statsPromise) {
-    statsPromise = fetchJson<StatsData>('/data/stats.json');
+    statsPromise = fetchJson<StatsData>('/data/stats.json').catch((err) => {
+      statsPromise = null;
+      throw err;
+    });
   }
   return statsPromise;
 }
 
 export function loadSearchIndex(): Promise<SearchIndexData> {
   if (!searchIndexPromise) {
-    searchIndexPromise = fetchJson<SearchIndexData>('/data/search-index.json');
+    searchIndexPromise = fetchJson<SearchIndexData>('/data/search-index.json').catch((err) => {
+      searchIndexPromise = null;
+      throw err;
+    });
   }
   return searchIndexPromise;
 }
@@ -46,7 +55,10 @@ export async function loadCorpusByCategory(categoryId: string): Promise<Canonica
       throw new Error(`Catégorie introuvable ou à venir : ${categoryId}`);
     }
     return fetchJson<CanonicalCorpus>(`/data/${cat.dataFile}`);
-  })();
+  })().catch((err) => {
+    corpusPromises.delete(categoryId);
+    throw err;
+  });
   corpusPromises.set(categoryId, promise);
   return promise;
 }

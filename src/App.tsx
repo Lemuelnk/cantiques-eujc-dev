@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {useEffect} from 'react';
 import {CategoryPage} from './features/CategoryPage';
 import {FavoritesPage, HistoryPage} from './features/FavoritesHistoryPages';
 import {HomePage} from './features/HomePage';
@@ -16,8 +17,29 @@ import {AppProvider} from './services/AppContext';
 import {AppShell} from './ui/AppShell';
 import {Link, RouterProvider, useRouter} from './ui/router';
 
+const STATIC_ROUTE_TITLES: Record<string, string> = {
+  '/': 'Cantiques EUJC — Le recueil dans votre poche',
+  '/recherche': 'Rechercher — Cantiques EUJC',
+  '/bibliotheque': 'Bibliothèque — Cantiques EUJC',
+  '/favoris': 'Favoris — Cantiques EUJC',
+  '/historique': 'Historique récent — Cantiques EUJC',
+  '/parametres': 'Paramètres — Cantiques EUJC',
+  '/plus': 'Plus — Cantiques EUJC',
+  '/apropos': 'À propos — Cantiques EUJC',
+  '/contribuer': 'Contribuer — Cantiques EUJC',
+  '/signaler': 'Signaler ou corriger — Cantiques EUJC',
+};
+
 function AppRoutes() {
   const {pathname} = useRouter();
+
+  useEffect(() => {
+    if (pathname in STATIC_ROUTE_TITLES) {
+      document.title = STATIC_ROUTE_TITLES[pathname];
+    } else if (!pathname.startsWith('/categorie/') && !pathname.startsWith('/cantique/')) {
+      document.title = 'Page introuvable — Cantiques EUJC';
+    }
+  }, [pathname]);
 
   if (pathname === '/') {
     return <HomePage />;

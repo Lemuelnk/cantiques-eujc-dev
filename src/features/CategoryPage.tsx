@@ -6,10 +6,9 @@ import type {CanonicalCorpus} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {HighlightText} from '../ui/HighlightText';
-import {Link, useRouter} from '../ui/router';
+import {Link} from '../ui/router';
 
 export function CategoryPage({categoryId}: {categoryId: string}) {
-  const {goBack} = useRouter();
   const {catalog, favoriteIds, toggleFavorite, showToast} = useApp();
 
   const [corpus, setCorpus] = useState<CanonicalCorpus | null>(null);
@@ -77,45 +76,44 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
   }, [hymns, sortBy, favoriteIds, filter]);
 
   const title = categoryMeta?.label || corpus?.taxonomy?.category_label || categoryId;
+  const displayTitle = categoryMeta?.title || corpus?.taxonomy?.category_label || title;
+
+  useEffect(() => {
+    document.title = `${displayTitle} — Cantiques EUJC`;
+    return () => {
+      document.title = 'Cantiques EUJC';
+    };
+  }, [displayTitle]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <button
-            type="button"
-            onClick={() => goBack(`/bibliotheque?domain=${categoryMeta?.domain || 'lessons'}`)}
-            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-            aria-label="Retour"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-              {categoryMeta?.shortLabel || 'Recueil'}
-            </p>
-            <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-              {categoryMeta?.title || corpus?.taxonomy?.category_label || title}
-            </h1>
-            {!loading && !error && (
-              <p className="mt-1 text-xs font-medium text-[var(--text-tertiary)] tabular-nums">
-                {hymns.length} cantique{hymns.length > 1 ? 's' : ''}
-                {categoryMeta?.languages?.length
-                  ? ` · ${categoryMeta.languages.map((c) => canonicalLanguageLabel(c)).join(', ')}`
-                  : ''}
-              </p>
-            )}
-          </div>
-        </div>
-
+      <div className="flex min-w-0 items-start gap-3">
         <Link
-          to={`/signaler?scope=liste-cantiques&category=${encodeURIComponent(categoryId)}`}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
+          to={`/bibliotheque?domain=${categoryMeta?.domain || 'lessons'}`}
+          className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+          aria-label="Retour à la bibliothèque"
         >
-          <Flag className="h-3.5 w-3.5" />
-          <span>Signaler</span>
+          <ArrowLeft className="h-5 w-5" />
         </Link>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+            {categoryMeta?.shortLabel || 'Recueil'}
+          </p>
+          <h1 className="font-display text-balance text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+            {displayTitle}
+          </h1>
+          {!loading && !error && (
+            <p className="mt-1 text-xs font-medium text-[var(--text-tertiary)] tabular-nums">
+              {filter.trim()
+                ? `${filteredHymns.length} sur ${hymns.length} cantique${hymns.length > 1 ? 's' : ''}`
+                : `${hymns.length} cantique${hymns.length > 1 ? 's' : ''}`}
+              {categoryMeta?.languages?.length
+                ? ` · ${categoryMeta.languages.map((c) => canonicalLanguageLabel(c)).join(', ')}`
+                : ''}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Filter & Sort Controls */}
@@ -142,16 +140,21 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
           )}
         </div>
 
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as CategorySortMode)}
-          aria-label="Trier la liste"
-          className="min-h-[44px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--text-primary)]"
-        >
-          <option value="source">Ordre du recueil</option>
-          <option value="alpha">Alphabétique (A–Z)</option>
-          <option value="favorites">Favoris en premier</option>
-        </select>
+        <div className="shrink-0">
+          <label htmlFor="category-sort" className="sr-only">
+            Trier la liste
+          </label>
+          <select
+            id="category-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as CategorySortMode)}
+            className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium text-[var(--text-primary)] sm:w-auto"
+          >
+            <option value="source">Ordre du recueil</option>
+            <option value="alpha">Alphabétique (A–Z)</option>
+            <option value="favorites">Favoris en premier</option>
+          </select>
+        </div>
       </div>
 
       {/* List */}
@@ -189,13 +192,13 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
             return (
               <div
                 key={h.id}
-                className="flex min-h-[68px] items-center gap-2 pr-2 transition hover:bg-[var(--bg-page-alt)]"
+                className="flex min-h-[68px] items-center gap-1 pr-1.5 transition hover:bg-[var(--bg-page-alt)] sm:gap-2 sm:pr-2"
               >
                 <Link
                   to={`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`}
-                  className="flex min-w-0 flex-1 items-center gap-3.5 px-4 py-3.5 sm:px-5"
+                  className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3.5 sm:gap-3.5 sm:px-5"
                 >
-                  <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-page-alt)] text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                  <div className="flex h-10 min-w-[3rem] shrink-0 items-center justify-center rounded-xl bg-[var(--bg-page-alt)] px-2 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
                     {num ? `N° ${num}` : '—'}
                   </div>
 
@@ -237,6 +240,17 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
           })}
         </div>
       )}
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-5 text-xs text-[var(--text-tertiary)]">
+        <span>Un titre ou cantique manquant dans cette liste ?</span>
+        <Link
+          to={`/signaler?scope=liste-cantiques&category=${encodeURIComponent(categoryId)}`}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          <span>Signaler une anomalie</span>
+        </Link>
+      </footer>
     </div>
   );
 }

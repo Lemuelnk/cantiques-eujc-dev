@@ -8,10 +8,13 @@ import {
   Search,
   Sparkles,
   SunMedium,
+  X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
+import {filterSearchItems} from '../core/search';
 import type {DomainId, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {HighlightText} from '../ui/HighlightText';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
 import {Link, useRouter} from '../ui/router';
 
@@ -41,22 +44,32 @@ const DOMAIN_META: Record<
   },
 };
 
+const STARTER_CATEGORY_IDS = ['dimanche-louange', 'priere-invocation', 'lesson-1-creation'];
+
 export function HomePage() {
   const {navigate} = useRouter();
   const {catalog, stats, recents, favorites, searchItems, ensureSearchIndexLoaded} = useApp();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
-    if (recents.length > 0 && searchItems.length === 0) {
+    if ((recents.length > 0 || query.trim().length > 0) && searchItems.length === 0) {
       void ensureSearchIndexLoaded();
     }
-  }, [recents.length, searchItems.length, ensureSearchIndexLoaded]);
+  }, [recents.length, query, searchItems.length, ensureSearchIndexLoaded]);
 
   const byId = useMemo(() => {
     const map = new Map<string, SearchIndexItem>();
     for (const item of searchItems) map.set(item.id, item);
     return map;
   }, [searchItems]);
+
+  const categoryLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of catalog?.categories || []) {
+      map.set(c.id, c.shortLabel || c.title);
+    }
+    return map;
+  }, [catalog]);
 
   const domainCounts = useMemo(() => {
     const counts = new Map<DomainId, {categories: number; hymns: number}>();
@@ -68,6 +81,25 @@ export function HomePage() {
       counts.set(cat.domain, cur);
     }
     return counts;
+  }, [catalog]);
+
+  const instantMatches = useMemo(() => {
+    const trimmed = query.trim();
+    if (!trimmed || searchItems.length === 0) return [];
+    return filterSearchItems(searchItems, {query: trimmed, mode: 'all'});
+  }, [query, searchItems]);
+
+  const starterCategories = useMemo(() => {
+    const active = (catalog?.categories || []).filter((c) => c.status === 'active');
+    const picks = STARTER_CATEGORY_IDS.map((id) => active.find((c) => c.id === id)).filter(
+      (c): c is NonNullable<typeof c> => Boolean(c),
+    );
+    if (picks.length >= 3) return picks.slice(0, 3);
+    for (const cat of active) {
+      if (picks.length >= 3) break;
+      if (!picks.some((p) => p.id === cat.id)) picks.push(cat);
+    }
+    return picks;
   }, [catalog]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -86,15 +118,15 @@ export function HomePage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 space-y-10">
-      {/* Editorial Hero & Search */}
-      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-card)] sm:p-8 lg:p-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-3">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10 space-y-8 sm:space-y-10">
+      {/* Editorial Hero & Instant Search */}
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)] sm:p-8 lg:p-10">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl space-y-2.5 sm:space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
               Église Universelle de Jésus-Christ
             </p>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Le recueil dans votre poche
             </h1>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
@@ -109,8 +141,8 @@ export function HomePage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <PWAInstallButton />
+          <div className="flex flex-wrap items-center gap-3 lg:hidden">
+            <PWAInstallButton className="sm:hidden" />
             <Link
               to="/favoris"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
@@ -122,34 +154,100 @@ export function HomePage() {
         </div>
 
         {/* Instant Search Form */}
-        <form onSubmit={handleSearchSubmit} className="mt-6">
-          <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-1.5 pl-4 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
+        <form onSubmit={handleSearchSubmit} className="mt-5 sm:mt-6" role="search">
+          <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-1.5 pl-3 sm:gap-2 sm:pl-4 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
             <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
             <input
               type="search"
               value={query}
+              onFocus={() => {
+                if (searchItems.length === 0) void ensureSearchIndexLoaded();
+              }}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher un titre, un couplet ou un numéro (ex. 176)..."
+              placeholder="Titre, couplet ou n° (ex. 176)…"
               aria-label="Rechercher un cantique"
-              className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none sm:text-base"
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none sm:py-2.5 sm:text-base"
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
+                aria-label="Effacer la saisie"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="submit"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] whitespace-nowrap"
+              aria-label="Rechercher"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] sm:px-4 whitespace-nowrap"
             >
-              <span>Chercher</span>
+              <span className="hidden sm:inline">Chercher</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
+
+          {/* Live 1-tap instant results preview */}
+          {query.trim().length > 0 && (
+            <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
+              {instantMatches.length === 0 ? (
+                <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                  {searchItems.length === 0
+                    ? 'Chargement de l’index…'
+                    : 'Aucun résultat immédiat — appuyez sur Chercher pour explorer avec filtres.'}
+                </p>
+              ) : (
+                <>
+                  <div className="divide-y divide-[var(--border-soft)]">
+                    {instantMatches.slice(0, 5).map((item) => (
+                      <Link
+                        key={item.id}
+                        to={`/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}`}
+                        className="flex min-h-[54px] items-center justify-between gap-3 px-4 py-2.5 transition hover:bg-[var(--bg-page-alt)]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-2">
+                            {item.number && (
+                              <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                                N° <HighlightText text={item.number} query={query} />
+                              </span>
+                            )}
+                            <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                              <HighlightText text={item.title} query={query} />
+                            </span>
+                          </div>
+                          <p className="truncate text-xs text-[var(--text-tertiary)]">
+                            {categoryLabels.get(item.primaryCategory) || item.primaryCategory} ·{' '}
+                            {item.languages.map((l) => l.label).join(', ')}
+                          </p>
+                        </div>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                      </Link>
+                    ))}
+                  </div>
+                  {instantMatches.length > 5 && (
+                    <Link
+                      to={`/recherche?q=${encodeURIComponent(query.trim())}`}
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      <span>
+                        Voir les {instantMatches.length.toLocaleString('fr-FR')} résultats
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </form>
       </section>
 
       {/* Notice if corpus files have not been built yet */}
       {catalog && catalog.categories.length === 0 && (
         <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-brass-soft)] p-5 text-sm text-[var(--text-primary)] space-y-1.5">
-          <p className="font-semibold">
-            Recueil prêt pour la synchronisation des données
-          </p>
+          <p className="font-semibold">Recueil prêt pour la synchronisation des données</p>
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             Placez vos fichiers canoniques JSON dans{' '}
             <code className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono">
@@ -172,7 +270,7 @@ export function HomePage() {
           </h2>
           <Link
             to="/bibliotheque"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
+            className="inline-flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
           >
             <span>Tout voir</span>
             <ArrowRight className="h-4 w-4" />
@@ -220,7 +318,7 @@ export function HomePage() {
       </section>
 
       {/* Recents or Curated Quick Starts */}
-      {(recentEntries.length > 0 || (catalog && catalog.categories.length > 0)) && (
+      {(recentEntries.length > 0 || starterCategories.length > 0) && (
         <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
@@ -229,7 +327,7 @@ export function HomePage() {
             {recentEntries.length > 0 && (
               <Link
                 to="/historique"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline whitespace-nowrap"
               >
                 <span>Historique complet</span>
                 <ArrowRight className="h-4 w-4" />
@@ -268,25 +366,22 @@ export function HomePage() {
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {catalog!.categories
-                .filter((c) => c.status === 'active')
-                .slice(0, 3)
-                .map((cat) => (
-                  <Link
-                    key={cat.id}
-                    to={`/categorie/${encodeURIComponent(cat.id)}`}
-                    className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-3.5 transition hover:border-[var(--border-strong)]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{cat.title}</p>
-                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
-                        {cat.shortLabel} · {cat.hymnCount} cantique{cat.hymnCount > 1 ? 's' : ''}
-                      </p>
-                    </div>
-                    <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
-                  </Link>
-                ))}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {starterCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  to={`/categorie/${encodeURIComponent(cat.id)}`}
+                  className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-3.5 transition hover:border-[var(--border-strong)]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{cat.title}</p>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                      {cat.shortLabel} · {cat.hymnCount} cantique{cat.hymnCount > 1 ? 's' : ''}
+                    </p>
+                  </div>
+                  <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
+                </Link>
+              ))}
             </div>
           )}
         </section>

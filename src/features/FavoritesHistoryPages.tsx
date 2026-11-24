@@ -5,8 +5,16 @@ import {useApp} from '../services/AppContext';
 import {Link} from '../ui/router';
 
 export function FavoritesPage() {
-  const {favorites, catalog, searchItems, searchLoading, ensureSearchIndexLoaded, toggleFavorite, clearFavorites, showToast} =
-    useApp();
+  const {
+    favorites,
+    catalog,
+    searchItems,
+    searchLoading,
+    ensureSearchIndexLoaded,
+    toggleFavorite,
+    clearFavorites,
+    showToast,
+  } = useApp();
   const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
@@ -27,6 +35,16 @@ export function FavoritesPage() {
     return map;
   }, [catalog]);
 
+  const resolvedFavorites = useMemo(() => {
+    if (searchItems.length === 0) return [];
+    return favorites
+      .map((ref) => ({ref, item: byId.get(ref.id)}))
+      .filter((entry): entry is {ref: typeof entry.ref; item: SearchIndexItem} => Boolean(entry.item));
+  }, [favorites, byId, searchItems.length]);
+
+  const displayCount =
+    searchItems.length > 0 ? resolvedFavorites.length : favorites.length;
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -35,8 +53,8 @@ export function FavoritesPage() {
             Favoris
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {favorites.length} cantique{favorites.length > 1 ? 's' : ''} enregistré
-            {favorites.length > 1 ? 's' : ''}
+            {displayCount} cantique{displayCount > 1 ? 's' : ''} enregistré
+            {displayCount > 1 ? 's' : ''}
           </p>
         </div>
 
@@ -59,14 +77,14 @@ export function FavoritesPage() {
                   setConfirmClear(false);
                   showToast('Favoris effacés.', 'info');
                 }}
-                className="min-h-[40px] rounded-xl bg-[#B4303A] px-3.5 text-xs font-semibold text-white"
+                className="min-h-[44px] rounded-xl bg-[#B4303A] px-3.5 text-xs font-semibold text-white"
               >
                 Confirmer
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="min-h-[40px] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)]"
+                className="min-h-[44px] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-secondary)]"
               >
                 Annuler
               </button>
@@ -74,7 +92,7 @@ export function FavoritesPage() {
           ))}
       </div>
 
-      {favorites.length === 0 ? (
+      {favorites.length === 0 || (searchItems.length > 0 && resolvedFavorites.length === 0) ? (
         <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-10 text-center space-y-4">
           <Heart className="mx-auto h-8 w-8 text-[var(--accent-brass)]" />
           <div className="space-y-1">
@@ -98,9 +116,7 @@ export function FavoritesPage() {
         </div>
       ) : (
         <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
-          {favorites.map((ref) => {
-            const item = byId.get(ref.id);
-            if (!item) return null;
+          {resolvedFavorites.map(({ref, item}) => {
             const targetCat = ref.category || item.primaryCategory;
             return (
               <div
@@ -151,8 +167,16 @@ export function FavoritesPage() {
 }
 
 export function HistoryPage() {
-  const {recents, catalog, searchItems, searchLoading, ensureSearchIndexLoaded, clearRecents, showToast} =
-    useApp();
+  const {
+    recents,
+    catalog,
+    searchItems,
+    searchLoading,
+    ensureSearchIndexLoaded,
+    clearRecents,
+    showToast,
+  } = useApp();
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     if (recents.length > 0 && searchItems.length === 0) {
@@ -172,6 +196,13 @@ export function HistoryPage() {
     return map;
   }, [catalog]);
 
+  const resolvedRecents = useMemo(() => {
+    if (searchItems.length === 0) return [];
+    return recents
+      .map((ref) => ({ref, item: byId.get(ref.id)}))
+      .filter((entry): entry is {ref: typeof entry.ref; item: SearchIndexItem} => Boolean(entry.item));
+  }, [recents, byId, searchItems.length]);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -184,22 +215,41 @@ export function HistoryPage() {
           </p>
         </div>
 
-        {recents.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              clearRecents();
-              showToast('Historique effacé.', 'info');
-            }}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-          >
-            <Trash2 className="h-4 w-4" />
-            <span>Effacer</span>
-          </button>
-        )}
+        {recents.length > 0 &&
+          (!confirmClear ? (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(true)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+            >
+              <Trash2 className="h-4 w-4" />
+              <span>Tout effacer</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecents();
+                  setConfirmClear(false);
+                  showToast('Historique effacé.', 'info');
+                }}
+                className="min-h-[44px] rounded-xl bg-[#B4303A] px-3.5 text-xs font-semibold text-white"
+              >
+                Confirmer
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="min-h-[44px] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3.5 text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Annuler
+              </button>
+            </div>
+          ))}
       </div>
 
-      {recents.length === 0 ? (
+      {recents.length === 0 || (searchItems.length > 0 && resolvedRecents.length === 0) ? (
         <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-10 text-center space-y-4">
           <Clock className="mx-auto h-8 w-8 text-[var(--text-tertiary)]" />
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
@@ -218,9 +268,7 @@ export function HistoryPage() {
         </div>
       ) : (
         <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
-          {recents.map((ref) => {
-            const item = byId.get(ref.id);
-            if (!item) return null;
+          {resolvedRecents.map(({ref, item}) => {
             const targetCat = ref.category || item.primaryCategory;
             return (
               <Link

@@ -5,11 +5,11 @@ import {
   Heart,
   Share2,
   SlidersHorizontal,
-  Sun,
+  Smartphone,
 } from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import {canonicalLanguageLabel, computeRouteKey} from '../core/text';
-import type {CanonicalCorpus, Hymn} from '../core/types';
+import {canonicalLanguageCode, canonicalLanguageLabel, computeRouteKey} from '../core/text';
+import type {CanonicalCorpus, CanonicalLanguageCode, Hymn} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {findHymnInCorpus, loadCorpusByCategory} from '../services/catalogService';
 import {useWakeLock} from '../services/pwaHooks';
@@ -24,7 +24,7 @@ export function HymnPage({
   categoryId: string;
   routeKey: string;
 }) {
-  const {goBack, navigate} = useRouter();
+  const {navigate} = useRouter();
   const {
     catalog,
     preferences,
@@ -39,6 +39,7 @@ export function HymnPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [versionIndex, setVersionIndex] = useState(0);
+  const [preferredLangCode, setPreferredLangCode] = useState<CanonicalLanguageCode | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showShare, setShowShare] = useState(false);
 
@@ -80,10 +81,17 @@ export function HymnPage({
   const nextHymn = currentIdx >= 0 && currentIdx < hymns.length - 1 ? hymns[currentIdx + 1] : null;
 
   useEffect(() => {
-    if (hymn) {
-      recordRecent(hymn.id, categoryId);
+    if (!hymn) return;
+    recordRecent(hymn.id, categoryId);
+    if (preferredLangCode) {
+      const matchedIdx = (hymn.versions || []).findIndex(
+        (v) => canonicalLanguageCode(v.language?.code) === preferredLangCode,
+      );
+      setVersionIndex(matchedIdx >= 0 ? matchedIdx : 0);
+    } else {
+      setVersionIndex(0);
     }
-  }, [hymn, categoryId, recordRecent]);
+  }, [hymn, categoryId, preferredLangCode, recordRecent]);
 
   const categoryMeta = useMemo(
     () => catalog?.categories.find((c) => c.id === categoryId),
@@ -104,6 +112,31 @@ export function HymnPage({
       document.title = 'Cantiques EUJC';
     };
   }, [activeVersion, hymn]);
+
+  // Desktop ArrowLeft / ArrowRight quick navigation when no sheet is open
+  useEffect(() => {
+    if (showSettings || showShare) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft' && prevHymn) {
+        e.preventDefault();
+        const rk = computeRouteKey(prevHymn, hymns);
+        navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+          replace: true,
+        });
+      } else if (e.key === 'ArrowRight' && nextHymn) {
+        e.preventDefault();
+        const rk = computeRouteKey(nextHymn, hymns);
+        navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+          replace: true,
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showSettings, showShare, prevHymn, nextHymn, hymns, categoryId, navigate]);
 
   if (loading) {
     return (
@@ -148,22 +181,23 @@ export function HymnPage({
   let verseCounter = 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-6">
       {/* Compact Reading Action Bar */}
-      <div className="no-print mb-6 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-3">
-        <button
-          type="button"
-          onClick={() => goBack(`/categorie/${encodeURIComponent(categoryId)}`)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
+      <div className="no-print mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-2.5 sm:mb-6 sm:pb-3">
+        <Link
+          to={`/categorie/${encodeURIComponent(categoryId)}`}
+          aria-label={`Ouvrir la catégorie ${categoryMeta?.title || categoryLabel}`}
+          className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] sm:px-2.5"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="truncate max-w-[140px] sm:max-w-xs">{categoryMeta?.shortLabel || 'Retour'}</span>
-        </button>
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="truncate">{categoryMeta?.shortLabel || 'Catégorie'}</span>
+        </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {wakeLock.supported && (
             <button
               type="button"
+              aria-pressed={preferences.keepScreenOn}
               onClick={() => {
                 const next = !preferences.keepScreenOn;
                 updatePreferences({keepScreenOn: next});
@@ -174,25 +208,30 @@ export function HymnPage({
               }}
               aria-label="Garder l’écran allumé"
               title="Garder l’écran allumé"
-              className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl transition ${
+              className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition ${
                 preferences.keepScreenOn
                   ? 'bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]'
               }`}
             >
-              <Sun className="h-5 w-5" />
+              <Smartphone className="h-5 w-5 shrink-0" />
+              <span className="hidden sm:inline">
+                {preferences.keepScreenOn ? 'Écran actif' : 'Veille auto'}
+              </span>
             </button>
           )}
 
+          {/* On narrow phones (< sm), Favori / Partager / Confort live in the docked bottom worship bar */}
           <button
             type="button"
+            aria-pressed={fav}
             onClick={() => {
               const added = toggleFavorite(hymn.id, categoryId);
               showToast(added ? 'Ajouté aux favoris.' : 'Retiré des favoris.', added ? 'success' : 'info');
             }}
             aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
             title={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)]"
+            className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <Heart
               className={`h-5 w-5 ${
@@ -206,7 +245,7 @@ export function HymnPage({
             onClick={() => setShowShare(true)}
             aria-label="Partager"
             title="Partager"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)]"
+            className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <Share2 className="h-5 w-5" />
           </button>
@@ -216,7 +255,7 @@ export function HymnPage({
             onClick={() => setShowSettings(true)}
             aria-label="Confort de lecture"
             title="Taille et police"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)]"
+            className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] sm:flex"
           >
             <SlidersHorizontal className="h-5 w-5" />
           </button>
@@ -224,14 +263,14 @@ export function HymnPage({
       </div>
 
       {/* Editorial Reading Canvas */}
-      <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-5 py-7 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
+      <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-6 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
         <header className="space-y-3 border-b border-[var(--border-soft)] pb-6">
           {sourceNum != null && String(sourceNum).trim() !== '' && (
             <p className="text-xs font-bold uppercase tracking-[0.16em] tabular-nums text-[var(--accent-primary)]">
               N° {String(sourceNum).trim()}
             </p>
           )}
-          <h1 className="font-display text-2xl font-bold leading-tight text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="font-display text-balance text-2xl font-bold leading-tight text-[var(--text-primary)] sm:text-3xl">
             {displayTitle}
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
@@ -239,7 +278,7 @@ export function HymnPage({
           </p>
 
           {hymn.versions.length > 1 && (
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-2 pt-2" role="group" aria-label="Versions linguistiques">
               {hymn.versions.map((ver, idx) => {
                 const active = idx === versionIndex;
                 const label = canonicalLanguageLabel(ver.language?.code, ver.language?.label);
@@ -247,8 +286,12 @@ export function HymnPage({
                   <button
                     key={ver.id}
                     type="button"
-                    onClick={() => setVersionIndex(idx)}
-                    className={`min-h-[38px] rounded-xl border px-3.5 text-xs font-semibold transition ${
+                    aria-pressed={active}
+                    onClick={() => {
+                      setVersionIndex(idx);
+                      setPreferredLangCode(canonicalLanguageCode(ver.language?.code));
+                    }}
+                    className={`min-h-[44px] rounded-xl border px-3.5 text-xs font-semibold transition ${
                       active
                         ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-inverse)]'
                         : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -264,7 +307,7 @@ export function HymnPage({
 
         {/* Lyrics Blocks */}
         <div
-          className="font-reader mt-7 space-y-6 text-[var(--text-primary)]"
+          className="font-reader mt-6 space-y-6 break-words text-[var(--text-primary)] sm:mt-7"
           style={{
             fontSize: 'calc(17px * var(--reader-scale))',
             lineHeight: 1.68,
@@ -278,7 +321,7 @@ export function HymnPage({
               return (
                 <section
                   key={block.id}
-                  className="rounded-2xl bg-[var(--accent-brass-soft)] px-5 py-4"
+                  className="rounded-2xl border border-[var(--accent-brass)]/25 bg-[var(--accent-brass-soft)] px-4 py-3.5 sm:px-5 sm:py-4"
                 >
                   <p className="mb-1.5 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent-brass)]">
                     Refrain
@@ -317,8 +360,8 @@ export function HymnPage({
                 : String(verseCounter);
 
             return (
-              <section key={block.id} className="flex items-baseline gap-4">
-                <span className="w-6 shrink-0 select-none text-right font-sans text-sm font-bold tabular-nums text-[var(--accent-primary)]">
+              <section key={block.id} className="flex items-baseline gap-2.5 sm:gap-4">
+                <span className="w-5 shrink-0 select-none text-right font-sans text-sm font-bold tabular-nums text-[var(--accent-primary)] sm:w-6">
                   {numLabel}.
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
@@ -344,10 +387,10 @@ export function HymnPage({
         </footer>
       </article>
 
-      {/* Previous / Next Hymn Navigation */}
+      {/* Desktop Previous / Next Hymn Navigation (mobile uses fixed thumb bar below) */}
       {(prevHymn || nextHymn) && (
         <nav
-          className="no-print mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-3"
+          className="no-print mx-auto mt-6 hidden max-w-2xl grid-cols-2 gap-3 lg:grid"
           aria-label="Cantique précédent et suivant"
         >
           {prevHymn ? (
@@ -355,12 +398,14 @@ export function HymnPage({
               type="button"
               onClick={() => {
                 const rk = computeRouteKey(prevHymn, hymns);
-                navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`);
+                navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+                  replace: true,
+                });
               }}
-              className="flex min-h-[56px] items-center gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-3 text-left transition hover:border-[var(--border-strong)]"
+              className="flex min-h-[56px] min-w-0 items-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3 py-3 text-left transition hover:border-[var(--border-strong)] sm:gap-2.5 sm:px-4"
             >
               <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Précédent</p>
                 <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {prevHymn.versions?.[0]?.title || prevHymn.title}
@@ -376,11 +421,13 @@ export function HymnPage({
               type="button"
               onClick={() => {
                 const rk = computeRouteKey(nextHymn, hymns);
-                navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`);
+                navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+                  replace: true,
+                });
               }}
-              className="flex min-h-[56px] items-center justify-end gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-3 text-right transition hover:border-[var(--border-strong)]"
+              className="flex min-h-[56px] min-w-0 items-center justify-end gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-3 py-3 text-right transition hover:border-[var(--border-strong)] sm:gap-2.5 sm:px-4"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-medium text-[var(--text-tertiary)]">Suivant</p>
                 <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {nextHymn.versions?.[0]?.title || nextHymn.title}
@@ -393,6 +440,84 @@ export function HymnPage({
           )}
         </nav>
       )}
+
+      {/* Mobile Docked Thumb-Zone Worship Bar */}
+      <nav
+        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md lg:hidden"
+        aria-label="Actions rapides du cantique"
+      >
+        <div className="mx-auto grid h-14 max-w-lg grid-cols-5 items-center pb-safe">
+          <button
+            type="button"
+            disabled={!prevHymn}
+            onClick={() => {
+              if (!prevHymn) return;
+              const rk = computeRouteKey(prevHymn, hymns);
+              navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+                replace: true,
+              });
+            }}
+            aria-label="Cantique précédent"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Précédent</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={fav}
+            onClick={() => {
+              const added = toggleFavorite(hymn.id, categoryId);
+              showToast(added ? 'Ajouté aux favoris.' : 'Retiré des favoris.', added ? 'success' : 'info');
+            }}
+            aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 ${
+              fav ? 'text-[var(--accent-brass)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <Heart className={`h-5 w-5 ${fav ? 'fill-[var(--accent-brass)]' : ''}`} />
+            <span className="text-[10px] font-medium leading-none">Favori</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowShare(true)}
+            aria-label="Partager le cantique"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
+          >
+            <Share2 className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Partager</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowSettings(true)}
+            aria-label="Confort de lecture"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)]"
+          >
+            <SlidersHorizontal className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Confort</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!nextHymn}
+            onClick={() => {
+              if (!nextHymn) return;
+              const rk = computeRouteKey(nextHymn, hymns);
+              navigate(`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`, {
+                replace: true,
+              });
+            }}
+            aria-label="Cantique suivant"
+            className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[var(--text-secondary)] disabled:opacity-30"
+          >
+            <ArrowRight className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none">Suivant</span>
+          </button>
+        </div>
+      </nav>
 
       <ReaderSettingsSheet open={showSettings} onClose={() => setShowSettings(false)} />
       <ShareSheetModal

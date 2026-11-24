@@ -89,7 +89,7 @@ export function ReportPage() {
 
   const rawScope = params.get('scope') as ReportScope | null;
   const hymnId = params.get('hymn') || '';
-  const categoryId = params.get('category') || 'lesson-1';
+  const categoryId = params.get('category') || '';
   const versionIdParam = params.get('version') || '';
 
   const scope: ReportScope =
@@ -113,7 +113,7 @@ export function ReportPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (scope !== 'cantique' || !hymnId) return;
+    if (scope !== 'cantique' || !hymnId || !categoryId) return;
     loadCorpusByCategory(categoryId)
       .then((corpus) => {
         const found = corpus.hymns.find((h) => h.id === hymnId) || null;
@@ -203,8 +203,8 @@ export function ReportPage() {
         type: selectedType,
         cantiqueId: hymn?.id || (hymnId || undefined),
         cantiqueTitle: activeVersion?.title || hymn?.title,
-        categoryId,
-        scopeContext: scope === 'liste-cantiques' ? categoryId : undefined,
+        categoryId: categoryId || undefined,
+        scopeContext: scope === 'liste-cantiques' && categoryId ? categoryId : undefined,
         languageCode: activeVersion?.language?.code,
         versionId: activeVersion?.id,
         targetIndex: selectedBlockIdx !== '' ? Number(selectedBlockIdx) : undefined,
@@ -281,7 +281,7 @@ export function ReportPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Step 1: Type */}
-        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 space-y-4">
+        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
             1. Nature du signalement
           </p>
@@ -292,11 +292,12 @@ export function ReportPage() {
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setSelectedType(opt.id);
                     setSelectedBlockIdx('');
                   }}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold leading-snug transition ${
                     active
                       ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                       : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -311,18 +312,19 @@ export function ReportPage() {
 
         {/* Step 2: Details */}
         {selectedType && (
-          <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 space-y-4">
+          <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                 2. Précisions
               </p>
 
               {selectedType !== 'ordre' && selectedType !== 'nom_incorrect' && (
-                <div className="flex rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-0.5 text-xs font-semibold">
+                <div className="flex flex-wrap rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-0.5 text-xs font-semibold">
                   <button
                     type="button"
+                    aria-pressed={mode === 'signaler'}
                     onClick={() => setMode('signaler')}
-                    className={`rounded-lg px-3 py-1.5 transition ${
+                    className={`min-h-[44px] rounded-lg px-3 py-1 transition sm:px-3.5 ${
                       mode === 'signaler'
                         ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-sm'
                         : 'text-[var(--text-secondary)]'
@@ -332,8 +334,9 @@ export function ReportPage() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={mode === 'correction'}
                     onClick={() => setMode('correction')}
-                    className={`rounded-lg px-3 py-1.5 transition ${
+                    className={`min-h-[44px] rounded-lg px-3 py-1 transition sm:px-3.5 ${
                       mode === 'correction'
                         ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-sm'
                         : 'text-[var(--text-secondary)]'
@@ -419,12 +422,12 @@ export function ReportPage() {
                           {blk?.lines?.[0] || ''}
                         </p>
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex gap-1.5">
                         <button
                           type="button"
                           disabled={pos === 0}
                           onClick={() => moveOrder(pos, -1)}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
                           aria-label="Monter"
                         >
                           <ArrowUp className="h-4 w-4" />
@@ -433,7 +436,7 @@ export function ReportPage() {
                           type="button"
                           disabled={pos === orderIds.length - 1}
                           onClick={() => moveOrder(pos, 1)}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-35"
                           aria-label="Descendre"
                         >
                           <ArrowDown className="h-4 w-4" />

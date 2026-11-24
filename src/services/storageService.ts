@@ -143,7 +143,7 @@ export function buildUserDataExport(
   recents: StoredHymnRef[],
 ): UserDataExport {
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: '2.0.0',
     exportedAt: new Date().toISOString(),
     preferences,
     favorites,

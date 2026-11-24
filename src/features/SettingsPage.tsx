@@ -1,27 +1,12 @@
-import {
-  CheckCircle2,
-  Download,
-  HardDriveDownload,
-  Monitor,
-  Moon,
-  Smartphone,
-  Sun,
-  Upload,
-} from 'lucide-react';
+import {CheckCircle2, Download, HardDriveDownload, Upload} from 'lucide-react';
 import React, {useRef, useState} from 'react';
-import type {FontPreference, TextScaleOption, ThemePreference} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {precacheAllOfflineData} from '../services/catalogService';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
+import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 
 export function SettingsPage() {
-  const {
-    preferences,
-    updatePreferences,
-    exportUserDataJson,
-    importUserDataJson,
-    showToast,
-  } = useApp();
+  const {stats, exportUserDataJson, importUserDataJson, showToast} = useApp();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [offlineSyncing, setOfflineSyncing] = useState(false);
@@ -86,142 +71,23 @@ export function SettingsPage() {
       </div>
 
       {/* Appearance & Reading Comfort */}
-      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-soft)] space-y-6">
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-5 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
           Affichage et lecture
         </h2>
-
-        <div>
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Thème
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              [
-                {id: 'system', label: 'Système', icon: Monitor},
-                {id: 'light', label: 'Albâtre', icon: Sun},
-                {id: 'dark', label: 'Nocturne', icon: Moon},
-              ] as Array<{id: ThemePreference; label: string; icon: typeof Sun}>
-            ).map((opt) => {
-              const Icon = opt.icon;
-              const active = preferences.theme === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => updatePreferences({theme: opt.id})}
-                  className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition ${
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <div className="mb-2.5 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-              Taille des paroles
-            </p>
-            <span className="text-xs font-semibold tabular-nums text-[var(--accent-primary)]">
-              {Math.round(preferences.textScale * 100)} %
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {(
-              [
-                {value: 0.85, label: 'Petit'},
-                {value: 1, label: 'Normal'},
-                {value: 1.15, label: 'Grand'},
-                {value: 1.3, label: 'Très grand'},
-              ] as Array<{value: TextScaleOption; label: string}>
-            ).map((opt) => {
-              const active = preferences.textScale === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => updatePreferences({textScale: opt.value})}
-                  className={`min-h-[46px] rounded-xl border px-2 text-xs font-semibold transition ${
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            Police de lecture
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                {id: 'open-sans', label: 'Open Sans'},
-                {id: 'lora', label: 'Lora (Sérif)'},
-                {id: 'atkinson', label: 'Atkinson Hyperlegible'},
-                {id: 'system', label: 'Système'},
-              ] as Array<{id: FontPreference; label: string}>
-            ).map((opt) => {
-              const active = preferences.font === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => updatePreferences({font: opt.id})}
-                  className={`min-h-[46px] rounded-xl border px-3 text-sm font-medium transition ${
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <label className="flex min-h-[54px] cursor-pointer items-center justify-between gap-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Smartphone className="h-5 w-5 text-[var(--accent-primary)]" />
-            <div>
-              <p className="text-sm font-semibold text-[var(--text-primary)]">
-                Garder l’écran allumé
-              </p>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Active le maintien d’écran pendant la lecture d’un cantique
-              </p>
-            </div>
-          </div>
-          <input
-            type="checkbox"
-            checked={preferences.keepScreenOn}
-            onChange={(e) => updatePreferences({keepScreenOn: e.target.checked})}
-            className="h-5 w-5 accent-[var(--accent-primary)]"
-          />
-        </label>
+        <ReaderPreferencesPanel wakeLockSwitchId="settings-wake-lock-switch" />
       </section>
 
       {/* Offline & PWA */}
-      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-soft)] space-y-4">
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
           Application et mode hors ligne
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
-          Préparez l’ensemble des 37 recueils et 1 746 cantiques en cache local pour chanter
-          même dans les lieux sans réseau.
+          Préparez l’ensemble des{' '}
+          {stats ? `${stats.activeCategories} recueils` : 'recueils'} et{' '}
+          {stats ? `${stats.uniqueHymns.toLocaleString('fr-FR')} cantiques` : 'cantiques'} en
+          cache local pour chanter même dans les lieux sans réseau.
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -229,9 +95,9 @@ export function SettingsPage() {
             type="button"
             disabled={offlineSyncing}
             onClick={handlePrecacheAll}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 sm:w-auto"
           >
-            <HardDriveDownload className="h-4 w-4" />
+            <HardDriveDownload className="h-4 w-4 shrink-0" />
             <span>
               {offlineSyncing && offlineProgress
                 ? `Mise en cache (${offlineProgress.done}/${offlineProgress.total})…`
@@ -239,7 +105,7 @@ export function SettingsPage() {
             </span>
           </button>
 
-          <PWAInstallButton />
+          <PWAInstallButton className="w-full sm:w-auto" />
         </div>
 
         {offlineProgress && offlineProgress.done === offlineProgress.total && !offlineSyncing && (
@@ -251,7 +117,7 @@ export function SettingsPage() {
       </section>
 
       {/* User Data Export / Import */}
-      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-soft)] space-y-4">
+      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
           Sauvegarde et transfert
         </h2>
@@ -264,7 +130,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)] sm:w-auto"
           >
             <Download className="h-4 w-4" />
             <span>Exporter JSON</span>
@@ -273,7 +139,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page)] sm:w-auto"
           >
             <Upload className="h-4 w-4" />
             <span>Importer une sauvegarde</span>

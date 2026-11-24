@@ -1,23 +1,50 @@
 import {ArrowRight, Filter, Search, X} from 'lucide-react';
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {computeSearchCounts, filterSearchItems} from '../core/search';
+import {normalizeText} from '../core/text';
 import type {CanonicalLanguageCode, DomainId, SearchMode} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {HighlightText} from '../ui/HighlightText';
 import {Link, useRouter} from '../ui/router';
 
-const LANGUAGE_FILTERS: Array<{code: CanonicalLanguageCode | ''; label: string}> = [
-  {code: '', label: 'Toutes les langues'},
-  {code: 'lua', label: 'Tshiluba'},
-  {code: 'sw', label: 'Swahili'},
-  {code: 'ln', label: 'Lingala'},
-  {code: 'fr', label: 'Français'},
-  {code: 'autres', label: 'Autres'},
+const LANGUAGE_FILTERS: Array<{code: CanonicalLanguageCode | ''; label: string; shortLabel: string}> = [
+  {code: '', label: 'Toutes les langues', shortLabel: 'Toutes'},
+  {code: 'lua', label: 'Tshiluba', shortLabel: 'Tshiluba'},
+  {code: 'sw', label: 'Swahili', shortLabel: 'Swahili'},
+  {code: 'ln', label: 'Lingala', shortLabel: 'Lingala'},
+  {code: 'fr', label: 'Français', shortLabel: 'Français'},
+  {code: 'autres', label: 'Autres', shortLabel: 'Autres'},
 ];
+
+function extractLyricSnippet(normalizedLyrics: string, rawQuery: string): string | null {
+  const normQ = normalizeText(rawQuery.trim());
+  if (normQ.length < 2 || !normalizedLyrics) return null;
+  const idx = normalizedLyrics.indexOf(normQ);
+  if (idx === -1) return null;
+
+  let start = Math.max(0, idx - 28);
+  if (start > 0) {
+    const nextSpace = normalizedLyrics.indexOf(' ', start);
+    if (nextSpace !== -1 && nextSpace < idx) start = nextSpace + 1;
+  }
+
+  let end = Math.min(normalizedLyrics.length, idx + normQ.length + 48);
+  if (end < normalizedLyrics.length) {
+    const lastSpace = normalizedLyrics.lastIndexOf(' ', end);
+    if (lastSpace > idx + normQ.length) end = lastSpace;
+  }
+
+  let slice = normalizedLyrics.slice(start, end).trim();
+  if (!slice) return null;
+  if (start > 0) slice = `… ${slice}`;
+  if (end < normalizedLyrics.length) slice = `${slice} …`;
+  return slice;
+}
 
 export function SearchPage() {
   const {params, navigate} = useRouter();
   const {catalog, searchItems, searchLoading, searchError, ensureSearchIndexLoaded} = useApp();
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [query, setQuery] = useState<string>(() => params.get('q') || '');
   const [mode, setMode] = useState<SearchMode>(() => {
@@ -32,7 +59,7 @@ export function SearchPage() {
     () => (params.get('lang') as CanonicalLanguageCode) || '',
   );
   const [showFilters, setShowFilters] = useState<boolean>(() =>
-    Boolean(params.get('domain') || params.get('category') || params.get('lang')),
+    Boolean(params.get('domain') || params.get('category')),
   );
   const [visibleLimit, setVisibleLimit] = useState<number>(50);
 
@@ -40,7 +67,20 @@ export function SearchPage() {
     void ensureSearchIndexLoaded();
   }, [ensureSearchIndexLoaded]);
 
-  // Sync URL query params silently when query changes
+  // Only focus search input on fine-pointer desktop when entering without a query,
+  // avoiding abrupt virtual keyboard popups on mobile touch navigation.
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(pointer: fine)').matches &&
+      !params.get('q')
+    ) {
+      inputRef.current?.focus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync URL query params silently when query or filters change
   useEffect(() => {
     const nextParams = new URLSearchParams();
     if (query.trim()) nextParams.set('q', query.trim());
@@ -103,7 +143,7 @@ export function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
       {/* Header & Search Input */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -112,23 +152,24 @@ export function SearchPage() {
           </h1>
           <button
             type="button"
+            aria-expanded={showFilters}
             onClick={() => setShowFilters((s) => !s)}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition ${
-              showFilters || activeFilterCount > 0
+              showFilters || domain || category
                 ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                 : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
             }`}
           >
             <Filter className="h-4 w-4" />
-            <span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+            <span>Recueils{domain || category ? ` (${[domain, category].filter(Boolean).length})` : ''}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-1.5 shadow-[var(--shadow-soft)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
           <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
           <input
+            ref={inputRef}
             type="search"
-            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Titre, paroles, ou numéro (ex. 12, 176)..."
@@ -138,7 +179,10 @@ export function SearchPage() {
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
+              }}
               className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
               aria-label="Effacer la recherche"
             >
@@ -148,46 +192,83 @@ export function SearchPage() {
         </div>
 
         {/* Mode Switcher with Exact Counts */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {[
-            {id: 'all' as const, label: 'Tout', count: counts.all},
-            {id: 'title' as const, label: 'Titres & N°', count: counts.title},
-            {id: 'content' as const, label: 'Paroles', count: counts.content},
-          ].map((tab) => {
-            const active = mode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap ${
-                  active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
-                    : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className="tabular-nums opacity-80">({tab.count})</span>
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
+            role="group"
+            aria-label="Portée de la recherche"
+          >
+            {[
+              {id: 'all' as const, label: 'Tout', count: counts.all},
+              {id: 'title' as const, label: 'Titres & N°', count: counts.title},
+              {id: 'content' as const, label: 'Paroles', count: counts.content},
+            ].map((tab) => {
+              const active = mode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setMode(tab.id)}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap ${
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className="tabular-nums opacity-80">({tab.count})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 1-tap Language Switcher (all 6 canonical options) */}
+          <div
+            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+            role="group"
+            aria-label="Filtrer par langue"
+          >
+            {LANGUAGE_FILTERS.map((lang) => {
+              const active = language === lang.code;
+              return (
+                <button
+                  key={lang.code || 'all'}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLanguage(lang.code)}
+                  className={`min-h-[44px] shrink-0 rounded-xl border px-3 text-xs font-semibold transition whitespace-nowrap ${
+                    active
+                      ? 'border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {lang.shortLabel}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Combinable Facet Filters */}
+        {/* Combinable Collection Filters */}
         {showFilters && (
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-3">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]">
+          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label
+                htmlFor="filter-domain"
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]"
+              >
                 Recueil
               </label>
               <select
+                id="filter-domain"
                 value={domain}
                 onChange={(e) => {
                   const val = e.target.value as DomainId | '';
                   setDomain(val);
                   if (category) setCategory('');
                 }}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                className="min-h-[44px] w-full truncate rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
               >
                 <option value="">Tous les recueils</option>
                 {(catalog?.domains || []).map((d) => (
@@ -198,14 +279,18 @@ export function SearchPage() {
               </select>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]">
+            <div className="min-w-0">
+              <label
+                htmlFor="filter-category"
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]"
+              >
                 Catégorie / Leçon
               </label>
               <select
+                id="filter-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                className="min-h-[44px] w-full truncate rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
               >
                 <option value="">Toutes les catégories</option>
                 {availableCategories.map((c) => (
@@ -216,29 +301,12 @@ export function SearchPage() {
               </select>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-tertiary)]">
-                Langue
-              </label>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as CanonicalLanguageCode | '')}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-              >
-                {LANGUAGE_FILTERS.map((l) => (
-                  <option key={l.code || 'all'} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {activeFilterCount > 0 && (
-              <div className="sm:col-span-3 flex justify-end">
+              <div className="flex justify-end sm:col-span-2">
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                  className="inline-flex min-h-[44px] items-center px-3 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                 >
                   Réinitialiser les filtres
                 </button>
@@ -285,29 +353,50 @@ export function SearchPage() {
           <p className="text-sm text-[var(--text-secondary)]">
             Essayez un autre mot-clé, un numéro ou élargissez vos filtres.
           </p>
-          {activeFilterCount > 0 && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
-            >
-              Effacer les filtres
-            </button>
+          {(activeFilterCount > 0 || query.trim()) && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
+                >
+                  Effacer les filtres
+                </button>
+              )}
+              {query.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    resetFilters();
+                  }}
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+                >
+                  Nouvelle recherche
+                </button>
+              )}
+            </div>
           )}
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-xs font-medium text-[var(--text-tertiary)] tabular-nums">
+          <p className="text-xs font-medium text-[var(--text-tertiary)] tabular-nums" role="status">
             {results.length.toLocaleString('fr-FR')} résultat{results.length > 1 ? 's' : ''}
           </p>
 
           <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
             {results.slice(0, visibleLimit).map((item) => {
-              const targetCat = category && item.categories.includes(category)
-                ? category
-                : item.primaryCategory;
+              const targetCat =
+                category && item.categories.includes(category)
+                  ? category
+                  : item.primaryCategory;
               const catLabel = categoryLabels.get(targetCat) || targetCat;
               const langs = item.languages.map((l) => l.label).join(', ');
+              const normQ = normalizeText(query.trim());
+              const previewHasQuery = normQ && normalizeText(item.previewLine).includes(normQ);
+              const lyricSnippet =
+                normQ && !previewHasQuery ? extractLyricSnippet(item.normalizedLyrics, query) : null;
 
               return (
                 <Link
@@ -327,10 +416,16 @@ export function SearchPage() {
                       </h2>
                     </div>
 
-                    {item.previewLine && (
-                      <p className="truncate text-xs text-[var(--text-secondary)]">
-                        <HighlightText text={item.previewLine} query={query} />
+                    {lyricSnippet ? (
+                      <p className="truncate text-xs italic text-[var(--text-secondary)]">
+                        <HighlightText text={lyricSnippet} query={query} />
                       </p>
+                    ) : (
+                      item.previewLine && (
+                        <p className="truncate text-xs text-[var(--text-secondary)]">
+                          <HighlightText text={item.previewLine} query={query} />
+                        </p>
+                      )
                     )}
 
                     <p className="text-xs text-[var(--text-tertiary)]">
