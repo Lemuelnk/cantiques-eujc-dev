@@ -12,6 +12,8 @@ export function resolveReportApiEndpoint(): string {
     const host = window.location.hostname.toLowerCase();
     const isDevHost =
       host === 'dev-cantiques-eujc.lnk-studio.com' ||
+      host === 'cantiques-eujc-refonte.pages.dev' ||
+      host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
       host.startsWith('cantiques-eujc-dev.') ||
       host === 'localhost' ||
       host.startsWith('127.') ||

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {useEffect} from 'react';
+import {lazy, Suspense, useEffect} from 'react';
 import {CategoryPage} from './features/CategoryPage';
 import {FavoritesPage, HistoryPage} from './features/FavoritesHistoryPages';
 import {HomePage} from './features/HomePage';
@@ -16,6 +16,10 @@ import {SettingsPage} from './features/SettingsPage';
 import {AppProvider, useApp} from './services/AppContext';
 import {AppShell} from './ui/AppShell';
 import {Link, RouterProvider, useRouter} from './ui/router';
+
+const AdminPage = lazy(() =>
+  import('./features/AdminPage').then((mod) => ({default: mod.AdminPage})),
+);
 
 function AppRoutes() {
   const {pathname} = useRouter();
@@ -34,6 +38,7 @@ function AppRoutes() {
       '/apropos': `${t('more.about')} — ${appName}`,
       '/contribuer': `${t('contribute.title')}`,
       '/signaler': `${t('more.report')} — ${appName}`,
+      '/admin': `Modération & Admin — ${appName}`,
     };
 
     if (pathname in titleMap) {
@@ -72,6 +77,19 @@ function AppRoutes() {
   }
   if (pathname === '/signaler') {
     return <ReportPage />;
+  }
+  if (pathname === '/admin') {
+    return (
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[var(--text-secondary)]">
+            Chargement de l’espace Admin…
+          </div>
+        }
+      >
+        <AdminPage />
+      </Suspense>
+    );
   }
 
   const catMatch = pathname.match(/^\/categorie\/([^/]+)$/);
