@@ -1,0 +1,257 @@
+import {resolveReportApiEndpoint} from './reportService';
+
+export type AdminReportStatus = 'new' | 'read' | 'in_progress' | 'resolved' | 'rejected';
+
+export interface AdminReportCounts {
+  all: number;
+  new: number;
+  read: number;
+  in_progress: number;
+  resolved: number;
+  rejected: number;
+}
+
+export interface AdminReport {
+  id: string;
+  cantiqueId?: string | null;
+  cantiqueTitle?: string | null;
+  cantiqueNumber?: string | null;
+  categoryId?: string | null;
+  categoryLabel?: string | null;
+  domainId?: string | null;
+  languageCode?: string | null;
+  versionId?: string | null;
+  blockId?: string | null;
+  targetIndex?: number | null;
+  type: string;
+  mode?: string | null;
+  status: AdminReportStatus;
+  source?: string | null;
+  autoApplyable?: boolean;
+  currentText?: string | null;
+  proposedText?: string | null;
+  proposedTitle?: string | null;
+  proposedNumber?: string | null;
+  expectedLanguage?: string | null;
+  expectedBlockType?: string | null;
+  insertPosition?: string | null;
+  splitConfig?: string | {firstType: string; secondType: string} | null;
+  targetCategory?: string | null;
+  targetDomain?: string | null;
+  targetHymnId?: string | null;
+  targetHymnTitle?: string | null;
+  duplicateReason?: string | null;
+  newOrder?: string | string[] | null;
+  message?: string | null;
+  reporterName?: string | null;
+  reporterContact?: string | null;
+  reviewNote?: string | null;
+  prUrl?: string | null;
+  prNumber?: number | null;
+  pr_url?: string | null;
+  pr_number?: number | null;
+  scope?: string | null;
+  scopeContext?: string | null;
+  appVersion?: string | null;
+  platform?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface AdminReportListResponse {
+  ok: boolean;
+  reports: AdminReport[];
+  total: number;
+  limit: number;
+  offset: number;
+  counts: AdminReportCounts;
+}
+
+export interface AdminApplyResponse {
+  ok: boolean;
+  already?: boolean;
+  id: string;
+  source?: string;
+  pr_url?: string;
+  pr_number?: number;
+  branch?: string;
+  file_path?: string;
+  hymn_title?: string;
+  change_description?: string;
+  report?: AdminReport;
+}
+
+export class AdminApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'AdminApiError';
+    this.status = status;
+  }
+}
+
+const TOKEN_STORAGE_KEY = 'cantiques-eujc-admin-token';
+
+export function loadAdminToken(): string {
+  try {
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveAdminToken(token: string): void {
+  try {
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
+  } catch {
+    // Ignore storage failure
+  }
+}
+
+export function clearAdminToken(): void {
+  try {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore storage failure
+  }
+}
+
+async function parseErrorMessage(res: Response): Promise<string> {
+  const fallback = `Erreur API (${res.status})`;
+  try {
+    const data = (await res.json()) as {
+      error?: string;
+      message?: string;
+      validationErrors?: Array<{field?: string; message?: string}>;
+    };
+    if (Array.isArray(data.validationErrors) && data.validationErrors.length > 0) {
+      return data.validationErrors.map((e) => e.message || e.field).join(' · ');
+    }
+    return data.error || data.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function adminRequest<T>(
+  token: string,
+  url: string,
+  init?: RequestInit,
+): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token.trim()}`,
+      ...(init?.headers || {}),
+    },
+  });
+
+  if (!res.ok) {
+    const msg = await parseErrorMessage(res);
+    throw new AdminApiError(msg, res.status);
+  }
+
+  return (await res.json()) as T;
+}
+
+export interface AdminListFilters {
+  status?: string;
+  type?: string;
+  scope?: string;
+  source?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export function fetchAdminReports(
+  token: string,
+  filters: AdminListFilters = {},
+): Promise<AdminReportListResponse> {
+  const base = resolveReportApiEndpoint();
+  const params = new URLSearchParams();
+  if (filters.status && filters.status !== 'all') params.set('status', filters.status);
+  if (filters.type && filters.type !== 'all') params.set('type', filters.type);
+  if (filters.scope && filters.scope !== 'all') params.set('scope', filters.scope);
+  if (filters.source && filters.source !== 'all') params.set('source', filters.source);
+  params.set('limit', String(filters.limit ?? 100));
+  params.set('offset', String(filters.offset ?? 0));
+
+  return adminRequest<AdminReportListResponse>(token, `${base}?${params.toString()}`, {
+    method: 'GET',
+  });
+}
+
+export function fetchAdminReportById(
+  token: string,
+  id: string,
+): Promise<{ok: boolean; report: AdminReport}> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<{ok: boolean; report: AdminReport}>(
+    token,
+    `${base}?id=${encodeURIComponent(id)}`,
+    {method: 'GET'},
+  );
+}
+
+export function patchAdminReport(
+  token: string,
+  id: string,
+  patch: Partial<AdminReport> & Record<string, unknown>,
+): Promise<{ok: boolean; report: AdminReport}> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<{ok: boolean; report: AdminReport}>(
+    token,
+    `${base}?id=${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({id, ...patch}),
+    },
+  );
+}
+
+export function deleteAdminReport(
+  token: string,
+  id: string,
+): Promise<{ok: boolean; deleted: boolean; id: string}> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<{ok: boolean; deleted: boolean; id: string}>(
+    token,
+    `${base}?id=${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+      body: JSON.stringify({id}),
+    },
+  );
+}
+
+export function applyAdminReport(
+  token: string,
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Promise<AdminApplyResponse> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<AdminApplyResponse>(token, base, {
+    method: 'POST',
+    body: JSON.stringify({
+      action: 'apply',
+      id,
+      ...overrides,
+    }),
+  });
+}
+
+export function applyDirectAdminPatch(
+  token: string,
+  payload: Record<string, unknown>,
+): Promise<AdminApplyResponse> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<AdminApplyResponse>(token, base, {
+    method: 'POST',
+    body: JSON.stringify({
+      action: 'apply_direct',
+      ...payload,
+    }),
+  });
+}
