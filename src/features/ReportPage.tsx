@@ -24,6 +24,7 @@ import {useApp} from '../services/AppContext';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {APP_VERSION, submitReport} from '../services/reportService';
 import {useRouter} from '../ui/router';
+import {TurnstileWidget, type TurnstileStatus} from '../ui/TurnstileWidget';
 
 const SCOPE_LABELS: Record<ReportScope, string> = {
   cantique: 'Cantique',
@@ -328,7 +329,7 @@ function blockDisplayLabel(block: {type: string; number?: string | number | null
 
 export function ReportPage() {
   const {params, goBack} = useRouter();
-  const {catalog, searchItems, ensureSearchIndexLoaded, showToast} = useApp();
+  const {catalog, effectiveTheme, searchItems, ensureSearchIndexLoaded, showToast} = useApp();
 
   const rawScope = params.get('scope') as ReportScope | null;
   const hymnId = params.get('hymn') || '';
@@ -379,6 +380,9 @@ export function ReportPage() {
   const [reporterContact, setReporterContact] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('loading');
+  const [turnstileResetCount, setTurnstileResetCount] = useState(0);
 
   // Load corpus when categoryId is present
   useEffect(() => {
@@ -746,7 +750,7 @@ export function ReportPage() {
         reporterContact: reporterContact.trim() || undefined,
         appVersion: APP_VERSION,
         platform: 'pwa',
-        'cf-turnstile-response': null,
+        'cf-turnstile-response': turnstileToken,
       });
 
       if (res.ok) {
@@ -759,6 +763,8 @@ export function ReportPage() {
       showToast('Erreur réseau lors de l’envoi.', 'error');
     } finally {
       setSubmitting(false);
+      setTurnstileToken(null);
+      setTurnstileResetCount((c) => c + 1);
     }
   };
 
@@ -1622,9 +1628,16 @@ export function ReportPage() {
               </div>
             </div>
 
+            <TurnstileWidget
+              theme={effectiveTheme}
+              resetSignal={turnstileResetCount}
+              onTokenChange={setTurnstileToken}
+              onStatusChange={setTurnstileStatus}
+            />
+
             <button
               type="submit"
-              disabled={!canSubmit}
+              disabled={!canSubmit || !turnstileToken}
               className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
             >
               <Send className="h-4 w-4" />
@@ -1636,6 +1649,11 @@ export function ReportPage() {
                     : 'Envoyer le signalement'}
               </span>
             </button>
+            {canSubmit && !turnstileToken && turnstileStatus !== 'error' && turnstileStatus !== 'offline' && (
+              <p className="text-center text-xs text-[var(--text-tertiary)]">
+                Validez la vérification anti-robot ci-dessus pour activer l’envoi.
+              </p>
+            )}
           </section>
         )}
       </form>

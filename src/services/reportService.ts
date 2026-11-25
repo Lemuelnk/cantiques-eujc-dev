@@ -1,8 +1,33 @@
 import type {ReportMode, ReportScope, ReportType} from '../core/types';
 
-export const REPORT_API_ENDPOINT = 'https://lnk-studio.com/api/cantiques-reports';
-export const TURNSTILE_SITE_KEY = '0x4AAAAAAEQr5WmuslOhzvrn';
 export const APP_VERSION = '2.0.0';
+
+export function resolveReportApiEndpoint(): string {
+  const configured = (import.meta.env.VITE_REPORT_API_ENDPOINT as string | undefined)?.trim();
+  if (configured) {
+    return configured;
+  }
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    const isDevHost =
+      host === 'dev-cantiques-eujc.lnk-studio.com' ||
+      host.startsWith('cantiques-eujc-dev.') ||
+      host === 'localhost' ||
+      host.startsWith('127.') ||
+      host.endsWith('.run.app');
+    if (isDevHost) {
+      return 'https://dev.lnk-studio.com/api/cantiques-reports';
+    }
+  }
+
+  return 'https://lnk-studio.com/api/cantiques-reports';
+}
+
+export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();
+export const TURNSTILE_SITE_KEY =
+  (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() ||
+  '0x4AAAAAAEQr5WmuslOhzvrn';
 
 export interface ReportPayload {
   scope: ReportScope;
@@ -45,8 +70,16 @@ export interface ReportPayload {
   'cf-turnstile-response': string | null;
 }
 
-export async function submitReport(payload: ReportPayload): Promise<{ok: boolean; error?: string}> {
-  const res = await fetch(REPORT_API_ENDPOINT, {
+export interface SubmitReportResult {
+  ok: boolean;
+  reportId?: string;
+  status?: string;
+  error?: string;
+}
+
+export async function submitReport(payload: ReportPayload): Promise<SubmitReportResult> {
+  const endpoint = resolveReportApiEndpoint();
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(payload),
@@ -55,13 +88,34 @@ export async function submitReport(payload: ReportPayload): Promise<{ok: boolean
   if (!res.ok) {
     let errorMsg = `Erreur serveur (${res.status})`;
     try {
-      const data = (await res.json()) as {error?: string; message?: string};
-      errorMsg = data.error || data.message || errorMsg;
+      const data = (await res.json()) as {
+        error?: string;
+        message?: string;
+        validationErrors?: Array<{field: string; message: string}>;
+      };
+      if (data.validationErrors && data.validationErrors.length > 0) {
+        errorMsg = data.validationErrors.map((e) => e.message).join(' · ');
+      } else {
+        errorMsg = data.error || data.message || errorMsg;
+      }
     } catch {
       // Ignore parse failure
     }
     return {ok: false, error: errorMsg};
   }
 
-  return {ok: true};
+  try {
+    const data = (await res.json()) as {
+      ok?: boolean;
+      reportId?: string;
+      status?: string;
+    };
+    return {
+      ok: data.ok !== false,
+      reportId: data.reportId,
+      status: data.status,
+    };
+  } catch {
+    return {ok: true};
+  }
 }

@@ -1,0 +1,70 @@
+name: Sync Canonical Data & Verify Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'legacy-pwa/app/data/canonical/**'
+      - 'legacy-pwa/app/assets/share/**'
+      - 'shared/**'
+      - 'scripts/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared data & sync public assets
+        run: npm run data:build
+
+      - name: Validate shared data & i18n
+        run: npm run data:validate
+
+      - name: Commit derived data if canonical files changed (push only)
+        id: commit-derived
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -n "$(git status --porcelain -- shared/data public/data public/assets/share)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add shared/data public/data public/assets/share
+            git commit -m "chore(data): sync derived catalog & search index [skip ci]"
+            git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: TypeScript lint
+        run: npm run lint
+
+      - name: Production Vite build
+        run: npm run build
+
+      - name: Trigger Cloudflare Pages Deploy Hook (after auto-sync commit)
+        if: steps.commit-derived.outputs.pushed == 'true' && secrets.CLOUDFLARE_DEPLOY_HOOK != ''
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          curl -fsS -X POST "$DEPLOY_HOOK"

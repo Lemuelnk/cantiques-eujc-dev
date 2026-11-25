@@ -75,6 +75,15 @@ export function HymnPage({
     return findHymnInCorpus(corpus, routeKey);
   }, [corpus, routeKey]);
 
+  const redirectTarget = match?.redirect || null;
+  useEffect(() => {
+    if (!redirectTarget?.categoryId || !redirectTarget?.hymnId) return;
+    navigate(
+      `/cantique/${encodeURIComponent(redirectTarget.categoryId)}/${encodeURIComponent(redirectTarget.hymnId)}`,
+      {replace: true},
+    );
+  }, [redirectTarget, navigate]);
+
   const hymn: Hymn | null = match?.hymn || null;
   const hymns = corpus?.hymns || [];
   const currentIdx = match?.index ?? -1;
