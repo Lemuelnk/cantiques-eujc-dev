@@ -534,3 +534,5 @@ Le binding D1 `REVIEWS_DB` vers `lnk-dt-reviews-dev` a été conservé. Attentio
 5. Tester l'action Admin « Appliquer » et confirmer qu'elle ouvre une PR uniquement dans `Lemuelnk/cantiques-eujc-dev`.
 6. Consigner les résultats, les erreurs, les corrections et les identifiants de commits/PR/déploiements dans les deux journaux opérationnels.
 
+Documentation complémentaire LNK Studio : dépôt `Lemuelnk/lnk-studio-dev`, branche `chore/dev-environment-bootstrap`, fichier `docs/ENVIRONNEMENT-DEV.md`.
+
