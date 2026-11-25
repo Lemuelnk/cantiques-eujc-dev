@@ -63,10 +63,20 @@ export async function loadCorpusByCategory(categoryId: string): Promise<Canonica
   return promise;
 }
 
+export interface HymnCorpusMatch {
+  hymn: Hymn | null;
+  index: number;
+  routeKey: string;
+  redirect?: {
+    categoryId: string;
+    hymnId: string;
+  };
+}
+
 export function findHymnInCorpus(
   corpus: CanonicalCorpus,
   routeKeyOrId: string,
-): {hymn: Hymn; index: number; routeKey: string} | null {
+): HymnCorpusMatch | null {
   const hymns = corpus.hymns || [];
   for (let i = 0; i < hymns.length; i++) {
     const hymn = hymns[i];
@@ -74,6 +84,39 @@ export function findHymnInCorpus(
     if (hymn.id === routeKeyOrId || rk === routeKeyOrId) {
       return {hymn, index: i, routeKey: rk};
     }
+  }
+  for (let i = 0; i < hymns.length; i++) {
+    const hymn = hymns[i];
+    if (Array.isArray(hymn.aliases) && hymn.aliases.includes(routeKeyOrId)) {
+      return {hymn, index: i, routeKey: computeRouteKey(hymn, hymns)};
+    }
+  }
+  const redirectEntry = (corpus.redirects || []).find(
+    (entry) => entry.from_hymn_id === routeKeyOrId,
+  );
+  if (redirectEntry) {
+    const targetCategory =
+      redirectEntry.to_category_id || corpus.taxonomy?.category_id || '';
+    if (targetCategory === corpus.taxonomy?.category_id) {
+      const targetIdx = hymns.findIndex((item) => item.id === redirectEntry.to_hymn_id);
+      if (targetIdx >= 0) {
+        const targetHymn = hymns[targetIdx];
+        return {
+          hymn: targetHymn,
+          index: targetIdx,
+          routeKey: computeRouteKey(targetHymn, hymns),
+        };
+      }
+    }
+    return {
+      hymn: null,
+      index: -1,
+      routeKey: redirectEntry.to_hymn_id,
+      redirect: {
+        categoryId: targetCategory,
+        hymnId: redirectEntry.to_hymn_id,
+      },
+    };
   }
   return null;
 }

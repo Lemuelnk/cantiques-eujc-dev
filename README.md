@@ -78,6 +78,7 @@ npm install
 
 - **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** — Architecture technique, pipeline `shared/`, stratégie hors ligne et feuille de route Android/iOS.
 - **[docs/SCHEMA_ET_API_RAPPORTS.md](./docs/SCHEMA_ET_API_RAPPORTS.md)** — Extension du schéma canonique (fusions, scissions), stockage backend et types de validation de l’API des rapports.
+- **[docs/CONFIGURATION_DEV_ET_ADMIN.md](./docs/CONFIGURATION_DEV_ET_ADMIN.md)** — Guide étape par étape : configuration DEV/PROD (GitHub, Cloudflare, Turnstile, D1, Access), page Admin `Lnk-studio-dev`, automatisation et plan de tests.
 - **[docs/GUIDE_MISE_EN_PLACE_DONNEES.md](./docs/GUIDE_MISE_EN_PLACE_DONNEES.md)** — Guide étape par étape pour importer et synchroniser les corpus JSON.
 - **[docs/SETUP_TERMUX.md](./docs/SETUP_TERMUX.md)** — Notes d’environnement et build sur mobile Android (Termux ARM64).
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — Comment proposer des corrections de paroles, traductions ou évolutions logicielles.

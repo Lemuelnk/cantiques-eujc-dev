@@ -104,11 +104,22 @@ export interface HymnVersion {
   audio?: AudioTrack[];
 }
 
+export interface HymnRedirect {
+  from_hymn_id: string;
+  from_category_id?: string;
+  to_hymn_id: string;
+  to_category_id?: string;
+  reason?: 'merged' | 'moved_category' | 'deduplicated';
+  updated_at?: string;
+  report_id?: string;
+}
+
 export interface Hymn {
   schema_version?: string;
   id: string;
   title: string;
   status?: string;
+  aliases?: string[];
   versions: HymnVersion[];
   audio?: AudioTrack[];
 }
@@ -127,6 +138,7 @@ export interface CanonicalCorpus {
     file?: string;
   };
   hymns: Hymn[];
+  redirects?: HymnRedirect[];
 }
 
 export interface SearchIndexItem {
