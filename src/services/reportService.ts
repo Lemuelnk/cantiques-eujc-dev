@@ -27,7 +27,7 @@ export function resolveReportApiEndpoint(): string {
 export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();
 export const TURNSTILE_SITE_KEY =
   (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() ||
-  '0x4AAAAAAEQr5WmuslOhzvrn';
+  '';
 
 export interface ReportPayload {
   scope: ReportScope;
