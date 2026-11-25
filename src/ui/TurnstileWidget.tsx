@@ -105,6 +105,12 @@ export function TurnstileWidget({
   useEffect(() => {
     let active = true;
 
+    if (!TURNSTILE_SITE_KEY) {
+      onTokenRef.current(null);
+      updateStatus('error');
+      return;
+    }
+
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       onTokenRef.current(null);
       updateStatus('offline');
