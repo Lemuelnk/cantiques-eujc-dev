@@ -665,7 +665,8 @@ Les domaines et dépôts publics restent séparés : `cantiques-eujc.lnk-studio.
 
 - Le run GitHub Actions #18 (`45689137427`) sur `main` a échoué avant la création de tout job (`total_count=0`). Le déploiement Cloudflare Pages Cantiques DEV distinct (`02586e44-f885-4042-9b47-46f1104868df`) était en succès ; il ne valide pas le workflow CI.
 - L'audit statique de `.github/workflows/ci-data-sync.yml` a identifié une expression invalide : la condition du step Deploy Hook référençait directement `secrets.CLOUDFLARE_DEPLOY_HOOK` dans `if`. Le contexte `secrets` n'est pas disponible dans les expressions `if` des steps GitHub Actions.
-- Correction sur la branche dédiée `fix/ci-workflow-secret-condition` : transfert du secret vers l'environnement du job, test via `env.CLOUDFLARE_DEPLOY_HOOK` dans `if`, puis appel curl avec la variable d'environnement sans afficher sa valeur.
-- Le secret n'est ni lu, ni affiché, ni modifié. Le Deploy Hook reste conditionné au push d'un commit dérivé et à la présence du secret.
-- Validation effectuée : contrôle des remplacements attendus dans le workflow et absence de l'ancienne condition. Aucune exécution GitHub Actions n'a été déclenchée ; la validation CI réelle reste à faire après revue/merge.
-- PR à créer vers `main` ; aucun merge, déploiement manuel ou changement de production effectué.
+- Première correction : le secret avait été placé au niveau du job pour contourner la référence directe à `secrets` dans `if`. La revue Codex a signalé à juste titre que cela exposait le Deploy Hook à toutes les étapes du job, dont `npm ci`, lint et build.
+- Correction de suivi sur la même branche : suppression de l'environnement au niveau du job ; le secret `CLOUDFLARE_DEPLOY_HOOK` est maintenant injecté uniquement dans l'étape Deploy Hook sous le nom `DEPLOY_HOOK`. La condition `if` ne référence que `steps.commit-derived.outputs.pushed == 'true'`, puis le shell vérifie que la variable n'est pas vide avant l'appel `curl`.
+- Le secret reste masqué, n'est ni lu ni modifié par cette opération et n'est disponible dans aucune étape d'installation, validation, lint ou build.
+- Validation statique à effectuer après relecture du fichier distant ; aucun run GitHub Actions n'est encore déclaré réussi pour cette révision. La PR reste ouverte et non fusionnée.
+- Aucun déploiement manuel, changement Cloudflare, changement de production ou modification de base D1 effectué.
