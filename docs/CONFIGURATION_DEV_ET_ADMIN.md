@@ -578,3 +578,84 @@ Le détail technique et l'historique complet de cette correction sont consignés
 - Les anciennes sections de ce guide qui décrivent une seconde base `cantiques-reports-dev`, le binding `DB`, des routes `/api/admin/*` ou une protection Access/JWT ne décrivent pas le code actuellement déployé. La section « État réel de l'intégration » en tête du document prévaut ; ces passages historiques doivent être lus comme conception future, pas comme procédure active.
 - Aucun test fonctionnel de soumission, Turnstile, D1, Admin ou création de PR n'est déclaré réussi à ce stade.
 
+
+
+---
+
+## 8. État consolidé, travaux restants et critères de clôture — 25 novembre 2026
+
+Cette section est le relevé opérationnel le plus récent. Elle complète les étapes de conception plus anciennes. Les descriptions historiques de routes, bindings, bases ou protections qui ne correspondent pas au code courant ne constituent pas une configuration active.
+
+### 8.1 Cartographie des deux applications DEV
+
+| Élément | PWA Cantiques DEV | API/Admin LNK Studio DEV |
+| --- | --- | --- |
+| Dépôt | `Lemuelnk/cantiques-eujc-dev` | `Lemuelnk/lnk-studio-dev` |
+| Pages | `cantiques-eujc-dev` | `lnk-studio-dev` |
+| URL | `https://dev-cantiques-eujc.lnk-studio.com` | `https://dev.lnk-studio.com` |
+| Endpoint de signalement | `https://dev.lnk-studio.com/api/cantiques-reports` | `/api/cantiques-reports` |
+| Base de signalements | — | `lnk-dt-reviews-dev` via `REVIEWS_DB` |
+
+Les domaines et dépôts publics restent séparés : `cantiques-eujc.lnk-studio.com`, `lnk-studio.com`, `Lemuelnk/cantiques-eujc`, `Lemuelnk/site-lnk_dt` et la base `lnk-dt-reviews` ne sont pas des cibles de test.
+
+### 8.2 Travaux réalisés côté PWA
+
+- Le service de signalement lit `VITE_REPORT_API_ENDPOINT` et utilise l'endpoint DEV lorsqu'il est configuré.
+- La clé Turnstile n'est plus une clé de production codée en fallback : `VITE_TURNSTILE_SITE_KEY` est lue depuis l'environnement et reste vide si elle n'est pas fournie.
+- Le composant Turnstile interrompt son initialisation et passe en état d'erreur si aucune Site Key n'est configurée.
+- Le fichier `.env.example` ne contient plus la Site Key publique de production ; la variable est laissée vide.
+- Les corrections sont regroupées avec le journal opérationnel dans la branche `docs/dev-environment-operations-log`.
+- Dernier compare GitHub : branche en avance de 8 commits sur `main`, sans retard. Elle contient les modifications de `docs/dev-api-p0-alignment`, de `fix/dev-turnstile-key-isolation` et le journal documentaire consolidé.
+
+### 8.3 Travaux réalisés côté API/Admin LNK Studio DEV
+
+- L'API de signalement est `functions/api/cantiques-reports.js`.
+- Les helpers concernés sont `functions/api/_lib/github-cantiques.js`, `github-site.js` et `admin-auth.js`.
+- La configuration du dépôt cible Cantiques dépend de `APP_ENV`, `GITHUB_OWNER`, `GITHUB_REPO` et `GITHUB_BASE_BRANCH`.
+- Garde-fou de destination : DEV accepte uniquement `Lemuelnk/cantiques-eujc-dev@main`; PROD accepte uniquement `Lemuelnk/cantiques-eujc@main`.
+- Le token d'application Cantiques est `CANTIQUES_GITHUB_TOKEN`. Le token du site utilise `SITE_GITHUB_TOKEN`, sans fallback croisé vers `GITHUB_TOKEN`.
+- Les origines CORS du PWA DEV et de ses previews autorisées ont été ajoutées.
+- Le binding D1 des scopes Production et Preview du projet Pages `lnk-studio-dev` a été corrigé au niveau de la configuration projet pour viser `lnk-dt-reviews-dev`. La métadonnée d'un déploiement effectif doit néanmoins être vérifiée avant toute écriture D1.
+
+### 8.4 État Cloudflare connu — ne pas confondre configuration et runtime
+
+**Projet Pages `cantiques-eujc-dev`**
+
+- Variables publiques Production et Preview précédemment relues : `NODE_VERSION=22`, `VITE_APP_ENV=development`, `VITE_REPORT_API_ENDPOINT=https://dev.lnk-studio.com/api/cantiques-reports`.
+- `VITE_TURNSTILE_SITE_KEY` n'était pas présente dans le dernier état connu. La vraie Site Key du widget DEV doit être fournie et configurée dans les deux scopes. Aucune clé n'est inventée ou copiée depuis PROD.
+
+**Projet Pages `lnk-studio-dev`**
+
+- Les variables publiques DEV de Production ont été relues.
+- Les cinq secrets applicatifs étaient présents dans le dernier contrôle du scope Production ; leurs valeurs sont masquées et ne sont pas consignées.
+- Le dernier GET consigné retournait un objet `preview.env_vars` vide. La présence des variables et secrets Preview reste donc à vérifier ; une précédente tentative de mise à jour Preview avait retourné HTTP 400.
+- Le binding D1 projet Production et Preview a été relu avec l'UUID DEV. Cependant, un déploiement antérieur avait encore exposé l'UUID public dans ses métadonnées. Il faut contrôler le prochain déploiement et confirmer son binding runtime avant tout test d'écriture.
+
+### 8.5 Déploiements et validation réelle
+
+- Des builds/deploys Preview Cloudflare ont été rapportés en succès pour la branche API LNK Studio et pour la branche PWA Turnstile.
+- Ces succès prouvent que les étapes Cloudflare de build et de déploiement ont abouti pour ces révisions ; ils ne prouvent pas que le parcours utilisateur complet fonctionne.
+- Aucun test end-to-end n'est déclaré réussi pour la soumission d'un signalement, la validation Turnstile serveur, l'écriture/lecture D1, l'accès Admin ou la création d'une PR.
+- Aucun test d'écriture ne doit être tenté tant que le binding du déploiement actif n'est pas confirmé sur la base DEV.
+
+### 8.6 Travaux restants — ordre recommandé
+
+1. [ ] Intégrer les changements documentés et les corrections frontend dans `main` du dépôt DEV après revue du diff.
+2. [ ] Créer un widget Turnstile dédié au hostname `dev-cantiques-eujc.lnk-studio.com`.
+3. [ ] Ajouter sa Site Key comme variable `VITE_TURNSTILE_SITE_KEY` dans Production et Preview de `cantiques-eujc-dev`.
+4. [ ] Ajouter le secret correspondant comme `TURNSTILE_SECRET` dans Production et Preview de `lnk-studio-dev`, sans le copier dans Git.
+5. [ ] Recontrôler les variables/secrets Preview de `lnk-studio-dev` ; le dernier état API connu était vide.
+6. [ ] Après un déploiement DEV autorisé, vérifier les métadonnées et confirmer le binding D1 runtime vers `lnk-dt-reviews-dev`.
+7. [ ] Tester le formulaire : origine CORS, validation d'entrée, Turnstile, réponse API et insertion dans D1 DEV.
+8. [ ] Tester l'Admin : authentification Bearer, liste des signalements et action « Appliquer ».
+9. [ ] Confirmer qu'une action « Appliquer » ouvre une PR uniquement dans `Lemuelnk/cantiques-eujc-dev`, jamais dans le dépôt public.
+10. [ ] Consigner les résultats et identifiants de commits, PR et déploiements dans ce journal et dans `Lemuelnk/lnk-studio-dev/docs/ENVIRONNEMENT-DEV.md`.
+
+### 8.7 Sécurité et règles d'exploitation
+
+- Ne jamais réutiliser les clés Turnstile, tokens GitHub ou secrets de production.
+- Ne jamais consigner les valeurs de secrets dans les fichiers, commits, issues ou messages.
+- Ne jamais exécuter de migration ou de requête d'écriture sur la D1 publique.
+- Garder le code DEV et les cibles GitHub DEV explicitement isolés.
+- Ne pas confondre commit, merge, build, déploiement et validation fonctionnelle.
+- Les projets Pages publics et leurs domaines ne font pas partie de cette opération.
