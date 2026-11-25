@@ -659,3 +659,13 @@ Les domaines et dépôts publics restent séparés : `cantiques-eujc.lnk-studio.
 - Garder le code DEV et les cibles GitHub DEV explicitement isolés.
 - Ne pas confondre commit, merge, build, déploiement et validation fonctionnelle.
 - Les projets Pages publics et leurs domaines ne font pas partie de cette opération.
+
+
+### 2026-11-25 — Correction CI du Deploy Hook Cloudflare
+
+- Le run GitHub Actions #18 (`45689137427`) sur `main` a échoué avant la création de tout job (`total_count=0`). Le déploiement Cloudflare Pages Cantiques DEV distinct (`02586e44-f885-4042-9b47-46f1104868df`) était en succès ; il ne valide pas le workflow CI.
+- L'audit statique de `.github/workflows/ci-data-sync.yml` a identifié une expression invalide : la condition du step Deploy Hook référençait directement `secrets.CLOUDFLARE_DEPLOY_HOOK` dans `if`. Le contexte `secrets` n'est pas disponible dans les expressions `if` des steps GitHub Actions.
+- Correction sur la branche dédiée `fix/ci-workflow-secret-condition` : transfert du secret vers l'environnement du job, test via `env.CLOUDFLARE_DEPLOY_HOOK` dans `if`, puis appel curl avec la variable d'environnement sans afficher sa valeur.
+- Le secret n'est ni lu, ni affiché, ni modifié. Le Deploy Hook reste conditionné au push d'un commit dérivé et à la présence du secret.
+- Validation effectuée : contrôle des remplacements attendus dans le workflow et absence de l'ancienne condition. Aucune exécution GitHub Actions n'a été déclenchée ; la validation CI réelle reste à faire après revue/merge.
+- PR à créer vers `main` ; aucun merge, déploiement manuel ou changement de production effectué.
