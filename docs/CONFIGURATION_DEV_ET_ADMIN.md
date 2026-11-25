@@ -670,3 +670,18 @@ Les domaines et dépôts publics restent séparés : `cantiques-eujc.lnk-studio.
 - Le secret reste masqué, n'est ni lu ni modifié par cette opération et n'est disponible dans aucune étape d'installation, validation, lint ou build.
 - Validation statique à effectuer après relecture du fichier distant ; aucun run GitHub Actions n'est encore déclaré réussi pour cette révision. La PR reste ouverte et non fusionnée.
 - Aucun déploiement manuel, changement Cloudflare, changement de production ou modification de base D1 effectué.
+---
+
+## 9. Interface Admin intégrée dans la PWA (`/admin`) — 25 novembre 2026
+
+Conformément au choix d’architecture validé entre `cantiques-eujc-dev` et `lnk-studio-dev` :
+- **Interface Admin UI** : implémentée dans cette PWA sur la route lazy-loadée **`/admin`** (`src/features/AdminPage.tsx`, `src/features/AdminDirectPatchPanel.tsx`, `src/services/adminReportService.ts`), absente de la navigation publique.
+- **Backend unique** : `https://dev.lnk-studio.com/api/cantiques-reports` (`lnk-studio-dev` + D1 `REVIEWS_DB` → `lnk-dt-reviews-dev`), avec authentification `Authorization: Bearer <REVIEW_ADMIN_TOKEN>` (conservé uniquement en `sessionStorage`).
+- **Actions couvertes par `/admin`** :
+  - `GET /api/cantiques-reports` : file filtrable par statut (`new`, `read`, `in_progress`, `resolved`, `rejected`), type, scope, source (`pwa` / `admin_direct`) + compteurs.
+  - Comparaison en direct avec le corpus canonique chargé dans l’application.
+  - `PATCH /api/cantiques-reports?id=<uuid>` : édition des champs de proposition et modération.
+  - `DELETE /api/cantiques-reports?id=<uuid>` : suppression avec confirmation inline.
+  - `POST /api/cantiques-reports` (`action: "apply"` et `action: "apply_direct"`) : ouverture de PR automatique sur `Lemuelnk/cantiques-eujc-dev@main` (résolution via `shared/data/catalog.json` → `legacy-pwa/app/data/canonical/...`).
+- **Turnstile PWA** : le widget Turnstile de `ReportPage` attend le secret serveur **`CANTIQUES_TURNSTILE_SECRET`** (avec fallback `TURNSTILE_SECRET`) côté `lnk-studio-dev` et **`VITE_TURNSTILE_SITE_KEY`** côté Cloudflare Pages `cantiques-eujc-dev`.
+

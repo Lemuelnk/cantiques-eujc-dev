@@ -1,0 +1,1120 @@
+import {
+  CheckCircle2,
+  ExternalLink,
+  GitPullRequest,
+  Lock,
+  LogOut,
+  RefreshCw,
+  Save,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Wrench,
+  XCircle,
+} from 'lucide-react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import type {CanonicalCorpus} from '../core/types';
+import {useApp} from '../services/AppContext';
+import {
+  AdminApiError,
+  applyAdminReport,
+  clearAdminToken,
+  deleteAdminReport,
+  fetchAdminReports,
+  loadAdminToken,
+  patchAdminReport,
+  saveAdminToken,
+  type AdminApplyResponse,
+  type AdminReport,
+  type AdminReportCounts,
+  type AdminReportStatus,
+} from '../services/adminReportService';
+import {loadCorpusByCategory} from '../services/catalogService';
+import {resolveReportApiEndpoint} from '../services/reportService';
+import {Link} from '../ui/router';
+import {AdminDirectPatchPanel} from './AdminDirectPatchPanel';
+
+const STATUS_META: Record<
+  AdminReportStatus,
+  {label: string; badgeClass: string}
+> = {
+  new: {
+    label: 'Nouveau',
+    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
+  },
+  read: {
+    label: 'Lu',
+    badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
+  },
+  in_progress: {
+    label: 'PR ouverte',
+    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+  },
+  resolved: {
+    label: 'Résolu',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+  },
+  rejected: {
+    label: 'Rejeté',
+    badgeClass: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30',
+  },
+};
+
+const EMPTY_COUNTS: AdminReportCounts = {
+  all: 0,
+  new: 0,
+  read: 0,
+  in_progress: 0,
+  resolved: 0,
+  rejected: 0,
+};
+
+function stringifyJsonField(val: unknown): string {
+  if (val == null) return '';
+  if (typeof val === 'string') return val;
+  try {
+    return JSON.stringify(val);
+  } catch {
+    return '';
+  }
+}
+
+function formatDate(iso?: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('fr-FR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}
+
+export function AdminPage() {
+  const {showToast} = useApp();
+  const apiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
+  const isDevApi = apiEndpoint.includes('dev.lnk-studio.com');
+
+  const [token, setToken] = useState<string>(() => loadAdminToken());
+  const [tokenInput, setTokenInput] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<'queue' | 'direct'>('queue');
+
+  // Queue filters & state
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [scopeFilter, setScopeFilter] = useState<string>('all');
+  const [sourceFilter, setSourceFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const [reports, setReports] = useState<AdminReport[]>([]);
+  const [counts, setCounts] = useState<AdminReportCounts>(EMPTY_COUNTS);
+  const [loadingList, setLoadingList] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // Selected report edit draft
+  const [draftStatus, setDraftStatus] = useState<AdminReportStatus>('new');
+  const [draftProposedText, setDraftProposedText] = useState('');
+  const [draftProposedTitle, setDraftProposedTitle] = useState('');
+  const [draftProposedNumber, setDraftProposedNumber] = useState('');
+  const [draftExpectedLanguage, setDraftExpectedLanguage] = useState('');
+  const [draftExpectedBlockType, setDraftExpectedBlockType] = useState('');
+  const [draftInsertPosition, setDraftInsertPosition] = useState('');
+  const [draftTargetCategory, setDraftTargetCategory] = useState('');
+  const [draftTargetHymnId, setDraftTargetHymnId] = useState('');
+  const [draftNewOrder, setDraftNewOrder] = useState('');
+  const [draftSplitConfig, setDraftSplitConfig] = useState('');
+  const [draftBlockId, setDraftBlockId] = useState('');
+  const [draftVersionId, setDraftVersionId] = useState('');
+  const [draftReviewNote, setDraftReviewNote] = useState('');
+
+  // Live canonical lookup for selected report
+  const [liveCorpus, setLiveCorpus] = useState<CanonicalCorpus | null>(null);
+
+  // Action states
+  const [savingPatch, setSavingPatch] = useState(false);
+  const [applyingReport, setApplyingReport] = useState(false);
+  const [applyResult, setApplyResult] = useState<AdminApplyResponse | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleUnauthorized = useCallback(
+    (msg: string) => {
+      clearAdminToken();
+      setToken('');
+      setAuthError(msg);
+      showToast(msg, 'error');
+    },
+    [showToast],
+  );
+
+  const loadReports = useCallback(
+    async (activeToken: string) => {
+      if (!activeToken) return;
+      setLoadingList(true);
+      setListError(null);
+      try {
+        const res = await fetchAdminReports(activeToken, {
+          status: statusFilter,
+          type: typeFilter,
+          scope: scopeFilter,
+          source: sourceFilter,
+          limit: 200,
+          offset: 0,
+        });
+        setReports(res.reports || []);
+        setCounts(res.counts || EMPTY_COUNTS);
+      } catch (err) {
+        if (err instanceof AdminApiError && err.status === 401) {
+          handleUnauthorized('Jeton Admin invalide ou expiré.');
+          return;
+        }
+        const msg = err instanceof Error ? err.message : 'Impossible de charger les signalements.';
+        setListError(msg);
+      } finally {
+        setLoadingList(false);
+      }
+    },
+    [statusFilter, typeFilter, scopeFilter, sourceFilter, handleUnauthorized],
+  );
+
+  useEffect(() => {
+    if (token) {
+      loadReports(token);
+    }
+  }, [token, loadReports]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const candidate = tokenInput.trim();
+    if (!candidate) return;
+    setCheckingAuth(true);
+    setAuthError(null);
+    try {
+      await fetchAdminReports(candidate, {limit: 1});
+      saveAdminToken(candidate);
+      setToken(candidate);
+      setTokenInput('');
+      showToast('Connexion Admin réussie.', 'success');
+    } catch (err) {
+      const msg =
+        err instanceof AdminApiError && err.status === 401
+          ? 'Jeton Admin refusé (401).'
+          : err instanceof Error
+            ? err.message
+            : 'Connexion impossible.';
+      setAuthError(msg);
+    } finally {
+      setCheckingAuth(false);
+    }
+  };
+
+  const handleLogout = () => {
+    clearAdminToken();
+    setToken('');
+    setReports([]);
+    setSelectedId(null);
+    setAuthError(null);
+  };
+
+  const filteredReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return reports;
+    return reports.filter((r) => {
+      const haystack = [
+        r.id,
+        r.cantiqueTitle,
+        r.cantiqueId,
+        r.categoryId,
+        r.type,
+        r.proposedText,
+        r.proposedTitle,
+        r.message,
+        r.reporterName,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [reports, searchQuery]);
+
+  const selectedReport = useMemo(
+    () => reports.find((r) => r.id === selectedId) || null,
+    [reports, selectedId],
+  );
+
+  useEffect(() => {
+    if (!selectedReport) {
+      setLiveCorpus(null);
+      return;
+    }
+    setDraftStatus(selectedReport.status || 'new');
+    setDraftProposedText(selectedReport.proposedText || '');
+    setDraftProposedTitle(selectedReport.proposedTitle || '');
+    setDraftProposedNumber(selectedReport.proposedNumber || '');
+    setDraftExpectedLanguage(selectedReport.expectedLanguage || '');
+    setDraftExpectedBlockType(selectedReport.expectedBlockType || '');
+    setDraftInsertPosition(selectedReport.insertPosition || '');
+    setDraftTargetCategory(selectedReport.targetCategory || '');
+    setDraftTargetHymnId(selectedReport.targetHymnId || '');
+    setDraftNewOrder(stringifyJsonField(selectedReport.newOrder));
+    setDraftSplitConfig(stringifyJsonField(selectedReport.splitConfig));
+    setDraftBlockId(selectedReport.blockId || '');
+    setDraftVersionId(selectedReport.versionId || '');
+    setDraftReviewNote(selectedReport.reviewNote || '');
+    setApplyResult(null);
+    setConfirmDeleteId(null);
+
+    if (selectedReport.categoryId) {
+      loadCorpusByCategory(selectedReport.categoryId)
+        .then((data) => setLiveCorpus(data))
+        .catch(() => setLiveCorpus(null));
+    } else {
+      setLiveCorpus(null);
+    }
+  }, [selectedReport]);
+
+  const liveContext = useMemo(() => {
+    if (!liveCorpus || !selectedReport) return null;
+    if (!selectedReport.cantiqueId) {
+      return {
+        categoryLabel: liveCorpus.taxonomy?.category_label,
+        hymnTitle: null,
+        number: null,
+        blockLines: null,
+      };
+    }
+    const hymn = liveCorpus.hymns.find((h) => h.id === selectedReport.cantiqueId);
+    if (!hymn) return null;
+    const version =
+      hymn.versions.find((v) => v.id === selectedReport.versionId) || hymn.versions[0];
+    const block =
+      version?.content.find((b) => b.id === selectedReport.blockId) ||
+      (selectedReport.targetIndex != null
+        ? version?.content[selectedReport.targetIndex]
+        : undefined);
+    return {
+      categoryLabel: liveCorpus.taxonomy?.category_label,
+      hymnTitle: version?.title || hymn.title,
+      number: version?.source?.number != null ? String(version.source.number) : null,
+      language: version?.language?.label || version?.language?.code,
+      blockLines: block ? block.lines.join('\n') : null,
+    };
+  }, [liveCorpus, selectedReport]);
+
+  const availableTypes = useMemo(() => {
+    const set = new Set<string>();
+    reports.forEach((r) => {
+      if (r.type) set.add(r.type);
+    });
+    return Array.from(set).sort();
+  }, [reports]);
+
+  const buildPatchBody = (overrideStatus?: AdminReportStatus) => {
+    const body: Record<string, unknown> = {
+      status: overrideStatus || draftStatus,
+      proposedText: draftProposedText,
+      proposedTitle: draftProposedTitle,
+      proposedNumber: draftProposedNumber,
+      expectedLanguage: draftExpectedLanguage,
+      expectedBlockType: draftExpectedBlockType,
+      insertPosition: draftInsertPosition,
+      targetCategory: draftTargetCategory,
+      targetHymnId: draftTargetHymnId,
+      blockId: draftBlockId,
+      versionId: draftVersionId,
+      reviewNote: draftReviewNote,
+    };
+    if (draftNewOrder.trim()) {
+      body.newOrder = draftNewOrder.trim();
+    }
+    if (draftSplitConfig.trim()) {
+      body.splitConfig = draftSplitConfig.trim();
+    }
+    return body;
+  };
+
+  const handleSavePatch = async (overrideStatus?: AdminReportStatus) => {
+    if (!selectedReport) return;
+    setSavingPatch(true);
+    try {
+      const res = await patchAdminReport(
+        token,
+        selectedReport.id,
+        buildPatchBody(overrideStatus),
+      );
+      setReports((prev) =>
+        prev.map((item) => (item.id === selectedReport.id ? res.report : item)),
+      );
+      showToast('Signalement mis à jour.', 'success');
+      loadReports(token);
+    } catch (err) {
+      if (err instanceof AdminApiError && err.status === 401) {
+        handleUnauthorized('Jeton Admin expiré ou invalide.');
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Échec de la mise à jour.', 'error');
+    } finally {
+      setSavingPatch(false);
+    }
+  };
+
+  const handleApplyReport = async () => {
+    if (!selectedReport) return;
+    setApplyingReport(true);
+    setApplyResult(null);
+    try {
+      const overrides: Record<string, unknown> = {};
+      if (draftProposedText.trim()) overrides.proposedText = draftProposedText.trim();
+      if (draftProposedTitle.trim()) overrides.proposedTitle = draftProposedTitle.trim();
+      if (draftProposedNumber.trim()) overrides.proposedNumber = draftProposedNumber.trim();
+      if (draftExpectedLanguage.trim()) overrides.expectedLanguage = draftExpectedLanguage.trim();
+      if (draftExpectedBlockType.trim())
+        overrides.expectedBlockType = draftExpectedBlockType.trim();
+      if (draftInsertPosition.trim()) overrides.insertPosition = draftInsertPosition.trim();
+      if (draftBlockId.trim()) overrides.blockId = draftBlockId.trim();
+      if (draftVersionId.trim()) overrides.versionId = draftVersionId.trim();
+      if (draftNewOrder.trim()) overrides.newOrder = draftNewOrder.trim();
+      if (draftSplitConfig.trim()) overrides.splitConfig = draftSplitConfig.trim();
+
+      const res = await applyAdminReport(token, selectedReport.id, overrides);
+      setApplyResult(res);
+      if (res.report) {
+        setReports((prev) =>
+          prev.map((item) => (item.id === selectedReport.id ? res.report! : item)),
+        );
+      }
+      showToast(
+        res.already
+          ? 'Ce signalement possède déjà une Pull Request.'
+          : 'Pull Request créée sur GitHub !',
+        'success',
+      );
+      loadReports(token);
+    } catch (err) {
+      if (err instanceof AdminApiError && err.status === 401) {
+        handleUnauthorized('Jeton Admin expiré ou invalide.');
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Échec lors de l’application.', 'error');
+    } finally {
+      setApplyingReport(false);
+    }
+  };
+
+  const handleDeleteReport = async (id: string) => {
+    setDeletingId(id);
+    try {
+      await deleteAdminReport(token, id);
+      setReports((prev) => prev.filter((item) => item.id !== id));
+      if (selectedId === id) {
+        setSelectedId(null);
+      }
+      setConfirmDeleteId(null);
+      showToast('Signalement supprimé.', 'success');
+      loadReports(token);
+    } catch (err) {
+      if (err instanceof AdminApiError && err.status === 401) {
+        handleUnauthorized('Jeton Admin expiré ou invalide.');
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Suppression impossible.', 'error');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  if (!token) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12">
+        <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-card)] space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="font-display text-xl font-bold text-[var(--text-primary)]">
+                Modération Cantiques EUJC
+              </h1>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Accès réservé à l’administration
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+            <span className="font-semibold">API :</span>{' '}
+            <code className="break-all text-[11px]">{apiEndpoint}</code>
+          </div>
+
+          {authError && (
+            <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-xs font-medium text-red-700 dark:text-red-300">
+              {authError}
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                Jeton Admin (`REVIEW_ADMIN_TOKEN`)
+              </label>
+              <input
+                type="password"
+                value={tokenInput}
+                onChange={(e) => setTokenInput(e.target.value)}
+                placeholder="Collez le jeton Bearer…"
+                autoComplete="current-password"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!tokenInput.trim() || checkingAuth}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>{checkingAuth ? 'Vérification…' : 'Ouvrir l’espace Admin'}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const activePrUrl = selectedReport?.prUrl || selectedReport?.pr_url;
+  const activePrNumber = selectedReport?.prNumber ?? selectedReport?.pr_number;
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+              Administration & Modération
+            </h1>
+            <span
+              className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold uppercase ${
+                isDevApi
+                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {isDevApi ? 'DEV' : 'PROD'}
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Endpoint : <code>{apiEndpoint}</code>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => loadReports(token)}
+            disabled={loadingList}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
+            <span>Actualiser</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-secondary)] hover:text-red-600"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Mode Switch Tabs */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('queue')}
+          className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            activeTab === 'queue'
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-inverse)]'
+              : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <span>Signalements ({counts.all})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('direct')}
+          className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            activeTab === 'direct'
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-inverse)]'
+              : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <Wrench className="h-4 w-4" />
+          <span>Correction directe</span>
+        </button>
+      </div>
+
+      {activeTab === 'direct' ? (
+        <AdminDirectPatchPanel
+          token={token}
+          onUnauthorized={handleUnauthorized}
+          onSuccess={() => loadReports(token)}
+        />
+      ) : (
+        <div className="space-y-4">
+          {/* Status Counters */}
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ['all', `Tous (${counts.all})`],
+                ['new', `Nouveaux (${counts.new})`],
+                ['read', `Lus (${counts.read})`],
+                ['in_progress', `PR en cours (${counts.in_progress})`],
+                ['resolved', `Résolus (${counts.resolved})`],
+                ['rejected', `Rejetés (${counts.rejected})`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setStatusFilter(key)}
+                className={`min-h-[36px] rounded-xl border px-3 text-xs font-semibold transition ${
+                  statusFilter === key
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Filters Bar */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+            <div className="relative sm:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filtrer par titre, ID, texte, auteur…"
+                className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] pl-9 pr-3 text-sm text-[var(--text-primary)]"
+              />
+            </div>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)]"
+            >
+              <option value="all">Tous les types</option>
+              {availableTypes.map((tp) => (
+                <option key={tp} value={tp}>
+                  {tp}
+                </option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={scopeFilter}
+                onChange={(e) => setScopeFilter(e.target.value)}
+                className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                <option value="all">Scope : tous</option>
+                <option value="cantique">cantique</option>
+                <option value="categorie">categorie</option>
+                <option value="catalogue">catalogue</option>
+              </select>
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
+                className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                <option value="all">Source : toutes</option>
+                <option value="pwa">pwa</option>
+                <option value="admin_direct">admin_direct</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+          </div>
+
+          {listError && (
+            <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300">
+              {listError}
+            </div>
+          )}
+
+          {/* Master / Detail Layout */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* List */}
+            <div className="lg:col-span-5 space-y-2.5">
+              {loadingList && reports.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                  Chargement des signalements…
+                </div>
+              ) : filteredReports.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                  Aucun signalement correspondant.
+                </div>
+              ) : (
+                filteredReports.map((r) => {
+                  const meta = STATUS_META[r.status] || STATUS_META.new;
+                  const isSelected = r.id === selectedId;
+                  const rPrNumber = r.prNumber ?? r.pr_number;
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setSelectedId(r.id)}
+                      className={`w-full rounded-2xl border p-3.5 text-left transition space-y-2 ${
+                        isSelected
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]/50'
+                          : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${meta.badgeClass}`}
+                          >
+                            {meta.label}
+                          </span>
+                          <span className="rounded-md bg-[var(--bg-page)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                            {r.type}
+                          </span>
+                          {r.autoApplyable && (
+                            <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                              Auto PR
+                            </span>
+                          )}
+                          {r.source === 'admin_direct' && (
+                            <span className="rounded-md bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:text-purple-300">
+                              Admin direct
+                            </span>
+                          )}
+                        </div>
+                        {rPrNumber != null && (
+                          <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                            PR #{rPrNumber}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                          {r.cantiqueTitle || r.proposedTitle || r.categoryLabel || r.categoryId || 'Signalement global'}
+                        </p>
+                        <p className="truncate text-xs text-[var(--text-secondary)]">
+                          {r.proposedText || r.message || r.reviewNote || 'Aucun texte'}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
+                        <span>{r.categoryId || r.scope || '—'}</span>
+                        <span>{formatDate(r.createdAt)}</span>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Detail Panel */}
+            <div className="lg:col-span-7">
+              {!selectedReport ? (
+                <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] p-10 text-center text-sm text-[var(--text-secondary)]">
+                  Sélectionnez un signalement à gauche pour le consulter, le modifier, le supprimer ou ouvrir une Pull Request.
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 space-y-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-soft)] pb-4">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-[var(--bg-page)] px-2 py-0.5 text-xs font-bold text-[var(--accent-primary)]">
+                          {selectedReport.type}
+                        </span>
+                        <span className="text-xs text-[var(--text-tertiary)]">
+                          ID : <code>{selectedReport.id}</code>
+                        </span>
+                      </div>
+                      <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                        {selectedReport.cantiqueTitle ||
+                          selectedReport.proposedTitle ||
+                          selectedReport.categoryId ||
+                          'Signalement'}
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Catégorie : <code>{selectedReport.categoryId || '—'}</code> · Langue :{' '}
+                        <code>{selectedReport.languageCode || '—'}</code> · Auteur :{' '}
+                        {selectedReport.reporterName || 'Anonyme'}
+                        {selectedReport.reporterContact
+                          ? ` (${selectedReport.reporterContact})`
+                          : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {selectedReport.categoryId && selectedReport.cantiqueId && (
+                        <Link
+                          to={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                        >
+                          <span>Ouvrir cantique</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      )}
+                      {activePrUrl && (
+                        <a
+                          href={activePrUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white"
+                        >
+                          <GitPullRequest className="h-3.5 w-3.5" />
+                          <span>PR #{activePrNumber ?? ''}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Live & Submitted Context */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3 space-y-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-tertiary)]">
+                        Actuel (recueil / rapport)
+                      </p>
+                      {liveContext?.hymnTitle && (
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">
+                          {liveContext.number ? `N° ${liveContext.number} · ` : ''}
+                          {liveContext.hymnTitle}
+                        </p>
+                      )}
+                      <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {liveContext?.blockLines ||
+                          selectedReport.currentText ||
+                          'Aucun texte source enregistré.'}
+                      </pre>
+                    </div>
+
+                    <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3 space-y-1.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-tertiary)]">
+                        Message & Détails utilisateur
+                      </p>
+                      <p className="whitespace-pre-wrap text-xs leading-relaxed text-[var(--text-primary)]">
+                        {selectedReport.message || 'Aucun commentaire libre.'}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-tertiary)]">
+                        Créé : {formatDate(selectedReport.createdAt)} · Plateforme :{' '}
+                        {selectedReport.platform || 'pwa'} ({selectedReport.appVersion || '—'})
+                      </p>
+                    </div>
+                  </div>
+
+                  {applyResult && (
+                    <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>
+                          {applyResult.already
+                            ? 'PR déjà existante'
+                            : 'Pull Request créée sur GitHub'}
+                        </span>
+                      </div>
+                      {applyResult.change_description && (
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          {applyResult.change_description}
+                        </p>
+                      )}
+                      {applyResult.pr_url && (
+                        <a
+                          href={applyResult.pr_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] underline"
+                        >
+                          <span>Ouvrir la PR #{applyResult.pr_number}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Editable Fields (PATCH) */}
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Statut
+                        </label>
+                        <select
+                          value={draftStatus}
+                          onChange={(e) => setDraftStatus(e.target.value as AdminReportStatus)}
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        >
+                          <option value="new">Nouveau (new)</option>
+                          <option value="read">Lu (read)</option>
+                          <option value="in_progress">PR en cours (in_progress)</option>
+                          <option value="resolved">Résolu (resolved)</option>
+                          <option value="rejected">Rejeté (rejected)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Titre proposé
+                        </label>
+                        <input
+                          type="text"
+                          value={draftProposedTitle}
+                          onChange={(e) => setDraftProposedTitle(e.target.value)}
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Numéro proposé
+                        </label>
+                        <input
+                          type="text"
+                          value={draftProposedNumber}
+                          onChange={(e) => setDraftProposedNumber(e.target.value)}
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Langue attendue
+                        </label>
+                        <input
+                          type="text"
+                          value={draftExpectedLanguage}
+                          onChange={(e) => setDraftExpectedLanguage(e.target.value)}
+                          placeholder="lua | sw | ln | fr | autres"
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Type de bloc attendu
+                        </label>
+                        <input
+                          type="text"
+                          value={draftExpectedBlockType}
+                          onChange={(e) => setDraftExpectedBlockType(e.target.value)}
+                          placeholder="verse | refrain | comment"
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Position d’insertion
+                        </label>
+                        <input
+                          type="text"
+                          value={draftInsertPosition}
+                          onChange={(e) => setDraftInsertPosition(e.target.value)}
+                          placeholder="start | end | after:blk-..."
+                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Texte proposé (`proposedText`)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={draftProposedText}
+                        onChange={(e) => setDraftProposedText(e.target.value)}
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-xs leading-relaxed text-[var(--text-primary)]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Version ID / Block ID
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={draftVersionId}
+                            onChange={(e) => setDraftVersionId(e.target.value)}
+                            placeholder="versionId"
+                            className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                          />
+                          <input
+                            type="text"
+                            value={draftBlockId}
+                            onChange={(e) => setDraftBlockId(e.target.value)}
+                            placeholder="blockId"
+                            className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Catégorie / Cantique cible (fusion/déplacement)
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={draftTargetCategory}
+                            onChange={(e) => setDraftTargetCategory(e.target.value)}
+                            placeholder="targetCategory"
+                            className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                          />
+                          <input
+                            type="text"
+                            value={draftTargetHymnId}
+                            onChange={(e) => setDraftTargetHymnId(e.target.value)}
+                            placeholder="targetHymnId"
+                            className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {(draftNewOrder || draftSplitConfig) && (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                            Ordre (`newOrder` JSON)
+                          </label>
+                          <input
+                            type="text"
+                            value={draftNewOrder}
+                            onChange={(e) => setDraftNewOrder(e.target.value)}
+                            className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 font-mono text-[11px] text-[var(--text-primary)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                            Split config (`splitConfig` JSON)
+                          </label>
+                          <input
+                            type="text"
+                            value={draftSplitConfig}
+                            onChange={(e) => setDraftSplitConfig(e.target.value)}
+                            className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 font-mono text-[11px] text-[var(--text-primary)]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Note Admin (`reviewNote`)
+                      </label>
+                      <input
+                        type="text"
+                        value={draftReviewNote}
+                        onChange={(e) => setDraftReviewNote(e.target.value)}
+                        placeholder="Note interne ou motif de rejet…"
+                        className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Action Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)] pt-4">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSavePatch()}
+                        disabled={savingPatch || applyingReport}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)] disabled:opacity-45"
+                      >
+                        <Save className="h-3.5 w-3.5" />
+                        <span>{savingPatch ? 'Enregistrement…' : 'Enregistrer (PATCH)'}</span>
+                      </button>
+
+                      {selectedReport.status === 'new' && (
+                        <button
+                          type="button"
+                          onClick={() => handleSavePatch('read')}
+                          disabled={savingPatch}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        >
+                          <span>Marquer lu</span>
+                        </button>
+                      )}
+
+                      {selectedReport.autoApplyable && (
+                        <button
+                          type="button"
+                          onClick={handleApplyReport}
+                          disabled={applyingReport || savingPatch}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs font-semibold text-[var(--text-inverse)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
+                        >
+                          <GitPullRequest className="h-3.5 w-3.5" />
+                          <span>
+                            {applyingReport ? 'Création PR…' : 'Appliquer & Ouvrir PR'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedReport.status !== 'rejected' && (
+                        <button
+                          type="button"
+                          onClick={() => handleSavePatch('rejected')}
+                          disabled={savingPatch}
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 text-xs font-semibold text-amber-700 dark:text-amber-300"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          <span>Rejeter</span>
+                        </button>
+                      )}
+
+                      {confirmDeleteId === selectedReport.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReport(selectedReport.id)}
+                            disabled={deletingId === selectedReport.id}
+                            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-red-600 px-3 text-xs font-semibold text-white"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>
+                              {deletingId === selectedReport.id ? 'Suppression…' : 'Confirmer'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="min-h-[40px] rounded-xl border border-[var(--border-strong)] px-2.5 text-xs font-semibold text-[var(--text-secondary)]"
+                          >
+                            Annuler
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(selectedReport.id)}
+                          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-red-500/35 bg-red-500/10 px-3 text-xs font-semibold text-red-700 dark:text-red-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Supprimer</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
