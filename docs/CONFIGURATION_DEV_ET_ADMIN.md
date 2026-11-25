@@ -536,3 +536,33 @@ Le binding D1 `REVIEWS_DB` vers `lnk-dt-reviews-dev` a été conservé. Attentio
 
 Documentation complémentaire LNK Studio : dépôt `Lemuelnk/lnk-studio-dev`, branche `chore/dev-environment-bootstrap`, fichier `docs/ENVIRONNEMENT-DEV.md`.
 
+
+
+### 7. Mise à jour du binding D1 du scope Production Pages DEV — 25 novembre 2026
+
+Le contrôle Cloudflare réalisé après les opérations précédemment consignées a révélé que le scope **Production** du projet Pages `lnk-studio-dev` utilisait encore l'UUID de la base D1 publique. Le scope Preview était déjà correctement relié à la base DEV.
+
+Après validation explicite, seul le binding `REVIEWS_DB` du scope Production du projet Pages `lnk-studio-dev` a été corrigé :
+
+| Paramètre | Avant | Après |
+| --- | --- | --- |
+| Projet Pages | `lnk-studio-dev` | `lnk-studio-dev` |
+| Scope | Production | Production |
+| Binding | `REVIEWS_DB` | `REVIEWS_DB` |
+| UUID D1 | `e9bd5828-bc4d-4531-841f-4273f1239ff4` (base publique `lnk-dt-reviews`) | `b7d9928f-6b97-4150-9502-3e55b18d2a50` (base DEV `lnk-dt-reviews-dev`) |
+
+#### Vérification après modification
+
+Une nouvelle lecture de la configuration Cloudflare confirme que Production et Preview du projet Pages DEV pointent tous deux vers `lnk-dt-reviews-dev`. Les variables d'environnement Production, le binding AI et la date de compatibilité ont été préservés.
+
+**Rectification importante :** la phrase précédente de la section 4 (« Le binding D1 REVIEWS_DB vers lnk-dt-reviews-dev a été conservé ») était incomplète et erronée pour le scope Production : seul Preview était correctement configuré avant cette correction. Le scope Production a maintenant été aligné.
+
+#### Périmètre et limites
+
+- Aucune requête de modification n'a été exécutée sur les données ou le schéma des bases D1.
+- La base publique `lnk-dt-reviews` n'a pas été modifiée ni supprimée.
+- Le projet Pages public `lnk-studio`, ses domaines et ses bindings n'ont pas été ciblés.
+- Aucun déploiement n'a été déclenché par cette modification de configuration.
+- La nouvelle configuration a été confirmée par relecture API, mais son utilisation par un runtime nouvellement déployé et les tests fonctionnels restent à valider séparément.
+
+Le détail technique et l'historique complet de cette correction sont consignés dans `Lemuelnk/lnk-studio-dev`, fichier `docs/ENVIRONNEMENT-DEV.md`.
