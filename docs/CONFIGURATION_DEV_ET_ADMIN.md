@@ -566,3 +566,15 @@ Une nouvelle lecture de la configuration Cloudflare confirme que Production et P
 - La nouvelle configuration a été confirmée par relecture API, mais son utilisation par un runtime nouvellement déployé et les tests fonctionnels restent à valider séparément.
 
 Le détail technique et l'historique complet de cette correction sont consignés dans `Lemuelnk/lnk-studio-dev`, fichier `docs/ENVIRONNEMENT-DEV.md`.
+
+
+### 2026-11-25 — Réconciliation des branches et isolation de la clé Turnstile
+
+- Comparaison GitHub avec `main` : `docs/dev-api-p0-alignment` est en avance de 3 commits et `fix/dev-turnstile-key-isolation` est en avance de 2 commits ; les deux branches sont basées sur le `main` courant (aucun retard détecté).
+- Contrôle de `.env.example` sur `fix/dev-turnstile-key-isolation` : l'ancienne Site Key publique de production était encore présente. Elle a été remplacée par une valeur vide. La clé DEV réelle doit être fournie par le widget Turnstile DEV via la configuration Cloudflare Pages, jamais commitée.
+- La branche `docs/dev-api-p0-alignment` avait déjà un `.env.example` correctement vide et documentant l'interdiction de réutiliser la clé PROD.
+- Les deux branches restent séparées pour revue ; aucune fusion dans `main` n'a été effectuée.
+- La configuration Cloudflare Pages `cantiques-eujc-dev` doit encore recevoir la Site Key DEV dans ses scopes Production et Preview. Le secret serveur correspondant reste `TURNSTILE_SECRET` dans `lnk-studio-dev`. Aucune valeur secrète n'est copiée dans Git.
+- Les anciennes sections de ce guide qui décrivent une seconde base `cantiques-reports-dev`, le binding `DB`, des routes `/api/admin/*` ou une protection Access/JWT ne décrivent pas le code actuellement déployé. La section « État réel de l'intégration » en tête du document prévaut ; ces passages historiques doivent être lus comme conception future, pas comme procédure active.
+- Aucun test fonctionnel de soumission, Turnstile, D1, Admin ou création de PR n'est déclaré réussi à ce stade.
+
