@@ -63,8 +63,10 @@ jobs:
         run: npm run build
 
       - name: Trigger Cloudflare Pages Deploy Hook (after auto-sync commit)
-        if: steps.commit-derived.outputs.pushed == 'true' && secrets.CLOUDFLARE_DEPLOY_HOOK != ''
+        if: steps.commit-derived.outputs.pushed == 'true'
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: |
-          curl -fsS -X POST "$DEPLOY_HOOK"
+          if [ -n "$DEPLOY_HOOK" ]; then
+            curl -fsS -X POST "$DEPLOY_HOOK"
+          fi
