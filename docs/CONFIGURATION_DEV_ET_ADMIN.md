@@ -521,7 +521,7 @@ Le binding D1 `REVIEWS_DB` vers `lnk-dt-reviews-dev` a été conservé. Attentio
 
 - Build Preview de la branche `fix/dev-turnstile-key-isolation` : succès Cloudflare, déploiement `d5a3efaa`, URL `https://d5a3efaa.cantiques-eujc-refonte.pages.dev`.
 - Le détail Cloudflare du déploiement Cantiques indique le succès des étapes queued, initialize, clone_repo, build et deploy.
-- Preview LNK Studio : un retry a été déclenché après la configuration des variables ; déploiement `43e83462` sur `chore/dev-environment-bootstrap`. Au dernier contrôle, il était encore en statut `queued/active`. Ne pas le déclarer réussi avant un nouveau contrôle.
+- Preview LNK Studio : le retry `43e83462` sur `chore/dev-environment-bootstrap` a ensuite terminé avec succès. Les étapes queued, initialize, clone_repo, build et deploy sont toutes confirmées en succès.
 - Aucun test réel du formulaire, de la vérification Turnstile, de l'insertion D1, de l'authentification Admin ou de la création de Pull Request n'a encore été exécuté.
 - Aucune branche `main`, aucun domaine de production, aucune base de production et aucun secret de production n'ont été modifiés.
 
