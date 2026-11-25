@@ -660,6 +660,16 @@ Les domaines et dépôts publics restent séparés : `cantiques-eujc.lnk-studio.
 - Ne pas confondre commit, merge, build, déploiement et validation fonctionnelle.
 - Les projets Pages publics et leurs domaines ne font pas partie de cette opération.
 
+
+### 2026-11-25 — Correction CI du Deploy Hook Cloudflare
+
+- Le run GitHub Actions #18 (`45689137427`) sur `main` a échoué avant la création de tout job (`total_count=0`). Le déploiement Cloudflare Pages Cantiques DEV distinct (`02586e44-f885-4042-9b47-46f1104868df`) était en succès ; il ne valide pas le workflow CI.
+- L'audit statique de `.github/workflows/ci-data-sync.yml` a identifié une expression invalide : la condition du step Deploy Hook référençait directement `secrets.CLOUDFLARE_DEPLOY_HOOK` dans `if`. Le contexte `secrets` n'est pas disponible dans les expressions `if` des steps GitHub Actions.
+- Première correction : le secret avait été placé au niveau du job pour contourner la référence directe à `secrets` dans `if`. La revue Codex a signalé à juste titre que cela exposait le Deploy Hook à toutes les étapes du job, dont `npm ci`, lint et build.
+- Correction de suivi sur la même branche : suppression de l'environnement au niveau du job ; le secret `CLOUDFLARE_DEPLOY_HOOK` est maintenant injecté uniquement dans l'étape Deploy Hook sous le nom `DEPLOY_HOOK`. La condition `if` ne référence que `steps.commit-derived.outputs.pushed == 'true'`, puis le shell vérifie que la variable n'est pas vide avant l'appel `curl`.
+- Le secret reste masqué, n'est ni lu ni modifié par cette opération et n'est disponible dans aucune étape d'installation, validation, lint ou build.
+- Validation statique à effectuer après relecture du fichier distant ; aucun run GitHub Actions n'est encore déclaré réussi pour cette révision. La PR reste ouverte et non fusionnée.
+- Aucun déploiement manuel, changement Cloudflare, changement de production ou modification de base D1 effectué.
 ---
 
 ## 9. Interface Admin intégrée dans la PWA (`/admin`) — 25 novembre 2026
