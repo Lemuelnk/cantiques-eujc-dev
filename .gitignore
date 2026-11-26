@@ -11,9 +11,13 @@ coverage/
 # Android (Kotlin / Gradle)
 platforms/android/.gradle/
 platforms/android/**/build/
+platforms/android/app/src/main/assets/
+platforms/android/keystore/
 platforms/android/local.properties
 *.apk
 *.aab
+*.jks
+*.keystore
 
 # iOS (Swift / Xcode)
 platforms/ios/.build/

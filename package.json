@@ -14,7 +14,8 @@
     "lint": "tsc --noEmit",
     "data:build": "node scripts/build-shared-data.mjs",
     "data:validate": "node scripts/validate-shared.mjs",
-    "platforms:sync": "node scripts/sync-platforms.mjs"
+    "platforms:sync": "node scripts/sync-platforms.mjs",
+    "android:sync": "node scripts/sync-android-assets.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
