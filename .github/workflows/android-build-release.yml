@@ -10,9 +10,7 @@ on:
       - 'legacy-pwa/app/data/canonical/**'
       - 'shared/i18n/**'
       - 'shared/tokens/**'
-      - '.github/workflows/android-build-release.yml'
-    paths-ignore:
-      - 'platforms/android/version.properties'
+      - '!platforms/android/version.properties'
   workflow_dispatch:
     inputs:
       flavor:
@@ -161,33 +159,58 @@ jobs:
             GRADLE_ARGS+=("-POTA_MANIFEST_URL_PROD=${BASE}/prod/latest.json")
           fi
 
-          if [ "$FLAVOR" = "prod" ] && [ -n "$PROD_KS_B64" ]; then
-            echo "$PROD_KS_B64" | base64 -d > "$KS_FILE"
-            GRADLE_ARGS+=(
-              "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
-              "-PANDROID_KEYSTORE_PASSWORD=${PROD_KS_PASS}"
-              "-PANDROID_KEY_ALIAS=${PROD_KEY_ALIAS}"
-              "-PANDROID_KEY_PASSWORD=${PROD_KEY_PASS}"
-            )
-          elif [ "$FLAVOR" = "dev" ] && [ -n "$DEV_KS_B64" ]; then
-            echo "$DEV_KS_B64" | base64 -d > "$KS_FILE"
-            GRADLE_ARGS+=(
-              "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
-              "-PANDROID_KEYSTORE_PASSWORD=${DEV_KS_PASS}"
-              "-PANDROID_KEY_ALIAS=${DEV_KEY_ALIAS}"
-              "-PANDROID_KEY_PASSWORD=${DEV_KEY_PASS}"
-            )
+          if [ "$FLAVOR" = "prod" ]; then
+            KS_B64="$PROD_KS_B64"
+            KS_PASS="$PROD_KS_PASS"
+            KEY_ALIAS="$PROD_KEY_ALIAS"
+            KEY_PASS="$PROD_KEY_PASS"
+          elif [ "$FLAVOR" = "dev" ]; then
+            KS_B64="$DEV_KS_B64"
+            KS_PASS="$DEV_KS_PASS"
+            KEY_ALIAS="$DEV_KEY_ALIAS"
+            KEY_PASS="$DEV_KEY_PASS"
           else
-            echo "::warning::Aucun keystore de release configuré pour ${FLAVOR}. Signature de debug utilisée (non compatible OTA entre builds)."
+            echo "::error::Flavor Android inconnu: $FLAVOR"
+            exit 1
           fi
+
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Configuration du keystore ${FLAVOR} incomplète. Build release annulé."
+            exit 1
+          fi
+
+          if ! printf '%s' "$KS_B64" | base64 --decode > "$KS_FILE"; then
+            echo "::error::Décodage du keystore impossible."
+            exit 1
+          fi
+          chmod 600 "$KS_FILE"
+          if [ ! -s "$KS_FILE" ]; then
+            echo "::error::Keystore vide."
+            exit 1
+          fi
+          keytool -list -keystore "$KS_FILE" -storepass "$KS_PASS" -alias "$KEY_ALIAS" >/dev/null
+
+          GRADLE_ARGS+=(
+            "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
+            "-PANDROID_KEYSTORE_PASSWORD=${KS_PASS}"
+            "-PANDROID_KEY_ALIAS=${KEY_ALIAS}"
+            "-PANDROID_KEY_PASSWORD=${KEY_PASS}"
+          )
 
           gradle "${GRADLE_ARGS[@]}"
 
-          BUILT_APK=$(find platforms/android/app/build/outputs/apk/${FLAVOR}/release -name "*.apk" | head -n 1)
+          BUILT_APK=$(find "platforms/android/app/build/outputs/apk/${FLAVOR}/release" -name "*.apk" -type f | head -n 1)
           if [ -z "$BUILT_APK" ]; then
-            echo "APK introuvable après compilation"
+            echo "::error::APK introuvable après compilation"
             exit 1
           fi
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner introuvable; impossible de vérifier la signature."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose --print-certs "$BUILT_APK"
 
           APK_NAME="cantiques-eujc-${FLAVOR}-v${VERSION_NAME}-${VERSION_CODE}.apk"
           cp "$BUILT_APK" "release-out/${APK_NAME}"
