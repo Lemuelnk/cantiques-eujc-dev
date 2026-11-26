@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.util.concurrent.ConcurrentHashMap
 
 class HymnRepository(private val context: Context) {
     private val json = Json {
@@ -22,7 +23,7 @@ class HymnRepository(private val context: Context) {
     private var catalogCache: CatalogData? = null
     private var statsCache: StatsData? = null
     private var searchIndexCache: SearchIndexData? = null
-    private val corpusCache = mutableMapOf<String, CanonicalCorpus>()
+    private val corpusCache = ConcurrentHashMap<String, CanonicalCorpus>()
 
     suspend fun loadCatalog(): CatalogData = mutex.withLock {
         catalogCache?.let { return it }
@@ -65,9 +66,7 @@ class HymnRepository(private val context: Context) {
             val raw = context.assets.open("data/$dataFile").bufferedReader().use { it.readText() }
             json.decodeFromString<CanonicalCorpus>(raw)
         }
-        mutex.withLock {
-            corpusCache[categoryId] = loaded
-        }
-        return loaded
+        corpusCache.putIfAbsent(categoryId, loaded)
+        return corpusCache[categoryId] ?: loaded
     }
 }

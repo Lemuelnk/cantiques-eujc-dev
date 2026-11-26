@@ -53,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,7 +61,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,13 +69,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.design.LocalCantiquesColors
+import com.eujc.cantiques.core.design.LocalCantiquesFonts
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.design.readerFontFamilyFor
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.asCleanString
+import com.eujc.cantiques.core.text.canonicalLanguageCode
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
-import com.eujc.cantiques.core.text.computeRouteKey
+import com.eujc.cantiques.core.text.computeAllRouteKeys
 import com.eujc.cantiques.core.text.findHymnInCorpus
 import com.eujc.cantiques.ui.ReaderComfortBottomSheet
 import com.eujc.cantiques.ui.ShareHymnBottomSheet
@@ -95,10 +97,11 @@ fun HymnReaderScreen(
     val catalog by vm.catalog.collectAsState()
     val preferences by vm.preferences.collectAsState()
     val favorites by vm.favorites.collectAsState()
+    val preferredLang by vm.preferredHymnLang.collectAsState()
 
     var corpus by remember(categoryId) { mutableStateOf<CanonicalCorpus?>(null) }
     var loading by remember(categoryId) { mutableStateOf(true) }
-    var selectedVersionIdx by remember(categoryId, routeKey) { mutableIntStateOf(0) }
+    var selectedVersionIdx by rememberSaveable(categoryId, routeKey) { mutableIntStateOf(0) }
     var showComfortSheet by remember { mutableStateOf(false) }
     var showShareSheet by remember { mutableStateOf(false) }
 
@@ -121,10 +124,12 @@ fun HymnReaderScreen(
     }
 
     LaunchedEffect(hymn?.id) {
-        if (hymn != null) {
-            selectedVersionIdx = 0
-            vm.recordRecent(hymn.id, categoryId)
-        }
+        val current = hymn ?: return@LaunchedEffect
+        val prefIdx = preferredLang?.let { pref ->
+            current.versions.indexOfFirst { canonicalLanguageCode(it.language.code) == pref }
+        } ?: -1
+        selectedVersionIdx = if (prefIdx >= 0) prefIdx else 0
+        vm.recordRecent(current.id, categoryId)
     }
 
     // Wake Lock via FLAG_KEEP_SCREEN_ON while reading
@@ -143,25 +148,30 @@ fun HymnReaderScreen(
     val categoryMeta = remember(catalog, categoryId) {
         catalog?.categories?.firstOrNull { it.id == categoryId }
     }
-    val categoryShortLabel = remember(categoryMeta, corpus, categoryId) {
+    val fallbackCategoryLabel = vm.tr("hymn.categoryFallback")
+    val categoryShortLabel = remember(categoryMeta, corpus, categoryId, fallbackCategoryLabel) {
         categoryMeta?.shortLabel?.takeIf { it.isNotBlank() }
             ?: categoryMeta?.title?.takeIf { it.isNotBlank() }
             ?: corpus?.taxonomy?.categoryLabel
-            ?: vm.t("hymn.categoryFallback")
+            ?: fallbackCategoryLabel
     }
-    val categoryLabel = remember(categoryMeta, corpus, categoryId) {
+    val categoryLabel = remember(categoryMeta, corpus, categoryId, fallbackCategoryLabel) {
         categoryMeta?.title?.takeIf { it.isNotBlank() }
             ?: categoryMeta?.label?.takeIf { it.isNotBlank() }
             ?: corpus?.taxonomy?.categoryLabel
-            ?: vm.t("hymn.categoryFallback")
+            ?: fallbackCategoryLabel
     }
 
-    val hymns = corpus?.hymns.orEmpty()
-    val currentIdx = remember(hymns, hymn?.id) {
-        if (hymn == null) -1 else hymns.indexOfFirst { it.id == hymn.id }
+    val rawHymns = corpus?.hymns.orEmpty()
+    val orderedHymns = remember(rawHymns) {
+        rawHymns.sortedBy { it.versions.firstOrNull()?.source?.position ?: 9999 }
     }
-    val prevHymn = if (currentIdx > 0) hymns[currentIdx - 1] else null
-    val nextHymn = if (currentIdx >= 0 && currentIdx < hymns.lastIndex) hymns[currentIdx + 1] else null
+    val routeKeyById = remember(rawHymns) { computeAllRouteKeys(rawHymns) }
+    val currentIdx = remember(orderedHymns, hymn?.id) {
+        if (hymn == null) -1 else orderedHymns.indexOfFirst { it.id == hymn.id }
+    }
+    val prevHymn = if (currentIdx > 0) orderedHymns[currentIdx - 1] else null
+    val nextHymn = if (currentIdx >= 0 && currentIdx < orderedHymns.lastIndex) orderedHymns[currentIdx + 1] else null
 
     val isFavorite = remember(favorites, hymn?.id) {
         hymn != null && favorites.any { it.id == hymn.id }
@@ -201,7 +211,7 @@ fun HymnReaderScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = vm.t("category.backToLibrary"),
+                                contentDescription = vm.tr("category.backToLibrary"),
                                 tint = colors.textSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -250,12 +260,12 @@ fun HymnReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Smartphone,
-                                        contentDescription = vm.t("hymn.keepScreenOn"),
+                                        contentDescription = vm.tr("hymn.keepScreenOn"),
                                         tint = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = vm.t(
+                                        text = vm.tr(
                                             if (preferences.keepScreenOn) "hymn.screenActive" else "hymn.screenAuto",
                                         ),
                                         fontSize = 11.sp,
@@ -272,7 +282,7 @@ fun HymnReaderScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
-                                    contentDescription = vm.t("nav.search"),
+                                    contentDescription = vm.tr("nav.search"),
                                     tint = colors.textSecondary,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -293,7 +303,7 @@ fun HymnReaderScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Flag,
-                                        contentDescription = vm.t("hymn.reportAction"),
+                                        contentDescription = vm.tr("hymn.reportAction"),
                                         tint = colors.textSecondary,
                                         modifier = Modifier.size(19.dp),
                                     )
@@ -322,20 +332,20 @@ fun HymnReaderScreen(
                         ) {
                             WorshipBarAction(
                                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                                label = vm.t("hymn.prev"),
+                                label = vm.tr("hymn.prev"),
                                 enabled = prevHymn != null,
                                 active = false,
                                 modifier = Modifier.weight(1f),
                                 onClick = {
                                     if (prevHymn != null) {
-                                        val targetKey = computeRouteKey(prevHymn, hymns)
+                                        val targetKey = routeKeyById[prevHymn.id] ?: prevHymn.id
                                         onRedirectHymn(categoryId, targetKey)
                                     }
                                 },
                             )
                             WorshipBarAction(
                                 icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                                label = vm.t("hymn.favorite"),
+                                label = vm.tr("hymn.favorite"),
                                 enabled = true,
                                 active = isFavorite,
                                 modifier = Modifier.weight(1f),
@@ -351,7 +361,7 @@ fun HymnReaderScreen(
                             )
                             WorshipBarAction(
                                 icon = Icons.Outlined.Share,
-                                label = vm.t("hymn.share"),
+                                label = vm.tr("hymn.share"),
                                 enabled = true,
                                 active = false,
                                 modifier = Modifier.weight(1f),
@@ -359,7 +369,7 @@ fun HymnReaderScreen(
                             )
                             WorshipBarAction(
                                 icon = Icons.Outlined.Tune,
-                                label = vm.t("hymn.comfort"),
+                                label = vm.tr("hymn.comfort"),
                                 enabled = true,
                                 active = false,
                                 modifier = Modifier.weight(1f),
@@ -367,13 +377,13 @@ fun HymnReaderScreen(
                             )
                             WorshipBarAction(
                                 icon = Icons.AutoMirrored.Outlined.ArrowForward,
-                                label = vm.t("hymn.next"),
+                                label = vm.tr("hymn.next"),
                                 enabled = nextHymn != null,
                                 active = false,
                                 modifier = Modifier.weight(1f),
                                 onClick = {
                                     if (nextHymn != null) {
-                                        val targetKey = computeRouteKey(nextHymn, hymns)
+                                        val targetKey = routeKeyById[nextHymn.id] ?: nextHymn.id
                                         onRedirectHymn(categoryId, targetKey)
                                     }
                                 },
@@ -406,7 +416,7 @@ fun HymnReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = vm.t("hymn.notFound"),
+                        text = vm.tr("hymn.notFound"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                         textAlign = TextAlign.Center,
@@ -417,13 +427,13 @@ fun HymnReaderScreen(
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
                         ) {
-                            Text(vm.t("hymn.viewCategory"))
+                            Text(vm.tr("hymn.viewCategory"))
                         }
                         OutlinedButton(
                             onClick = onOpenSearch,
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Text(vm.t("nav.search"))
+                            Text(vm.tr("nav.search"))
                         }
                     }
                 }
@@ -490,7 +500,10 @@ fun HymnReaderScreen(
                                                 modifier = Modifier
                                                     .heightIn(min = 42.dp)
                                                     .clip(RoundedCornerShape(12.dp))
-                                                    .clickable { selectedVersionIdx = idx },
+                                                    .clickable {
+                                                        selectedVersionIdx = idx
+                                                        vm.setPreferredHymnLang(canonicalLanguageCode(v.language.code))
+                                                    },
                                                 color = if (active) colors.accentPrimary else colors.bgPageAlt,
                                                 border = BorderStroke(
                                                     1.dp,
@@ -542,7 +555,7 @@ fun HymnReaderScreen(
                                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                                 ) {
                                                     Text(
-                                                        text = vm.t("hymn.refrain").uppercase(),
+                                                        text = vm.tr("hymn.refrain").uppercase(),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = colors.accentBrass,
                                                     )
@@ -568,7 +581,7 @@ fun HymnReaderScreen(
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 ) {
                                                     Text(
-                                                        text = vm.t("hymn.note").uppercase(),
+                                                        text = vm.tr("hymn.note").uppercase(),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = colors.textTertiary,
                                                     )
@@ -602,7 +615,7 @@ fun HymnReaderScreen(
                                                             .width(28.dp)
                                                             .padding(top = 2.dp),
                                                         textAlign = TextAlign.End,
-                                                        fontFamily = FontFamily.SansSerif,
+                                                        fontFamily = LocalCantiquesFonts.current.ui,
                                                         fontWeight = FontWeight.Bold,
                                                         fontSize = 14.sp,
                                                         lineHeight = lyricLineHeightSp,
@@ -631,7 +644,7 @@ fun HymnReaderScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = vm.t("hymn.reportPrompt"),
+                                    text = vm.tr("hymn.reportPrompt"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.textTertiary,
                                     modifier = Modifier.weight(1f),
@@ -656,7 +669,7 @@ fun HymnReaderScreen(
                                     )
                                     Spacer(Modifier.width(5.dp))
                                     Text(
-                                        text = vm.t("hymn.reportAction"),
+                                        text = vm.tr("hymn.reportAction"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.accentPrimary,
                                     )

@@ -5,9 +5,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 class I18nManager(private val context: Context) {
-    private val dictionaries = mutableMapOf<String, Map<String, String>>()
+    private val dictionaries = ConcurrentHashMap<String, Map<String, String>>()
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun loadDictionary(locale: String): Map<String, String> {
@@ -17,8 +18,8 @@ class I18nManager(private val context: Context) {
             val obj = json.parseToJsonElement(raw).jsonObject
             obj.mapValues { (_, v) -> v.jsonPrimitive.content }
         }.getOrElse { emptyMap() }
-        dictionaries[locale] = loaded
-        return loaded
+        dictionaries.putIfAbsent(locale, loaded)
+        return dictionaries[locale] ?: loaded
     }
 
     fun resolveEffectiveLocale(preference: String): String {

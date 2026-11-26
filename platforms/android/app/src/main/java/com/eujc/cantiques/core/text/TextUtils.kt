@@ -99,6 +99,29 @@ fun computeRouteKey(hymn: Hymn, hymns: List<Hymn>): String {
     return if (index > 1) "$base-$ident-$index" else "$base-$ident"
 }
 
+fun computeAllRouteKeys(hymns: List<Hymn>): Map<String, String> {
+    if (hymns.isEmpty()) return emptyMap()
+    val result = HashMap<String, String>(hymns.size)
+    val slugCounts = HashMap<String, Int>()
+    for (hymn in hymns) {
+        val num = hymn.versions.firstOrNull()?.source?.number.asCleanString()
+        val base = if (num != null) hymnNumberSlug(num) else ""
+        if (base.isEmpty()) {
+            result[hymn.id] = hymn.id
+            continue
+        }
+        val idx = slugCounts[base] ?: 0
+        slugCounts[base] = idx + 1
+        result[hymn.id] = if (idx == 0) {
+            base
+        } else {
+            val ident = hymnNumberSlug(hymn.id).ifEmpty { "doublon" }
+            if (idx > 1) "$base-$ident-$idx" else "$base-$ident"
+        }
+    }
+    return result
+}
+
 fun findHymnInCorpus(corpus: CanonicalCorpus, routeKey: String): HymnLookupResult {
     val byId = corpus.hymns.firstOrNull { it.id == routeKey }
     if (byId != null) return HymnLookupResult(hymn = byId)

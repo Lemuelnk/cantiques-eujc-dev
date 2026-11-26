@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -84,6 +85,7 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
     val context = LocalContext.current
     val preferences by vm.preferences.collectAsState()
     val otaState by vm.otaState.collectAsState()
+    val effectiveLocale = vm.i18n.resolveEffectiveLocale(preferences.uiLanguage)
 
     LaunchedEffect(otaState.pendingInstallIntent, otaState.pendingPermissionIntent) {
         val perm = otaState.pendingPermissionIntent
@@ -97,7 +99,11 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
         }
     }
 
-    CantiquesTheme(themePreference = preferences.theme) {
+    CantiquesTheme(
+        themePreference = preferences.theme,
+        uiFontPreference = preferences.uiFont,
+        effectiveLocale = effectiveLocale,
+    ) {
         val colors = LocalCantiquesColors.current
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -111,6 +117,21 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                 }
                 launchSingleTop = true
                 restoreState = true
+            }
+        }
+
+        val navigateForward: (String) -> Unit = { route ->
+            val currentState = navController.currentBackStackEntry?.lifecycle?.currentState
+            if (currentState == null || currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                navController.navigate(route) {
+                    launchSingleTop = true
+                }
+            }
+        }
+
+        val popBackSafe: () -> Unit = {
+            if (navController.currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true) {
+                navController.popBackStack()
             }
         }
 
@@ -129,10 +150,10 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
             bottomBar = {
                 if (!isHymnScreen) {
                     val tabs = listOf(
-                        PwaNavTab("home", vm.t("nav.home"), Icons.Outlined.Home),
-                        PwaNavTab("search?q=", vm.t("nav.search"), Icons.Outlined.Search),
-                        PwaNavTab("library?domain=", vm.t("nav.libraryShort"), Icons.Outlined.MenuBook),
-                        PwaNavTab("more", vm.t("nav.more"), Icons.Outlined.Menu),
+                        PwaNavTab("home", vm.tr("nav.home"), Icons.Outlined.Home),
+                        PwaNavTab("search?q=", vm.tr("nav.search"), Icons.Outlined.Search),
+                        PwaNavTab("library?domain=", vm.tr("nav.libraryShort"), Icons.Outlined.MenuBook),
+                        PwaNavTab("more", vm.tr("nav.more"), Icons.Outlined.Menu),
                     )
                     Surface(
                         color = colors.bgPageTranslucent,
@@ -208,22 +229,22 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                         HomeScreen(
                             vm = vm,
                             onNavigateSearch = { q ->
-                                navController.navigate("search?q=${Uri.encode(q)}")
+                                navigateForward("search?q=${Uri.encode(q)}")
                             },
                             onNavigateLibrary = { domain ->
-                                navController.navigate("library?domain=${Uri.encode(domain.orEmpty())}")
+                                navigateForward("library?domain=${Uri.encode(domain.orEmpty())}")
                             },
                             onNavigateCategory = { catId ->
-                                navController.navigate("category/${Uri.encode(catId)}")
+                                navigateForward("category/${Uri.encode(catId)}")
                             },
                             onNavigateHymn = { catId, routeKey ->
-                                navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
                             onNavigateFavorites = {
-                                navController.navigate("favorites")
+                                navigateForward("favorites")
                             },
                             onNavigateHistory = {
-                                navController.navigate("history")
+                                navigateForward("history")
                             },
                         )
                     }
@@ -237,7 +258,7 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             vm = vm,
                             initialQuery = initialQ,
                             onNavigateHymn = { catId, routeKey ->
-                                navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
                         )
                     }
@@ -251,7 +272,7 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             vm = vm,
                             initialDomain = domain,
                             onNavigateCategory = { catId ->
-                                navController.navigate("category/${Uri.encode(catId)}")
+                                navigateForward("category/${Uri.encode(catId)}")
                             },
                         )
                     }
@@ -264,9 +285,9 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                         CategoryScreen(
                             vm = vm,
                             categoryId = catId,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                             onNavigateHymn = { cId, rKey ->
-                                navController.navigate("hymn/${Uri.encode(cId)}/${Uri.encode(rKey)}")
+                                navigateForward("hymn/${Uri.encode(cId)}/${Uri.encode(rKey)}")
                             },
                         )
                     }
@@ -284,14 +305,15 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             vm = vm,
                             categoryId = catId,
                             routeKey = rKey,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                             onRedirectHymn = { targetCat, targetKey ->
                                 navController.navigate("hymn/${Uri.encode(targetCat)}/${Uri.encode(targetKey)}") {
                                     popUpTo("hymn/{categoryId}/{routeKey}") { inclusive = true }
+                                    launchSingleTop = true
                                 }
                             },
                             onOpenCategory = { cId ->
-                                navController.navigate("category/${Uri.encode(cId)}")
+                                navigateForward("category/${Uri.encode(cId)}")
                             },
                             onOpenSearch = {
                                 navigateTab("search?q=")
@@ -302,20 +324,20 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                     composable("more") {
                         MoreScreen(
                             vm = vm,
-                            onNavigateFavorites = { navController.navigate("favorites") },
-                            onNavigateHistory = { navController.navigate("history") },
-                            onNavigateSettings = { navController.navigate("settings") },
-                            onNavigateContribute = { navController.navigate("contribute") },
-                            onNavigateAbout = { navController.navigate("about") },
+                            onNavigateFavorites = { navigateForward("favorites") },
+                            onNavigateHistory = { navigateForward("history") },
+                            onNavigateSettings = { navigateForward("settings") },
+                            onNavigateContribute = { navigateForward("contribute") },
+                            onNavigateAbout = { navigateForward("about") },
                         )
                     }
 
                     composable("favorites") {
                         FavoritesScreen(
                             vm = vm,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                             onNavigateHymn = { catId, routeKey ->
-                                navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
                             onNavigateLibrary = { navigateTab("library?domain=") },
                         )
@@ -324,9 +346,9 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                     composable("history") {
                         HistoryScreen(
                             vm = vm,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                             onNavigateHymn = { catId, routeKey ->
-                                navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
                             onNavigateSearch = { navigateTab("search?q=") },
                         )
@@ -335,22 +357,22 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                     composable("settings") {
                         SettingsScreen(
                             vm = vm,
-                            onBack = { navController.popBackStack() },
-                            onNavigateHistory = { navController.navigate("history") },
+                            onBack = popBackSafe,
+                            onNavigateHistory = { navigateForward("history") },
                         )
                     }
 
                     composable("about") {
                         AboutScreen(
                             vm = vm,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                         )
                     }
 
                     composable("contribute") {
                         ContributeScreen(
                             vm = vm,
-                            onBack = { navController.popBackStack() },
+                            onBack = popBackSafe,
                         )
                     }
                 }

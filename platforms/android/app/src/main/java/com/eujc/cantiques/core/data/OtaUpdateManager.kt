@@ -88,13 +88,18 @@ class OtaUpdateManager(private val context: Context) {
             return OtaInstallOutcome.NeedsPermission(permIntent)
         }
 
+        val apkUrl = manifest.apkUrl.trim()
+        if (!apkUrl.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) {
+            return OtaInstallOutcome.Error("URL de mise à jour invalide (HTTPS requis).")
+        }
+
         return withContext(Dispatchers.IO) {
             runCatching {
                 val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updatesDir.listFiles()?.forEach { it.delete() }
                 val apkFile = File(updatesDir, "cantiques-eujc-${manifest.versionCode}.apk")
 
-                val conn = (URL(manifest.apkUrl).openConnection() as HttpURLConnection).apply {
+                val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 15_000
                     readTimeout = 60_000
@@ -106,10 +111,14 @@ class OtaUpdateManager(private val context: Context) {
                     if (code !in 200..299) {
                         return@withContext OtaInstallOutcome.Error("Téléchargement échoué (HTTP $code)")
                     }
-                    val totalBytes = conn.contentLengthLong.coerceAtLeast(1L)
+                    val totalBytes = conn.contentLengthLong
                     val digest = MessageDigest.getInstance("SHA-256")
                     var downloaded = 0L
                     val buffer = ByteArray(16 * 1024)
+
+                    if (totalBytes <= 0L) {
+                        onProgress(-1f)
+                    }
 
                     conn.inputStream.use { input ->
                         FileOutputStream(apkFile).use { output ->
@@ -119,9 +128,16 @@ class OtaUpdateManager(private val context: Context) {
                                 output.write(buffer, 0, read)
                                 digest.update(buffer, 0, read)
                                 downloaded += read
-                                onProgress((downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f))
+                                if (totalBytes > 0L) {
+                                    onProgress((downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f))
+                                }
                             }
                         }
+                    }
+
+                    if (downloaded <= 0L || !apkFile.exists() || apkFile.length() <= 0L) {
+                        apkFile.delete()
+                        return@withContext OtaInstallOutcome.Error("Fichier APK téléchargé vide ou incomplet.")
                     }
 
                     val actualSha = digest.digest().joinToString("") { "%02x".format(it) }

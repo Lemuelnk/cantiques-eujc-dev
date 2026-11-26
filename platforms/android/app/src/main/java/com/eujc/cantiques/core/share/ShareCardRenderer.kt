@@ -15,7 +15,9 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import com.eujc.cantiques.BuildConfig
+import com.eujc.cantiques.R
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.HymnVersion
@@ -57,10 +59,50 @@ object ShareCardRenderer {
         return null
     }
 
-    private fun bodyTypeface(fontPref: String): Typeface {
+    private data class CardTypefaces(
+        val displayBold: Typeface,
+        val displayItalic: Typeface,
+        val bodyRegular: Typeface,
+        val bodyBold: Typeface,
+        val bodyItalic: Typeface,
+    )
+
+    private fun loadResFont(context: Context, resId: Int, fallback: Typeface): Typeface {
+        return runCatching { ResourcesCompat.getFont(context, resId) }.getOrNull() ?: fallback
+    }
+
+    private fun resolveTypefaces(context: Context, fontPref: String): CardTypefaces {
+        val loraBold = loadResFont(context, R.font.lora_bold, Typeface.create(Typeface.SERIF, Typeface.BOLD))
+        val loraItalic = loadResFont(context, R.font.lora_italic, Typeface.create(Typeface.SERIF, Typeface.ITALIC))
         return when (fontPref) {
-            "lora" -> Typeface.SERIF
-            else -> Typeface.SANS_SERIF
+            "lora" -> CardTypefaces(
+                displayBold = loraBold,
+                displayItalic = loraItalic,
+                bodyRegular = loadResFont(context, R.font.lora_regular, Typeface.SERIF),
+                bodyBold = loraBold,
+                bodyItalic = loraItalic,
+            )
+            "atkinson" -> CardTypefaces(
+                displayBold = loraBold,
+                displayItalic = loraItalic,
+                bodyRegular = loadResFont(context, R.font.atkinson_hyperlegible_regular, Typeface.SANS_SERIF),
+                bodyBold = loadResFont(context, R.font.atkinson_hyperlegible_bold, Typeface.DEFAULT_BOLD),
+                bodyItalic = loadResFont(context, R.font.atkinson_hyperlegible_italic, Typeface.create(Typeface.SANS_SERIF, Typeface.ITALIC)),
+            )
+            "system" -> CardTypefaces(
+                displayBold = loraBold,
+                displayItalic = loraItalic,
+                bodyRegular = Typeface.DEFAULT,
+                bodyBold = Typeface.DEFAULT_BOLD,
+                bodyItalic = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC),
+            )
+            else -> CardTypefaces(
+                displayBold = loraBold,
+                displayItalic = loraItalic,
+                bodyRegular = loadResFont(context, R.font.open_sans_regular, Typeface.SANS_SERIF),
+                bodyBold = loadResFont(context, R.font.open_sans_bold, Typeface.DEFAULT_BOLD),
+                bodyItalic = loadResFont(context, R.font.open_sans_italic, Typeface.create(Typeface.SANS_SERIF, Typeface.ITALIC)),
+            )
         }
     }
 
@@ -116,7 +158,7 @@ object ShareCardRenderer {
         version: HymnVersion,
         width: Int,
         scale: Float,
-        bodyType: Typeface,
+        typefaces: CardTypefaces,
     ): PreparedCardLayout {
         val marginX = width * 0.08f
         val contentWidth = (width - marginX * 2f).roundToInt()
@@ -131,23 +173,23 @@ object ShareCardRenderer {
         val gap = 24f * scale
 
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = typefaces.displayBold
             textSize = titleSize
         }
         val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(bodyType, Typeface.NORMAL)
+            typeface = typefaces.bodyRegular
             textSize = bodySize
         }
         val refrainBodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(bodyType, Typeface.BOLD)
+            typeface = typefaces.bodyBold
             textSize = bodySize
         }
         val refrainLabelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = typefaces.displayBold
             textSize = refrainLabelSize
         }
         val commentPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(bodyType, Typeface.ITALIC)
+            typeface = typefaces.bodyItalic
             textSize = smallSize
         }
 
@@ -230,18 +272,18 @@ object ShareCardRenderer {
         val format = ThemeTokens.shareFormats.firstOrNull { it.id == formatId } ?: ThemeTokens.shareFormats.first()
         val palette = ThemeTokens.shareThemes[themeId] ?: ThemeTokens.shareThemes.values.first()
         val formatKey = format.id.replace(':', 'x')
-        val bodyType = bodyTypeface(fontPref)
+        val typefaces = resolveTypefaces(context, fontPref)
 
         var scale = 1f
-        var layout = prepareLayout(hymn, version, format.width, scale, bodyType)
+        var layout = prepareLayout(hymn, version, format.width, scale, typefaces)
         while (layout.requiredHeight > format.height && scale > 0.68f) {
             scale = max(0.68f, scale - 0.04f)
-            layout = prepareLayout(hymn, version, format.width, scale, bodyType)
+            layout = prepareLayout(hymn, version, format.width, scale, typefaces)
         }
         val maxScale = 1.9f
         while (layout.requiredHeight < format.height * 0.9f && scale < maxScale) {
             val next = min(maxScale, scale + 0.06f)
-            val trial = prepareLayout(hymn, version, format.width, next, bodyType)
+            val trial = prepareLayout(hymn, version, format.width, next, typefaces)
             if (trial.requiredHeight > format.height) break
             scale = next
             layout = trial
@@ -285,6 +327,7 @@ object ShareCardRenderer {
                 Rect(0, sy, bgImage.width, sy + sh)
             }
             canvas.drawBitmap(bgImage, srcRect, Rect(0, 0, width, height), Paint(Paint.FILTER_BITMAP_FLAG))
+            bgImage.recycle()
 
             val overlayPaint = Paint().apply { color = palette.overlay.toInt() }
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), overlayPaint)
@@ -325,10 +368,11 @@ object ShareCardRenderer {
                 44f * scale + (logoSize - drawH) / 2f + drawH,
             )
             canvas.drawBitmap(logoImage, null, dst, Paint(Paint.FILTER_BITMAP_FLAG))
+            logoImage.recycle()
         }
 
         val headerTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = typefaces.displayBold
             textSize = 23f * scale
             color = palette.title.toInt()
             textAlign = Paint.Align.CENTER
@@ -336,7 +380,7 @@ object ShareCardRenderer {
         canvas.drawText("Cantiques EUJC", centerX, 140f * scale, headerTitlePaint)
 
         val headerTagPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.ITALIC)
+            typeface = typefaces.displayItalic
             textSize = 14f * scale
             color = palette.muted.toInt()
             textAlign = Paint.Align.CENTER
@@ -344,11 +388,11 @@ object ShareCardRenderer {
         canvas.drawText("Le recueil dans votre poche", centerX, 166f * scale, headerTagPaint)
 
         val accentTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = typefaces.displayBold
             color = palette.accent.toInt()
         }
         val mutedCenterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(bodyTypeface(fontPref), Typeface.BOLD)
+            typeface = typefaces.bodyBold
             color = palette.muted.toInt()
             textAlign = Paint.Align.CENTER
         }
@@ -434,7 +478,7 @@ object ShareCardRenderer {
 
         val footY = footerLineY + 42f * scale
         val footLeftPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = typefaces.displayBold
             textSize = 15f * scale
             color = palette.title.toInt()
             textAlign = Paint.Align.LEFT
@@ -443,7 +487,7 @@ object ShareCardRenderer {
 
         val host = Uri.parse(BuildConfig.PWA_BASE_URL).host ?: "cantiques-eujc.lnk-studio.com"
         val footRightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(bodyTypeface(fontPref), Typeface.BOLD)
+            typeface = typefaces.bodyBold
             textSize = 13f * scale
             color = palette.accent.toInt()
             textAlign = Paint.Align.RIGHT

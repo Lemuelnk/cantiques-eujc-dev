@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,9 +58,10 @@ import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.asCleanString
 import com.eujc.cantiques.core.text.CategorySortMode
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
-import com.eujc.cantiques.core.text.computeRouteKey
+import com.eujc.cantiques.core.text.computeAllRouteKeys
 import com.eujc.cantiques.core.text.normalizeText
 import com.eujc.cantiques.core.text.sortCategoryHymns
+import com.eujc.cantiques.ui.GroupedCardItem
 import com.eujc.cantiques.ui.PwaHymnRow
 import com.eujc.cantiques.ui.PwaSubScreenHeader
 
@@ -73,8 +75,10 @@ fun LibraryScreen(
     val colors = LocalCantiquesColors.current
     val catalog by vm.catalog.collectAsState()
 
-    var activeDomain by remember { mutableStateOf(initialDomain?.takeIf { it.isNotBlank() } ?: "lessons") }
-    var filterQuery by remember { mutableStateOf("") }
+    var activeDomain by rememberSaveable(initialDomain) {
+        mutableStateOf(initialDomain?.takeIf { it.isNotBlank() } ?: "lessons")
+    }
+    var filterQuery by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(initialDomain) {
         if (!initialDomain.isNullOrBlank()) activeDomain = initialDomain
@@ -85,7 +89,10 @@ fun LibraryScreen(
     val normFilter = remember(filterQuery) { normalizeText(filterQuery).trim() }
 
     val domainCounts = remember(allCategories) {
-        allCategories.groupingBy { it.domain }.eachCount()
+        allCategories.filter { it.status == "active" }.groupingBy { it.domain }.eachCount()
+    }
+    val activeCategoriesCount = remember(allCategories) {
+        allCategories.count { it.status == "active" }
     }
 
     val currentDomainMeta = remember(domains, activeDomain) {
@@ -113,15 +120,15 @@ fun LibraryScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = vm.t("library.title"),
+                    text = vm.tr("library.title"),
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.textPrimary,
                 )
                 val sub = if (activeDomain.isNotEmpty() && currentDomainMeta != null) {
-                    vm.t("domains.${activeDomain}.description").takeIf { !it.startsWith("domains.") }
+                    vm.tr("domains.${activeDomain}.description").takeIf { !it.startsWith("domains.") }
                         ?: currentDomainMeta.description
                 } else {
-                    vm.t("library.subtitleFallback")
+                    vm.tr("library.subtitleFallback")
                 }
                 Text(
                     text = sub,
@@ -139,7 +146,7 @@ fun LibraryScreen(
             ) {
                 domains.forEach { d ->
                     val active = activeDomain == d.id
-                    val domLabel = vm.t("domains.${d.id}.label").takeIf { !it.startsWith("domains.") } ?: d.label
+                    val domLabel = vm.tr("domains.${d.id}.label").takeIf { !it.startsWith("domains.") } ?: d.label
                     val cnt = domainCounts[d.id] ?: 0
                     Surface(
                         modifier = Modifier
@@ -178,7 +185,7 @@ fun LibraryScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "${vm.t("search.modeAll")} (${allCategories.size})",
+                            text = "${vm.tr("search.modeAll")} ($activeCategoriesCount)",
                             style = MaterialTheme.typography.labelMedium,
                             color = if (allActive) colors.textInverse else colors.textSecondary,
                         )
@@ -191,7 +198,7 @@ fun LibraryScreen(
                 onValueChange = { filterQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text(vm.t("library.filterPlaceholder")) },
+                placeholder = { Text(vm.tr("library.filterPlaceholder")) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (filterQuery.isNotEmpty()) {
@@ -227,7 +234,7 @@ fun LibraryScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = if (normFilter.isNotEmpty()) vm.t("library.emptyFilter") else vm.t("library.emptyDomain"),
+                            text = if (normFilter.isNotEmpty()) vm.tr("library.emptyFilter") else vm.tr("library.emptyDomain"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textSecondary,
                         )
@@ -235,7 +242,7 @@ fun LibraryScreen(
                             filterQuery = ""
                             activeDomain = ""
                         }) {
-                            Text(vm.t("library.showAll"))
+                            Text(vm.tr("library.showAll"))
                         }
                     }
                 }
@@ -303,7 +310,7 @@ fun LibraryScreen(
                                                 modifier = Modifier.size(12.dp),
                                             )
                                             Text(
-                                                text = vm.t("library.comingSoon"),
+                                                text = vm.tr("library.comingSoon"),
                                                 fontSize = 11.sp,
                                                 color = colors.textTertiary,
                                             )
@@ -319,12 +326,12 @@ fun LibraryScreen(
                             ) {
                                 val countLabel = if (isActive) {
                                     if (cat.hymnCount == 1) {
-                                        vm.t("library.hymnSingular", mapOf("count" to cat.hymnCount))
+                                        vm.tr("library.hymnSingular", mapOf("count" to cat.hymnCount))
                                     } else {
-                                        vm.t("library.hymnPlural", mapOf("count" to cat.hymnCount))
+                                        vm.tr("library.hymnPlural", mapOf("count" to cat.hymnCount))
                                     }
                                 } else {
-                                    vm.t("library.comingSoon")
+                                    vm.tr("library.comingSoon")
                                 }
                                 val langs = cat.languages.joinToString(", ") { canonicalLanguageLabel(it) }
                                 Text(
@@ -362,7 +369,7 @@ fun LibraryScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = vm.t("library.reportPrompt"),
+                                text = vm.tr("library.reportPrompt"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textSecondary,
                             )
@@ -381,7 +388,7 @@ fun LibraryScreen(
                             ) {
                                 Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(vm.t("library.reportAction"))
+                                Text(vm.tr("library.reportAction"))
                             }
                         }
                     }
@@ -405,8 +412,8 @@ fun CategoryScreen(
 
     var corpus by remember(categoryId) { mutableStateOf<CanonicalCorpus?>(null) }
     var loading by remember(categoryId) { mutableStateOf(true) }
-    var filterQuery by remember { mutableStateOf("") }
-    var sortBy by remember { mutableStateOf(CategorySortMode.SOURCE) }
+    var filterQuery by rememberSaveable(categoryId) { mutableStateOf("") }
+    var sortBy by rememberSaveable(categoryId) { mutableStateOf(CategorySortMode.SOURCE) }
 
     LaunchedEffect(categoryId) {
         loading = true
@@ -420,6 +427,7 @@ fun CategoryScreen(
     val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
 
     val allHymns = corpus?.hymns.orEmpty()
+    val routeKeyById = remember(allHymns) { computeAllRouteKeys(allHymns) }
     val sortedAndFiltered = remember(allHymns, sortBy, filterQuery, favoriteIds) {
         val sorted = sortCategoryHymns(allHymns, sortBy, favoriteIds)
         val normQ = normalizeText(filterQuery).trim()
@@ -439,19 +447,19 @@ fun CategoryScreen(
     val displayTitle = categoryDef?.title?.ifBlank { categoryDef.label }
         ?: categoryDef?.label
         ?: corpus?.taxonomy?.categoryLabel
-        ?: vm.t("category.fallbackLabel")
+        ?: vm.tr("category.fallbackLabel")
     val eyebrow = categoryDef?.shortLabel?.takeIf { it.isNotBlank() && it != displayTitle }
     val langsSummary = categoryDef?.languages.orEmpty()
         .joinToString(", ") { canonicalLanguageLabel(it) }
     val countSummary = if (allHymns.isNotEmpty()) {
         val base = if (sortedAndFiltered.size == allHymns.size) {
             if (allHymns.size == 1) {
-                vm.t("library.hymnSingular", mapOf("count" to allHymns.size))
+                vm.tr("library.hymnSingular", mapOf("count" to allHymns.size))
             } else {
-                vm.t("library.hymnPlural", mapOf("count" to allHymns.size))
+                vm.tr("library.hymnPlural", mapOf("count" to allHymns.size))
             }
         } else {
-            vm.t(
+            vm.tr(
                 "category.filteredOf",
                 mapOf("filtered" to sortedAndFiltered.size, "total" to allHymns.size),
             )
@@ -471,7 +479,7 @@ fun CategoryScreen(
                 eyebrow = eyebrow,
                 subtitle = countSummary,
                 onBack = onBack,
-                backContentDescription = vm.t("category.backToLibrary"),
+                backContentDescription = vm.tr("category.backToLibrary"),
                 trailing = {
                     Surface(
                         modifier = Modifier
@@ -491,7 +499,7 @@ fun CategoryScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Outlined.Flag,
-                                contentDescription = vm.t("category.reportAction"),
+                                contentDescription = vm.tr("category.reportAction"),
                                 tint = colors.textSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -505,7 +513,7 @@ fun CategoryScreen(
                 onValueChange = { filterQuery = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text(vm.t("category.filterPlaceholder")) },
+                placeholder = { Text(vm.tr("category.filterPlaceholder")) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (filterQuery.isNotEmpty()) {
@@ -530,9 +538,9 @@ fun CategoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(
-                    CategorySortMode.SOURCE to vm.t("category.sortSource"),
-                    CategorySortMode.ALPHA to vm.t("category.sortAlpha"),
-                    CategorySortMode.FAVORITES to vm.t("category.sortFavorites"),
+                    CategorySortMode.SOURCE to vm.tr("category.sortSource"),
+                    CategorySortMode.ALPHA to vm.tr("category.sortAlpha"),
+                    CategorySortMode.FAVORITES to vm.tr("category.sortFavorites"),
                 ).forEach { (mode, label) ->
                     val active = sortBy == mode
                     Surface(
@@ -566,7 +574,7 @@ fun CategoryScreen(
         } else if (sortedAndFiltered.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    text = vm.t("category.emptyFilter"),
+                    text = vm.tr("category.emptyFilter"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary,
                 )
@@ -575,53 +583,43 @@ fun CategoryScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.Top,
             ) {
-                // Single unified divided container card matching CategoryPage.tsx
-                item(key = "category_list_card") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = colors.bgElevated,
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, colors.borderSoft),
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            sortedAndFiltered.forEachIndexed { idx, hymn ->
-                                val v0 = hymn.versions.firstOrNull()
-                                val num = v0?.source?.number.asCleanString()
-                                val title = v0?.title ?: hymn.title
-                                val langs = hymn.versions.joinToString(", ") {
-                                    canonicalLanguageLabel(it.language.code, it.language.label)
-                                }
-                                val preview = v0?.content?.firstOrNull()?.lines?.firstOrNull()
-                                val routeKey = computeRouteKey(hymn, allHymns)
+                // Virtualized unified divided container card matching CategoryPage.tsx
+                itemsIndexed(sortedAndFiltered, key = { _, h -> h.id }) { idx, hymn ->
+                    val v0 = hymn.versions.firstOrNull()
+                    val num = v0?.source?.number.asCleanString()
+                    val title = v0?.title ?: hymn.title
+                    val langs = hymn.versions.joinToString(", ") {
+                        canonicalLanguageLabel(it.language.code, it.language.label)
+                    }
+                    val preview = v0?.content?.firstOrNull()?.lines?.firstOrNull()
+                    val routeKey = routeKeyById[hymn.id] ?: hymn.id
 
-                                PwaHymnRow(
-                                    number = num,
-                                    title = title,
-                                    subtitle = if (hymn.versions.size > 1) {
-                                        "$langs · ${vm.t("category.versionsCount", mapOf("count" to hymn.versions.size))}"
-                                    } else {
-                                        langs
-                                    },
-                                    previewLine = preview,
-                                    query = filterQuery,
-                                    showNumberBadge = true,
-                                    isFavorite = favoriteIds.contains(hymn.id),
-                                    onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
-                                    onClick = { onNavigateHymn(categoryId, routeKey) },
-                                )
-                                if (idx < sortedAndFiltered.lastIndex) {
-                                    HorizontalDivider(color = colors.borderSoft)
-                                }
-                            }
-                        }
+                    GroupedCardItem(index = idx, count = sortedAndFiltered.size) {
+                        PwaHymnRow(
+                            number = num,
+                            title = title,
+                            subtitle = if (hymn.versions.size > 1) {
+                                "$langs · ${vm.tr("category.versionsCount", mapOf("count" to hymn.versions.size))}"
+                            } else {
+                                langs
+                            },
+                            previewLine = preview,
+                            query = filterQuery,
+                            showNumberBadge = true,
+                            isFavorite = favoriteIds.contains(hymn.id),
+                            onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
+                            onClick = { onNavigateHymn(categoryId, routeKey) },
+                        )
                     }
                 }
 
                 item(key = "category_report_cta") {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp),
                         color = colors.bgPageAlt,
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, colors.borderSoft),
@@ -631,7 +629,7 @@ fun CategoryScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                text = vm.t("category.reportPrompt"),
+                                text = vm.tr("category.reportPrompt"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textSecondary,
                             )
@@ -647,7 +645,7 @@ fun CategoryScreen(
                             ) {
                                 Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(vm.t("category.reportAction"))
+                                Text(vm.tr("category.reportAction"))
                             }
                         }
                     }

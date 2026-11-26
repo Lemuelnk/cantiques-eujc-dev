@@ -143,7 +143,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = vm.t("app.church").uppercase(),
+                        text = vm.tr("app.church").uppercase(),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.6.sp,
@@ -151,13 +151,13 @@ fun HomeScreen(
                     )
 
                     Text(
-                        text = vm.t("app.tagline"),
+                        text = vm.tr("app.tagline"),
                         style = MaterialTheme.typography.headlineLarge,
                         color = colors.textPrimary,
                     )
 
                     Text(
-                        text = vm.t("home.subtitle"),
+                        text = vm.tr("home.subtitle"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                     )
@@ -165,7 +165,7 @@ fun HomeScreen(
                     val s = stats
                     if (s != null) {
                         Text(
-                            text = vm.t(
+                            text = vm.tr(
                                 "home.statsSummary",
                                 mapOf(
                                     "hymns" to s.uniqueHymns,
@@ -202,7 +202,7 @@ fun HomeScreen(
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(
-                                text = vm.t("nav.favoritesCount", mapOf("count" to favorites.size)),
+                                text = vm.tr("nav.favoritesCount", mapOf("count" to favorites.size)),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.textPrimary,
                             )
@@ -233,7 +233,7 @@ fun HomeScreen(
                         Box(modifier = Modifier.weight(1f)) {
                             if (quickQuery.isEmpty()) {
                                 Text(
-                                    text = vm.t("home.searchPlaceholder"),
+                                    text = vm.tr("home.searchPlaceholder"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.textTertiary,
                                     maxLines = 1,
@@ -263,7 +263,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Close,
-                                    contentDescription = vm.t("home.searchClear"),
+                                    contentDescription = vm.tr("home.searchClear"),
                                     tint = colors.textTertiary,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -281,7 +281,7 @@ fun HomeScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                                    contentDescription = vm.t("home.searchSubmit"),
+                                    contentDescription = vm.tr("home.searchSubmit"),
                                     tint = colors.textInverse,
                                     modifier = Modifier.size(18.dp),
                                 )
@@ -300,7 +300,7 @@ fun HomeScreen(
                             if (searchIndex == null) {
                                 Box(modifier = Modifier.padding(16.dp)) {
                                     Text(
-                                        text = vm.t("home.indexLoading"),
+                                        text = vm.tr("home.indexLoading"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.textSecondary,
                                     )
@@ -314,7 +314,7 @@ fun HomeScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Text(
-                                        text = vm.t("home.noInstantMatch"),
+                                        text = vm.tr("home.noInstantMatch"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.textSecondary,
                                     )
@@ -349,7 +349,7 @@ fun HomeScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Text(
-                                            text = vm.t("home.seeAllResults", mapOf("count" to quickResults.size)),
+                                            text = vm.tr("home.seeAllResults", mapOf("count" to quickResults.size)),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = colors.accentPrimary,
                                         )
@@ -379,12 +379,12 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = vm.t("home.exploreTitle"),
+                        text = vm.tr("home.exploreTitle"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
                     TextButton(onClick = { onNavigateLibrary(null) }) {
-                        Text(vm.t("home.seeAll"))
+                        Text(vm.tr("home.seeAll"))
                         Spacer(Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
@@ -443,13 +443,13 @@ fun HomeScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
-                                    text = vm.t("domains.${domain.id}.label").takeIf { !it.startsWith("domains.") }
+                                    text = vm.tr("domains.${domain.id}.label").takeIf { !it.startsWith("domains.") }
                                         ?: domain.label,
                                     style = MaterialTheme.typography.titleLarge,
                                     color = colors.textPrimary,
                                 )
                                 Text(
-                                    text = vm.t("domains.${domain.id}.description").takeIf { !it.startsWith("domains.") }
+                                    text = vm.tr("domains.${domain.id}.description").takeIf { !it.startsWith("domains.") }
                                         ?: domain.description,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.textSecondary,
@@ -467,7 +467,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = vm.t(
+                                text = vm.tr(
                                     "home.domainCounts",
                                     mapOf("categories" to domCats.size, "hymns" to hymnTotal),
                                 ),
@@ -496,12 +496,12 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = vm.t("home.recentReads"),
+                            text = vm.tr("home.recentReads"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                         )
                         TextButton(onClick = onNavigateHistory) {
-                            Text(vm.t("home.fullHistory"))
+                            Text(vm.tr("home.fullHistory"))
                             Spacer(Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
@@ -547,12 +547,12 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = vm.t("home.quickStarts"),
+                            text = vm.tr("home.quickStarts"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                         )
                         TextButton(onClick = { onNavigateLibrary(null) }) {
-                            Text(vm.t("nav.library"))
+                            Text(vm.tr("nav.library"))
                             Spacer(Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
@@ -594,9 +594,9 @@ fun HomeScreen(
                                         color = colors.textPrimary,
                                     )
                                     val countText = if (cat.hymnCount == 1) {
-                                        vm.t("library.hymnSingular", mapOf("count" to cat.hymnCount))
+                                        vm.tr("library.hymnSingular", mapOf("count" to cat.hymnCount))
                                     } else {
-                                        vm.t("library.hymnPlural", mapOf("count" to cat.hymnCount))
+                                        vm.tr("library.hymnPlural", mapOf("count" to cat.hymnCount))
                                     }
                                     Text(
                                         text = countText,
@@ -609,7 +609,7 @@ fun HomeScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Text(
-                                        text = vm.t("home.open"),
+                                        text = vm.tr("home.open"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.accentPrimary,
                                     )
