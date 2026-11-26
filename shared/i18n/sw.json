@@ -15,6 +15,9 @@
   "nav.favoritesCount": "Pendwa ({count})",
   "nav.settings": "Mipangilio",
   "nav.more": "Zaidi",
+  "nav.contribute": "Changia",
+  "nav.about": "Kuhusu",
+  "nav.report": "Ripoti",
 
   "theme.system": "Mfumo",
   "theme.light": "Nuru",
@@ -90,5 +93,12 @@
   "share.copyLink": "Nakili kiungo",
   "share.download": "Pakua",
   "share.shareButton": "Shiriki",
-  "share.close": "Funga"
+  "share.close": "Funga",
+
+  "androidApp.badge": "Programu ya Android",
+  "androidApp.title": "Pakua programu ya Android",
+  "androidApp.desc": "Tumia kitabu chote cha nyimbo nje ya mtandao kwenye programu ya Android.",
+  "androidApp.downloadApk": "Pakua APK",
+  "androidApp.downloadCompact": "Programu ya Android",
+  "androidApp.openReleases": "Matoleo yote"
 }

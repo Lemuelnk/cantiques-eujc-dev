@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -57,12 +58,15 @@ import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.data.OtaCheckResult
+import com.eujc.cantiques.core.design.AdaptiveCenteredBox
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.LocalCantiquesLocale
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.design.fontsFor
+import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.ui.GroupedCardItem
 import com.eujc.cantiques.ui.OtaUpdateBanner
+import com.eujc.cantiques.ui.PwaHymnCard
 import com.eujc.cantiques.ui.PwaHymnRow
 import com.eujc.cantiques.ui.PwaReaderComfortPanel
 import com.eujc.cantiques.ui.PwaSubScreenHeader
@@ -79,6 +83,7 @@ fun FavoritesScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val catalog by vm.catalog.collectAsState()
     val searchIndex by vm.searchIndex.collectAsState()
     val favorites by vm.favorites.collectAsState()
@@ -97,11 +102,15 @@ fun FavoritesScreen(
         vm.tr("favorites.count", mapOf("count" to resolved.size))
     }
 
-    LazyColumn(
+    AdaptiveCenteredBox(
+        maxWidth = if (adaptive.screenWidthDp >= 840) 1040.dp else adaptive.maxContentWidth,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.Top,
     ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.Top,
+        ) {
         item(key = "fav_header") {
             Column(
                 modifier = Modifier.padding(bottom = 16.dp),
@@ -246,6 +255,42 @@ fun FavoritesScreen(
                     }
                 }
             }
+        } else if (adaptive.twoColumnCards) {
+            items(resolved.chunked(2), key = { row -> row.joinToString("_") { it.first.id } }) { pair ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pair.forEach { (ref, item) ->
+                        val targetCat = ref.category.ifBlank { item.primaryCategory }
+                        val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                            ?: categoryMap[targetCat]?.label
+                            ?: targetCat
+                        val langLabel = item.languages.joinToString(", ") { it.label }
+                        PwaHymnCard(
+                            number = item.number.ifBlank { null },
+                            title = item.title,
+                            subtitle = "$catLabel · $langLabel",
+                            modifier = Modifier.weight(1f),
+                            isFavorite = true,
+                            onToggleFavorite = {
+                                vm.toggleFavorite(item.id, targetCat)
+                                Toast.makeText(
+                                    context,
+                                    vm.t("hymn.favRemovedToast"),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                            onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                        )
+                    }
+                    if (pair.size == 1) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
         } else {
             itemsIndexed(resolved, key = { _, (ref, _) -> ref.id }) { idx, (ref, item) ->
                 val targetCat = ref.category.ifBlank { item.primaryCategory }
@@ -273,6 +318,7 @@ fun FavoritesScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -284,6 +330,7 @@ fun HistoryScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val catalog by vm.catalog.collectAsState()
     val searchIndex by vm.searchIndex.collectAsState()
     val recents by vm.recents.collectAsState()
@@ -299,11 +346,15 @@ fun HistoryScreen(
         recents.mapNotNull { ref -> indexById[ref.id]?.let { ref to it } }
     }
 
-    LazyColumn(
+    AdaptiveCenteredBox(
+        maxWidth = if (adaptive.screenWidthDp >= 840) 1040.dp else adaptive.maxContentWidth,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.Top,
     ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.Top,
+        ) {
         item(key = "hist_header") {
             Column(
                 modifier = Modifier.padding(bottom = 16.dp),
@@ -442,6 +493,35 @@ fun HistoryScreen(
                     }
                 }
             }
+        } else if (adaptive.twoColumnCards) {
+            items(resolved.chunked(2), key = { row -> row.joinToString("_") { it.first.id } }) { pair ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pair.forEach { (ref, item) ->
+                        val targetCat = ref.category.ifBlank { item.primaryCategory }
+                        val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                            ?: categoryMap[targetCat]?.label
+                            ?: targetCat
+                        val langLabel = item.languages.joinToString(", ") { it.label }
+                        PwaHymnCard(
+                            number = item.number.ifBlank { null },
+                            title = item.title,
+                            subtitle = "$catLabel · $langLabel",
+                            modifier = Modifier.weight(1f),
+                            isFavorite = favoriteIds.contains(item.id),
+                            onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
+                            onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                        )
+                    }
+                    if (pair.size == 1) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
         } else {
             itemsIndexed(resolved, key = { _, (ref, _) -> ref.id }) { idx, (ref, item) ->
                 val targetCat = ref.category.ifBlank { item.primaryCategory }
@@ -462,6 +542,7 @@ fun HistoryScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -472,6 +553,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val scope = rememberCoroutineScope()
     val preferences by vm.preferences.collectAsState()
     val stats by vm.stats.collectAsState()
@@ -517,163 +599,192 @@ fun SettingsScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        item(key = "settings_header") {
-            PwaSubScreenHeader(
-                title = vm.tr("settings.title"),
-                subtitle = vm.tr("settings.subtitle"),
-                onBack = onBack,
-                backContentDescription = vm.tr("nav.more"),
-            )
-        }
-
-        // 1. Interface Language Card (matching SettingsPage.tsx)
-        item(key = "language_card") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
+    val languageCard: @Composable () -> Unit = {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(if (adaptive.isUltraCompact) 14.dp else 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = null,
-                            tint = colors.accentPrimary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Text(
-                            text = vm.tr("settings.languageTitle"),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.textPrimary,
-                        )
-                    }
-                    Text(
-                        text = vm.tr("settings.languageDesc"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
+                    Icon(
+                        imageVector = Icons.Outlined.Language,
+                        contentDescription = null,
+                        tint = colors.accentPrimary,
+                        modifier = Modifier.size(20.dp),
                     )
+                    Text(
+                        text = vm.tr("settings.languageTitle"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary,
+                    )
+                }
+                Text(
+                    text = vm.tr("settings.languageDesc"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
 
-                    val effectiveLoc = LocalCantiquesLocale.current
-                    val langOptions = listOf(
-                        Triple("system", vm.tr("settings.languageSystem"), effectiveLoc.uppercase()),
-                    ) + ThemeTokens.uiLocales.map { Triple(it.code, it.nativeLabel, it.englishLabel) }
+                val effectiveLoc = LocalCantiquesLocale.current
+                val langOptions = listOf(
+                    Triple("system", vm.tr("settings.languageSystem"), effectiveLoc.uppercase()),
+                ) + ThemeTokens.uiLocales.map { Triple(it.code, it.nativeLabel, it.englishLabel) }
+                val langCols = if (adaptive.twoColumnCards) 3 else 2
 
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        langOptions.chunked(2).forEach { pair ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                pair.forEach { (code, primary, secondary) ->
-                                    val active = preferences.uiLanguage == code
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .heightIn(min = 54.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .clickable { vm.updatePreferences { it.copy(uiLanguage = code) } },
-                                        color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (active) colors.accentPrimary else colors.borderSoft,
-                                        ),
-                                        shape = RoundedCornerShape(12.dp),
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    langOptions.chunked(langCols).forEach { rowOptions ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rowOptions.forEach { (code, primary, secondary) ->
+                                val active = preferences.uiLanguage == code
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 54.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.updatePreferences { it.copy(uiLanguage = code) } },
+                                    color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (active) colors.accentPrimary else colors.borderSoft,
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
-                                        Column(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                                        ) {
-                                            Text(
-                                                text = primary,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (active) colors.accentPrimary else colors.textPrimary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = secondary,
-                                                fontSize = 11.sp,
-                                                color = colors.textSecondary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
+                                        Text(
+                                            text = primary,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (active) colors.accentPrimary else colors.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = secondary,
+                                            fontSize = 11.sp,
+                                            color = colors.textSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
                                     }
                                 }
                             }
+                            repeat(langCols - rowOptions.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
+                }
 
-                    if (effectiveLoc != "fr") {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = colors.bgPageAlt,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, colors.borderSoft),
-                        ) {
-                            Text(
-                                text = vm.tr("settings.languagePartialNotice"),
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.textSecondary,
-                            )
-                        }
+                if (effectiveLoc != "fr") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.bgPageAlt,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, colors.borderSoft),
+                    ) {
+                        Text(
+                            text = vm.tr("settings.languagePartialNotice"),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
                     }
                 }
             }
         }
+    }
 
-        // 2. Display, Interface Typography & Reading Comfort Card
-        item(key = "display_comfort_card") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
+    val displayComfortCard: @Composable () -> Unit = {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(if (adaptive.isUltraCompact) 14.dp else 18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Text(
-                        text = vm.tr("settings.displayTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
+                Text(
+                    text = vm.tr("settings.displayTitle"),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                )
 
-                    // Interface Typography selector: PWA font vs Device system font
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = vm.tr("settings.uiFontTitle").uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.textTertiary,
-                        )
-                        Text(
-                            text = vm.tr("settings.uiFontDesc"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textSecondary,
-                        )
-                        val uiFontOptions = listOf(
-                            Triple("pwa", vm.tr("settings.uiFontPwa"), vm.tr("settings.uiFontPwaDesc")),
-                            Triple("system", vm.tr("settings.uiFontSystem"), vm.tr("settings.uiFontSystemDesc")),
-                        )
+                // Interface Typography selector: PWA font vs Device system font
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = vm.tr("settings.uiFontTitle").uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.textTertiary,
+                    )
+                    Text(
+                        text = vm.tr("settings.uiFontDesc"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                    val uiFontOptions = listOf(
+                        Triple("pwa", vm.tr("settings.uiFontPwa"), vm.tr("settings.uiFontPwaDesc")),
+                        Triple("system", vm.tr("settings.uiFontSystem"), vm.tr("settings.uiFontSystemDesc")),
+                    )
+                    if (adaptive.isUltraCompact) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            uiFontOptions.forEach { (id, title, desc) ->
+                                val active = preferences.uiFont == id
+                                val previewFonts = fontsFor(id)
+                                Surface(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 58.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.updatePreferences { it.copy(uiFont = id) } },
+                                    color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (active) colors.accentPrimary else colors.borderSoft,
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Text(
+                                            text = title,
+                                            fontFamily = previewFonts.display,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 14.sp,
+                                            color = if (active) colors.accentPrimary else colors.textPrimary,
+                                        )
+                                        Text(
+                                            text = desc,
+                                            fontFamily = previewFonts.ui,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            color = colors.textSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -721,41 +832,67 @@ fun SettingsScreen(
                             }
                         }
                     }
-
-                    HorizontalDivider(color = colors.borderSoft)
-
-                    PwaReaderComfortPanel(
-                        vm = vm,
-                        preferences = preferences,
-                    )
                 }
+
+                HorizontalDivider(color = colors.borderSoft)
+
+                PwaReaderComfortPanel(
+                    vm = vm,
+                    preferences = preferences,
+                )
             }
         }
+    }
 
-        // 3. Backup & History Card
-        item(key = "backup_card") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
+    val backupCard: @Composable () -> Unit = {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(if (adaptive.isUltraCompact) 14.dp else 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        text = vm.tr("settings.backupTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = vm.tr("settings.backupDesc"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
+                Text(
+                    text = vm.tr("settings.backupTitle"),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = vm.tr("settings.backupDesc"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                if (adaptive.isUltraCompact) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = { exportLauncher.launch("cantiques-eujc-sauvegarde.json") },
+                        ) {
+                            Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(vm.tr("settings.exportJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        OutlinedButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
+                        ) {
+                            Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(vm.tr("settings.importJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                } else {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -783,106 +920,155 @@ fun SettingsScreen(
                             Text(vm.tr("settings.importJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    OutlinedButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        onClick = onNavigateHistory,
-                    ) {
-                        Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(vm.tr("home.fullHistory"))
-                    }
+                }
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = onNavigateHistory,
+                ) {
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(vm.tr("home.fullHistory"))
                 }
             }
         }
+    }
 
-        // 4. App & OTA Updates Card
-        item(key = "ota_about_card") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
+    val otaAboutCard: @Composable () -> Unit = {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(if (adaptive.isUltraCompact) 14.dp else 18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+                Text(
+                    text = "Application & Mises à jour",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = "Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · ${BuildConfig.ENV_NAME}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+                val s = stats
+                if (s != null) {
                     Text(
-                        text = "Application & Mises à jour",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
+                        text = "${s.uniqueHymns} cantiques · ${s.activeCategories} recueils · Hors ligne natif",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textTertiary,
                     )
-                    Text(
-                        text = "Version ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}) · ${BuildConfig.ENV_NAME}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                    )
-                    val s = stats
-                    if (s != null) {
-                        Text(
-                            text = "${s.uniqueHymns} cantiques · ${s.activeCategories} recueils · Hors ligne natif",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textTertiary,
-                        )
-                    }
+                }
 
-                    val avail = otaState.checkResult as? OtaCheckResult.UpdateAvailable
-                    if (avail != null) {
-                        OtaUpdateBanner(
-                            otaState = otaState,
-                            onInstallClick = { vm.downloadAndInstallUpdate(avail.manifest) },
-                            onDismiss = { vm.dismissUpdateBanner(avail.manifest.versionCode) },
-                            allowDismiss = false,
+                val avail = otaState.checkResult as? OtaCheckResult.UpdateAvailable
+                if (avail != null) {
+                    OtaUpdateBanner(
+                        otaState = otaState,
+                        onInstallClick = { vm.downloadAndInstallUpdate(avail.manifest) },
+                        onDismiss = { vm.dismissUpdateBanner(avail.manifest.versionCode) },
+                        allowDismiss = false,
+                    )
+                }
+                if (BuildConfig.ENABLE_SELF_UPDATE) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val statusText = when (val res = otaState.checkResult) {
+                            OtaCheckResult.UpToDate -> "Application à jour"
+                            OtaCheckResult.NotConfigured -> "Canal OTA non configuré"
+                            is OtaCheckResult.UpdateAvailable -> "Mise à jour prête : v${res.manifest.versionName}"
+                            is OtaCheckResult.Error -> "Vérification impossible (${res.message})"
+                            else -> if (otaState.checking) "Vérification en cours…" else "Canal OTA Supabase"
+                        }
+                        Text(
+                            text = statusText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                            modifier = Modifier.weight(1f),
                         )
-                    }
-                    if (BuildConfig.ENABLE_SELF_UPDATE) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                        OutlinedButton(
+                            enabled = !otaState.checking,
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = { vm.checkForUpdates(silent = false) },
                         ) {
-                            val statusText = when (val res = otaState.checkResult) {
-                                OtaCheckResult.UpToDate -> "Application à jour"
-                                OtaCheckResult.NotConfigured -> "Canal OTA non configuré"
-                                is OtaCheckResult.UpdateAvailable -> "Mise à jour prête : v${res.manifest.versionName}"
-                                is OtaCheckResult.Error -> "Vérification impossible (${res.message})"
-                                else -> if (otaState.checking) "Vérification en cours…" else "Canal OTA Supabase"
-                            }
-                            Text(
-                                text = statusText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.textSecondary,
-                                modifier = Modifier.weight(1f),
-                            )
-                            OutlinedButton(
-                                enabled = !otaState.checking,
-                                shape = RoundedCornerShape(12.dp),
-                                onClick = { vm.checkForUpdates(silent = false) },
-                            ) {
-                                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Vérifier")
-                            }
+                            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Vérifier")
                         }
                     }
+                }
 
-                    OutlinedButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        onClick = { vm.openReportCustomTab(context, scope = "global") },
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = { vm.openReportCustomTab(context, scope = "global") },
+                ) {
+                    Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(vm.tr("more.report"))
+                }
+            }
+        }
+    }
+
+    AdaptiveCenteredBox(
+        maxWidth = if (adaptive.screenWidthDp >= 840) 1120.dp else 760.dp,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            item(key = "settings_header") {
+                PwaSubScreenHeader(
+                    title = vm.tr("settings.title"),
+                    subtitle = vm.tr("settings.subtitle"),
+                    onBack = onBack,
+                    backContentDescription = vm.tr("nav.more"),
+                )
+            }
+
+            if (adaptive.screenWidthDp >= 840) {
+                item(key = "settings_bento") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(vm.tr("more.report"))
+                        Column(
+                            modifier = Modifier.weight(1.1f),
+                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                        ) {
+                            languageCard()
+                            displayComfortCard()
+                        }
+                        Column(
+                            modifier = Modifier.weight(0.9f),
+                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                        ) {
+                            backupCard()
+                            otaAboutCard()
+                        }
                     }
                 }
+            } else {
+                item(key = "language_card") { languageCard() }
+                item(key = "display_comfort_card") { displayComfortCard() }
+                item(key = "backup_card") { backupCard() }
+                item(key = "ota_about_card") { otaAboutCard() }
             }
         }
     }

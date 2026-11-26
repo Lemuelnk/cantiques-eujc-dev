@@ -145,119 +145,123 @@ export function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
-      {/* Header & Search Input */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            {t('search.title')}
-          </h1>
-          <button
-            type="button"
-            aria-expanded={showFilters}
-            onClick={() => setShowFilters((s) => !s)}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition ${
-              showFilters || domain || category
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
-                : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-            }`}
-          >
-            <Filter className="h-4 w-4" />
-            <span>
-              {t('search.filtersButton')}
-              {domain || category ? ` (${[domain, category].filter(Boolean).length})` : ''}
-            </span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-1.5 shadow-[var(--shadow-soft)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
-          <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('search.placeholder')}
-            aria-label={t('search.inputAria')}
-            className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
-          />
-          {query && (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 lg:items-start">
+        {/* Left Sticky Workspace Sidebar on Desktop */}
+        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-22">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+              {t('search.title')}
+            </h1>
             <button
               type="button"
-              onClick={() => {
-                setQuery('');
-                inputRef.current?.focus();
-              }}
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
-              aria-label={t('search.clear')}
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((s) => !s)}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition lg:hidden ${
+                showFilters || domain || category
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                  : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
             >
-              <X className="h-4 w-4" />
+              <Filter className="h-4 w-4" />
+              <span>
+                {t('search.filtersButton')}
+                {domain || category ? ` (${[domain, category].filter(Boolean).length})` : ''}
+              </span>
             </button>
-          )}
-        </div>
-
-        {/* Mode Switcher with Exact Counts */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
-            role="group"
-            aria-label={t('search.title')}
-          >
-            {[
-              {id: 'all' as const, label: t('search.modeAll'), count: counts.all},
-              {id: 'title' as const, label: t('search.modeTitle'), count: counts.title},
-              {id: 'content' as const, label: t('search.modeContent'), count: counts.content},
-            ].map((tab) => {
-              const active = mode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setMode(tab.id)}
-                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap ${
-                    active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className="tabular-nums opacity-80">({formatCount(uiLanguage, tab.count)})</span>
-                </button>
-              );
-            })}
           </div>
 
-          {/* 1-tap Language Switcher (all 6 canonical options) */}
-          <div
-            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
-            role="group"
-            aria-label={t('search.langAllFull')}
-          >
-            {languageFilters.map((lang) => {
-              const active = language === lang.code;
-              return (
-                <button
-                  key={lang.code || 'all'}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setLanguage(lang.code)}
-                  className={`min-h-[44px] shrink-0 rounded-xl border px-3 text-xs font-semibold transition whitespace-nowrap ${
-                    active
-                      ? 'border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
-                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  {lang.shortLabel}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-1.5 shadow-[var(--shadow-soft)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
+            <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('search.placeholder')}
+              aria-label={t('search.inputAria')}
+              className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
+                }}
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
+                aria-label={t('search.clear')}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-        </div>
 
-        {/* Combinable Collection Filters */}
-        {showFilters && (
-          <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2">
+          {/* Mode Switcher with Exact Counts */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+            <div
+              className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-visible"
+              role="group"
+              aria-label={t('search.title')}
+            >
+              {[
+                {id: 'all' as const, label: t('search.modeAll'), count: counts.all},
+                {id: 'title' as const, label: t('search.modeTitle'), count: counts.title},
+                {id: 'content' as const, label: t('search.modeContent'), count: counts.content},
+              ].map((tab) => {
+                const active = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setMode(tab.id)}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition whitespace-nowrap lg:flex-1 ${
+                      active
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-[var(--text-inverse)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="tabular-nums opacity-80">({formatCount(uiLanguage, tab.count)})</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 1-tap Language Switcher (grid on desktop sidebar, horizontal scroll on mobile) */}
+            <div
+              className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:grid lg:grid-cols-2 lg:overflow-visible"
+              role="group"
+              aria-label={t('search.langAllFull')}
+            >
+              {languageFilters.map((lang) => {
+                const active = language === lang.code;
+                return (
+                  <button
+                    key={lang.code || 'all'}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setLanguage(lang.code)}
+                    className={`min-h-[42px] shrink-0 rounded-xl border px-3 text-xs font-semibold transition whitespace-nowrap ${
+                      active
+                        ? 'border-[var(--accent-brass)] bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {lang.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Combinable Collection Filters (collapsible on mobile, always accessible on desktop) */}
+          <div
+            className={`grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 sm:grid-cols-2 lg:grid-cols-1 ${
+              showFilters ? 'grid' : 'hidden lg:grid'
+            }`}
+          >
             <div className="min-w-0">
               <label
                 htmlFor="filter-domain"
@@ -307,7 +311,7 @@ export function SearchPage() {
             </div>
 
             {activeFilterCount > 0 && (
-              <div className="flex justify-end sm:col-span-2">
+              <div className="flex justify-end sm:col-span-2 lg:col-span-1">
                 <button
                   type="button"
                   onClick={resetFilters}
@@ -318,147 +322,149 @@ export function SearchPage() {
               </div>
             )}
           </div>
-        )}
-      </div>
+        </aside>
 
-      {/* Results */}
-      {searchLoading ? (
-        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
-          {t('search.loadingIndex')}
-        </div>
-      ) : searchError ? (
-        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
-          <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            {t('search.indexUnavailable')}
-          </p>
-          <p className="text-sm text-[var(--text-secondary)]">{searchError}</p>
-        </div>
-      ) : searchItems.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
-          <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            {t('search.indexUnavailable')}
-          </p>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Ajoutez vos fichiers dans{' '}
-            <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
-              legacy-pwa/app/data/canonical/
-            </code>{' '}
-            puis exécutez{' '}
-            <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
-              npm run data:build
-            </code>
-            .
-          </p>
-        </div>
-      ) : results.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-3">
-          <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            {t('search.emptyTitle')}
-          </p>
-          <p className="text-sm text-[var(--text-secondary)]">
-            {t('search.emptyDesc')}
-          </p>
-          {(activeFilterCount > 0 || query.trim()) && (
-            <div className="flex flex-wrap justify-center gap-2">
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
-                >
-                  {t('search.clearFilters')}
-                </button>
-              )}
-              {query.trim() && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    resetFilters();
-                  }}
-                  className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"
-                >
-                  {t('search.newSearch')}
-                </button>
+        {/* Right Results Pane */}
+        <section className="min-w-0 lg:col-span-8">
+          {searchLoading ? (
+            <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center text-sm text-[var(--text-secondary)]">
+              {t('search.loadingIndex')}
+            </div>
+          ) : searchError ? (
+            <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
+              <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                {t('search.indexUnavailable')}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)]">{searchError}</p>
+            </div>
+          ) : searchItems.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-2">
+              <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                {t('search.indexUnavailable')}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Ajoutez vos fichiers dans{' '}
+                <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
+                  legacy-pwa/app/data/canonical/
+                </code>{' '}
+                puis exécutez{' '}
+                <code className="rounded bg-[var(--bg-page-alt)] px-1.5 py-0.5 font-mono text-xs">
+                  npm run data:build
+                </code>
+                .
+              </p>
+            </div>
+          ) : results.length === 0 ? (
+            <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center space-y-3">
+              <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                {t('search.emptyTitle')}
+              </p>
+              <p className="text-sm text-[var(--text-secondary)]">
+                {t('search.emptyDesc')}
+              </p>
+              {(activeFilterCount > 0 || query.trim()) && (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-primary-soft)] px-4 text-sm font-semibold text-[var(--accent-primary)]"
+                    >
+                      {t('search.clearFilters')}
+                    </button>
+                  )}
+                  {query.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        resetFilters();
+                      }}
+                      className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+                    >
+                      {t('search.newSearch')}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-xs font-medium text-[var(--text-tertiary)] tabular-nums" role="status">
-            {t(results.length > 1 ? 'search.resultPlural' : 'search.resultSingular', {
-              count: formatCount(uiLanguage, results.length),
-            })}
-          </p>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-xs font-medium text-[var(--text-tertiary)] tabular-nums" role="status">
+                {t(results.length > 1 ? 'search.resultPlural' : 'search.resultSingular', {
+                  count: formatCount(uiLanguage, results.length),
+                })}
+              </p>
 
-          <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
-            {results.slice(0, visibleLimit).map((item) => {
-              const targetCat =
-                category && item.categories.includes(category)
-                  ? category
-                  : item.primaryCategory;
-              const catLabel = categoryLabels.get(targetCat) || targetCat;
-              const langs = item.languages.map((l) => l.label).join(', ');
-              const normQ = normalizeText(query.trim());
-              const previewHasQuery = normQ && normalizeText(item.previewLine).includes(normQ);
-              const lyricSnippet =
-                normQ && !previewHasQuery ? extractLyricSnippet(item.normalizedLyrics, query) : null;
+              <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] xl:grid xl:grid-cols-2 xl:gap-3 xl:divide-y-0 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:shadow-none">
+                {results.slice(0, visibleLimit).map((item) => {
+                  const targetCat =
+                    category && item.categories.includes(category)
+                      ? category
+                      : item.primaryCategory;
+                  const catLabel = categoryLabels.get(targetCat) || targetCat;
+                  const langs = item.languages.map((l) => l.label).join(', ');
+                  const normQ = normalizeText(query.trim());
+                  const previewHasQuery = normQ && normalizeText(item.previewLine).includes(normQ);
+                  const lyricSnippet =
+                    normQ && !previewHasQuery ? extractLyricSnippet(item.normalizedLyrics, query) : null;
 
-              return (
-                <Link
-                  key={item.id}
-                  to={`/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}`}
-                  className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      {item.number && (
-                        <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
-                          N° <HighlightText text={item.number} query={query} />
-                        </span>
-                      )}
-                      <h2 className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                        <HighlightText text={item.title} query={query} />
-                      </h2>
-                    </div>
+                  return (
+                    <Link
+                      key={item.id}
+                      to={`/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}`}
+                      className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5 xl:rounded-2xl xl:border xl:border-[var(--border-soft)] xl:bg-[var(--bg-elevated)] xl:shadow-[var(--shadow-soft)] xl:hover:border-[var(--border-strong)]"
+                    >
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          {item.number && (
+                            <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                              N° <HighlightText text={item.number} query={query} />
+                            </span>
+                          )}
+                          <h2 className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
+                            <HighlightText text={item.title} query={query} />
+                          </h2>
+                        </div>
 
-                    {lyricSnippet ? (
-                      <p className="truncate text-xs italic text-[var(--text-secondary)]">
-                        <HighlightText text={lyricSnippet} query={query} />
-                      </p>
-                    ) : (
-                      item.previewLine && (
-                        <p className="truncate text-xs text-[var(--text-secondary)]">
-                          <HighlightText text={item.previewLine} query={query} />
+                        {lyricSnippet ? (
+                          <p className="truncate text-xs italic text-[var(--text-secondary)]">
+                            <HighlightText text={lyricSnippet} query={query} />
+                          </p>
+                        ) : (
+                          item.previewLine && (
+                            <p className="truncate text-xs text-[var(--text-secondary)]">
+                              <HighlightText text={item.previewLine} query={query} />
+                            </p>
+                          )
+                        )}
+
+                        <p className="text-xs text-[var(--text-tertiary)]">
+                          {catLabel} · {langs}
                         </p>
-                      )
-                    )}
+                      </div>
 
-                    <p className="text-xs text-[var(--text-tertiary)]">
-                      {catLabel} · {langs}
-                    </p>
-                  </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                    </Link>
+                  );
+                })}
+              </div>
 
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-                </Link>
-              );
-            })}
-          </div>
-
-          {results.length > visibleLimit && (
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleLimit((n) => n + 50)}
-                className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
-              >
-                {t('search.showMore', {remaining: formatCount(uiLanguage, results.length - visibleLimit)})}
-              </button>
+              {results.length > visibleLimit && (
+                <div className="pt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((n) => n + 50)}
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-semibold text-[var(--accent-primary)] transition hover:bg-[var(--accent-primary-soft)]"
+                  >
+                    {t('search.showMore', {remaining: formatCount(uiLanguage, results.length - visibleLimit)})}
+                  </button>
+                </div>
+              )}
             </div>
           )}
-        </div>
-      )}
+        </section>
+      </div>
     </div>
   );
 }

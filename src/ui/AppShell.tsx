@@ -14,6 +14,7 @@ import React from 'react';
 import {formatCount} from '../core/i18n';
 import {useApp} from '../services/AppContext';
 import {useOnlineStatus, usePWAUpdate} from '../services/pwaHooks';
+import {AndroidDownloadButton} from './AndroidDownloadButton';
 import {PWAInstallButton} from './PWAInstallButton';
 import {Link, useRouter} from './router';
 
@@ -49,7 +50,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
 
       {/* Top Header (compact on mobile to stay well within 15% sticky surface cap) */}
       <header className="no-print sticky top-0 z-30 border-b border-[var(--border-soft)] bg-[var(--bg-translucent)] backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
+        <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap shrink-0">
             <img
               src={
@@ -127,7 +128,7 @@ export function AppShell({children}: {children: React.ReactNode}) {
           role="status"
           aria-live="polite"
         >
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
             {!isOnline ? (
               <div className="flex items-center gap-2 text-[var(--text-secondary)]">
                 <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
@@ -166,10 +167,41 @@ export function AppShell({children}: {children: React.ReactNode}) {
       <main
         id="main-content"
         tabIndex={-1}
-        className={`flex-1 outline-none ${hideNav ? 'pb-24 lg:pb-12' : 'pb-22 lg:pb-12'}`}
+        className={`flex-1 outline-none ${hideNav ? 'pb-24 lg:pb-10' : 'pb-22 lg:pb-10'}`}
       >
         {children}
       </main>
+
+      {/* Desktop Secondary Footer */}
+      {!hideNav && (
+        <footer className="no-print hidden border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)]/55 lg:block">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-[var(--text-tertiary)]">
+            <div className="flex items-center gap-2">
+              <span className="font-display font-semibold text-[var(--text-secondary)]">
+                {t('app.name')}
+              </span>
+              <span>·</span>
+              <span>{t('app.church')}</span>
+            </div>
+
+            <nav className="flex flex-wrap items-center gap-4" aria-label={t('nav.footerNavAria')}>
+              <Link to="/historique" className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                {t('more.history')}
+              </Link>
+              <Link to="/contribuer" className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                {t('nav.contribute')}
+              </Link>
+              <Link to="/apropos" className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                {t('nav.about')}
+              </Link>
+              <Link to="/signaler?scope=global" className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
+                {t('nav.report')}
+              </Link>
+              <AndroidDownloadButton variant="compact" className="min-h-[36px] px-3 py-1 text-xs" />
+            </nav>
+          </div>
+        </footer>
+      )}
 
       {/* Mobile Bottom Tab Bar */}
       {!hideNav && (

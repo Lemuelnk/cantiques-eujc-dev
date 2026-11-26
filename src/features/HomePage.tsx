@@ -15,6 +15,7 @@ import {formatCount} from '../core/i18n';
 import {filterSearchItems} from '../core/search';
 import type {DomainId, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {HighlightText} from '../ui/HighlightText';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
 import {Link, useRouter} from '../ui/router';
@@ -120,132 +121,152 @@ export function HomePage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-10 space-y-8 sm:space-y-10">
-      {/* Editorial Hero & Instant Search */}
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-10 space-y-8 sm:space-y-10">
+      {/* Editorial Hero & Instant Search (12-col split on desktop) */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)] sm:p-8 lg:p-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-2.5 sm:space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
-              {t('app.church')}
-            </p>
-            <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {t('app.tagline')}
-            </h1>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              {t('home.subtitle')}
-            </p>
-            {stats && stats.uniqueHymns > 0 && (
-              <p className="pt-1 text-xs font-medium tracking-wide text-[var(--text-tertiary)] tabular-nums">
-                {t('home.statsSummary', {
-                  hymns: formatCount(uiLanguage, stats.uniqueHymns),
-                  categories: formatCount(uiLanguage, stats.activeCategories),
-                  languages: formatCount(uiLanguage, stats.knownLanguagesCount),
-                })}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 lg:items-start">
+          <div className="min-w-0 lg:col-span-7 xl:col-span-8">
+            <div className="max-w-2xl space-y-2.5 sm:space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                {t('app.church')}
               </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 lg:hidden">
-            <PWAInstallButton className="sm:hidden" />
-            <Link
-              to="/favoris"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
-            >
-              <Heart className="h-4 w-4 text-[var(--accent-brass)]" />
-              <span>{t('nav.favoritesCount', {count: formatCount(uiLanguage, favorites.length)})}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Instant Search Form */}
-        <form onSubmit={handleSearchSubmit} className="mt-5 sm:mt-6" role="search">
-          <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-1.5 pl-3 sm:gap-2 sm:pl-4 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
-            <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
-            <input
-              type="search"
-              value={query}
-              onFocus={() => {
-                if (searchItems.length === 0) void ensureSearchIndexLoaded();
-              }}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('home.searchPlaceholder')}
-              aria-label={t('home.searchAria')}
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none sm:py-2.5 sm:text-base"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
-                aria-label={t('home.searchClear')}
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-            <button
-              type="submit"
-              aria-label={t('home.searchSubmit')}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] sm:px-4 whitespace-nowrap"
-            >
-              <span className="hidden sm:inline">{t('home.searchSubmit')}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Live 1-tap instant results preview */}
-          {query.trim().length > 0 && (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
-              {instantMatches.length === 0 ? (
-                <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">
-                  {searchItems.length === 0 ? t('home.indexLoading') : t('home.noInstantMatch')}
+              <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+                {t('app.tagline')}
+              </h1>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                {t('home.subtitle')}
+              </p>
+              {stats && stats.uniqueHymns > 0 && (
+                <p className="pt-1 text-xs font-medium tracking-wide text-[var(--text-tertiary)] tabular-nums">
+                  {t('home.statsSummary', {
+                    hymns: formatCount(uiLanguage, stats.uniqueHymns),
+                    categories: formatCount(uiLanguage, stats.activeCategories),
+                    languages: formatCount(uiLanguage, stats.knownLanguagesCount),
+                  })}
                 </p>
-              ) : (
-                <>
-                  <div className="divide-y divide-[var(--border-soft)]">
-                    {instantMatches.slice(0, 5).map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}`}
-                        className="flex min-h-[54px] items-center justify-between gap-3 px-4 py-2.5 transition hover:bg-[var(--bg-page-alt)]"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline gap-2">
-                            {item.number && (
-                              <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
-                                N° <HighlightText text={item.number} query={query} />
-                              </span>
-                            )}
-                            <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                              <HighlightText text={item.title} query={query} />
-                            </span>
-                          </div>
-                          <p className="truncate text-xs text-[var(--text-tertiary)]">
-                            {categoryLabels.get(item.primaryCategory) || item.primaryCategory} ·{' '}
-                            {item.languages.map((l) => l.label).join(', ')}
-                          </p>
-                        </div>
-                        <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-                      </Link>
-                    ))}
-                  </div>
-                  {instantMatches.length > 5 && (
-                    <Link
-                      to={`/recherche?q=${encodeURIComponent(query.trim())}`}
-                      className="flex min-h-[44px] items-center justify-center gap-1.5 border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-                    >
-                      <span>
-                        {t('home.seeAllResults', {
-                          count: formatCount(uiLanguage, instantMatches.length),
-                        })}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )}
-                </>
               )}
             </div>
-          )}
-        </form>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 lg:hidden">
+              <PWAInstallButton className="sm:hidden" />
+              <AndroidDownloadButton variant="compact" />
+              <Link
+                to="/favoris"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
+              >
+                <Heart className="h-4 w-4 text-[var(--accent-brass)]" />
+                <span>{t('nav.favoritesCount', {count: formatCount(uiLanguage, favorites.length)})}</span>
+              </Link>
+            </div>
+
+            {/* Instant Search Form */}
+            <form onSubmit={handleSearchSubmit} className="mt-5 sm:mt-6" role="search">
+              <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-1.5 pl-3 sm:gap-2 sm:pl-4 focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary-soft)]">
+                <Search className="h-5 w-5 shrink-0 text-[var(--text-tertiary)]" />
+                <input
+                  type="search"
+                  value={query}
+                  onFocus={() => {
+                    if (searchItems.length === 0) void ensureSearchIndexLoaded();
+                  }}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('home.searchPlaceholder')}
+                  aria-label={t('home.searchAria')}
+                  className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none sm:py-2.5 sm:text-base"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    className="flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-xl text-[var(--text-tertiary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
+                    aria-label={t('home.searchClear')}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  aria-label={t('home.searchSubmit')}
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] sm:px-4 whitespace-nowrap"
+                >
+                  <span className="hidden sm:inline">{t('home.searchSubmit')}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Live 1-tap instant results preview */}
+              {query.trim().length > 0 && (
+                <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
+                  {instantMatches.length === 0 ? (
+                    <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                      {searchItems.length === 0 ? t('home.indexLoading') : t('home.noInstantMatch')}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="divide-y divide-[var(--border-soft)] lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-[var(--border-soft)]">
+                        {instantMatches.slice(0, 6).map((item) => (
+                          <Link
+                            key={item.id}
+                            to={`/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}`}
+                            className="flex min-h-[54px] items-center justify-between gap-3 bg-[var(--bg-page)] px-4 py-2.5 transition hover:bg-[var(--bg-page-alt)]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline gap-2">
+                                {item.number && (
+                                  <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                                    N° <HighlightText text={item.number} query={query} />
+                                  </span>
+                                )}
+                                <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                                  <HighlightText text={item.title} query={query} />
+                                </span>
+                              </div>
+                              <p className="truncate text-xs text-[var(--text-tertiary)]">
+                                {categoryLabels.get(item.primaryCategory) || item.primaryCategory} ·{' '}
+                                {item.languages.map((l) => l.label).join(', ')}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                          </Link>
+                        ))}
+                      </div>
+                      {instantMatches.length > 6 && (
+                        <Link
+                          to={`/recherche?q=${encodeURIComponent(query.trim())}`}
+                          className="flex min-h-[44px] items-center justify-center gap-1.5 border-t border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                        >
+                          <span>
+                            {t('home.seeAllResults', {
+                              count: formatCount(uiLanguage, instantMatches.length),
+                            })}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </form>
+          </div>
+
+          {/* Desktop Companion Panel (Favorites + Android APK Download + PWA Install) */}
+          <aside className="hidden lg:flex lg:col-span-5 xl:col-span-4 lg:flex-col lg:gap-3">
+            <Link
+              to="/favoris"
+              className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
+            >
+              <span className="flex items-center gap-2.5">
+                <Heart className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
+                <span>{t('nav.favoritesCount', {count: formatCount(uiLanguage, favorites.length)})}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </Link>
+
+            <AndroidDownloadButton variant="panel" />
+            <PWAInstallButton className="w-full" />
+          </aside>
+        </div>
       </section>
 
       {/* Notice if corpus files have not been built yet */}

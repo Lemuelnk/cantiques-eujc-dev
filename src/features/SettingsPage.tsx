@@ -4,6 +4,7 @@ import {formatCount, isPartialLocale, UI_LANGUAGES} from '../core/i18n';
 import type {UiLanguagePreference} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {precacheAllOfflineData} from '../services/catalogService';
+import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
 import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 
@@ -73,7 +74,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('settings.title')}
@@ -82,6 +83,9 @@ export function SettingsPage() {
           {t('settings.subtitle')}
         </p>
       </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-6 lg:col-span-7">
 
       {/* Interface Language */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
@@ -147,8 +151,10 @@ export function SettingsPage() {
         </h2>
         <ReaderPreferencesPanel wakeLockSwitchId="settings-wake-lock-switch" />
       </section>
+        </div>
 
-      {/* Offline & PWA */}
+        <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-22">
+      {/* Offline, PWA & Android App */}
       <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
         <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
           {t('settings.offlineTitle')}
@@ -187,6 +193,8 @@ export function SettingsPage() {
             <span>{t('settings.offlineReady')}</span>
           </p>
         )}
+
+        <AndroidDownloadButton variant="panel" />
       </section>
 
       {/* User Data Export / Import */}
@@ -223,6 +231,8 @@ export function SettingsPage() {
           />
         </div>
       </section>
+        </div>
+      </div>
     </div>
   );
 }

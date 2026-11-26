@@ -60,8 +60,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
+import com.eujc.cantiques.core.design.AdaptiveCenteredBox
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.LocalCantiquesFonts
+import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.ui.EujcBrandEmblem
 import com.eujc.cantiques.ui.PwaSubScreenHeader
 
@@ -90,6 +92,7 @@ fun MoreScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val favorites by vm.favorites.collectAsState()
     val recents by vm.recents.collectAsState()
 
@@ -149,84 +152,160 @@ fun MoreScreen(
         ),
     )
 
-    LazyColumn(
+    AdaptiveCenteredBox(
+        maxWidth = 960.dp,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item(key = "more_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = vm.tr("more.title"),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = vm.tr("more.subtitle"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            item(key = "more_header") {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = vm.tr("more.title"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = vm.tr("more.subtitle"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
             }
-        }
 
-        item(key = "more_list_card") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    entries.forEachIndexed { idx, entry ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 68.dp)
-                                .clickable(onClick = entry.onClick)
-                                .padding(horizontal = 16.dp, vertical = 13.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            Box(
+            if (adaptive.twoColumnCards) {
+                items(entries.chunked(2), key = { row -> row.joinToString("_") { it.key } }) { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        pair.forEach { entry ->
+                            Surface(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(colors.accentPrimarySoft),
-                                contentAlignment = Alignment.Center,
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable(onClick = entry.onClick),
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
                             ) {
-                                Icon(
-                                    imageVector = entry.icon,
-                                    contentDescription = null,
-                                    tint = colors.accentPrimary,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 72.dp)
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(colors.accentPrimarySoft),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = entry.icon,
+                                            contentDescription = null,
+                                            tint = colors.accentPrimary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = entry.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = colors.textPrimary,
+                                        )
+                                        Text(
+                                            text = entry.subtitle,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                        contentDescription = null,
+                                        tint = colors.textTertiary,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
                             }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = entry.title,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = colors.textPrimary,
-                                )
-                                Text(
-                                    text = entry.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                                contentDescription = null,
-                                tint = colors.textTertiary,
-                                modifier = Modifier.size(17.dp),
-                            )
                         }
-                        if (idx < entries.lastIndex) {
-                            HorizontalDivider(color = colors.borderSoft)
+                        if (pair.size == 1) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            } else {
+                item(key = "more_list_card") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.bgElevated,
+                        shape = RoundedCornerShape(24.dp),
+                        border = BorderStroke(1.dp, colors.borderSoft),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            entries.forEachIndexed { idx, entry ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 68.dp)
+                                        .clickable(onClick = entry.onClick)
+                                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(colors.accentPrimarySoft),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = entry.icon,
+                                            contentDescription = null,
+                                            tint = colors.accentPrimary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = entry.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = colors.textPrimary,
+                                        )
+                                        Text(
+                                            text = entry.subtitle,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                        contentDescription = null,
+                                        tint = colors.textTertiary,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                                if (idx < entries.lastIndex) {
+                                    HorizontalDivider(color = colors.borderSoft)
+                                }
+                            }
                         }
                     }
                 }
@@ -242,6 +321,7 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val stats by vm.stats.collectAsState()
 
     val openExternalUrl: (String) -> Unit = { url ->
@@ -251,11 +331,15 @@ fun AboutScreen(
         }
     }
 
-    LazyColumn(
+    AdaptiveCenteredBox(
+        maxWidth = 1040.dp,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         item(key = "about_header") {
             PwaSubScreenHeader(
                 title = vm.tr("more.about"),
@@ -331,7 +415,7 @@ fun AboutScreen(
                 }
             }
 
-            item(key = "about_languages") {
+            val aboutLanguagesCard: @Composable () -> Unit = {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     color = colors.bgElevated,
@@ -376,68 +460,151 @@ fun AboutScreen(
                     }
                 }
             }
-        }
 
-        item(key = "about_edition") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = vm.tr("about.editionTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = vm.tr("about.editionDesc"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                    )
+            if (adaptive.screenWidthDp >= 720) {
+                item(key = "about_split") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            aboutLanguagesCard()
+                        }
+                        Column(
+                            modifier = Modifier.weight(1.1f),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(22.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(
+                                        text = vm.tr("about.editionTitle"),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = vm.tr("about.editionDesc"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(20.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    AboutLinkRow(
+                                        icon = Icons.Outlined.Language,
+                                        label = vm.tr("about.onlineApp"),
+                                        trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                                        onClick = { openExternalUrl(BuildConfig.PWA_BASE_URL) },
+                                    )
+                                    HorizontalDivider(color = colors.borderSoft)
+                                    AboutLinkRow(
+                                        icon = Icons.Outlined.Code,
+                                        label = vm.tr("about.developedBy"),
+                                        trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                                        onClick = { openExternalUrl("https://lnk-studio.com") },
+                                    )
+                                    HorizontalDivider(color = colors.borderSoft)
+                                    AboutLinkRow(
+                                        icon = Icons.Outlined.Email,
+                                        label = vm.tr("about.contact"),
+                                        trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
+                                        onClick = { openExternalUrl("mailto:contact@lnk-studio.com") },
+                                    )
+                                    HorizontalDivider(color = colors.borderSoft)
+                                    AboutLinkRow(
+                                        icon = Icons.Outlined.Flag,
+                                        label = vm.tr("more.report"),
+                                        trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
+                                        onClick = { vm.openReportCustomTab(context, scope = "global") },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                item(key = "about_languages") {
+                    aboutLanguagesCard()
                 }
             }
         }
 
-        item(key = "about_links") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    AboutLinkRow(
-                        icon = Icons.Outlined.Language,
-                        label = vm.tr("about.onlineApp"),
-                        trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
-                        onClick = { openExternalUrl(BuildConfig.PWA_BASE_URL) },
-                    )
-                    HorizontalDivider(color = colors.borderSoft)
-                    AboutLinkRow(
-                        icon = Icons.Outlined.Code,
-                        label = vm.tr("about.developedBy"),
-                        trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
-                        onClick = { openExternalUrl("https://lnk-studio.com") },
-                    )
-                    HorizontalDivider(color = colors.borderSoft)
-                    AboutLinkRow(
-                        icon = Icons.Outlined.Email,
-                        label = vm.tr("about.contact"),
-                        trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
-                        onClick = { openExternalUrl("mailto:contact@lnk-studio.com") },
-                    )
-                    HorizontalDivider(color = colors.borderSoft)
-                    AboutLinkRow(
-                        icon = Icons.Outlined.Flag,
-                        label = vm.tr("more.report"),
-                        trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
-                        onClick = { vm.openReportCustomTab(context, scope = "global") },
-                    )
+        if (s == null || adaptive.screenWidthDp < 720) {
+            item(key = "about_edition") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = vm.tr("about.editionTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = vm.tr("about.editionDesc"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+            }
+
+            item(key = "about_links") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        AboutLinkRow(
+                            icon = Icons.Outlined.Language,
+                            label = vm.tr("about.onlineApp"),
+                            trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            onClick = { openExternalUrl(BuildConfig.PWA_BASE_URL) },
+                        )
+                        HorizontalDivider(color = colors.borderSoft)
+                        AboutLinkRow(
+                            icon = Icons.Outlined.Code,
+                            label = vm.tr("about.developedBy"),
+                            trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            onClick = { openExternalUrl("https://lnk-studio.com") },
+                        )
+                        HorizontalDivider(color = colors.borderSoft)
+                        AboutLinkRow(
+                            icon = Icons.Outlined.Email,
+                            label = vm.tr("about.contact"),
+                            trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
+                            onClick = { openExternalUrl("mailto:contact@lnk-studio.com") },
+                        )
+                        HorizontalDivider(color = colors.borderSoft)
+                        AboutLinkRow(
+                            icon = Icons.Outlined.Flag,
+                            label = vm.tr("more.report"),
+                            trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
+                            onClick = { vm.openReportCustomTab(context, scope = "global") },
+                        )
+                    }
                 }
             }
         }
@@ -453,6 +620,7 @@ fun AboutScreen(
                 textAlign = TextAlign.Center,
             )
         }
+    }
     }
 }
 
@@ -541,6 +709,7 @@ fun ContributeScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
 
     val tracks = listOf(
         ContributeTrackEntry(
@@ -575,124 +744,191 @@ fun ContributeScreen(
         ),
     )
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item(key = "contrib_header") {
-            PwaSubScreenHeader(
-                title = vm.tr("contribute.title"),
-                subtitle = vm.tr("contribute.subtitle"),
-                onBack = onBack,
-                backContentDescription = vm.tr("nav.more"),
-            )
-        }
+    val trackCols = adaptive.gridColumns
 
-        items(tracks, key = { it.title }) { track ->
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
+    AdaptiveCenteredBox(
+        maxWidth = 1040.dp,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = adaptive.horizontalPadding, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "contrib_header") {
+                PwaSubScreenHeader(
+                    title = vm.tr("contribute.title"),
+                    subtitle = vm.tr("contribute.subtitle"),
+                    onBack = onBack,
+                    backContentDescription = vm.tr("nav.more"),
+                )
+            }
+
+            items(tracks.chunked(trackCols), key = { row -> row.joinToString("_") { it.title } }) { rowTracks ->
                 Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.accentPrimarySoft),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = track.icon,
-                            contentDescription = null,
-                            tint = colors.accentPrimary,
-                            modifier = Modifier.size(20.dp),
-                        )
+                    rowTracks.forEach { track ->
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            color = colors.bgElevated,
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, colors.borderSoft),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.accentPrimarySoft),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = track.icon,
+                                        contentDescription = null,
+                                        tint = colors.accentPrimary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = track.title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = track.desc,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = track.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.textPrimary,
-                        )
-                        Text(
-                            text = track.desc,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textSecondary,
-                        )
+                    repeat(trackCols - rowTracks.size) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
-        }
 
-        item(key = "contrib_actions") {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+            item(key = "contrib_actions") {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
                 ) {
-                    Text(
-                        text = vm.tr("contribute.quickActions"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Button(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 46.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
-                        onClick = { vm.openReportCustomTab(context, scope = "global") },
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(vm.tr("contribute.proposeHymn"))
-                    }
-                    OutlinedButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 46.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        onClick = { vm.openReportCustomTab(context, scope = "global") },
-                    ) {
-                        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(vm.tr("contribute.reportOrFix"))
-                    }
-                    OutlinedButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 46.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        onClick = {
-                            runCatching {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://github.com/Lemuelnk/cantiques-eujc-dev"),
-                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                context.startActivity(intent)
+                        Text(
+                            text = vm.tr("contribute.quickActions"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                        if (adaptive.twoColumnCards) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Button(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 46.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                                    onClick = { vm.openReportCustomTab(context, scope = "global") },
+                                ) {
+                                    Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(vm.tr("contribute.proposeHymn"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedButton(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 46.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    onClick = { vm.openReportCustomTab(context, scope = "global") },
+                                ) {
+                                    Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(vm.tr("contribute.reportOrFix"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedButton(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 46.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    onClick = {
+                                        runCatching {
+                                            val intent = Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://github.com/Lemuelnk/cantiques-eujc-dev"),
+                                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            context.startActivity(intent)
+                                        }
+                                    },
+                                ) {
+                                    Text(vm.tr("contribute.githubRepo"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Spacer(Modifier.width(6.dp))
+                                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
+                                }
                             }
-                        },
-                    ) {
-                        Text(vm.tr("contribute.githubRepo"))
-                        Spacer(Modifier.width(8.dp))
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
+                        } else {
+                            Button(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                                onClick = { vm.openReportCustomTab(context, scope = "global") },
+                            ) {
+                                Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(vm.tr("contribute.proposeHymn"))
+                            }
+                            OutlinedButton(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                onClick = { vm.openReportCustomTab(context, scope = "global") },
+                            ) {
+                                Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(vm.tr("contribute.reportOrFix"))
+                            }
+                            OutlinedButton(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 46.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                onClick = {
+                                    runCatching {
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://github.com/Lemuelnk/cantiques-eujc-dev"),
+                                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        context.startActivity(intent)
+                                    }
+                                },
+                            ) {
+                                Text(vm.tr("contribute.githubRepo"))
+                                Spacer(Modifier.width(8.dp))
+                                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
+                            }
+                        }
                     }
                 }
             }

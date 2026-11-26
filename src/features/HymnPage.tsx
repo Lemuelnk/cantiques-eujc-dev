@@ -1,6 +1,8 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Flag,
   Heart,
   Share2,
@@ -13,6 +15,7 @@ import type {CanonicalCorpus, CanonicalLanguageCode, Hymn} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {findHymnInCorpus, loadCorpusByCategory} from '../services/catalogService';
 import {useWakeLock} from '../services/pwaHooks';
+import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 import {ReaderSettingsSheet} from '../ui/ReaderSettingsSheet';
 import {Link, useRouter} from '../ui/router';
 import {ShareSheetModal} from '../ui/ShareSheetModal';
@@ -43,6 +46,7 @@ export function HymnPage({
   const [preferredLangCode, setPreferredLangCode] = useState<CanonicalLanguageCode | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showShare, setShowShare] = useState(false);
+  const [railComfortOpen, setRailComfortOpen] = useState(true);
 
   const wakeLock = useWakeLock(preferences.keepScreenOn);
 
@@ -191,7 +195,7 @@ export function HymnPage({
   let verseCounter = 0;
 
   return (
-    <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto max-w-3xl px-3 py-4 sm:px-6 sm:py-6 lg:max-w-6xl">
       {/* Compact Reading Action Bar */}
       <div className="no-print mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-2.5 sm:mb-6 sm:pb-3">
         <Link
@@ -203,7 +207,7 @@ export function HymnPage({
           <span className="truncate">{categoryMeta?.shortLabel || t('hymn.categoryFallback')}</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 lg:hidden">
           {wakeLock.supported && (
             <button
               type="button"
@@ -272,8 +276,10 @@ export function HymnPage({
         </div>
       </div>
 
-      {/* Editorial Reading Canvas */}
-      <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-6 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
+      <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+        <div className="min-w-0 lg:col-span-8">
+          {/* Editorial Reading Canvas */}
+          <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] px-4 py-6 shadow-[var(--shadow-card)] sm:px-10 sm:py-10">
         <header className="space-y-3 border-b border-[var(--border-soft)] pb-6">
           {sourceNum != null && String(sourceNum).trim() !== '' && (
             <p className="text-xs font-bold uppercase tracking-[0.16em] tabular-nums text-[var(--accent-primary)]">
@@ -450,6 +456,102 @@ export function HymnPage({
           )}
         </nav>
       )}
+        </div>
+
+        {/* Desktop Sticky Reading Rail */}
+        <aside className="no-print hidden lg:col-span-4 lg:sticky lg:top-22 lg:flex lg:flex-col lg:gap-4">
+          <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-soft)] space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+              {t('hymn.desktopRailActions')}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                aria-pressed={fav}
+                onClick={() => {
+                  const added = toggleFavorite(hymn.id, categoryId);
+                  showToast(
+                    added ? t('hymn.favAddedToast') : t('hymn.favRemovedToast'),
+                    added ? 'success' : 'info',
+                  );
+                }}
+                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition whitespace-nowrap ${
+                  fav
+                    ? 'border-[var(--accent-brass)]/40 bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <Heart className={`h-4 w-4 shrink-0 ${fav ? 'fill-current' : ''}`} />
+                <span>{fav ? t('hymn.favorite') : t('hymn.favAdd')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowShare(true)}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] whitespace-nowrap"
+              >
+                <Share2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span>{t('hymn.share')}</span>
+              </button>
+
+              {wakeLock.supported && (
+                <button
+                  type="button"
+                  aria-pressed={preferences.keepScreenOn}
+                  onClick={() => {
+                    const next = !preferences.keepScreenOn;
+                    updatePreferences({keepScreenOn: next});
+                    showToast(
+                      next ? t('hymn.wakeLockOnToast') : t('hymn.wakeLockOffToast'),
+                      'info',
+                    );
+                  }}
+                  className={`col-span-2 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
+                    preferences.keepScreenOn
+                      ? 'border-[var(--accent-brass)]/40 bg-[var(--accent-brass-soft)] text-[var(--accent-brass)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>
+                    {preferences.keepScreenOn ? t('hymn.screenActive') : t('hymn.keepScreenOn')}
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-soft)] space-y-4">
+            <button
+              type="button"
+              aria-expanded={railComfortOpen}
+              onClick={() => setRailComfortOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 text-left"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                <SlidersHorizontal className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span>{t('prefs.sheetTitle')}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-tertiary)]">
+                <span>{railComfortOpen ? t('hymn.comfortCollapse') : t('hymn.comfortExpand')}</span>
+                {railComfortOpen ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </span>
+            </button>
+
+            {railComfortOpen && (
+              <ReaderPreferencesPanel wakeLockSwitchId="rail-wake-lock-switch" />
+            )}
+          </div>
+
+          <p className="px-2 text-center text-[11px] text-[var(--text-tertiary)]">
+            {t('hymn.keyboardHint')}
+          </p>
+        </aside>
+      </div>
 
       {/* Mobile Docked Thumb-Zone Worship Bar */}
       <nav
