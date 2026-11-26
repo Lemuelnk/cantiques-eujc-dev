@@ -61,6 +61,7 @@ export default defineConfig(() => {
           globIgnores: [
             '**/assets/share/sources/**',
             '**/assets/share/themes/**',
+            '**/assets/cantiques-eujc/**',
             '**/og-image.png',
           ],
           navigateFallback: '/index.html',
