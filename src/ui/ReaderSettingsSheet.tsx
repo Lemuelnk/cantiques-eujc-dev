@@ -2,16 +2,22 @@ import {X} from 'lucide-react';
 import {useApp} from '../services/AppContext';
 import {ReaderPreferencesPanel} from './ReaderPreferencesPanel';
 import {useModalAccessibility} from './useModalAccessibility';
+import {useSheetDragDismiss} from './useSheetDragDismiss';
 
 export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: () => void}) {
   const {t} = useApp();
   const dialogRef = useModalAccessibility(open, onClose);
+  const {isDragging, sheetStyle, backdropStyle, dragZoneProps} = useSheetDragDismiss({
+    open,
+    onClose,
+    sheetRef: dialogRef,
+  });
 
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -20,12 +26,32 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
       aria-labelledby="reader-settings-title"
     >
       <div
+        aria-hidden="true"
+        style={backdropStyle}
+        className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
+      />
+      <div
         ref={dialogRef}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-4 shadow-2xl sm:rounded-3xl sm:p-6"
+        style={sheetStyle}
+        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
       >
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[var(--border-strong)] sm:hidden" />
+        <div
+          {...dragZoneProps}
+          className="flex min-h-[36px] shrink-0 cursor-grab touch-none select-none items-center justify-center px-4 pt-3 pb-1 active:cursor-grabbing sm:hidden"
+        >
+          <div
+            className={`h-1.5 rounded-full transition-all duration-150 ${
+              isDragging
+                ? 'w-12 bg-[var(--text-tertiary)]'
+                : 'w-10 bg-[var(--border-strong)]'
+            }`}
+          />
+        </div>
 
-        <div className="mb-5 flex items-center justify-between">
+        <div
+          {...dragZoneProps}
+          className="flex shrink-0 touch-none select-none items-center justify-between gap-2 px-4 pt-1 pb-4 sm:touch-auto sm:px-6 sm:pt-6 sm:pb-5"
+        >
           <div>
             <h2
               id="reader-settings-title"
@@ -40,14 +66,16 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
           <button
             type="button"
             onClick={onClose}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)]"
             aria-label={t('prefs.sheetClose')}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <ReaderPreferencesPanel wakeLockSwitchId="sheet-wake-lock-switch" />
+        <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
+          <ReaderPreferencesPanel wakeLockSwitchId="sheet-wake-lock-switch" />
+        </div>
       </div>
     </div>
   );
