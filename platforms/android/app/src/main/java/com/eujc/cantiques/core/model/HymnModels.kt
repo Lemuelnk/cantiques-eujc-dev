@@ -182,6 +182,7 @@ data class UserPreferences(
     val theme: String = "system",
     val textScale: Float = 1f,
     val font: String = "open-sans",
+    val uiFont: String = "pwa",
     val keepScreenOn: Boolean = true,
     val uiLanguage: String = "system",
 )

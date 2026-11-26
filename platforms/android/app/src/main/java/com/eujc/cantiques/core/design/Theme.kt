@@ -14,10 +14,66 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.eujc.cantiques.R
+
+val PlusJakartaSansFamily = FontFamily(
+    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
+    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
+)
+
+val LoraFamily = FontFamily(
+    Font(R.font.lora_regular, FontWeight.Normal),
+    Font(R.font.lora_medium, FontWeight.Medium),
+    Font(R.font.lora_semibold, FontWeight.SemiBold),
+    Font(R.font.lora_bold, FontWeight.Bold),
+    Font(R.font.lora_italic, FontWeight.Normal, FontStyle.Italic),
+)
+
+val OpenSansFamily = FontFamily(
+    Font(R.font.open_sans_regular, FontWeight.Normal),
+    Font(R.font.open_sans_medium, FontWeight.Medium),
+    Font(R.font.open_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.open_sans_bold, FontWeight.Bold),
+    Font(R.font.open_sans_italic, FontWeight.Normal, FontStyle.Italic),
+)
+
+val AtkinsonFamily = FontFamily(
+    Font(R.font.atkinson_hyperlegible_regular, FontWeight.Normal),
+    Font(R.font.atkinson_hyperlegible_bold, FontWeight.Bold),
+    Font(R.font.atkinson_hyperlegible_italic, FontWeight.Normal, FontStyle.Italic),
+)
+
+@Immutable
+data class CantiquesFonts(
+    val display: FontFamily,
+    val ui: FontFamily,
+)
+
+private val PwaFonts = CantiquesFonts(
+    display = LoraFamily,
+    ui = PlusJakartaSansFamily,
+)
+
+private val SystemFonts = CantiquesFonts(
+    display = FontFamily.Default,
+    ui = FontFamily.Default,
+)
+
+fun fontsFor(uiFontPreference: String): CantiquesFonts = when (uiFontPreference) {
+    "system" -> SystemFonts
+    else -> PwaFonts
+}
+
+val LocalCantiquesFonts = staticCompositionLocalOf { PwaFonts }
+val LocalCantiquesLocale = staticCompositionLocalOf { "fr" }
 
 @Immutable
 data class CantiquesColors(
@@ -137,58 +193,94 @@ private val DarkM3Scheme = darkColorScheme(
     error = DarkPalette.statusError,
 )
 
-private val AppTypography = Typography(
+private fun buildAppTypography(fonts: CantiquesFonts): Typography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = fonts.display,
+        fontWeight = FontWeight.Bold,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+    ),
+    displayMedium = TextStyle(
+        fontFamily = fonts.display,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+    ),
+    displaySmall = TextStyle(
+        fontFamily = fonts.display,
+        fontWeight = FontWeight.Bold,
+        fontSize = 27.sp,
+        lineHeight = 33.sp,
+    ),
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = fonts.display,
         fontWeight = FontWeight.Bold,
         fontSize = 27.sp,
         lineHeight = 33.sp,
         letterSpacing = (-0.2).sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = fonts.display,
         fontWeight = FontWeight.Bold,
         fontSize = 23.sp,
         lineHeight = 29.sp,
     ),
+    headlineSmall = TextStyle(
+        fontFamily = fonts.display,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+    ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = fonts.display,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 21.sp,
     ),
+    titleSmall = TextStyle(
+        fontFamily = fonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
+    ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 17.sp,
     ),
+    labelLarge = TextStyle(
+        fontFamily = fonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+    ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = fonts.ui,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
@@ -196,16 +288,21 @@ private val AppTypography = Typography(
     ),
 )
 
+private val PwaTypography = buildAppTypography(PwaFonts)
+private val SystemTypography = buildAppTypography(SystemFonts)
+
 fun readerFontFamilyFor(fontPref: String): FontFamily = when (fontPref) {
-    "lora" -> FontFamily.Serif
-    "atkinson" -> FontFamily.SansSerif
+    "lora" -> LoraFamily
+    "atkinson" -> AtkinsonFamily
     "system" -> FontFamily.Default
-    else -> FontFamily.SansSerif
+    else -> OpenSansFamily
 }
 
 @Composable
 fun CantiquesTheme(
     themePreference: String = "system",
+    uiFontPreference: String = "pwa",
+    effectiveLocale: String = "fr",
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -217,6 +314,8 @@ fun CantiquesTheme(
 
     val palette = if (useDark) DarkPalette else LightPalette
     val scheme = if (useDark) DarkM3Scheme else LightM3Scheme
+    val fonts = fontsFor(uiFontPreference)
+    val typography = if (uiFontPreference == "system") SystemTypography else PwaTypography
     val view = LocalView.current
 
     if (!view.isInEditMode) {
@@ -230,10 +329,14 @@ fun CantiquesTheme(
         }
     }
 
-    CompositionLocalProvider(LocalCantiquesColors provides palette) {
+    CompositionLocalProvider(
+        LocalCantiquesColors provides palette,
+        LocalCantiquesFonts provides fonts,
+        LocalCantiquesLocale provides effectiveLocale,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = AppTypography,
+            typography = typography,
             content = content,
         )
     }

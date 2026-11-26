@@ -77,13 +77,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,6 +101,7 @@ import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.OtaUiState
 import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.design.LocalCantiquesColors
+import com.eujc.cantiques.core.design.LocalCantiquesFonts
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.design.readerFontFamilyFor
 import com.eujc.cantiques.core.model.Hymn
@@ -145,7 +151,7 @@ fun EujcBrandEmblem(
             Text(
                 text = "E",
                 color = colors.textInverse,
-                fontFamily = FontFamily.Serif,
+                fontFamily = LocalCantiquesFonts.current.display,
                 fontWeight = FontWeight.Bold,
                 fontSize = (size.value * 0.45f).sp,
             )
@@ -161,6 +167,7 @@ fun PwaTopAppBar(
     onSearchClick: () -> Unit = {},
 ) {
     val colors = LocalCantiquesColors.current
+    val fonts = LocalCantiquesFonts.current
     Surface(
         color = colors.bgPageTranslucent,
         shadowElevation = 0.dp,
@@ -184,8 +191,8 @@ fun PwaTopAppBar(
                 ) {
                     EujcBrandEmblem(isDark = colors.isDark, size = 32.dp)
                     Text(
-                        text = vm.t("app.name"),
-                        fontFamily = FontFamily.Serif,
+                        text = vm.tr("app.name"),
+                        fontFamily = fonts.display,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
                         color = colors.textPrimary,
@@ -210,7 +217,7 @@ fun PwaTopAppBar(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
-                                    contentDescription = vm.t("nav.search"),
+                                    contentDescription = vm.tr("nav.search"),
                                     tint = colors.textSecondary,
                                     modifier = Modifier.size(19.dp),
                                 )
@@ -233,7 +240,7 @@ fun PwaTopAppBar(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = vm.t(if (colors.isDark) "theme.toLight" else "theme.toDark"),
+                                contentDescription = vm.tr(if (colors.isDark) "theme.toLight" else "theme.toDark"),
                                 tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
                                 modifier = Modifier.size(19.dp),
                             )
@@ -241,6 +248,75 @@ fun PwaTopAppBar(
                     }
                 }
             }
+            HorizontalDivider(color = colors.borderSoft)
+        }
+    }
+}
+
+@Composable
+fun GroupedCardItem(
+    index: Int,
+    count: Int,
+    cornerRadius: Dp = 20.dp,
+    content: @Composable () -> Unit,
+) {
+    val colors = LocalCantiquesColors.current
+    val isFirst = index == 0
+    val isLast = index == count - 1
+    val shape = RoundedCornerShape(
+        topStart = if (isFirst) cornerRadius else 0.dp,
+        topEnd = if (isFirst) cornerRadius else 0.dp,
+        bottomStart = if (isLast) cornerRadius else 0.dp,
+        bottomEnd = if (isLast) cornerRadius else 0.dp,
+    )
+    val borderColor = colors.borderSoft
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.bgElevated)
+            .drawBehind {
+                val strokePx = 1.dp.toPx()
+                val half = strokePx / 2f
+                val w = size.width
+                val h = size.height
+                val r = cornerRadius.toPx().coerceAtMost(minOf(w, h) / 2f)
+                if (isFirst && isLast) {
+                    drawRoundRect(
+                        color = borderColor,
+                        topLeft = Offset(half, half),
+                        size = androidx.compose.ui.geometry.Size(w - strokePx, h - strokePx),
+                        cornerRadius = CornerRadius(r, r),
+                        style = Stroke(width = strokePx),
+                    )
+                } else if (isFirst) {
+                    val path = Path().apply {
+                        moveTo(half, h)
+                        lineTo(half, r)
+                        arcTo(Rect(half, half, 2f * r - half, 2f * r - half), 180f, 90f, false)
+                        lineTo(w - r, half)
+                        arcTo(Rect(w - 2f * r + half, half, w - half, 2f * r - half), 270f, 90f, false)
+                        lineTo(w - half, h)
+                    }
+                    drawPath(path, color = borderColor, style = Stroke(width = strokePx))
+                } else if (isLast) {
+                    val path = Path().apply {
+                        moveTo(half, 0f)
+                        lineTo(half, h - r)
+                        arcTo(Rect(half, h - 2f * r + half, 2f * r - half, h - half), 180f, -90f, false)
+                        lineTo(w - r, h - half)
+                        arcTo(Rect(w - 2f * r + half, h - 2f * r + half, w - half, h - half), 90f, -90f, false)
+                        lineTo(w - half, 0f)
+                    }
+                    drawPath(path, color = borderColor, style = Stroke(width = strokePx))
+                } else {
+                    drawLine(borderColor, Offset(half, 0f), Offset(half, h), strokeWidth = strokePx)
+                    drawLine(borderColor, Offset(w - half, 0f), Offset(w - half, h), strokeWidth = strokePx)
+                }
+            },
+    ) {
+        content()
+        if (!isLast) {
             HorizontalDivider(color = colors.borderSoft)
         }
     }
@@ -483,9 +559,10 @@ fun OtaUpdateBanner(
     otaState: OtaUiState,
     onInstallClick: () -> Unit,
     onDismiss: () -> Unit,
+    allowDismiss: Boolean = true,
 ) {
     val result = otaState.checkResult as? OtaCheckResult.UpdateAvailable ?: return
-    if (otaState.dismissedManifestVersion == result.manifest.versionCode && !otaState.downloading) return
+    if (allowDismiss && otaState.dismissedManifestVersion == result.manifest.versionCode && !otaState.downloading) return
 
     val colors = LocalCantiquesColors.current
     Surface(
@@ -530,7 +607,7 @@ fun OtaUpdateBanner(
                         }
                     }
                 }
-                if (!otaState.downloading && !result.manifest.mandatory) {
+                if (allowDismiss && !otaState.downloading && !result.manifest.mandatory) {
                     IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
@@ -542,16 +619,28 @@ fun OtaUpdateBanner(
             }
 
             if (otaState.downloading) {
-                LinearProgressIndicator(
-                    progress = { otaState.downloadProgress },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = colors.accentPrimary,
-                )
-                Text(
-                    text = "Téléchargement… ${(otaState.downloadProgress * 100).toInt()} %",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
+                if (otaState.downloadProgress < 0f) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.accentPrimary,
+                    )
+                    Text(
+                        text = "Téléchargement en cours…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                } else {
+                    LinearProgressIndicator(
+                        progress = { otaState.downloadProgress },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.accentPrimary,
+                    )
+                    Text(
+                        text = "Téléchargement… ${(otaState.downloadProgress * 100).toInt()} %",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -605,12 +694,12 @@ fun PwaReaderComfortPanel(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = vm.t("prefs.previewLabel").uppercase(),
+                    text = vm.tr("prefs.previewLabel").uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                 )
                 Text(
-                    text = vm.t("prefs.previewSample"),
+                    text = vm.tr("prefs.previewSample"),
                     fontFamily = previewFont,
                     fontSize = (16f * preferences.textScale).sp,
                     lineHeight = (16f * preferences.textScale * 1.55f).sp,
@@ -622,7 +711,7 @@ fun PwaReaderComfortPanel(
         // Theme (Apparence)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = vm.t("prefs.appearance").uppercase(),
+                text = vm.tr("prefs.appearance").uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textTertiary,
             )
@@ -631,9 +720,9 @@ fun PwaReaderComfortPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(
-                    Triple("system", vm.t("theme.system"), Icons.Outlined.Monitor),
-                    Triple("light", vm.t("theme.light"), Icons.Outlined.LightMode),
-                    Triple("dark", vm.t("theme.dark"), Icons.Outlined.DarkMode),
+                    Triple("system", vm.tr("theme.system"), Icons.Outlined.Monitor),
+                    Triple("light", vm.tr("theme.light"), Icons.Outlined.LightMode),
+                    Triple("dark", vm.tr("theme.dark"), Icons.Outlined.DarkMode),
                 ).forEach { (id, label, icon) ->
                     val active = preferences.theme == id
                     Surface(
@@ -680,7 +769,7 @@ fun PwaReaderComfortPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = vm.t("prefs.textSize").uppercase(),
+                    text = vm.tr("prefs.textSize").uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                 )
@@ -691,10 +780,10 @@ fun PwaReaderComfortPanel(
                 )
             }
             val scaleLabels = mapOf(
-                0.85f to vm.t("prefs.scaleSm"),
-                1f to vm.t("prefs.scaleMd"),
-                1.15f to vm.t("prefs.scaleLg"),
-                1.3f to vm.t("prefs.scaleXl"),
+                0.85f to vm.tr("prefs.scaleSm"),
+                1f to vm.tr("prefs.scaleMd"),
+                1.15f to vm.tr("prefs.scaleLg"),
+                1.3f to vm.tr("prefs.scaleXl"),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -743,15 +832,15 @@ fun PwaReaderComfortPanel(
         // Font Family 2x2 grid (matching PWA ReaderPreferencesPanel)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = vm.t("prefs.fontTitle").uppercase(),
+                text = vm.tr("prefs.fontTitle").uppercase(),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textTertiary,
             )
             val fontOptions = listOf(
-                Triple("open-sans", "Open Sans", vm.t("prefs.fontOpenSansDesc")),
-                Triple("lora", "Lora", vm.t("prefs.fontLoraDesc")),
-                Triple("atkinson", "Atkinson", vm.t("prefs.fontAtkinsonDesc")),
-                Triple("system", vm.t("prefs.fontSystem"), vm.t("prefs.fontSystemDesc")),
+                Triple("open-sans", "Open Sans", vm.tr("prefs.fontOpenSansDesc")),
+                Triple("lora", "Lora", vm.tr("prefs.fontLoraDesc")),
+                Triple("atkinson", "Atkinson", vm.tr("prefs.fontAtkinsonDesc")),
+                Triple("system", vm.tr("prefs.fontSystem"), vm.tr("prefs.fontSystemDesc")),
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 fontOptions.chunked(2).forEach { pair ->
@@ -823,12 +912,12 @@ fun PwaReaderComfortPanel(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = vm.t("hymn.keepScreenOn"),
+                        text = vm.tr("hymn.keepScreenOn"),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                     )
                     Text(
-                        text = vm.t("prefs.wakeLockDesc"),
+                        text = vm.tr("prefs.wakeLockDesc"),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
@@ -877,18 +966,18 @@ fun ReaderComfortBottomSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = vm.t("prefs.sheetTitle"),
+                        text = vm.tr("prefs.sheetTitle"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
                     Text(
-                        text = vm.t("prefs.sheetSubtitle"),
+                        text = vm.tr("prefs.sheetSubtitle"),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Outlined.Close, contentDescription = vm.t("prefs.sheetClose"))
+                    Icon(Icons.Outlined.Close, contentDescription = vm.tr("prefs.sheetClose"))
                 }
             }
 
@@ -961,7 +1050,7 @@ fun ShareHymnBottomSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = vm.t("share.title"),
+                        text = vm.tr("share.title"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
@@ -974,7 +1063,7 @@ fun ShareHymnBottomSheet(
                     )
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Outlined.Close, contentDescription = vm.t("share.close"))
+                    Icon(Icons.Outlined.Close, contentDescription = vm.tr("share.close"))
                 }
             }
 
@@ -1000,7 +1089,7 @@ fun ShareHymnBottomSheet(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (copiedText) vm.t("share.copiedLyrics") else vm.t("share.copyLyrics"),
+                        text = if (copiedText) vm.tr("share.copiedLyrics") else vm.tr("share.copyLyrics"),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1022,7 +1111,7 @@ fun ShareHymnBottomSheet(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (copiedLink) vm.t("share.copiedLink") else vm.t("share.copyLink"),
+                        text = if (copiedLink) vm.tr("share.copiedLink") else vm.tr("share.copyLink"),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1035,12 +1124,12 @@ fun ShareHymnBottomSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = vm.t("share.cardLabel").uppercase(),
+                    text = vm.tr("share.cardLabel").uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                 )
                 TextButton(onClick = { formatId = ShareCardRenderer.autoFormatFor(version) }) {
-                    Text(vm.t("share.autoFormat"))
+                    Text(vm.tr("share.autoFormat"))
                 }
             }
 
@@ -1177,7 +1266,7 @@ fun ShareHymnBottomSheet(
             ) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(vm.t("share.shareButton"))
+                Text(vm.tr("share.shareButton"))
             }
         }
     }

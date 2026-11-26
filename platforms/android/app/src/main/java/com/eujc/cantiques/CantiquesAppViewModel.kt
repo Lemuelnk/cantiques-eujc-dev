@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.eujc.cantiques.core.data.HymnRepository
@@ -13,6 +14,7 @@ import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.data.OtaInstallOutcome
 import com.eujc.cantiques.core.data.OtaUpdateManager
 import com.eujc.cantiques.core.data.UserStorageRepository
+import com.eujc.cantiques.core.design.LocalCantiquesLocale
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.CatalogData
 import com.eujc.cantiques.core.model.OtaReleaseManifest
@@ -56,6 +58,9 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
     private val _otaState = MutableStateFlow(OtaUiState())
     val otaState: StateFlow<OtaUiState> = _otaState.asStateFlow()
 
+    private val _preferredHymnLang = MutableStateFlow<String?>(null)
+    val preferredHymnLang: StateFlow<String?> = _preferredHymnLang.asStateFlow()
+
     val preferences: StateFlow<UserPreferences> = storageRepo.preferencesFlow.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -85,8 +90,18 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
 
     fun effectiveLocale(): String = i18n.resolveEffectiveLocale(preferences.value.uiLanguage)
 
+    @Composable
+    fun tr(key: String, params: Map<String, Any?> = emptyMap()): String {
+        val locale = LocalCantiquesLocale.current
+        return i18n.t(key, locale, params)
+    }
+
     fun t(key: String, params: Map<String, Any?> = emptyMap()): String {
         return i18n.t(key, effectiveLocale(), params)
+    }
+
+    fun setPreferredHymnLang(code: String?) {
+        _preferredHymnLang.value = code
     }
 
     suspend fun loadCorpus(categoryId: String): CanonicalCorpus? = hymnRepo.loadCorpusByCategory(categoryId)

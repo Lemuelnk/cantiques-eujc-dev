@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import java.time.Instant
 
 private val Context.cantiquesDataStore by preferencesDataStore(name = "cantiques_eujc_store")
@@ -23,6 +24,22 @@ class UserStorageRepository(private val context: Context) {
         encodeDefaults = true
     }
 
+    private fun normalizePreferences(raw: UserPreferences): UserPreferences {
+        val validThemes = setOf("light", "dark", "system")
+        val validFonts = setOf("system", "open-sans", "lora", "atkinson")
+        val validUiFonts = setOf("pwa", "system")
+        val validLocales = setOf("system", "fr", "en", "sw", "ln", "kg")
+        val validScales = listOf(0.85f, 1f, 1.15f, 1.3f)
+        val matchedScale = validScales.firstOrNull { kotlin.math.abs(it - raw.textScale) < 0.02f } ?: 1f
+        return raw.copy(
+            theme = if (raw.theme in validThemes) raw.theme else "system",
+            textScale = matchedScale,
+            font = if (raw.font in validFonts) raw.font else "open-sans",
+            uiFont = if (raw.uiFont in validUiFonts) raw.uiFont else "pwa",
+            uiLanguage = if (raw.uiLanguage in validLocales) raw.uiLanguage else "system",
+        )
+    }
+
     private object Keys {
         val PREFERENCES = stringPreferencesKey("cantiques_eujc_preferences")
         val FAVORITES = stringPreferencesKey("cantiques_eujc_favoris")
@@ -31,7 +48,7 @@ class UserStorageRepository(private val context: Context) {
 
     val preferencesFlow: Flow<UserPreferences> = context.cantiquesDataStore.data.map { prefs ->
         prefs[Keys.PREFERENCES]?.let { raw ->
-            runCatching { json.decodeFromString<UserPreferences>(raw) }.getOrNull()
+            runCatching { normalizePreferences(json.decodeFromString<UserPreferences>(raw)) }.getOrNull()
         } ?: UserPreferences()
     }
 
@@ -50,9 +67,9 @@ class UserStorageRepository(private val context: Context) {
     suspend fun updatePreferences(transform: (UserPreferences) -> UserPreferences) {
         context.cantiquesDataStore.edit { store ->
             val current = store[Keys.PREFERENCES]?.let {
-                runCatching { json.decodeFromString<UserPreferences>(it) }.getOrNull()
+                runCatching { normalizePreferences(json.decodeFromString<UserPreferences>(it)) }.getOrNull()
             } ?: UserPreferences()
-            store[Keys.PREFERENCES] = json.encodeToString(transform(current))
+            store[Keys.PREFERENCES] = json.encodeToString(normalizePreferences(transform(current)))
         }
     }
 
@@ -116,12 +133,19 @@ class UserStorageRepository(private val context: Context) {
     }
 
     suspend fun importBackupJson(rawJson: String): Result<UserDataExport> = runCatching {
-        val parsed = json.decodeFromString<UserDataExport>(rawJson)
-        context.cantiquesDataStore.edit { store ->
-            store[Keys.PREFERENCES] = json.encodeToString(parsed.preferences)
-            store[Keys.FAVORITES] = json.encodeToString(parsed.favorites)
-            store[Keys.RECENTS] = json.encodeToString(parsed.recents.take(20))
+        val obj = json.parseToJsonElement(rawJson).jsonObject
+        require("preferences" in obj || "favorites" in obj || "recents" in obj) {
+            "Sauvegarde invalide"
         }
-        parsed
+        val parsed = json.decodeFromString<UserDataExport>(rawJson)
+        val normalizedPrefs = normalizePreferences(parsed.preferences)
+        val cleanFavs = parsed.favorites.filter { it.id.isNotBlank() }.distinctBy { it.id }
+        val cleanRecents = parsed.recents.filter { it.id.isNotBlank() }.distinctBy { it.id }.take(20)
+        context.cantiquesDataStore.edit { store ->
+            store[Keys.PREFERENCES] = json.encodeToString(normalizedPrefs)
+            store[Keys.FAVORITES] = json.encodeToString(cleanFavs)
+            store[Keys.RECENTS] = json.encodeToString(cleanRecents)
+        }
+        parsed.copy(preferences = normalizedPrefs, favorites = cleanFavs, recents = cleanRecents)
     }
 }

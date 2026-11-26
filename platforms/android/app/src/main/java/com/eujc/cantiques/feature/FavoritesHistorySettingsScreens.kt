@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -57,7 +58,10 @@ import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.design.LocalCantiquesColors
+import com.eujc.cantiques.core.design.LocalCantiquesLocale
 import com.eujc.cantiques.core.design.ThemeTokens
+import com.eujc.cantiques.core.design.fontsFor
+import com.eujc.cantiques.ui.GroupedCardItem
 import com.eujc.cantiques.ui.OtaUpdateBanner
 import com.eujc.cantiques.ui.PwaHymnRow
 import com.eujc.cantiques.ui.PwaReaderComfortPanel
@@ -88,23 +92,26 @@ fun FavoritesScreen(
         favorites.mapNotNull { ref -> indexById[ref.id]?.let { ref to it } }
     }
     val countSub = if (resolved.size > 1) {
-        vm.t("favorites.countPlural", mapOf("count" to resolved.size))
+        vm.tr("favorites.countPlural", mapOf("count" to resolved.size))
     } else {
-        vm.t("favorites.count", mapOf("count" to resolved.size))
+        vm.tr("favorites.count", mapOf("count" to resolved.size))
     }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.Top,
     ) {
         item(key = "fav_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 PwaSubScreenHeader(
-                    title = vm.t("favorites.title"),
+                    title = vm.tr("favorites.title"),
                     subtitle = countSub,
                     onBack = onBack,
-                    backContentDescription = vm.t("nav.more"),
+                    backContentDescription = vm.tr("nav.more"),
                 )
 
                 if (favorites.isNotEmpty()) {
@@ -134,7 +141,7 @@ fun FavoritesScreen(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = vm.t("favorites.clearAll"),
+                                        text = vm.tr("favorites.clearAll"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.textSecondary,
                                     )
@@ -163,7 +170,7 @@ fun FavoritesScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = vm.t("favorites.confirm"),
+                                            text = vm.tr("favorites.confirm"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = Color.White,
                                         )
@@ -183,7 +190,7 @@ fun FavoritesScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = vm.t("favorites.cancel"),
+                                            text = vm.tr("favorites.cancel"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = colors.textSecondary,
                                         )
@@ -218,13 +225,13 @@ fun FavoritesScreen(
                             modifier = Modifier.size(34.dp),
                         )
                         Text(
-                            text = vm.t("favorites.emptyTitle"),
+                            text = vm.tr("favorites.emptyTitle"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            text = vm.t("favorites.emptyDesc"),
+                            text = vm.tr("favorites.emptyDesc"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textSecondary,
                             textAlign = TextAlign.Center,
@@ -234,46 +241,34 @@ fun FavoritesScreen(
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
                         ) {
-                            Text(vm.t("favorites.browseLibrary"))
+                            Text(vm.tr("favorites.browseLibrary"))
                         }
                     }
                 }
             }
         } else {
-            item(key = "fav_list_card") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = colors.bgElevated,
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, colors.borderSoft),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        resolved.forEachIndexed { idx, (ref, item) ->
-                            val targetCat = ref.category.ifBlank { item.primaryCategory }
-                            val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
-                                ?: categoryMap[targetCat]?.label
-                                ?: targetCat
-                            val langLabel = item.languages.joinToString(", ") { it.label }
-                            PwaHymnRow(
-                                number = item.number.ifBlank { null },
-                                title = item.title,
-                                subtitle = "$catLabel · $langLabel",
-                                isFavorite = true,
-                                onToggleFavorite = {
-                                    vm.toggleFavorite(item.id, targetCat)
-                                    Toast.makeText(
-                                        context,
-                                        vm.t("hymn.favRemovedToast"),
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                                },
-                                onClick = { onNavigateHymn(targetCat, item.routeKey) },
-                            )
-                            if (idx < resolved.lastIndex) {
-                                HorizontalDivider(color = colors.borderSoft)
-                            }
-                        }
-                    }
+            itemsIndexed(resolved, key = { _, (ref, _) -> ref.id }) { idx, (ref, item) ->
+                val targetCat = ref.category.ifBlank { item.primaryCategory }
+                val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                    ?: categoryMap[targetCat]?.label
+                    ?: targetCat
+                val langLabel = item.languages.joinToString(", ") { it.label }
+                GroupedCardItem(index = idx, count = resolved.size) {
+                    PwaHymnRow(
+                        number = item.number.ifBlank { null },
+                        title = item.title,
+                        subtitle = "$catLabel · $langLabel",
+                        isFavorite = true,
+                        onToggleFavorite = {
+                            vm.toggleFavorite(item.id, targetCat)
+                            Toast.makeText(
+                                context,
+                                vm.t("hymn.favRemovedToast"),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                        onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                    )
                 }
             }
         }
@@ -307,15 +302,18 @@ fun HistoryScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.Top,
     ) {
         item(key = "hist_header") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 PwaSubScreenHeader(
-                    title = vm.t("history.title"),
-                    subtitle = vm.t("history.subtitle"),
+                    title = vm.tr("history.title"),
+                    subtitle = vm.tr("history.subtitle"),
                     onBack = onBack,
-                    backContentDescription = vm.t("nav.more"),
+                    backContentDescription = vm.tr("nav.more"),
                 )
 
                 if (recents.isNotEmpty()) {
@@ -345,7 +343,7 @@ fun HistoryScreen(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = vm.t("favorites.clearAll"),
+                                        text = vm.tr("favorites.clearAll"),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.textSecondary,
                                     )
@@ -374,7 +372,7 @@ fun HistoryScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = vm.t("favorites.confirm"),
+                                            text = vm.tr("favorites.confirm"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = Color.White,
                                         )
@@ -394,7 +392,7 @@ fun HistoryScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = vm.t("favorites.cancel"),
+                                            text = vm.tr("favorites.cancel"),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = colors.textSecondary,
                                         )
@@ -429,7 +427,7 @@ fun HistoryScreen(
                             modifier = Modifier.size(34.dp),
                         )
                         Text(
-                            text = vm.t("history.emptyTitle"),
+                            text = vm.tr("history.emptyTitle"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                             textAlign = TextAlign.Center,
@@ -439,39 +437,27 @@ fun HistoryScreen(
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
                         ) {
-                            Text(vm.t("history.searchHymn"))
+                            Text(vm.tr("history.searchHymn"))
                         }
                     }
                 }
             }
         } else {
-            item(key = "hist_list_card") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = colors.bgElevated,
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, colors.borderSoft),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        resolved.forEachIndexed { idx, (ref, item) ->
-                            val targetCat = ref.category.ifBlank { item.primaryCategory }
-                            val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
-                                ?: categoryMap[targetCat]?.label
-                                ?: targetCat
-                            val langLabel = item.languages.joinToString(", ") { it.label }
-                            PwaHymnRow(
-                                number = item.number.ifBlank { null },
-                                title = item.title,
-                                subtitle = "$catLabel · $langLabel",
-                                isFavorite = favoriteIds.contains(item.id),
-                                onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
-                                onClick = { onNavigateHymn(targetCat, item.routeKey) },
-                            )
-                            if (idx < resolved.lastIndex) {
-                                HorizontalDivider(color = colors.borderSoft)
-                            }
-                        }
-                    }
+            itemsIndexed(resolved, key = { _, (ref, _) -> ref.id }) { idx, (ref, item) ->
+                val targetCat = ref.category.ifBlank { item.primaryCategory }
+                val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                    ?: categoryMap[targetCat]?.label
+                    ?: targetCat
+                val langLabel = item.languages.joinToString(", ") { it.label }
+                GroupedCardItem(index = idx, count = resolved.size) {
+                    PwaHymnRow(
+                        number = item.number.ifBlank { null },
+                        title = item.title,
+                        subtitle = "$catLabel · $langLabel",
+                        isFavorite = favoriteIds.contains(item.id),
+                        onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
+                        onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                    )
                 }
             }
         }
@@ -538,10 +524,10 @@ fun SettingsScreen(
     ) {
         item(key = "settings_header") {
             PwaSubScreenHeader(
-                title = vm.t("settings.title"),
-                subtitle = vm.t("settings.subtitle"),
+                title = vm.tr("settings.title"),
+                subtitle = vm.tr("settings.subtitle"),
                 onBack = onBack,
-                backContentDescription = vm.t("nav.more"),
+                backContentDescription = vm.tr("nav.more"),
             )
         }
 
@@ -570,20 +556,20 @@ fun SettingsScreen(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = vm.t("settings.languageTitle"),
+                            text = vm.tr("settings.languageTitle"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                         )
                     }
                     Text(
-                        text = vm.t("settings.languageDesc"),
+                        text = vm.tr("settings.languageDesc"),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
 
-                    val effectiveLoc = vm.effectiveLocale()
+                    val effectiveLoc = LocalCantiquesLocale.current
                     val langOptions = listOf(
-                        Triple("system", vm.t("settings.languageSystem"), effectiveLoc.uppercase()),
+                        Triple("system", vm.tr("settings.languageSystem"), effectiveLoc.uppercase()),
                     ) + ThemeTokens.uiLocales.map { Triple(it.code, it.nativeLabel, it.englishLabel) }
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -641,7 +627,7 @@ fun SettingsScreen(
                             border = BorderStroke(1.dp, colors.borderSoft),
                         ) {
                             Text(
-                                text = vm.t("settings.languagePartialNotice"),
+                                text = vm.tr("settings.languagePartialNotice"),
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
@@ -652,7 +638,7 @@ fun SettingsScreen(
             }
         }
 
-        // 2. Display & Reading Comfort Card (embedding PwaReaderComfortPanel)
+        // 2. Display, Interface Typography & Reading Comfort Card
         item(key = "display_comfort_card") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -667,10 +653,77 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Text(
-                        text = vm.t("settings.displayTitle"),
+                        text = vm.tr("settings.displayTitle"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
+
+                    // Interface Typography selector: PWA font vs Device system font
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = vm.tr("settings.uiFontTitle").uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textTertiary,
+                        )
+                        Text(
+                            text = vm.tr("settings.uiFontDesc"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        val uiFontOptions = listOf(
+                            Triple("pwa", vm.tr("settings.uiFontPwa"), vm.tr("settings.uiFontPwaDesc")),
+                            Triple("system", vm.tr("settings.uiFontSystem"), vm.tr("settings.uiFontSystemDesc")),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            uiFontOptions.forEach { (id, title, desc) ->
+                                val active = preferences.uiFont == id
+                                val previewFonts = fontsFor(id)
+                                Surface(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 68.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.updatePreferences { it.copy(uiFont = id) } },
+                                    color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (active) colors.accentPrimary else colors.borderSoft,
+                                    ),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Text(
+                                            text = title,
+                                            fontFamily = previewFonts.display,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 14.sp,
+                                            color = if (active) colors.accentPrimary else colors.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = desc,
+                                            fontFamily = previewFonts.ui,
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            color = colors.textSecondary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.borderSoft)
+
                     PwaReaderComfortPanel(
                         vm = vm,
                         preferences = preferences,
@@ -694,12 +747,12 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = vm.t("settings.backupTitle"),
+                        text = vm.tr("settings.backupTitle"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
                     Text(
-                        text = vm.t("settings.backupDesc"),
+                        text = vm.tr("settings.backupDesc"),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
@@ -716,7 +769,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(vm.t("settings.exportJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(vm.tr("settings.exportJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         OutlinedButton(
                             modifier = Modifier
@@ -727,7 +780,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(vm.t("settings.importJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(vm.tr("settings.importJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedButton(
@@ -739,7 +792,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(vm.t("home.fullHistory"))
+                        Text(vm.tr("home.fullHistory"))
                     }
                 }
             }
@@ -784,8 +837,10 @@ fun SettingsScreen(
                             otaState = otaState,
                             onInstallClick = { vm.downloadAndInstallUpdate(avail.manifest) },
                             onDismiss = { vm.dismissUpdateBanner(avail.manifest.versionCode) },
+                            allowDismiss = false,
                         )
-                    } else if (BuildConfig.ENABLE_SELF_UPDATE) {
+                    }
+                    if (BuildConfig.ENABLE_SELF_UPDATE) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -794,6 +849,7 @@ fun SettingsScreen(
                             val statusText = when (val res = otaState.checkResult) {
                                 OtaCheckResult.UpToDate -> "Application à jour"
                                 OtaCheckResult.NotConfigured -> "Canal OTA non configuré"
+                                is OtaCheckResult.UpdateAvailable -> "Mise à jour prête : v${res.manifest.versionName}"
                                 is OtaCheckResult.Error -> "Vérification impossible (${res.message})"
                                 else -> if (otaState.checking) "Vérification en cours…" else "Canal OTA Supabase"
                             }
@@ -824,7 +880,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(vm.t("more.report"))
+                        Text(vm.tr("more.report"))
                     }
                 }
             }

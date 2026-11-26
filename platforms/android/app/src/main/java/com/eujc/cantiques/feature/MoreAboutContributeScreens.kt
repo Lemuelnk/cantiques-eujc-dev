@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.design.LocalCantiquesColors
+import com.eujc.cantiques.core.design.LocalCantiquesFonts
 import com.eujc.cantiques.ui.EujcBrandEmblem
 import com.eujc.cantiques.ui.PwaSubScreenHeader
 
@@ -94,57 +94,57 @@ fun MoreScreen(
     val recents by vm.recents.collectAsState()
 
     val favSub = if (favorites.size > 1) {
-        vm.t("favorites.countPlural", mapOf("count" to favorites.size))
+        vm.tr("favorites.countPlural", mapOf("count" to favorites.size))
     } else {
-        vm.t("favorites.count", mapOf("count" to favorites.size))
+        vm.tr("favorites.count", mapOf("count" to favorites.size))
     }
     val recentSub = if (recents.size > 1) {
-        vm.t("more.recentCountPlural", mapOf("count" to recents.size))
+        vm.tr("more.recentCountPlural", mapOf("count" to recents.size))
     } else {
-        vm.t("more.recentCountSingular", mapOf("count" to recents.size))
+        vm.tr("more.recentCountSingular", mapOf("count" to recents.size))
     }
 
     val entries = listOf(
         MoreMenuEntry(
             key = "favorites",
             icon = Icons.Outlined.FavoriteBorder,
-            title = vm.t("nav.favorites"),
+            title = vm.tr("nav.favorites"),
             subtitle = favSub,
             onClick = onNavigateFavorites,
         ),
         MoreMenuEntry(
             key = "history",
             icon = Icons.Outlined.Schedule,
-            title = vm.t("more.history"),
+            title = vm.tr("more.history"),
             subtitle = recentSub,
             onClick = onNavigateHistory,
         ),
         MoreMenuEntry(
             key = "settings",
             icon = Icons.Outlined.Settings,
-            title = vm.t("nav.settings"),
-            subtitle = vm.t("more.settingsSub"),
+            title = vm.tr("nav.settings"),
+            subtitle = vm.tr("more.settingsSub"),
             onClick = onNavigateSettings,
         ),
         MoreMenuEntry(
             key = "report",
             icon = Icons.Outlined.Flag,
-            title = vm.t("more.report"),
-            subtitle = vm.t("more.reportSub"),
+            title = vm.tr("more.report"),
+            subtitle = vm.tr("more.reportSub"),
             onClick = { vm.openReportCustomTab(context, scope = "global") },
         ),
         MoreMenuEntry(
             key = "contribute",
             icon = Icons.Outlined.Group,
-            title = vm.t("more.contribute"),
-            subtitle = vm.t("more.contributeSub"),
+            title = vm.tr("more.contribute"),
+            subtitle = vm.tr("more.contributeSub"),
             onClick = onNavigateContribute,
         ),
         MoreMenuEntry(
             key = "about",
             icon = Icons.Outlined.Info,
-            title = vm.t("more.about"),
-            subtitle = vm.t("more.aboutSub"),
+            title = vm.tr("more.about"),
+            subtitle = vm.tr("more.aboutSub"),
             onClick = onNavigateAbout,
         ),
     )
@@ -157,12 +157,12 @@ fun MoreScreen(
         item(key = "more_header") {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = vm.t("more.title"),
+                    text = vm.tr("more.title"),
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = vm.t("more.subtitle"),
+                    text = vm.tr("more.subtitle"),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
@@ -258,9 +258,9 @@ fun AboutScreen(
     ) {
         item(key = "about_header") {
             PwaSubScreenHeader(
-                title = vm.t("more.about"),
+                title = vm.tr("more.about"),
                 onBack = onBack,
-                backContentDescription = vm.t("nav.more"),
+                backContentDescription = vm.tr("nav.more"),
             )
         }
 
@@ -284,20 +284,20 @@ fun AboutScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = vm.t("app.name"),
+                            text = vm.tr("app.name"),
                             style = MaterialTheme.typography.headlineMedium,
                             color = colors.textPrimary,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            text = "${vm.t("about.version")} · v${BuildConfig.VERSION_NAME}",
+                            text = "${vm.tr("about.version")} · v${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.accentPrimary,
                             textAlign = TextAlign.Center,
                         )
                     }
                     Text(
-                        text = vm.t("about.mission"),
+                        text = vm.tr("about.mission"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center,
@@ -315,17 +315,17 @@ fun AboutScreen(
                 ) {
                     AboutStatTile(
                         value = s.uniqueHymns.toString(),
-                        label = vm.t("about.hymns"),
+                        label = vm.tr("about.hymns"),
                         modifier = Modifier.weight(1f),
                     )
                     AboutStatTile(
                         value = s.activeCategories.toString(),
-                        label = vm.t("about.activeCategories"),
+                        label = vm.tr("about.activeCategories"),
                         modifier = Modifier.weight(1f),
                     )
                     AboutStatTile(
                         value = s.knownLanguagesCount.toString(),
-                        label = vm.t("about.languages"),
+                        label = vm.tr("about.languages"),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -343,7 +343,7 @@ fun AboutScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = vm.t("about.byLanguage"),
+                            text = vm.tr("about.byLanguage"),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.textPrimary,
                         )
@@ -363,7 +363,7 @@ fun AboutScreen(
                                         color = colors.textPrimary,
                                     )
                                     Text(
-                                        text = vm.t("about.versions", mapOf("count" to lang.count)),
+                                        text = vm.tr("about.versions", mapOf("count" to lang.count)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.textSecondary,
                                     )
@@ -390,12 +390,12 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = vm.t("about.editionTitle"),
+                        text = vm.tr("about.editionTitle"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
                     Text(
-                        text = vm.t("about.editionDesc"),
+                        text = vm.tr("about.editionDesc"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                     )
@@ -413,28 +413,28 @@ fun AboutScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     AboutLinkRow(
                         icon = Icons.Outlined.Language,
-                        label = vm.t("about.onlineApp"),
+                        label = vm.tr("about.onlineApp"),
                         trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                         onClick = { openExternalUrl(BuildConfig.PWA_BASE_URL) },
                     )
                     HorizontalDivider(color = colors.borderSoft)
                     AboutLinkRow(
                         icon = Icons.Outlined.Code,
-                        label = vm.t("about.developedBy"),
+                        label = vm.tr("about.developedBy"),
                         trailingIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                         onClick = { openExternalUrl("https://lnk-studio.com") },
                     )
                     HorizontalDivider(color = colors.borderSoft)
                     AboutLinkRow(
                         icon = Icons.Outlined.Email,
-                        label = vm.t("about.contact"),
+                        label = vm.tr("about.contact"),
                         trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
                         onClick = { openExternalUrl("mailto:contact@lnk-studio.com") },
                     )
                     HorizontalDivider(color = colors.borderSoft)
                     AboutLinkRow(
                         icon = Icons.Outlined.Flag,
-                        label = vm.t("more.report"),
+                        label = vm.tr("more.report"),
                         trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
                         onClick = { vm.openReportCustomTab(context, scope = "global") },
                     )
@@ -444,7 +444,7 @@ fun AboutScreen(
 
         item(key = "about_footer") {
             Text(
-                text = vm.t("about.footer"),
+                text = vm.tr("about.footer"),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
@@ -476,7 +476,7 @@ private fun AboutStatTile(
         ) {
             Text(
                 text = value,
-                fontFamily = FontFamily.Serif,
+                fontFamily = LocalCantiquesFonts.current.display,
                 fontWeight = FontWeight.Bold,
                 fontSize = 21.sp,
                 color = colors.accentPrimary,
@@ -545,33 +545,33 @@ fun ContributeScreen(
     val tracks = listOf(
         ContributeTrackEntry(
             icon = Icons.Outlined.Code,
-            title = vm.t("contribute.trackDevTitle"),
-            desc = vm.t("contribute.trackDevDesc"),
+            title = vm.tr("contribute.trackDevTitle"),
+            desc = vm.tr("contribute.trackDevDesc"),
         ),
         ContributeTrackEntry(
             icon = Icons.Outlined.MusicNote,
-            title = vm.t("contribute.trackContentTitle"),
-            desc = vm.t("contribute.trackContentDesc"),
+            title = vm.tr("contribute.trackContentTitle"),
+            desc = vm.tr("contribute.trackContentDesc"),
         ),
         ContributeTrackEntry(
             icon = Icons.Outlined.Translate,
-            title = vm.t("contribute.trackTranslationTitle"),
-            desc = vm.t("contribute.trackTranslationDesc"),
+            title = vm.tr("contribute.trackTranslationTitle"),
+            desc = vm.tr("contribute.trackTranslationDesc"),
         ),
         ContributeTrackEntry(
             icon = Icons.Outlined.Mic,
-            title = vm.t("contribute.trackAudioTitle"),
-            desc = vm.t("contribute.trackAudioDesc"),
+            title = vm.tr("contribute.trackAudioTitle"),
+            desc = vm.tr("contribute.trackAudioDesc"),
         ),
         ContributeTrackEntry(
             icon = Icons.Outlined.VerifiedUser,
-            title = vm.t("contribute.trackModerationTitle"),
-            desc = vm.t("contribute.trackModerationDesc"),
+            title = vm.tr("contribute.trackModerationTitle"),
+            desc = vm.tr("contribute.trackModerationDesc"),
         ),
         ContributeTrackEntry(
             icon = Icons.Outlined.VolunteerActivism,
-            title = vm.t("contribute.trackSupportTitle"),
-            desc = vm.t("contribute.trackSupportDesc"),
+            title = vm.tr("contribute.trackSupportTitle"),
+            desc = vm.tr("contribute.trackSupportDesc"),
         ),
     )
 
@@ -582,10 +582,10 @@ fun ContributeScreen(
     ) {
         item(key = "contrib_header") {
             PwaSubScreenHeader(
-                title = vm.t("contribute.title"),
-                subtitle = vm.t("contribute.subtitle"),
+                title = vm.tr("contribute.title"),
+                subtitle = vm.tr("contribute.subtitle"),
                 onBack = onBack,
-                backContentDescription = vm.t("nav.more"),
+                backContentDescription = vm.tr("nav.more"),
             )
         }
 
@@ -648,7 +648,7 @@ fun ContributeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = vm.t("contribute.quickActions"),
+                        text = vm.tr("contribute.quickActions"),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
@@ -662,7 +662,7 @@ fun ContributeScreen(
                     ) {
                         Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(vm.t("contribute.proposeHymn"))
+                        Text(vm.tr("contribute.proposeHymn"))
                     }
                     OutlinedButton(
                         modifier = Modifier
@@ -673,7 +673,7 @@ fun ContributeScreen(
                     ) {
                         Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(vm.t("contribute.reportOrFix"))
+                        Text(vm.tr("contribute.reportOrFix"))
                     }
                     OutlinedButton(
                         modifier = Modifier
@@ -690,7 +690,7 @@ fun ContributeScreen(
                             }
                         },
                     ) {
-                        Text(vm.t("contribute.githubRepo"))
+                        Text(vm.tr("contribute.githubRepo"))
                         Spacer(Modifier.width(8.dp))
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
                     }
