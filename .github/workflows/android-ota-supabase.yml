@@ -1,0 +1,115 @@
+name: Android OTA Sync to Supabase (24h)
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Canal à synchroniser vers Supabase'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - prod
+          - all
+
+jobs:
+  sync-to-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync latest GitHub Releases to Supabase Storage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CHANNEL_INPUT: ${{ github.event.inputs.channel || 'all' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_BUCKET: ${{ secrets.SUPABASE_OTA_BUCKET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice::SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY non configuré — synchronisation OTA ignorée."
+            exit 0
+          fi
+
+          BUCKET="${SUPABASE_BUCKET:-cantiques-releases}"
+          BASE_URL="${SUPABASE_URL%/}"
+
+          # Ensure bucket exists and is public (no-op if already present)
+          curl -sS -X POST "${BASE_URL}/storage/v1/bucket" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"id\":\"${BUCKET}\",\"name\":\"${BUCKET}\",\"public\":true}" >/dev/null || true
+
+          if [ "$CHANNEL_INPUT" = "all" ]; then
+            CHANNELS="dev prod"
+          else
+            CHANNELS="$CHANNEL_INPUT"
+          fi
+
+          RELEASES_JSON=$(gh api "repos/${REPO}/releases?per_page=30")
+
+          for CH in $CHANNELS; do
+            echo "=== Vérification du canal: ${CH} ==="
+            MATCH_TAG=$(echo "$RELEASES_JSON" | jq -r --arg prefix "android-${CH}-v" '
+              [.[] | select(.draft == false and (.tag_name | startswith($prefix)))] | .[0].tag_name // empty
+            ')
+
+            if [ -z "$MATCH_TAG" ]; then
+              echo "Aucune GitHub Release trouvée pour le canal ${CH}."
+              continue
+            fi
+
+            rm -rf tmp-ota && mkdir -p tmp-ota
+            gh release download "$MATCH_TAG" --repo "$REPO" --dir tmp-ota --pattern "version.json" || continue
+
+            GH_CODE=$(jq -r '.versionCode' tmp-ota/version.json)
+            GH_NAME=$(jq -r '.versionName' tmp-ota/version.json)
+            APK_NAME=$(jq -r '.apkFileName' tmp-ota/version.json)
+            SHA256=$(jq -r '.sha256' tmp-ota/version.json)
+            PUB_AT=$(jq -r '.publishedAt' tmp-ota/version.json)
+
+            CURRENT_JSON=$(curl -fsSL "${BASE_URL}/storage/v1/object/public/${BUCKET}/${CH}/latest.json" 2>/dev/null || echo '{"versionCode":0}')
+            SB_CODE=$(echo "$CURRENT_JSON" | jq -r '.versionCode // 0' 2>/dev/null || echo 0)
+
+            echo "GitHub versionCode=${GH_CODE}, Supabase versionCode=${SB_CODE}"
+            if [ "${GH_CODE}" -le "${SB_CODE}" ]; then
+              echo "Canal ${CH} déjà à jour sur Supabase."
+              continue
+            fi
+
+            echo "Nouvelle version détectée (${GH_NAME} / ${GH_CODE}) — téléchargement de ${APK_NAME}…"
+            gh release download "$MATCH_TAG" --repo "$REPO" --dir tmp-ota --pattern "$APK_NAME"
+
+            curl -fsS -X POST "${BASE_URL}/storage/v1/object/${BUCKET}/${CH}/${APK_NAME}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/vnd.android.package-archive" \
+              -H "x-upsert: true" \
+              --data-binary "@tmp-ota/${APK_NAME}" >/dev/null
+
+            APK_PUBLIC_URL="${BASE_URL}/storage/v1/object/public/${BUCKET}/${CH}/${APK_NAME}"
+            cat > tmp-ota/latest.json <<EOF
+          {
+            "versionCode": ${GH_CODE},
+            "versionName": "${GH_NAME}",
+            "apkUrl": "${APK_PUBLIC_URL}",
+            "sha256": "${SHA256}",
+            "releaseNotes": "Mise à jour Cantiques EUJC ${CH} v${GH_NAME} (build ${GH_CODE})",
+            "mandatory": false,
+            "publishedAt": "${PUB_AT}"
+          }
+          EOF
+
+            curl -fsS -X POST "${BASE_URL}/storage/v1/object/${BUCKET}/${CH}/latest.json" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" \
+              -H "Content-Type: application/json" \
+              -H "Cache-Control: max-age=60" \
+              -H "x-upsert: true" \
+              --data-binary "@tmp-ota/latest.json" >/dev/null
+
+            echo "Supabase OTA mis à jour pour ${CH} -> v${GH_NAME} (${GH_CODE})."
+          done

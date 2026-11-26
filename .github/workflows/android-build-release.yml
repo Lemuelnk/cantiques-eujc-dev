@@ -1,0 +1,223 @@
+name: Android Build, Version & Sign APK
+
+on:
+  # NOTE: Pour passer en mode 100% manuel plus tard, supprime simplement le bloc `push:` ci-dessous.
+  push:
+    branches:
+      - main
+    paths:
+      - 'platforms/android/**'
+      - 'legacy-pwa/app/data/canonical/**'
+      - 'shared/i18n/**'
+      - 'shared/tokens/**'
+      - '.github/workflows/android-build-release.yml'
+    paths-ignore:
+      - 'platforms/android/version.properties'
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: 'Environnement cible (dev ou prod)'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - prod
+      bump:
+        description: 'Incrément de version'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - code-only
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.event.inputs.flavor || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine flavor & bump version
+        id: ver
+        run: |
+          FLAVOR="${{ github.event.inputs.flavor || 'dev' }}"
+          BUMP="${{ github.event.inputs.bump || 'patch' }}"
+
+          source platforms/android/version.properties
+          NEW_CODE=$((VERSION_CODE + 1))
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION_NAME"
+          MAJOR=${MAJOR:-2}
+          MINOR=${MINOR:-0}
+          PATCH=${PATCH:-0}
+
+          case "$BUMP" in
+            major)
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+              ;;
+            minor)
+              MINOR=$((MINOR + 1))
+              PATCH=0
+              ;;
+            patch)
+              PATCH=$((PATCH + 1))
+              ;;
+            code-only)
+              ;;
+          esac
+
+          NEW_NAME="${MAJOR}.${MINOR}.${PATCH}"
+          printf "VERSION_CODE=%s\nVERSION_NAME=%s\n" "$NEW_CODE" "$NEW_NAME" > platforms/android/version.properties
+
+          FLAVOR_CAP="$(tr '[:lower:]' '[:upper:]' <<< ${FLAVOR:0:1})${FLAVOR:1}"
+          TAG="android-${FLAVOR}-v${NEW_NAME}+${NEW_CODE}"
+
+          echo "flavor=${FLAVOR}" >> "$GITHUB_OUTPUT"
+          echo "flavor_cap=${FLAVOR_CAP}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${NEW_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${NEW_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Commit bumped version.properties [skip ci]
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add platforms/android/version.properties
+          git commit -m "chore(android): bump version to v${{ steps.ver.outputs.version_name }} (${{ steps.ver.outputs.version_code }}) [skip ci]"
+          git pull --rebase origin main
+          git push
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync shared data & Android assets
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run data:build
+          npm run android:sync
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Prepare signing keystore & build signed APK
+        env:
+          FLAVOR: ${{ steps.ver.outputs.flavor }}
+          FLAVOR_CAP: ${{ steps.ver.outputs.flavor_cap }}
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          DEV_KS_B64: ${{ secrets.ANDROID_DEV_KEYSTORE_BASE64 }}
+          DEV_KS_PASS: ${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
+          DEV_KEY_ALIAS: ${{ secrets.ANDROID_DEV_KEY_ALIAS }}
+          DEV_KEY_PASS: ${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
+          PROD_KS_B64: ${{ secrets.ANDROID_PROD_KEYSTORE_BASE64 }}
+          PROD_KS_PASS: ${{ secrets.ANDROID_PROD_KEYSTORE_PASSWORD }}
+          PROD_KEY_ALIAS: ${{ secrets.ANDROID_PROD_KEY_ALIAS }}
+          PROD_KEY_PASS: ${{ secrets.ANDROID_PROD_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_BUCKET: ${{ secrets.SUPABASE_OTA_BUCKET }}
+        run: |
+          mkdir -p platforms/android/keystore release-out
+          KS_FILE="$(pwd)/platforms/android/keystore/release.jks"
+          GRADLE_ARGS=(
+            "-p" "platforms/android"
+            "assemble${FLAVOR_CAP}Release"
+            "-PVERSION_CODE=${VERSION_CODE}"
+            "-PVERSION_NAME=${VERSION_NAME}"
+          )
+
+          BUCKET="${SUPABASE_BUCKET:-cantiques-releases}"
+          if [ -n "$SUPABASE_URL" ]; then
+            BASE="${SUPABASE_URL%/}/storage/v1/object/public/${BUCKET}"
+            GRADLE_ARGS+=("-POTA_MANIFEST_URL_DEV=${BASE}/dev/latest.json")
+            GRADLE_ARGS+=("-POTA_MANIFEST_URL_PROD=${BASE}/prod/latest.json")
+          fi
+
+          if [ "$FLAVOR" = "prod" ] && [ -n "$PROD_KS_B64" ]; then
+            echo "$PROD_KS_B64" | base64 -d > "$KS_FILE"
+            GRADLE_ARGS+=(
+              "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
+              "-PANDROID_KEYSTORE_PASSWORD=${PROD_KS_PASS}"
+              "-PANDROID_KEY_ALIAS=${PROD_KEY_ALIAS}"
+              "-PANDROID_KEY_PASSWORD=${PROD_KEY_PASS}"
+            )
+          elif [ "$FLAVOR" = "dev" ] && [ -n "$DEV_KS_B64" ]; then
+            echo "$DEV_KS_B64" | base64 -d > "$KS_FILE"
+            GRADLE_ARGS+=(
+              "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
+              "-PANDROID_KEYSTORE_PASSWORD=${DEV_KS_PASS}"
+              "-PANDROID_KEY_ALIAS=${DEV_KEY_ALIAS}"
+              "-PANDROID_KEY_PASSWORD=${DEV_KEY_PASS}"
+            )
+          else
+            echo "::warning::Aucun keystore de release configuré pour ${FLAVOR}. Signature de debug utilisée (non compatible OTA entre builds)."
+          fi
+
+          gradle "${GRADLE_ARGS[@]}"
+
+          BUILT_APK=$(find platforms/android/app/build/outputs/apk/${FLAVOR}/release -name "*.apk" | head -n 1)
+          if [ -z "$BUILT_APK" ]; then
+            echo "APK introuvable après compilation"
+            exit 1
+          fi
+
+          APK_NAME="cantiques-eujc-${FLAVOR}-v${VERSION_NAME}-${VERSION_CODE}.apk"
+          cp "$BUILT_APK" "release-out/${APK_NAME}"
+          SHA256=$(sha256sum "release-out/${APK_NAME}" | awk '{print $1}')
+          echo "${SHA256}  ${APK_NAME}" > "release-out/${APK_NAME}.sha256"
+
+          cat > release-out/version.json <<EOF
+          {
+            "versionCode": ${VERSION_CODE},
+            "versionName": "${VERSION_NAME}",
+            "flavor": "${FLAVOR}",
+            "apkFileName": "${APK_NAME}",
+            "sha256": "${SHA256}",
+            "publishedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          FLAVOR: ${{ steps.ver.outputs.flavor }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [ "$FLAVOR" = "dev" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "$TAG" release-out/* \
+            --title "Cantiques EUJC (${FLAVOR}) v${VERSION_NAME} (#${VERSION_CODE})" \
+            --notes "Build Android ${FLAVOR} version ${VERSION_NAME} (versionCode ${VERSION_CODE})." \
+            $PRERELEASE_FLAG
