@@ -2,8 +2,8 @@ package com.eujc.cantiques.feature
 
 import android.app.Activity
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,26 +18,33 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,21 +56,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.ThemeTokens
+import com.eujc.cantiques.core.design.readerFontFamilyFor
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.asCleanString
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
+import com.eujc.cantiques.core.text.computeRouteKey
 import com.eujc.cantiques.core.text.findHymnInCorpus
 import com.eujc.cantiques.ui.ReaderComfortBottomSheet
 import com.eujc.cantiques.ui.ShareHymnBottomSheet
@@ -76,6 +88,7 @@ fun HymnReaderScreen(
     onBack: () -> Unit,
     onRedirectHymn: (String, String) -> Unit,
     onOpenCategory: (String) -> Unit,
+    onOpenSearch: () -> Unit,
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
@@ -127,75 +140,164 @@ fun HymnReaderScreen(
         }
     }
 
-    val categoryLabel = remember(catalog, corpus, categoryId) {
-        catalog?.categories?.firstOrNull { it.id == categoryId }?.label
+    val categoryMeta = remember(catalog, categoryId) {
+        catalog?.categories?.firstOrNull { it.id == categoryId }
+    }
+    val categoryShortLabel = remember(categoryMeta, corpus, categoryId) {
+        categoryMeta?.shortLabel?.takeIf { it.isNotBlank() }
+            ?: categoryMeta?.title?.takeIf { it.isNotBlank() }
             ?: corpus?.taxonomy?.categoryLabel
             ?: vm.t("hymn.categoryFallback")
     }
+    val categoryLabel = remember(categoryMeta, corpus, categoryId) {
+        categoryMeta?.title?.takeIf { it.isNotBlank() }
+            ?: categoryMeta?.label?.takeIf { it.isNotBlank() }
+            ?: corpus?.taxonomy?.categoryLabel
+            ?: vm.t("hymn.categoryFallback")
+    }
+
+    val hymns = corpus?.hymns.orEmpty()
+    val currentIdx = remember(hymns, hymn?.id) {
+        if (hymn == null) -1 else hymns.indexOfFirst { it.id == hymn.id }
+    }
+    val prevHymn = if (currentIdx > 0) hymns[currentIdx - 1] else null
+    val nextHymn = if (currentIdx >= 0 && currentIdx < hymns.lastIndex) hymns[currentIdx + 1] else null
 
     val isFavorite = remember(favorites, hymn?.id) {
         hymn != null && favorites.any { it.id == hymn.id }
     }
 
     val version = hymn?.versions?.getOrNull(selectedVersionIdx) ?: hymn?.versions?.firstOrNull()
-
-    val readerFontFamily = when (preferences.font) {
-        "lora" -> FontFamily.Serif
-        else -> FontFamily.SansSerif
-    }
+    val readerFontFamily = readerFontFamilyFor(preferences.font)
     val lyricSizeSp = (ThemeTokens.Typography.LYRICS_BASE_SIZE_SP * preferences.textScale).sp
-    val lyricLineHeightSp = (ThemeTokens.Typography.LYRICS_BASE_SIZE_SP * preferences.textScale * ThemeTokens.Typography.LYRICS_LINE_HEIGHT_RATIO).sp
+    val lyricLineHeightSp =
+        (ThemeTokens.Typography.LYRICS_BASE_SIZE_SP * preferences.textScale * ThemeTokens.Typography.LYRICS_LINE_HEIGHT_RATIO).sp
 
     Scaffold(
         containerColor = colors.bgPage,
         topBar = {
             Surface(
-                color = colors.bgPage.copy(alpha = 0.96f),
+                color = colors.bgPageTranslucent,
                 shadowElevation = 0.dp,
             ) {
-                Column {
+                Column(modifier = Modifier.statusBarsPadding()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = vm.t("category.backToLibrary"))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onBack)
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = vm.t("category.backToLibrary"),
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(18.dp),
+                            )
                             Text(
-                                text = categoryLabel,
+                                text = categoryShortLabel,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colors.accentPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = version?.title ?: hymn?.title ?: vm.t("hymn.loading"),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.textPrimary,
+                                color = colors.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        if (hymn != null && version != null) {
-                            IconButton(
-                                onClick = {
-                                    vm.openReportCustomTab(
-                                        context = context,
-                                        scope = "cantique",
-                                        categoryId = categoryId,
-                                        hymnId = hymn.id,
-                                        versionId = version.id,
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            // Wake Lock toggle pill (matching HymnPage.tsx)
+                            Surface(
+                                modifier = Modifier
+                                    .heightIn(min = 38.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        val next = !preferences.keepScreenOn
+                                        vm.updatePreferences { it.copy(keepScreenOn = next) }
+                                        Toast.makeText(
+                                            context,
+                                            vm.t(if (next) "hymn.wakeLockOnToast" else "hymn.wakeLockOffToast"),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    },
+                                color = if (preferences.keepScreenOn) colors.accentBrassSoft else colors.bgPageAlt,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (preferences.keepScreenOn) {
+                                        colors.accentBrassBright.copy(alpha = 0.35f)
+                                    } else {
+                                        colors.borderSoft
+                                    },
+                                ),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Smartphone,
+                                        contentDescription = vm.t("hymn.keepScreenOn"),
+                                        tint = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
+                                        modifier = Modifier.size(16.dp),
                                     )
-                                },
+                                    Text(
+                                        text = vm.t(
+                                            if (preferences.keepScreenOn) "hymn.screenActive" else "hymn.screenAuto",
+                                        ),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+
+                            IconButton(
+                                onClick = onOpenSearch,
+                                modifier = Modifier.size(40.dp),
                             ) {
                                 Icon(
-                                    Icons.Outlined.Flag,
-                                    contentDescription = vm.t("hymn.reportAction"),
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = vm.t("nav.search"),
                                     tint = colors.textSecondary,
+                                    modifier = Modifier.size(20.dp),
                                 )
+                            }
+
+                            if (hymn != null && version != null) {
+                                IconButton(
+                                    onClick = {
+                                        vm.openReportCustomTab(
+                                            context = context,
+                                            scope = "cantique",
+                                            categoryId = categoryId,
+                                            hymnId = hymn.id,
+                                            versionId = version.id,
+                                        )
+                                    },
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Flag,
+                                        contentDescription = vm.t("hymn.reportAction"),
+                                        tint = colors.textSecondary,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -206,35 +308,77 @@ fun HymnReaderScreen(
         bottomBar = {
             if (hymn != null && version != null) {
                 Surface(
-                    color = colors.bgElevated,
-                    border = BorderStroke(1.dp, colors.borderSoft),
+                    color = colors.bgPageTranslucent,
+                    shadowElevation = 0.dp,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BottomBarAction(
-                            icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
-                            label = vm.t("hymn.favorite"),
-                            active = isFavorite,
-                            onClick = { vm.toggleFavorite(hymn.id, categoryId) },
-                        )
-                        BottomBarAction(
-                            icon = Icons.Outlined.Tune,
-                            label = vm.t("hymn.comfort"),
-                            active = false,
-                            onClick = { showComfortSheet = true },
-                        )
-                        BottomBarAction(
-                            icon = Icons.Outlined.Share,
-                            label = vm.t("hymn.share"),
-                            active = false,
-                            onClick = { showShareSheet = true },
-                        )
+                    Column(modifier = Modifier.navigationBarsPadding()) {
+                        HorizontalDivider(color = colors.borderSoft)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 60.dp)
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WorshipBarAction(
+                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                                label = vm.t("hymn.prev"),
+                                enabled = prevHymn != null,
+                                active = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    if (prevHymn != null) {
+                                        val targetKey = computeRouteKey(prevHymn, hymns)
+                                        onRedirectHymn(categoryId, targetKey)
+                                    }
+                                },
+                            )
+                            WorshipBarAction(
+                                icon = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                label = vm.t("hymn.favorite"),
+                                enabled = true,
+                                active = isFavorite,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    val nextFav = !isFavorite
+                                    vm.toggleFavorite(hymn.id, categoryId)
+                                    Toast.makeText(
+                                        context,
+                                        vm.t(if (nextFav) "hymn.favAddedToast" else "hymn.favRemovedToast"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                            )
+                            WorshipBarAction(
+                                icon = Icons.Outlined.Share,
+                                label = vm.t("hymn.share"),
+                                enabled = true,
+                                active = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showShareSheet = true },
+                            )
+                            WorshipBarAction(
+                                icon = Icons.Outlined.Tune,
+                                label = vm.t("hymn.comfort"),
+                                enabled = true,
+                                active = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showComfortSheet = true },
+                            )
+                            WorshipBarAction(
+                                icon = Icons.AutoMirrored.Outlined.ArrowForward,
+                                label = vm.t("hymn.next"),
+                                enabled = nextHymn != null,
+                                active = false,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    if (nextHymn != null) {
+                                        val targetKey = computeRouteKey(nextHymn, hymns)
+                                        onRedirectHymn(categoryId, targetKey)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -242,14 +386,19 @@ fun HymnReaderScreen(
     ) { innerPadding ->
         if (loading) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = colors.accentPrimary)
             }
         } else if (hymn == null || version == null) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(24.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
@@ -258,11 +407,24 @@ fun HymnReaderScreen(
                 ) {
                     Text(
                         text = vm.t("hymn.notFound"),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
+                        textAlign = TextAlign.Center,
                     )
-                    Button(onClick = { onOpenCategory(categoryId) }) {
-                        Text(vm.t("hymn.viewCategory"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = { onOpenCategory(categoryId) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                        ) {
+                            Text(vm.t("hymn.viewCategory"))
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSearch,
+                            shape = RoundedCornerShape(12.dp),
+                        ) {
+                            Text(vm.t("nav.search"))
+                        }
                     }
                 }
             }
@@ -271,165 +433,234 @@ fun HymnReaderScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp),
             ) {
-                // Header: Number, Title, Language & multi-version switcher
-                item(key = "header") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val num = version.source?.number.asCleanString()
-                        val langLabel = canonicalLanguageLabel(version.language.code, version.language.label)
-                        val metaLine = listOfNotNull(
-                            num?.let { "N° $it" },
-                            langLabel,
-                            categoryLabel,
-                        ).joinToString(" · ")
-                        Text(
-                            text = metaLine,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.accentBrass,
-                        )
-                        Text(
-                            text = version.title ?: hymn.title,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = colors.textPrimary,
-                        )
+                // Single editorial reading sheet card matching HymnPage.tsx <article>
+                item(key = "editorial_sheet_${hymn.id}_${version.id}") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.bgElevated,
+                        shape = RoundedCornerShape(24.dp),
+                        border = BorderStroke(1.dp, colors.borderSoft),
+                        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                        ) {
+                            // Header: tracked N°, Serif title, Language · Category, language switcher
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val num = version.source?.number.asCleanString()
+                                if (num != null) {
+                                    Text(
+                                        text = "N° $num",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.8.sp,
+                                        color = colors.accentPrimary,
+                                    )
+                                }
 
-                        if (hymn.versions.size > 1) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(top = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                hymn.versions.forEachIndexed { idx, v ->
-                                    val active = idx == selectedVersionIdx
-                                    Surface(
+                                Text(
+                                    text = version.title ?: hymn.title,
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = colors.textPrimary,
+                                )
+
+                                val langLabel = canonicalLanguageLabel(version.language.code, version.language.label)
+                                Text(
+                                    text = "$langLabel · $categoryLabel",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.textSecondary,
+                                )
+
+                                if (hymn.versions.size > 1) {
+                                    Row(
                                         modifier = Modifier
-                                            .heightIn(min = 40.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .clickable { selectedVersionIdx = idx },
-                                        color = if (active) colors.accentPrimary else colors.bgElevated,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (active) colors.accentPrimary else colors.borderStrong,
-                                        ),
-                                        shape = RoundedCornerShape(10.dp),
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState())
+                                            .padding(top = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        Box(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(
-                                                text = canonicalLanguageLabel(v.language.code, v.language.label),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = if (active) colors.textInverse else colors.textPrimary,
-                                            )
+                                        hymn.versions.forEachIndexed { idx, v ->
+                                            val active = idx == selectedVersionIdx
+                                            Surface(
+                                                modifier = Modifier
+                                                    .heightIn(min = 42.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .clickable { selectedVersionIdx = idx },
+                                                color = if (active) colors.accentPrimary else colors.bgPageAlt,
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (active) colors.accentPrimary else colors.borderSoft,
+                                                ),
+                                                shape = RoundedCornerShape(12.dp),
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Text(
+                                                        text = canonicalLanguageLabel(v.language.code, v.language.label),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = if (active) colors.textInverse else colors.textSecondary,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(top = 10.dp),
+                                    color = colors.borderSoft,
+                                )
+                            }
+
+                            // Lyrics Blocks in canonical order
+                            var verseCounter = 0
+                            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                                version.content.forEach { block ->
+                                    val cleanLines = block.lines.map { it.trim() }.filter { it.isNotEmpty() }
+                                    if (cleanLines.isEmpty()) return@forEach
+
+                                    when (block.type) {
+                                        "refrain" -> {
+                                            Surface(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                color = colors.accentBrassSoft,
+                                                shape = RoundedCornerShape(16.dp),
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    colors.accentBrassBright.copy(alpha = 0.28f),
+                                                ),
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    Text(
+                                                        text = vm.t("hymn.refrain").uppercase(),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = colors.accentBrass,
+                                                    )
+                                                    Text(
+                                                        text = cleanLines.joinToString("\n"),
+                                                        fontFamily = readerFontFamily,
+                                                        fontWeight = FontWeight.Medium,
+                                                        fontSize = lyricSizeSp,
+                                                        lineHeight = lyricLineHeightSp,
+                                                        color = colors.textPrimary,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        "comment" -> {
+                                            Surface(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                color = colors.bgPageAlt,
+                                                shape = RoundedCornerShape(14.dp),
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Text(
+                                                        text = vm.t("hymn.note").uppercase(),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = colors.textTertiary,
+                                                    )
+                                                    Text(
+                                                        text = cleanLines.joinToString("\n"),
+                                                        fontFamily = readerFontFamily,
+                                                        fontStyle = FontStyle.Italic,
+                                                        fontSize = (lyricSizeSp.value * 0.92f).sp,
+                                                        lineHeight = (lyricLineHeightSp.value * 0.92f).sp,
+                                                        color = colors.textSecondary,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        else -> {
+                                            verseCounter++
+                                            val gutterLabel = if (block.type == "verse") {
+                                                block.number.asCleanString() ?: verseCounter.toString()
+                                            } else {
+                                                null
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.Top,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                if (gutterLabel != null) {
+                                                    Text(
+                                                        text = "$gutterLabel.",
+                                                        modifier = Modifier
+                                                            .width(28.dp)
+                                                            .padding(top = 2.dp),
+                                                        textAlign = TextAlign.End,
+                                                        fontFamily = FontFamily.SansSerif,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 14.sp,
+                                                        lineHeight = lyricLineHeightSp,
+                                                        color = colors.accentPrimary,
+                                                    )
+                                                }
+                                                Text(
+                                                    text = cleanLines.joinToString("\n"),
+                                                    modifier = Modifier.weight(1f),
+                                                    fontFamily = readerFontFamily,
+                                                    fontSize = lyricSizeSp,
+                                                    lineHeight = lyricLineHeightSp,
+                                                    color = colors.textPrimary,
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        HorizontalDivider(
-                            modifier = Modifier.padding(top = 6.dp),
-                            color = colors.borderSoft,
-                        )
-                    }
-                }
-
-                // Content blocks in canonical order
-                var verseCounter = 0
-                version.content.forEachIndexed { blkIdx, block ->
-                    val cleanLines = block.lines.map { it.trim() }.filter { it.isNotEmpty() }
-                    if (cleanLines.isEmpty()) return@forEachIndexed
-
-                    if (block.type == "refrain") {
-                        item(key = "blk_${blkIdx}_${block.id}") {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = colors.accentBrassSoft,
-                                shape = RoundedCornerShape(16.dp),
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        text = vm.t("hymn.refrain"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = colors.accentBrass,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        text = cleanLines.joinToString("\n"),
-                                        fontFamily = readerFontFamily,
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = lyricSizeSp,
-                                        lineHeight = lyricLineHeightSp,
-                                        color = colors.textPrimary,
-                                    )
-                                }
-                            }
-                        }
-                    } else if (block.type == "comment") {
-                        item(key = "blk_${blkIdx}_${block.id}") {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = colors.bgPageAlt,
-                                shape = RoundedCornerShape(14.dp),
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                                ) {
-                                    Text(
-                                        text = vm.t("hymn.note"),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = colors.textTertiary,
-                                    )
-                                    Text(
-                                        text = cleanLines.joinToString("\n"),
-                                        fontFamily = readerFontFamily,
-                                        fontStyle = FontStyle.Italic,
-                                        fontSize = (lyricSizeSp.value * 0.92f).sp,
-                                        lineHeight = (lyricLineHeightSp.value * 0.92f).sp,
-                                        color = colors.textSecondary,
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        verseCounter++
-                        val gutterLabel = if (block.type == "verse") {
-                            block.number.asCleanString() ?: verseCounter.toString()
-                        } else null
-
-                        item(key = "blk_${blkIdx}_${block.id}") {
+                            // Inside-card Report Footer
+                            HorizontalDivider(color = colors.borderSoft)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.Top,
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                if (gutterLabel != null) {
+                                Text(
+                                    text = vm.t("hymn.reportPrompt"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.textTertiary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(
+                                    onClick = {
+                                        vm.openReportCustomTab(
+                                            context = context,
+                                            scope = "cantique",
+                                            categoryId = categoryId,
+                                            hymnId = hymn.id,
+                                            versionId = version.id,
+                                        )
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Flag,
+                                        contentDescription = null,
+                                        tint = colors.accentPrimary,
+                                        modifier = Modifier.size(15.dp),
+                                    )
+                                    Spacer(Modifier.width(5.dp))
                                     Text(
-                                        text = "$gutterLabel.",
-                                        modifier = Modifier.width(34.dp),
-                                        fontFamily = FontFamily.Serif,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = lyricSizeSp,
-                                        lineHeight = lyricLineHeightSp,
+                                        text = vm.t("hymn.reportAction"),
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = colors.accentPrimary,
                                     )
                                 }
-                                Text(
-                                    text = cleanLines.joinToString("\n"),
-                                    modifier = Modifier.weight(1f),
-                                    fontFamily = readerFontFamily,
-                                    fontSize = lyricSizeSp,
-                                    lineHeight = lyricLineHeightSp,
-                                    color = colors.textPrimary,
-                                )
                             }
                         }
                     }
@@ -462,32 +693,38 @@ fun HymnReaderScreen(
 }
 
 @Composable
-private fun BottomBarAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+private fun WorshipBarAction(
+    icon: ImageVector,
     label: String,
+    enabled: Boolean,
     active: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = LocalCantiquesColors.current
+    val tint = if (active) colors.accentBrass else colors.textSecondary
     Column(
-        modifier = Modifier
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.32f)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (active) colors.accentBrass else colors.textPrimary,
-            modifier = Modifier.size(22.dp),
+            tint = tint,
+            modifier = Modifier.size(20.dp),
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (active) colors.accentBrass else colors.textSecondary,
+            fontSize = 10.sp,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+            color = tint,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
