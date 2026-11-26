@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -25,25 +26,35 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Monitor
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -52,6 +63,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -71,24 +83,236 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.OtaUiState
 import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.ThemeTokens
+import com.eujc.cantiques.core.design.readerFontFamilyFor
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.HymnVersion
 import com.eujc.cantiques.core.model.UserPreferences
-import com.eujc.cantiques.core.model.asCleanString
 import com.eujc.cantiques.core.share.ShareCardRenderer
 import com.eujc.cantiques.core.text.buildHighlightedSegments
 import com.eujc.cantiques.core.text.formatHymnPlainText
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+@Composable
+fun EujcBrandEmblem(
+    isDark: Boolean,
+    size: Dp = 32.dp,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val assetPath = if (isDark) {
+        "share/logo/logo-cantiques-eujc-sanctuaire.png"
+    } else {
+        "share/logo/logo-cantiques-eujc-albatre-or.png"
+    }
+    val bitmap = remember(assetPath) {
+        runCatching {
+            context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = "EUJC",
+            modifier = modifier
+                .size(size)
+                .clip(CircleShape),
+            contentScale = ContentScale.Fit,
+        )
+    } else {
+        val colors = LocalCantiquesColors.current
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(colors.accentPrimary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "E",
+                color = colors.textInverse,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold,
+                fontSize = (size.value * 0.45f).sp,
+            )
+        }
+    }
+}
+
+@Composable
+fun PwaTopAppBar(
+    vm: CantiquesAppViewModel,
+    onLogoClick: () -> Unit,
+    showSearchAction: Boolean = false,
+    onSearchClick: () -> Unit = {},
+) {
+    val colors = LocalCantiquesColors.current
+    Surface(
+        color = colors.bgPageTranslucent,
+        shadowElevation = 0.dp,
+    ) {
+        Column(modifier = Modifier.statusBarsPadding()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onLogoClick)
+                        .padding(vertical = 4.dp, horizontal = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    EujcBrandEmblem(isDark = colors.isDark, size = 32.dp)
+                    Text(
+                        text = vm.t("app.name"),
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (showSearchAction) {
+                        Surface(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onSearchClick),
+                            color = colors.bgPageAlt,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.borderSoft),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = vm.t("nav.search"),
+                                    tint = colors.textSecondary,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                val next = if (colors.isDark) "light" else "dark"
+                                vm.updatePreferences { it.copy(theme = next) }
+                            },
+                        color = colors.bgPageAlt,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, colors.borderSoft),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                contentDescription = vm.t(if (colors.isDark) "theme.toLight" else "theme.toDark"),
+                                tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(color = colors.borderSoft)
+        }
+    }
+}
+
+@Composable
+fun PwaSubScreenHeader(
+    title: String,
+    eyebrow: String? = null,
+    subtitle: String? = null,
+    onBack: () -> Unit,
+    backContentDescription: String,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val colors = LocalCantiquesColors.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onBack),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = backContentDescription,
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+        }
+
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (!eyebrow.isNullOrBlank()) {
+                Text(
+                    text = eyebrow.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.accentPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        if (trailing != null) {
+            trailing()
+        }
+    }
+}
 
 @Composable
 fun HighlightedText(
@@ -131,78 +355,106 @@ fun HighlightedText(
 }
 
 @Composable
-fun HymnListCard(
+fun PwaHymnRow(
     number: String?,
     title: String,
     subtitle: String,
     previewLine: String? = null,
     query: String = "",
+    showNumberBadge: Boolean = false,
     isFavorite: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val colors = LocalCantiquesColors.current
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        color = colors.bgElevated,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, colors.borderSoft),
+            .clickable(onClick = onClick)
+            .padding(
+                start = 16.dp,
+                end = if (onToggleFavorite != null) 8.dp else 16.dp,
+                top = 13.dp,
+                bottom = 13.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (!number.isNullOrBlank()) {
+        if (showNumberBadge) {
+            Surface(
+                modifier = Modifier
+                    .widthIn(min = 46.dp)
+                    .heightIn(min = 38.dp),
+                color = colors.bgPageAlt,
+                shape = RoundedCornerShape(10.dp),
+            ) {
                 Box(
-                    modifier = Modifier
-                        .size(width = 48.dp, height = 40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(colors.accentPrimarySoft),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = number,
-                        style = MaterialTheme.typography.labelMedium,
+                        text = if (!number.isNullOrBlank()) "N° $number" else "—",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
                         color = colors.accentPrimary,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (!showNumberBadge && !number.isNullOrBlank()) {
+                    Text(
+                        text = "N° $number",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.accentPrimary,
+                        maxLines = 1,
+                    )
+                }
                 HighlightedText(
                     text = title,
                     query = query,
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     maxLines = 2,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+            }
+
+            if (!previewLine.isNullOrBlank()) {
+                HighlightedText(
+                    text = previewLine,
+                    query = query,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontStyle = if (query.isNotBlank()) FontStyle.Italic else FontStyle.Normal,
+                    ),
                     color = colors.textSecondary,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
-                if (!previewLine.isNullOrBlank()) {
-                    HighlightedText(
-                        text = previewLine,
-                        query = query,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textTertiary,
-                        maxLines = 2,
-                    )
-                }
             }
+
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textTertiary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             if (onToggleFavorite != null) {
                 IconButton(
                     onClick = onToggleFavorite,
@@ -212,9 +464,16 @@ fun HymnListCard(
                         imageVector = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = "Favori",
                         tint = if (isFavorite) colors.accentBrass else colors.textTertiary,
+                        modifier = Modifier.size(19.dp),
                     )
                 }
             }
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                contentDescription = null,
+                tint = colors.textTertiary,
+                modifier = Modifier.size(17.dp),
+            )
         }
     }
 }
@@ -232,12 +491,12 @@ fun OtaUpdateBanner(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = colors.accentPrimarySoft,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, colors.accentPrimary.copy(alpha = 0.25f)),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, colors.accentPrimary.copy(alpha = 0.28f)),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -246,7 +505,7 @@ fun OtaUpdateBanner(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.weight(1f),
                 ) {
                     Icon(
@@ -263,7 +522,7 @@ fun OtaUpdateBanner(
                         if (result.manifest.releaseNotes.isNotBlank()) {
                             Text(
                                 text = result.manifest.releaseNotes,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -290,7 +549,7 @@ fun OtaUpdateBanner(
                 )
                 Text(
                     text = "Téléchargement… ${(otaState.downloadProgress * 100).toInt()} %",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
             } else {
@@ -300,6 +559,7 @@ fun OtaUpdateBanner(
                 ) {
                     Button(
                         onClick = onInstallClick,
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
                     ) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -312,8 +572,273 @@ fun OtaUpdateBanner(
             if (!otaState.installError.isNullOrBlank()) {
                 Text(
                     text = otaState.installError,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.statusError,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PwaReaderComfortPanel(
+    vm: CantiquesAppViewModel,
+    preferences: UserPreferences,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalCantiquesColors.current
+    val previewFont = readerFontFamilyFor(preferences.font)
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        // Live Typography Preview Box (matching PWA ReaderPreferencesPanel)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgPageAlt,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = vm.t("prefs.previewLabel").uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textTertiary,
+                )
+                Text(
+                    text = vm.t("prefs.previewSample"),
+                    fontFamily = previewFont,
+                    fontSize = (16f * preferences.textScale).sp,
+                    lineHeight = (16f * preferences.textScale * 1.55f).sp,
+                    color = colors.textPrimary,
+                )
+            }
+        }
+
+        // Theme (Apparence)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = vm.t("prefs.appearance").uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textTertiary,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    Triple("system", vm.t("theme.system"), Icons.Outlined.Monitor),
+                    Triple("light", vm.t("theme.light"), Icons.Outlined.LightMode),
+                    Triple("dark", vm.t("theme.dark"), Icons.Outlined.DarkMode),
+                ).forEach { (id, label, icon) ->
+                    val active = preferences.theme == id
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { vm.updatePreferences { it.copy(theme = id) } },
+                        color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                        border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = if (active) colors.accentPrimary else colors.textSecondary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                color = if (active) colors.accentPrimary else colors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Text Scale (Taille des paroles + %)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = vm.t("prefs.textSize").uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textTertiary,
+                )
+                Text(
+                    text = "${(preferences.textScale * 100f).roundToInt()} %",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.accentPrimary,
+                )
+            }
+            val scaleLabels = mapOf(
+                0.85f to vm.t("prefs.scaleSm"),
+                1f to vm.t("prefs.scaleMd"),
+                1.15f to vm.t("prefs.scaleLg"),
+                1.3f to vm.t("prefs.scaleXl"),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemeTokens.Typography.textScales.forEach { scale ->
+                    val active = kotlin.math.abs(preferences.textScale - scale.multiplier) < 0.02f
+                    val label = scaleLabels[scale.multiplier] ?: scale.label
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                vm.updatePreferences { it.copy(textScale = scale.multiplier) }
+                            },
+                        color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                        border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = "A",
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = (15f * scale.multiplier).sp,
+                                color = if (active) colors.accentPrimary else colors.textPrimary,
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = label,
+                                fontSize = 10.sp,
+                                color = if (active) colors.accentPrimary else colors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Font Family 2x2 grid (matching PWA ReaderPreferencesPanel)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = vm.t("prefs.fontTitle").uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textTertiary,
+            )
+            val fontOptions = listOf(
+                Triple("open-sans", "Open Sans", vm.t("prefs.fontOpenSansDesc")),
+                Triple("lora", "Lora", vm.t("prefs.fontLoraDesc")),
+                Triple("atkinson", "Atkinson", vm.t("prefs.fontAtkinsonDesc")),
+                Triple("system", vm.t("prefs.fontSystem"), vm.t("prefs.fontSystemDesc")),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                fontOptions.chunked(2).forEach { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        pair.forEach { (id, title, desc) ->
+                            val active = preferences.font == id
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 58.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { vm.updatePreferences { it.copy(font = id) } },
+                                color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontFamily = readerFontFamilyFor(id),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (active) colors.accentPrimary else colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = desc,
+                                        fontSize = 11.sp,
+                                        lineHeight = 14.sp,
+                                        color = colors.textSecondary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Wake Lock card
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { vm.updatePreferences { it.copy(keepScreenOn = !it.keepScreenOn) } },
+            color = colors.bgPageAlt,
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Smartphone,
+                    contentDescription = null,
+                    tint = colors.accentPrimary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = vm.t("hymn.keepScreenOn"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = vm.t("prefs.wakeLockDesc"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
+                Switch(
+                    checked = preferences.keepScreenOn,
+                    onCheckedChange = { checked ->
+                        vm.updatePreferences { it.copy(keepScreenOn = checked) }
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = colors.accentPrimary),
                 )
             }
         }
@@ -340,16 +865,17 @@ fun ReaderComfortBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = vm.t("prefs.sheetTitle"),
                         style = MaterialTheme.typography.titleLarge,
@@ -357,7 +883,7 @@ fun ReaderComfortBottomSheet(
                     )
                     Text(
                         text = vm.t("prefs.sheetSubtitle"),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                     )
                 }
@@ -366,155 +892,12 @@ fun ReaderComfortBottomSheet(
                 }
             }
 
-            // Theme selector
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = vm.t("prefs.appearance"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textSecondary,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    listOf(
-                        "system" to vm.t("theme.system"),
-                        "light" to vm.t("theme.light"),
-                        "dark" to vm.t("theme.dark"),
-                    ).forEach { (id, label) ->
-                        val active = preferences.theme == id
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { vm.updatePreferences { it.copy(theme = id) } },
-                            color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) colors.textInverse else colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            HorizontalDivider(color = colors.borderSoft)
 
-            // Text scale selector
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = vm.t("prefs.textSize"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textSecondary,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ThemeTokens.Typography.textScales.forEach { scale ->
-                        val active = kotlin.math.abs(preferences.textScale - scale.multiplier) < 0.02f
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    vm.updatePreferences { it.copy(textScale = scale.multiplier) }
-                                },
-                            color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(6.dp)) {
-                                Text(
-                                    text = scale.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) colors.textInverse else colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Font family selector
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = vm.t("prefs.fontTitle"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textSecondary,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    listOf(
-                        "open-sans" to "Sans",
-                        "lora" to "Serif",
-                        "system" to vm.t("theme.system"),
-                    ).forEach { (id, label) ->
-                        val active = preferences.font == id
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { vm.updatePreferences { it.copy(font = id) } },
-                            color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) colors.textInverse else colors.textPrimary,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Keep screen on switch
-            Surface(
-                color = colors.bgPageAlt,
-                shape = RoundedCornerShape(14.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(
-                            text = vm.t("hymn.keepScreenOn"),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.textPrimary,
-                        )
-                        Text(
-                            text = if (preferences.keepScreenOn) vm.t("hymn.screenActive") else vm.t("hymn.screenAuto"),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.textSecondary,
-                        )
-                    }
-                    Switch(
-                        checked = preferences.keepScreenOn,
-                        onCheckedChange = { checked ->
-                            vm.updatePreferences { it.copy(keepScreenOn = checked) }
-                        },
-                    )
-                }
-            }
+            PwaReaderComfortPanel(
+                vm = vm,
+                preferences = preferences,
+            )
         }
     }
 }
@@ -584,7 +967,7 @@ fun ShareHymnBottomSheet(
                     )
                     Text(
                         text = version.title ?: hymn.title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -595,13 +978,13 @@ fun ShareHymnBottomSheet(
                 }
             }
 
-            // Copy text & link buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(
                     modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = RoundedCornerShape(12.dp),
                     onClick = {
                         val text = formatHymnPlainText(hymn, version, categoryLabel, canonicalUrl)
                         copyToClipboard(context, "Cantique", text)
@@ -624,6 +1007,7 @@ fun ShareHymnBottomSheet(
                 }
                 OutlinedButton(
                     modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                    shape = RoundedCornerShape(12.dp),
                     onClick = {
                         copyToClipboard(context, "Lien cantique", canonicalUrl)
                         copiedLink = true
@@ -645,15 +1029,14 @@ fun ShareHymnBottomSheet(
                 }
             }
 
-            // Themes
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = vm.t("share.cardLabel"),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = vm.t("share.cardLabel").uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
                 )
                 TextButton(onClick = { formatId = ShareCardRenderer.autoFormatFor(version) }) {
@@ -703,7 +1086,6 @@ fun ShareHymnBottomSheet(
                 }
             }
 
-            // Formats
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -714,7 +1096,7 @@ fun ShareHymnBottomSheet(
                     val active = formatId == fmt.id
                     Surface(
                         modifier = Modifier
-                            .heightIn(min = 44.dp)
+                            .heightIn(min = 42.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable { formatId = fmt.id },
                         color = if (active) colors.accentPrimary else colors.bgPageAlt,
@@ -734,13 +1116,12 @@ fun ShareHymnBottomSheet(
                 }
             }
 
-            // Preview card
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 180.dp, max = 320.dp),
                 color = colors.bgPageAlt,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(1.dp, colors.borderSoft),
             ) {
                 Box(
@@ -764,10 +1145,10 @@ fun ShareHymnBottomSheet(
                 }
             }
 
-            // Share PNG action
             Button(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 enabled = !rendering && previewBitmap != null,
+                shape = RoundedCornerShape(14.dp),
                 onClick = {
                     val bmp = previewBitmap ?: return@Button
                     scope.launch {

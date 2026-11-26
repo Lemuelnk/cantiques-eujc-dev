@@ -1,6 +1,8 @@
 package com.eujc.cantiques.feature
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -8,20 +10,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +36,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,14 +48,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.text.SearchMode
 import com.eujc.cantiques.core.text.computeSearchCounts
 import com.eujc.cantiques.core.text.filterSearchItems
-import com.eujc.cantiques.ui.HymnListCard
+import com.eujc.cantiques.ui.PwaHymnRow
 
 @Composable
 fun SearchScreen(
@@ -64,7 +73,9 @@ fun SearchScreen(
     var query by remember { mutableStateOf(initialQuery) }
     var mode by remember { mutableStateOf(SearchMode.ALL) }
     var domainFilter by remember { mutableStateOf("") }
+    var categoryFilter by remember { mutableStateOf("") }
     var languageFilter by remember { mutableStateOf("") }
+    var filtersOpen by remember { mutableStateOf(false) }
     var visibleLimit by remember { mutableIntStateOf(50) }
 
     LaunchedEffect(initialQuery) {
@@ -73,7 +84,7 @@ fun SearchScreen(
         }
     }
 
-    LaunchedEffect(query, mode, domainFilter, languageFilter) {
+    LaunchedEffect(query, mode, domainFilter, categoryFilter, languageFilter) {
         visibleLimit = 50
     }
 
@@ -81,34 +92,115 @@ fun SearchScreen(
     val categoryMap = remember(catalog) {
         catalog?.categories?.associateBy { it.id }.orEmpty()
     }
+    val activeCategories = remember(catalog, domainFilter) {
+        catalog?.categories.orEmpty()
+            .filter { it.status == "active" && (domainFilter.isEmpty() || it.domain == domainFilter) }
+            .sortedBy { it.order }
+    }
 
     val items = searchIndex?.items.orEmpty()
-    val counts = remember(items, query, domainFilter, languageFilter) {
-        computeSearchCounts(items, query = query, domain = domainFilter, language = languageFilter)
+    val counts = remember(items, query, domainFilter, categoryFilter, languageFilter) {
+        computeSearchCounts(
+            items = items,
+            query = query,
+            domain = domainFilter,
+            category = categoryFilter,
+            language = languageFilter,
+        )
     }
-    val filtered = remember(items, query, mode, domainFilter, languageFilter) {
+    val filtered = remember(items, query, mode, domainFilter, categoryFilter, languageFilter) {
         filterSearchItems(
             items = items,
             query = query,
             mode = mode,
             domain = domainFilter,
+            category = categoryFilter,
             language = languageFilter,
         )
     }
+
+    val activeCollectionFiltersCount = listOf(domainFilter, categoryFilter).count { it.isNotEmpty() }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = vm.t("search.title"),
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary,
-            )
+            // Header row: "Rechercher" + "Recueils" toggle button (matching SearchPage.tsx)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = vm.t("search.title"),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.textPrimary,
+                )
 
+                Surface(
+                    modifier = Modifier
+                        .heightIn(min = 42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { filtersOpen = !filtersOpen },
+                    color = if (filtersOpen || activeCollectionFiltersCount > 0) {
+                        colors.accentPrimarySoft
+                    } else {
+                        colors.bgElevated
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (filtersOpen || activeCollectionFiltersCount > 0) colors.accentPrimary else colors.borderSoft,
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Tune,
+                            contentDescription = null,
+                            tint = if (filtersOpen || activeCollectionFiltersCount > 0) {
+                                colors.accentPrimary
+                            } else {
+                                colors.textSecondary
+                            },
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = vm.t("search.filtersButton"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (filtersOpen || activeCollectionFiltersCount > 0) {
+                                colors.accentPrimary
+                            } else {
+                                colors.textSecondary
+                            },
+                        )
+                        if (activeCollectionFiltersCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(colors.accentPrimary),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = activeCollectionFiltersCount.toString(),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textInverse,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Search input
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -138,38 +230,47 @@ fun SearchScreen(
                 ),
             )
 
-            // Mode segmented pills
-            Row(
+            // Segmented Mode bar (inside rounded container matching SearchPage.tsx)
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                color = colors.bgElevated,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.borderSoft),
             ) {
-                listOf(
-                    Triple(SearchMode.ALL, vm.t("search.modeAll"), counts.all),
-                    Triple(SearchMode.TITLE, vm.t("search.modeTitle"), counts.title),
-                    Triple(SearchMode.CONTENT, vm.t("search.modeContent"), counts.content),
-                ).forEach { (m, label, count) ->
-                    val active = mode == m
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { mode = m },
-                        color = if (active) colors.accentPrimary else colors.bgElevated,
-                        border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(
+                        Triple(SearchMode.ALL, vm.t("search.modeAll"), counts.all),
+                        Triple(SearchMode.TITLE, vm.t("search.modeTitle"), counts.title),
+                        Triple(SearchMode.CONTENT, vm.t("search.modeContent"), counts.content),
+                    ).forEach { (m, label, count) ->
+                        val active = mode == m
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { mode = m },
+                            color = if (active) colors.accentPrimary else colors.bgElevated,
+                            shape = RoundedCornerShape(10.dp),
                         ) {
-                            Text(
-                                text = "$label ($count)",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (active) colors.textInverse else colors.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Box(
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "$label ($count)",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (active) colors.textInverse else colors.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -194,77 +295,165 @@ fun SearchScreen(
                     Surface(
                         modifier = Modifier
                             .heightIn(min = 38.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { languageFilter = code },
-                        color = if (active) colors.accentPrimarySoft else colors.bgElevated,
+                        color = if (active) colors.accentPrimary else colors.bgElevated,
                         border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                     ) {
                         Box(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (active) colors.accentPrimary else colors.textSecondary,
+                                color = if (active) colors.textInverse else colors.textSecondary,
                             )
                         }
                     }
                 }
             }
 
-            // Domain chips
-            val domains = catalog?.domains.orEmpty()
-            if (domains.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Collapsible Recueils & Catégories Drawer (matching SearchPage.tsx)
+            AnimatedVisibility(visible = filtersOpen) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
                 ) {
-                    val allDomainsActive = domainFilter.isEmpty()
-                    Surface(
-                        modifier = Modifier
-                            .heightIn(min = 38.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { domainFilter = "" },
-                        color = if (allDomainsActive) colors.accentBrassSoft else colors.bgElevated,
-                        border = BorderStroke(1.dp, if (allDomainsActive) colors.accentBrass else colors.borderSoft),
-                        shape = RoundedCornerShape(10.dp),
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = vm.t("search.allDomains"),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (allDomainsActive) colors.accentBrass else colors.textSecondary,
+                                text = vm.t("search.domainLabel").uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textTertiary,
                             )
+                            if (domainFilter.isNotEmpty() || categoryFilter.isNotEmpty()) {
+                                TextButton(
+                                    onClick = {
+                                        domainFilter = ""
+                                        categoryFilter = ""
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                ) {
+                                    Text(vm.t("search.resetFilters"), fontSize = 12.sp)
+                                }
+                            }
                         }
-                    }
 
-                    domains.forEach { d ->
-                        val active = domainFilter == d.id
-                        Surface(
+                        Row(
                             modifier = Modifier
-                                .heightIn(min = 38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { domainFilter = d.id },
-                            color = if (active) colors.accentBrassSoft else colors.bgElevated,
-                            border = BorderStroke(1.dp, if (active) colors.accentBrass else colors.borderSoft),
-                            shape = RoundedCornerShape(10.dp),
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
+                            val allDomainsActive = domainFilter.isEmpty()
+                            Surface(
+                                modifier = Modifier
+                                    .heightIn(min = 36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        domainFilter = ""
+                                        categoryFilter = ""
+                                    },
+                                color = if (allDomainsActive) colors.accentPrimarySoft else colors.bgPageAlt,
+                                border = BorderStroke(1.dp, if (allDomainsActive) colors.accentPrimary else colors.borderSoft),
+                                shape = RoundedCornerShape(10.dp),
                             ) {
-                                Text(
-                                    text = vm.t("domains.${d.id}.label").takeIf { !it.startsWith("domains.") } ?: d.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) colors.accentBrass else colors.textSecondary,
-                                )
+                                Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = vm.t("search.allDomains"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (allDomainsActive) colors.accentPrimary else colors.textSecondary,
+                                    )
+                                }
+                            }
+
+                            catalog?.domains.orEmpty().forEach { d ->
+                                val active = domainFilter == d.id
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            domainFilter = d.id
+                                            categoryFilter = ""
+                                        },
+                                    color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                    border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = vm.t("domains.${d.id}.label").takeIf { !it.startsWith("domains.") } ?: d.label,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (active) colors.accentPrimary else colors.textSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (activeCategories.isNotEmpty()) {
+                            Text(
+                                text = vm.t("search.categoryLabel").uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textTertiary,
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                val allCatsActive = categoryFilter.isEmpty()
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { categoryFilter = "" },
+                                    color = if (allCatsActive) colors.accentBrassSoft else colors.bgPageAlt,
+                                    border = BorderStroke(1.dp, if (allCatsActive) colors.accentBrass else colors.borderSoft),
+                                    shape = RoundedCornerShape(10.dp),
+                                ) {
+                                    Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = vm.t("search.allCategories"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (allCatsActive) colors.accentBrass else colors.textSecondary,
+                                        )
+                                    }
+                                }
+
+                                activeCategories.forEach { cat ->
+                                    val active = categoryFilter == cat.id
+                                    Surface(
+                                        modifier = Modifier
+                                            .heightIn(min = 36.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable { categoryFilter = cat.id },
+                                        color = if (active) colors.accentBrassSoft else colors.bgPageAlt,
+                                        border = BorderStroke(1.dp, if (active) colors.accentBrass else colors.borderSoft),
+                                        shape = RoundedCornerShape(10.dp),
+                                    ) {
+                                        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = cat.label.ifBlank { cat.shortLabel },
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = if (active) colors.accentBrass else colors.textSecondary,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -281,30 +470,40 @@ fun SearchScreen(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
                 ) {
-                    Text(
-                        text = vm.t("search.emptyTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = vm.t("search.emptyDesc"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                    )
-                    Button(
-                        onClick = {
-                            query = ""
-                            mode = SearchMode.ALL
-                            domainFilter = ""
-                            languageFilter = ""
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(vm.t("search.resetFilters"))
+                        Text(
+                            text = vm.t("search.emptyTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = vm.t("search.emptyDesc"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                        )
+                        Button(
+                            onClick = {
+                                query = ""
+                                mode = SearchMode.ALL
+                                domainFilter = ""
+                                categoryFilter = ""
+                                languageFilter = ""
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                        ) {
+                            Text(vm.t("search.resetFilters"))
+                        }
                     }
                 }
             }
@@ -312,8 +511,8 @@ fun SearchScreen(
             val slice = filtered.take(visibleLimit)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "count_line") {
                     val countText = if (filtered.size == 1) {
@@ -328,26 +527,44 @@ fun SearchScreen(
                     )
                 }
 
-                items(slice, key = { it.id }) { item ->
-                    val catLabel = categoryMap[item.primaryCategory]?.label ?: item.primaryCategory
-                    val langLabel = item.languages.joinToString(", ") { it.label }
-                    HymnListCard(
-                        number = item.number.ifBlank { null },
-                        title = item.title,
-                        subtitle = "$catLabel · $langLabel",
-                        previewLine = item.previewLine,
-                        query = query,
-                        isFavorite = favoriteIds.contains(item.id),
-                        onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
-                        onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
-                    )
+                // Single unified divided container card matching SearchPage.tsx
+                item(key = "results_card") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = colors.bgElevated,
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, colors.borderSoft),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            slice.forEachIndexed { idx, item ->
+                                val catLabel = categoryMap[item.primaryCategory]?.shortLabel?.ifBlank { null }
+                                    ?: categoryMap[item.primaryCategory]?.label
+                                    ?: item.primaryCategory
+                                val langLabel = item.languages.joinToString(", ") { it.label }
+                                PwaHymnRow(
+                                    number = item.number.ifBlank { null },
+                                    title = item.title,
+                                    subtitle = "$catLabel · $langLabel",
+                                    previewLine = item.previewLine,
+                                    query = query,
+                                    isFavorite = favoriteIds.contains(item.id),
+                                    onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
+                                    onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
+                                )
+                                if (idx < slice.lastIndex) {
+                                    HorizontalDivider(color = colors.borderSoft)
+                                }
+                            }
+                        }
+                    }
                 }
 
                 if (filtered.size > slice.size) {
                     item(key = "show_more") {
                         OutlinedButton(
                             onClick = { visibleLimit += 50 },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
                             Text(
                                 vm.t(

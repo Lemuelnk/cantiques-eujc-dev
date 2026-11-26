@@ -5,27 +5,41 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -36,14 +50,24 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.eujc.cantiques.core.design.CantiquesTheme
 import com.eujc.cantiques.core.design.LocalCantiquesColors
+import com.eujc.cantiques.feature.AboutScreen
 import com.eujc.cantiques.feature.CategoryScreen
+import com.eujc.cantiques.feature.ContributeScreen
 import com.eujc.cantiques.feature.FavoritesScreen
 import com.eujc.cantiques.feature.HistoryScreen
 import com.eujc.cantiques.feature.HomeScreen
 import com.eujc.cantiques.feature.HymnReaderScreen
 import com.eujc.cantiques.feature.LibraryScreen
+import com.eujc.cantiques.feature.MoreScreen
 import com.eujc.cantiques.feature.SearchScreen
 import com.eujc.cantiques.feature.SettingsScreen
+import com.eujc.cantiques.ui.PwaTopAppBar
+
+private data class PwaNavTab(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +102,7 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route ?: "home"
-        val showBottomBar = !currentRoute.startsWith("hymn/")
+        val isHymnScreen = currentRoute.startsWith("hymn/")
 
         val navigateTab: (String) -> Unit = { route ->
             navController.navigate(route) {
@@ -92,35 +116,80 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
 
         Scaffold(
             containerColor = colors.bgPage,
+            topBar = {
+                if (!isHymnScreen) {
+                    PwaTopAppBar(
+                        vm = vm,
+                        onLogoClick = { navigateTab("home") },
+                        showSearchAction = currentRoute.startsWith("category/"),
+                        onSearchClick = { navigateTab("search?q=") },
+                    )
+                }
+            },
             bottomBar = {
-                if (showBottomBar) {
-                    NavigationBar(containerColor = colors.bgElevated) {
-                        val tabs = listOf(
-                            Triple("home", vm.t("nav.home"), Icons.Outlined.Home),
-                            Triple("search?q=", vm.t("nav.search"), Icons.Outlined.Search),
-                            Triple("library?domain=", vm.t("nav.libraryShort"), Icons.Outlined.LibraryBooks),
-                            Triple("favorites", vm.t("nav.favorites"), Icons.Outlined.FavoriteBorder),
-                            Triple("settings", vm.t("nav.settings"), Icons.Outlined.Settings),
-                        )
-                        tabs.forEach { (route, label, icon) ->
-                            val selected = when {
-                                route == "home" -> currentRoute == "home"
-                                route.startsWith("search") -> currentRoute.startsWith("search")
-                                route.startsWith("library") -> currentRoute.startsWith("library") || currentRoute.startsWith("category/")
-                                else -> currentRoute == route
+                if (!isHymnScreen) {
+                    val tabs = listOf(
+                        PwaNavTab("home", vm.t("nav.home"), Icons.Outlined.Home),
+                        PwaNavTab("search?q=", vm.t("nav.search"), Icons.Outlined.Search),
+                        PwaNavTab("library?domain=", vm.t("nav.libraryShort"), Icons.Outlined.MenuBook),
+                        PwaNavTab("more", vm.t("nav.more"), Icons.Outlined.Menu),
+                    )
+                    Surface(
+                        color = colors.bgPageTranslucent,
+                        shadowElevation = 0.dp,
+                    ) {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
+                            HorizontalDivider(color = colors.borderSoft)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(62.dp)
+                                    .padding(horizontal = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                tabs.forEach { tab ->
+                                    val selected = when {
+                                        tab.route == "home" -> currentRoute == "home"
+                                        tab.route.startsWith("search") -> currentRoute.startsWith("search")
+                                        tab.route.startsWith("library") ->
+                                            currentRoute.startsWith("library") || currentRoute.startsWith("category/")
+                                        tab.route == "more" -> currentRoute in setOf(
+                                            "more",
+                                            "favorites",
+                                            "history",
+                                            "settings",
+                                            "about",
+                                            "contribute",
+                                        )
+                                        else -> currentRoute == tab.route
+                                    }
+                                    val tint = if (selected) colors.accentPrimary else colors.textTertiary
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable { navigateTab(tab.route) }
+                                            .padding(vertical = 7.dp, horizontal = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = tab.label,
+                                            tint = tint,
+                                            modifier = Modifier.size(21.dp),
+                                        )
+                                        Text(
+                                            text = tab.label,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                            color = tint,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
                             }
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateTab(route) },
-                                icon = { Icon(icon, contentDescription = label) },
-                                label = {
-                                    Text(
-                                        text = label,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                            )
                         }
                     }
                 }
@@ -144,8 +213,14 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             onNavigateLibrary = { domain ->
                                 navController.navigate("library?domain=${Uri.encode(domain.orEmpty())}")
                             },
+                            onNavigateCategory = { catId ->
+                                navController.navigate("category/${Uri.encode(catId)}")
+                            },
                             onNavigateHymn = { catId, routeKey ->
                                 navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                            },
+                            onNavigateFavorites = {
+                                navController.navigate("favorites")
                             },
                             onNavigateHistory = {
                                 navController.navigate("history")
@@ -218,12 +293,27 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             onOpenCategory = { cId ->
                                 navController.navigate("category/${Uri.encode(cId)}")
                             },
+                            onOpenSearch = {
+                                navigateTab("search?q=")
+                            },
+                        )
+                    }
+
+                    composable("more") {
+                        MoreScreen(
+                            vm = vm,
+                            onNavigateFavorites = { navController.navigate("favorites") },
+                            onNavigateHistory = { navController.navigate("history") },
+                            onNavigateSettings = { navController.navigate("settings") },
+                            onNavigateContribute = { navController.navigate("contribute") },
+                            onNavigateAbout = { navController.navigate("about") },
                         )
                     }
 
                     composable("favorites") {
                         FavoritesScreen(
                             vm = vm,
+                            onBack = { navController.popBackStack() },
                             onNavigateHymn = { catId, routeKey ->
                                 navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
@@ -234,16 +324,33 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                     composable("history") {
                         HistoryScreen(
                             vm = vm,
+                            onBack = { navController.popBackStack() },
                             onNavigateHymn = { catId, routeKey ->
                                 navController.navigate("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
                             },
+                            onNavigateSearch = { navigateTab("search?q=") },
                         )
                     }
 
                     composable("settings") {
                         SettingsScreen(
                             vm = vm,
+                            onBack = { navController.popBackStack() },
                             onNavigateHistory = { navController.navigate("history") },
+                        )
+                    }
+
+                    composable("about") {
+                        AboutScreen(
+                            vm = vm,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+
+                    composable("contribute") {
+                        ContributeScreen(
+                            vm = vm,
+                            onBack = { navController.popBackStack() },
                         )
                     }
                 }

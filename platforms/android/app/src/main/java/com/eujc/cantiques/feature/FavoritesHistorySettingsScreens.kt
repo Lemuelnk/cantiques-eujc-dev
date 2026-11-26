@@ -18,40 +18,50 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
 import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.ThemeTokens
-import com.eujc.cantiques.ui.HymnListCard
 import com.eujc.cantiques.ui.OtaUpdateBanner
+import com.eujc.cantiques.ui.PwaHymnRow
+import com.eujc.cantiques.ui.PwaReaderComfortPanel
+import com.eujc.cantiques.ui.PwaSubScreenHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,81 +69,211 @@ import kotlinx.coroutines.withContext
 @Composable
 fun FavoritesScreen(
     vm: CantiquesAppViewModel,
+    onBack: () -> Unit,
     onNavigateHymn: (String, String) -> Unit,
     onNavigateLibrary: () -> Unit,
 ) {
+    val context = LocalContext.current
     val colors = LocalCantiquesColors.current
     val catalog by vm.catalog.collectAsState()
     val searchIndex by vm.searchIndex.collectAsState()
     val favorites by vm.favorites.collectAsState()
 
+    var confirmClear by remember { mutableStateOf(false) }
+
     val indexById = remember(searchIndex) { searchIndex?.items?.associateBy { it.id }.orEmpty() }
     val categoryMap = remember(catalog) { catalog?.categories?.associateBy { it.id }.orEmpty() }
 
     val resolved = remember(favorites, indexById) {
-        favorites.mapNotNull { ref -> indexById[ref.id] }
+        favorites.mapNotNull { ref -> indexById[ref.id]?.let { ref to it } }
+    }
+    val countSub = if (resolved.size > 1) {
+        vm.t("favorites.countPlural", mapOf("count" to resolved.size))
+    } else {
+        vm.t("favorites.count", mapOf("count" to resolved.size))
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = vm.t("favorites.title"),
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary,
-            )
-            if (resolved.isNotEmpty()) {
-                TextButton(onClick = { vm.clearFavorites() }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(vm.t("favorites.clearAll"))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item(key = "fav_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PwaSubScreenHeader(
+                    title = vm.t("favorites.title"),
+                    subtitle = countSub,
+                    onBack = onBack,
+                    backContentDescription = vm.t("nav.more"),
+                )
+
+                if (favorites.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        if (!confirmClear) {
+                            Surface(
+                                modifier = Modifier
+                                    .heightIn(min = 40.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { confirmClear = true },
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Delete,
+                                        contentDescription = null,
+                                        tint = colors.textSecondary,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Text(
+                                        text = vm.t("favorites.clearAll"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            vm.clearFavorites()
+                                            confirmClear = false
+                                            Toast.makeText(
+                                                context,
+                                                vm.t("favorites.clearedToast"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        },
+                                    color = colors.statusError,
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = vm.t("favorites.confirm"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = Color.White,
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { confirmClear = false },
+                                    color = colors.bgElevated,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.borderSoft),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = vm.t("favorites.cancel"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.textSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
 
         if (resolved.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+            item(key = "fav_empty") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
                 ) {
-                    Text(
-                        text = vm.t("favorites.emptyTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = vm.t("favorites.emptyDesc"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                    )
-                    Button(
-                        onClick = onNavigateLibrary,
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(vm.t("nav.library"))
+                        Icon(
+                            imageVector = Icons.Outlined.Favorite,
+                            contentDescription = null,
+                            tint = colors.accentBrass,
+                            modifier = Modifier.size(34.dp),
+                        )
+                        Text(
+                            text = vm.t("favorites.emptyTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text = vm.t("favorites.emptyDesc"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textSecondary,
+                            textAlign = TextAlign.Center,
+                        )
+                        Button(
+                            onClick = onNavigateLibrary,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                        ) {
+                            Text(vm.t("favorites.browseLibrary"))
+                        }
                     }
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(resolved, key = { it.id }) { item ->
-                    val catLabel = categoryMap[item.primaryCategory]?.label ?: item.primaryCategory
-                    HymnListCard(
-                        number = item.number.ifBlank { null },
-                        title = item.title,
-                        subtitle = catLabel,
-                        isFavorite = true,
-                        onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
-                        onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
-                    )
+            item(key = "fav_list_card") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        resolved.forEachIndexed { idx, (ref, item) ->
+                            val targetCat = ref.category.ifBlank { item.primaryCategory }
+                            val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                                ?: categoryMap[targetCat]?.label
+                                ?: targetCat
+                            val langLabel = item.languages.joinToString(", ") { it.label }
+                            PwaHymnRow(
+                                number = item.number.ifBlank { null },
+                                title = item.title,
+                                subtitle = "$catLabel · $langLabel",
+                                isFavorite = true,
+                                onToggleFavorite = {
+                                    vm.toggleFavorite(item.id, targetCat)
+                                    Toast.makeText(
+                                        context,
+                                        vm.t("hymn.favRemovedToast"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                                onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                            )
+                            if (idx < resolved.lastIndex) {
+                                HorizontalDivider(color = colors.borderSoft)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -143,66 +283,195 @@ fun FavoritesScreen(
 @Composable
 fun HistoryScreen(
     vm: CantiquesAppViewModel,
+    onBack: () -> Unit,
     onNavigateHymn: (String, String) -> Unit,
+    onNavigateSearch: () -> Unit,
 ) {
+    val context = LocalContext.current
     val colors = LocalCantiquesColors.current
     val catalog by vm.catalog.collectAsState()
     val searchIndex by vm.searchIndex.collectAsState()
     val recents by vm.recents.collectAsState()
     val favorites by vm.favorites.collectAsState()
 
+    var confirmClear by remember { mutableStateOf(false) }
+
     val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
     val indexById = remember(searchIndex) { searchIndex?.items?.associateBy { it.id }.orEmpty() }
     val categoryMap = remember(catalog) { catalog?.categories?.associateBy { it.id }.orEmpty() }
 
     val resolved = remember(recents, indexById) {
-        recents.mapNotNull { ref -> indexById[ref.id] }
+        recents.mapNotNull { ref -> indexById[ref.id]?.let { ref to it } }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = vm.t("history.title"),
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary,
-            )
-            if (resolved.isNotEmpty()) {
-                TextButton(onClick = { vm.clearRecents() }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(vm.t("favorites.clearAll"))
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item(key = "hist_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PwaSubScreenHeader(
+                    title = vm.t("history.title"),
+                    subtitle = vm.t("history.subtitle"),
+                    onBack = onBack,
+                    backContentDescription = vm.t("nav.more"),
+                )
+
+                if (recents.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        if (!confirmClear) {
+                            Surface(
+                                modifier = Modifier
+                                    .heightIn(min = 40.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { confirmClear = true },
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Delete,
+                                        contentDescription = null,
+                                        tint = colors.textSecondary,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Text(
+                                        text = vm.t("favorites.clearAll"),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.textSecondary,
+                                    )
+                                }
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable {
+                                            vm.clearRecents()
+                                            confirmClear = false
+                                            Toast.makeText(
+                                                context,
+                                                vm.t("history.clearedToast"),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        },
+                                    color = colors.statusError,
+                                    shape = RoundedCornerShape(12.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = vm.t("favorites.confirm"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = Color.White,
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .heightIn(min = 40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { confirmClear = false },
+                                    color = colors.bgElevated,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.borderSoft),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = vm.t("favorites.cancel"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = colors.textSecondary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
 
         if (resolved.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    text = vm.t("history.emptyTitle"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.textSecondary,
-                )
+            item(key = "hist_empty") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = colors.textTertiary,
+                            modifier = Modifier.size(34.dp),
+                        )
+                        Text(
+                            text = vm.t("history.emptyTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                            textAlign = TextAlign.Center,
+                        )
+                        Button(
+                            onClick = onNavigateSearch,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary),
+                        ) {
+                            Text(vm.t("history.searchHymn"))
+                        }
+                    }
+                }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(resolved, key = { it.id }) { item ->
-                    val catLabel = categoryMap[item.primaryCategory]?.label ?: item.primaryCategory
-                    HymnListCard(
-                        number = item.number.ifBlank { null },
-                        title = item.title,
-                        subtitle = catLabel,
-                        isFavorite = favoriteIds.contains(item.id),
-                        onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
-                        onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
-                    )
+            item(key = "hist_list_card") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        resolved.forEachIndexed { idx, (ref, item) ->
+                            val targetCat = ref.category.ifBlank { item.primaryCategory }
+                            val catLabel = categoryMap[targetCat]?.shortLabel?.ifBlank { null }
+                                ?: categoryMap[targetCat]?.label
+                                ?: targetCat
+                            val langLabel = item.languages.joinToString(", ") { it.label }
+                            PwaHymnRow(
+                                number = item.number.ifBlank { null },
+                                title = item.title,
+                                subtitle = "$catLabel · $langLabel",
+                                isFavorite = favoriteIds.contains(item.id),
+                                onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
+                                onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                            )
+                            if (idx < resolved.lastIndex) {
+                                HorizontalDivider(color = colors.borderSoft)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -212,6 +481,7 @@ fun HistoryScreen(
 @Composable
 fun SettingsScreen(
     vm: CantiquesAppViewModel,
+    onBack: () -> Unit,
     onNavigateHistory: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -236,7 +506,7 @@ fun SettingsScreen(
             }
             Toast.makeText(
                 context,
-                if (ok) "Sauvegarde exportée." else "Erreur lors de l'export.",
+                vm.t(if (ok) "settings.exportSuccess" else "settings.importError"),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -255,7 +525,7 @@ fun SettingsScreen(
             val ok = raw != null && vm.importBackupJson(raw)
             Toast.makeText(
                 context,
-                if (ok) "Sauvegarde importée." else "Fichier JSON invalide.",
+                vm.t(if (ok) "settings.importSuccess" else "settings.importError"),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -263,161 +533,98 @@ fun SettingsScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item(key = "settings_title") {
-            Text(
-                text = vm.t("settings.title"),
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary,
+        item(key = "settings_header") {
+            PwaSubScreenHeader(
+                title = vm.t("settings.title"),
+                subtitle = vm.t("settings.subtitle"),
+                onBack = onBack,
+                backContentDescription = vm.t("nav.more"),
             )
         }
 
-        // Theme & Comfort Card
-        item(key = "comfort_card") {
-            Surface(
-                color = colors.bgElevated,
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, colors.borderSoft),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Text(
-                        text = vm.t("prefs.appearance"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        listOf(
-                            "system" to vm.t("theme.system"),
-                            "light" to vm.t("theme.light"),
-                            "dark" to vm.t("theme.dark"),
-                        ).forEach { (id, label) ->
-                            val active = preferences.theme == id
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 42.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { vm.updatePreferences { it.copy(theme = id) } },
-                                color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                                shape = RoundedCornerShape(10.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(8.dp)) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (active) colors.textInverse else colors.textPrimary,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = vm.t("prefs.textSize"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ThemeTokens.Typography.textScales.forEach { scale ->
-                            val active = kotlin.math.abs(preferences.textScale - scale.multiplier) < 0.02f
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 42.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        vm.updatePreferences { it.copy(textScale = scale.multiplier) }
-                                    },
-                                color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                                shape = RoundedCornerShape(10.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(6.dp)) {
-                                    Text(
-                                        text = scale.label,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (active) colors.textInverse else colors.textPrimary,
-                                        maxLines = 1,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = vm.t("hymn.keepScreenOn"),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.textPrimary,
-                        )
-                        Switch(
-                            checked = preferences.keepScreenOn,
-                            onCheckedChange = { checked ->
-                                vm.updatePreferences { it.copy(keepScreenOn = checked) }
-                            },
-                        )
-                    }
-                }
-            }
-        }
-
-        // Language selector
+        // 1. Interface Language Card (matching SettingsPage.tsx)
         item(key = "language_card") {
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 color = colors.bgElevated,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, colors.borderSoft),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Language,
+                            contentDescription = null,
+                            tint = colors.accentPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = vm.t("settings.languageTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                    }
                     Text(
-                        text = vm.t("settings.languageTitle"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary,
+                        text = vm.t("settings.languageDesc"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
                     )
-                    val locales = listOf("system" to vm.t("theme.system")) +
-                        ThemeTokens.uiLocales.map { it.code to it.nativeLabel }
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        locales.chunked(3).forEach { rowLocales ->
+
+                    val effectiveLoc = vm.effectiveLocale()
+                    val langOptions = listOf(
+                        Triple("system", vm.t("settings.languageSystem"), effectiveLoc.uppercase()),
+                    ) + ThemeTokens.uiLocales.map { Triple(it.code, it.nativeLabel, it.englishLabel) }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        langOptions.chunked(2).forEach { pair ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                rowLocales.forEach { (code, label) ->
+                                pair.forEach { (code, primary, secondary) ->
                                     val active = preferences.uiLanguage == code
                                     Surface(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .heightIn(min = 40.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .clickable {
-                                                vm.updatePreferences { it.copy(uiLanguage = code) }
-                                            },
-                                        color = if (active) colors.accentPrimary else colors.bgPageAlt,
-                                        shape = RoundedCornerShape(10.dp),
+                                            .heightIn(min = 54.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable { vm.updatePreferences { it.copy(uiLanguage = code) } },
+                                        color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (active) colors.accentPrimary else colors.borderSoft,
+                                        ),
+                                        shape = RoundedCornerShape(12.dp),
                                     ) {
-                                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(6.dp)) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
                                             Text(
-                                                text = label,
+                                                text = primary,
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = if (active) colors.textInverse else colors.textPrimary,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (active) colors.accentPrimary else colors.textPrimary,
                                                 maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = secondary,
+                                                fontSize = 11.sp,
+                                                color = colors.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
                                         }
                                     }
@@ -425,71 +632,136 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    if (effectiveLoc != "fr") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = colors.bgPageAlt,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, colors.borderSoft),
+                        ) {
+                            Text(
+                                text = vm.t("settings.languagePartialNotice"),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Backup & History card
-        item(key = "backup_card") {
+        // 2. Display & Reading Comfort Card (embedding PwaReaderComfortPanel)
+        item(key = "display_comfort_card") {
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 color = colors.bgElevated,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, colors.borderSoft),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Text(
+                        text = vm.t("settings.displayTitle"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary,
+                    )
+                    PwaReaderComfortPanel(
+                        vm = vm,
+                        preferences = preferences,
+                    )
+                }
+            }
+        }
+
+        // 3. Backup & History Card
+        item(key = "backup_card") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = colors.bgElevated,
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, colors.borderSoft),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
                         text = vm.t("settings.backupTitle"),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
+                    )
+                    Text(
+                        text = vm.t("settings.backupDesc"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         OutlinedButton(
-                            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp),
                             onClick = { exportLauncher.launch("cantiques-eujc-sauvegarde.json") },
                         ) {
                             Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(vm.t("settings.exportJson"))
+                            Text(vm.t("settings.exportJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         OutlinedButton(
-                            modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp),
+                            shape = RoundedCornerShape(12.dp),
                             onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) },
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(vm.t("settings.importJson"))
+                            Text(vm.t("settings.importJson"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     OutlinedButton(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp),
+                        shape = RoundedCornerShape(12.dp),
                         onClick = onNavigateHistory,
                     ) {
+                        Icon(Icons.Outlined.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(vm.t("home.fullHistory"))
                     }
                 }
             }
         }
 
-        // OTA Updates + Version + Report
+        // 4. App & OTA Updates Card
         item(key = "ota_about_card") {
             Surface(
+                modifier = Modifier.fillMaxWidth(),
                 color = colors.bgElevated,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, colors.borderSoft),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
                         text = "Application & Mises à jour",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary,
                     )
                     Text(
@@ -500,8 +772,8 @@ fun SettingsScreen(
                     val s = stats
                     if (s != null) {
                         Text(
-                            text = "${s.uniqueHymns} cantiques · ${s.activeCategories} recueils",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = "${s.uniqueHymns} cantiques · ${s.activeCategories} recueils · Hors ligne natif",
+                            style = MaterialTheme.typography.bodySmall,
                             color = colors.textTertiary,
                         )
                     }
@@ -527,12 +799,13 @@ fun SettingsScreen(
                             }
                             Text(
                                 text = statusText,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = colors.textSecondary,
                                 modifier = Modifier.weight(1f),
                             )
                             OutlinedButton(
                                 enabled = !otaState.checking,
+                                shape = RoundedCornerShape(12.dp),
                                 onClick = { vm.checkForUpdates(silent = false) },
                             ) {
                                 Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -543,7 +816,10 @@ fun SettingsScreen(
                     }
 
                     OutlinedButton(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp),
+                        shape = RoundedCornerShape(12.dp),
                         onClick = { vm.openReportCustomTab(context, scope = "global") },
                     ) {
                         Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
