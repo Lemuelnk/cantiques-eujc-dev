@@ -12,6 +12,9 @@
   "nav.favoritesCount": "Zololo ({count})",
   "nav.settings": "Nkubika",
   "nav.more": "Mankaka",
+  "nav.contribute": "Sadisa",
+  "nav.about": "Mu aplikasio",
+  "nav.report": "Zabisa",
 
   "theme.system": "Ya telefone",
   "theme.light": "Ntemo",
@@ -79,5 +82,11 @@
   "share.copyLink": "Kopiya lien",
   "share.download": "Lunda",
   "share.shareButton": "Kabula",
-  "share.close": "Kanga"
+  "share.close": "Kanga",
+
+  "androidApp.badge": "Aplikasio ya Android",
+  "androidApp.title": "Bumba aplikasio ya Android",
+  "androidApp.downloadApk": "Bumba APK",
+  "androidApp.downloadCompact": "Aplikasio Android",
+  "androidApp.openReleases": "Maversion yonso"
 }

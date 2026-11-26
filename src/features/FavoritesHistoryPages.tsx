@@ -49,7 +49,7 @@ export function FavoritesPage() {
     searchItems.length > 0 ? resolvedFavorites.length : favorites.length;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
@@ -119,13 +119,13 @@ export function FavoritesPage() {
           {t('favorites.loading')}
         </div>
       ) : (
-        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
+        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none">
           {resolvedFavorites.map(({ref, item}) => {
             const targetCat = ref.category || item.primaryCategory;
             return (
               <div
                 key={ref.id}
-                className="flex min-h-[68px] items-center gap-2 pr-2 transition hover:bg-[var(--bg-page-alt)]"
+                className="flex min-h-[68px] items-center gap-2 pr-2 transition hover:bg-[var(--bg-page-alt)] md:rounded-2xl md:border md:border-[var(--border-soft)] md:bg-[var(--bg-elevated)] md:shadow-[var(--shadow-soft)] md:hover:border-[var(--border-strong)]"
               >
                 <Link
                   to={`/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}`}
@@ -209,7 +209,7 @@ export function HistoryPage() {
   }, [recents, byId, searchItems.length]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
@@ -272,14 +272,14 @@ export function HistoryPage() {
           {t('history.loading')}
         </div>
       ) : (
-        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
+        <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:shadow-none">
           {resolvedRecents.map(({ref, item}) => {
             const targetCat = ref.category || item.primaryCategory;
             return (
               <Link
                 key={`${ref.id}-${ref.ts}`}
                 to={`/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}`}
-                className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5"
+                className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5 md:rounded-2xl md:border md:border-[var(--border-soft)] md:bg-[var(--bg-elevated)] md:shadow-[var(--shadow-soft)] md:hover:border-[var(--border-strong)]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">

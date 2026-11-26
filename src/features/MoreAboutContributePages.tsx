@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {formatCount} from '../core/i18n';
 import {useApp} from '../services/AppContext';
+import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {Link} from '../ui/router';
 
 export function MorePage() {
@@ -67,7 +68,7 @@ export function MorePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-6">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
       <div>
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('more.title')}
@@ -77,14 +78,14 @@ export function MorePage() {
         </p>
       </div>
 
-      <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)]">
+      <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent sm:shadow-none">
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.to}
               to={item.to}
-              className="flex min-h-[68px] items-center justify-between gap-4 px-5 py-4 transition hover:bg-[var(--bg-page-alt)]"
+              className="flex min-h-[72px] items-center justify-between gap-4 px-5 py-4 transition hover:bg-[var(--bg-page-alt)] sm:rounded-2xl sm:border sm:border-[var(--border-soft)] sm:bg-[var(--bg-elevated)] sm:shadow-[var(--shadow-soft)] sm:hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center gap-4 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
@@ -108,7 +109,7 @@ export function AboutPage() {
   const {stats, effectiveTheme, uiLanguage, t} = useApp();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-6">
       <div className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-8 text-center shadow-[var(--shadow-card)] space-y-4">
         <img
           src={
@@ -161,78 +162,83 @@ export function AboutPage() {
         </div>
       )}
 
-      {stats && (
-        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-3">
-          <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            {t('about.byLanguage')}
-          </h2>
-          <div className="divide-y divide-[var(--border-soft)]">
-            {stats.languages.map((lang) => (
-              <div key={lang.code} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="font-medium text-[var(--text-primary)]">{lang.label}</span>
-                <span className="tabular-nums text-[var(--text-secondary)]">
-                  {t('about.versions', {count: formatCount(uiLanguage, lang.count)})}
-                </span>
-              </div>
-            ))}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {stats && (
+          <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-3 lg:col-span-5">
+            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+              {t('about.byLanguage')}
+            </h2>
+            <div className="divide-y divide-[var(--border-soft)]">
+              {stats.languages.map((lang) => (
+                <div key={lang.code} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="font-medium text-[var(--text-primary)]">{lang.label}</span>
+                  <span className="tabular-nums text-[var(--text-secondary)]">
+                    {t('about.versions', {count: formatCount(uiLanguage, lang.count)})}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className={`space-y-6 ${stats ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
+          <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-3">
+            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+              {t('about.editionTitle')}
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {t('about.editionDesc')}
+            </p>
+          </section>
+
+          <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)]">
+            <AndroidDownloadButton variant="row" />
+            <a
+              href="https://dev-cantiques-eujc.lnk-studio.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Globe className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span className="truncate">{t('about.onlineApp')}</span>
+              </span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </a>
+            <a
+              href="https://lnk-studio.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Code2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span className="truncate">{t('about.developedBy')}</span>
+              </span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </a>
+            <a
+              href="mailto:contact@lnk-studio.com"
+              className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span className="truncate">{t('about.contact')}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </a>
+            <Link
+              to="/signaler?scope=global"
+              className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Flag className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span>{t('more.report')}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </Link>
           </div>
-        </section>
-      )}
-
-      <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-6 space-y-3">
-        <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-          {t('about.editionTitle')}
-        </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          {t('about.editionDesc')}
-        </p>
-      </section>
-
-      <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)]">
-        <a
-          href="https://dev-cantiques-eujc.lnk-studio.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <Globe className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-            <span className="truncate">{t('about.onlineApp')}</span>
-          </span>
-          <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-        </a>
-        <a
-          href="https://lnk-studio.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <Code2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-            <span className="truncate">{t('about.developedBy')}</span>
-          </span>
-          <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-        </a>
-        <a
-          href="mailto:contact@lnk-studio.com"
-          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-            <span className="truncate">{t('about.contact')}</span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-        </a>
-        <Link
-          to="/signaler?scope=global"
-          className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
-        >
-          <span className="flex min-w-0 items-center gap-3">
-            <Flag className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-            <span>{t('more.report')}</span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-        </Link>
+        </div>
       </div>
 
       <p className="text-center text-xs leading-relaxed text-[var(--text-tertiary)]">
@@ -279,7 +285,7 @@ export function ContributePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-8">
       <div className="space-y-2">
         <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
           {t('contribute.title')}

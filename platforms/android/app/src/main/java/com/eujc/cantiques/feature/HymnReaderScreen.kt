@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,8 +22,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -45,6 +49,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -68,10 +73,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.CantiquesAppViewModel
+import com.eujc.cantiques.core.design.AdaptiveCenteredBox
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.LocalCantiquesFonts
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.design.readerFontFamilyFor
+import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.asCleanString
@@ -79,6 +86,7 @@ import com.eujc.cantiques.core.text.canonicalLanguageCode
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
 import com.eujc.cantiques.core.text.computeAllRouteKeys
 import com.eujc.cantiques.core.text.findHymnInCorpus
+import com.eujc.cantiques.ui.PwaReaderComfortPanel
 import com.eujc.cantiques.ui.ReaderComfortBottomSheet
 import com.eujc.cantiques.ui.ShareHymnBottomSheet
 
@@ -94,6 +102,7 @@ fun HymnReaderScreen(
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     val catalog by vm.catalog.collectAsState()
     val preferences by vm.preferences.collectAsState()
     val favorites by vm.favorites.collectAsState()
@@ -190,15 +199,24 @@ fun HymnReaderScreen(
                 color = colors.bgPageTranslucent,
                 shadowElevation = 0.dp,
             ) {
-                Column(modifier = Modifier.statusBarsPadding()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                Column(
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .displayCutoutPadding(),
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
                     ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 1120.dp)
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = adaptive.horizontalPadding, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
                         Row(
                             modifier = Modifier
                                 .weight(1f)
@@ -264,15 +282,17 @@ fun HymnReaderScreen(
                                         tint = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
                                         modifier = Modifier.size(16.dp),
                                     )
-                                    Text(
-                                        text = vm.tr(
-                                            if (preferences.keepScreenOn) "hymn.screenActive" else "hymn.screenAuto",
-                                        ),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
-                                        maxLines = 1,
-                                    )
+                                    if (!adaptive.isUltraCompact) {
+                                        Text(
+                                            text = vm.tr(
+                                                if (preferences.keepScreenOn) "hymn.screenActive" else "hymn.screenAuto",
+                                            ),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (preferences.keepScreenOn) colors.accentBrass else colors.textSecondary,
+                                            maxLines = 1,
+                                        )
+                                    }
                                 }
                             }
 
@@ -316,20 +336,29 @@ fun HymnReaderScreen(
             }
         },
         bottomBar = {
-            if (hymn != null && version != null) {
+            if (hymn != null && version != null && !adaptive.useTwoPaneReader) {
                 Surface(
                     color = colors.bgPageTranslucent,
                     shadowElevation = 0.dp,
                 ) {
-                    Column(modifier = Modifier.navigationBarsPadding()) {
+                    Column(
+                        modifier = Modifier
+                            .navigationBarsPadding()
+                            .displayCutoutPadding(),
+                    ) {
                         HorizontalDivider(color = colors.borderSoft)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 60.dp)
-                                .padding(horizontal = 4.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
                         ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .widthIn(max = 640.dp)
+                                    .heightIn(min = if (adaptive.isUltraCompact) 56.dp else 60.dp)
+                                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                             WorshipBarAction(
                                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
                                 label = vm.tr("hymn.prev"),
@@ -389,6 +418,7 @@ fun HymnReaderScreen(
                                 },
                             )
                         }
+                        }
                     }
                 }
             }
@@ -439,27 +469,23 @@ fun HymnReaderScreen(
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp),
-            ) {
-                // Single editorial reading sheet card matching HymnPage.tsx <article>
-                item(key = "editorial_sheet_${hymn.id}_${version.id}") {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = colors.bgElevated,
-                        shape = RoundedCornerShape(24.dp),
-                        border = BorderStroke(1.dp, colors.borderSoft),
-                        shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+            val editorialSheet: @Composable () -> Unit = {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = colors.bgElevated,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, colors.borderSoft),
+                    shadowElevation = if (colors.isDark) 0.dp else 1.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = if (adaptive.isUltraCompact) 14.dp else 20.dp,
+                                vertical = if (adaptive.isUltraCompact) 20.dp else 24.dp,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(20.dp),
-                        ) {
                             // Header: tracked N°, Serif title, Language · Category, language switcher
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 val num = version.source?.number.asCleanString()
@@ -606,13 +632,15 @@ fun HymnReaderScreen(
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalAlignment = Alignment.Top,
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(
+                                                    if (adaptive.isUltraCompact) 8.dp else 10.dp,
+                                                ),
                                             ) {
                                                 if (gutterLabel != null) {
                                                     Text(
                                                         text = "$gutterLabel.",
                                                         modifier = Modifier
-                                                            .width(28.dp)
+                                                            .width(if (adaptive.isUltraCompact) 22.dp else 28.dp)
                                                             .padding(top = 2.dp),
                                                         textAlign = TextAlign.End,
                                                         fontFamily = LocalCantiquesFonts.current.ui,
@@ -675,6 +703,220 @@ fun HymnReaderScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            if (adaptive.useTwoPaneReader) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .displayCutoutPadding(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 1160.dp)
+                            .fillMaxHeight(),
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp),
+                        ) {
+                            item(key = "editorial_sheet_${hymn.id}_${version.id}") {
+                                AdaptiveCenteredBox(maxWidth = 680.dp) {
+                                    editorialSheet()
+                                }
+                            }
+                        }
+
+                        VerticalDivider(color = colors.borderSoft)
+
+                        Column(
+                            modifier = Modifier
+                                .width(340.dp)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 18.dp, vertical = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            // Quick Actions & Prev/Next Card
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(22.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Text(
+                                        text = vm.tr("hymn.desktopRailActions").uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textTertiary,
+                                    )
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        OutlinedButton(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 42.dp),
+                                            shape = RoundedCornerShape(12.dp),
+                                            enabled = prevHymn != null,
+                                            contentPadding = PaddingValues(horizontal = 10.dp),
+                                            onClick = {
+                                                if (prevHymn != null) {
+                                                    val targetKey = routeKeyById[prevHymn.id] ?: prevHymn.id
+                                                    onRedirectHymn(categoryId, targetKey)
+                                                }
+                                            },
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(vm.tr("hymn.prev"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        OutlinedButton(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 42.dp),
+                                            shape = RoundedCornerShape(12.dp),
+                                            enabled = nextHymn != null,
+                                            contentPadding = PaddingValues(horizontal = 10.dp),
+                                            onClick = {
+                                                if (nextHymn != null) {
+                                                    val targetKey = routeKeyById[nextHymn.id] ?: nextHymn.id
+                                                    onRedirectHymn(categoryId, targetKey)
+                                                }
+                                            },
+                                        ) {
+                                            Text(vm.tr("hymn.next"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Spacer(Modifier.width(5.dp))
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                        }
+                                    }
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 42.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .clickable {
+                                                    val nextFav = !isFavorite
+                                                    vm.toggleFavorite(hymn.id, categoryId)
+                                                    Toast.makeText(
+                                                        context,
+                                                        vm.t(if (nextFav) "hymn.favAddedToast" else "hymn.favRemovedToast"),
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                                },
+                                            color = if (isFavorite) colors.accentBrassSoft else colors.bgPageAlt,
+                                            shape = RoundedCornerShape(12.dp),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (isFavorite) colors.accentBrassBright.copy(alpha = 0.35f) else colors.borderSoft,
+                                            ),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center,
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                                                    contentDescription = null,
+                                                    tint = if (isFavorite) colors.accentBrass else colors.textSecondary,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                                Spacer(Modifier.width(5.dp))
+                                                Text(
+                                                    text = vm.tr("hymn.favorite"),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = if (isFavorite) colors.accentBrass else colors.textPrimary,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+
+                                        OutlinedButton(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 42.dp),
+                                            shape = RoundedCornerShape(12.dp),
+                                            contentPadding = PaddingValues(horizontal = 10.dp),
+                                            onClick = { showShareSheet = true },
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Share,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(vm.tr("hymn.share"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Inline Reading Comfort Card
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(22.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Text(
+                                        text = vm.tr("prefs.sheetTitle").uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.textTertiary,
+                                    )
+                                    PwaReaderComfortPanel(
+                                        vm = vm,
+                                        preferences = preferences,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .displayCutoutPadding(),
+                    contentPadding = PaddingValues(
+                        horizontal = if (adaptive.isUltraCompact) 10.dp else adaptive.horizontalPadding,
+                        vertical = 16.dp,
+                    ),
+                ) {
+                    item(key = "editorial_sheet_${hymn.id}_${version.id}") {
+                        AdaptiveCenteredBox(maxWidth = 680.dp) {
+                            editorialSheet()
                         }
                     }
                 }

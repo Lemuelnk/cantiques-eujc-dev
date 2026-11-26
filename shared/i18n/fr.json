@@ -22,6 +22,10 @@
   "nav.more": "Plus",
   "nav.primaryAria": "Navigation principale",
   "nav.mobileAria": "Navigation mobile",
+  "nav.footerNavAria": "Liens secondaires",
+  "nav.contribute": "Contribuer",
+  "nav.about": "À propos",
+  "nav.report": "Signaler",
 
   "theme.toLight": "Passer au thème clair",
   "theme.toDark": "Passer au thème sombre",
@@ -133,6 +137,10 @@
   "hymn.nextAria": "Cantique suivant",
   "hymn.reportPrompt": "Une coquille dans les paroles ou le numéro ?",
   "hymn.reportAction": "Signaler ou corriger",
+  "hymn.desktopRailActions": "Actions rapides",
+  "hymn.keyboardHint": "Raccourcis : ← et → pour changer de cantique",
+  "hymn.comfortExpand": "Afficher les réglages",
+  "hymn.comfortCollapse": "Masquer les réglages",
 
   "prefs.sheetTitle": "Confort de lecture",
   "prefs.sheetSubtitle": "Réglages synchronisés sur tout le recueil",
@@ -274,5 +282,14 @@
   "pwa.iosStep2Prefix": "Sélectionnez",
   "pwa.iosStep2Option": "Sur l’écran d’accueil",
   "pwa.iosStep2Mid": "puis confirmez",
-  "pwa.iosStep2Confirm": "Ajouter"
+  "pwa.iosStep2Confirm": "Ajouter",
+
+  "androidApp.badge": "Application Android",
+  "androidApp.title": "Télécharger l’appli Android",
+  "androidApp.desc": "Emportez le recueil hors ligne dans l’application native Android avec mises à jour automatiques.",
+  "androidApp.downloadApk": "Télécharger l’APK",
+  "androidApp.downloadCompact": "Appli Android",
+  "androidApp.loading": "Recherche de la dernière version…",
+  "androidApp.versionMeta": "v{version} · APK signé",
+  "androidApp.openReleases": "Toutes les versions"
 }

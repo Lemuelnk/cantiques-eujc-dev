@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -104,6 +105,7 @@ import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.LocalCantiquesFonts
 import com.eujc.cantiques.core.design.ThemeTokens
 import com.eujc.cantiques.core.design.readerFontFamilyFor
+import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.core.model.Hymn
 import com.eujc.cantiques.core.model.HymnVersion
 import com.eujc.cantiques.core.model.UserPreferences
@@ -165,85 +167,101 @@ fun PwaTopAppBar(
     onLogoClick: () -> Unit,
     showSearchAction: Boolean = false,
     onSearchClick: () -> Unit = {},
+    showBrandEmblem: Boolean = true,
 ) {
     val colors = LocalCantiquesColors.current
     val fonts = LocalCantiquesFonts.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     Surface(
         color = colors.bgPageTranslucent,
         shadowElevation = 0.dp,
     ) {
-        Column(modifier = Modifier.statusBarsPadding()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+        Column(
+            modifier = Modifier
+                .statusBarsPadding()
+                .then(if (adaptive.useNavigationRail) Modifier else Modifier.displayCutoutPadding()),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
             ) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onLogoClick)
-                        .padding(vertical = 4.dp, horizontal = 2.dp),
+                        .fillMaxWidth()
+                        .widthIn(max = 1120.dp)
+                        .height(58.dp)
+                        .padding(horizontal = adaptive.horizontalPadding),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    EujcBrandEmblem(isDark = colors.isDark, size = 32.dp)
-                    Text(
-                        text = vm.tr("app.name"),
-                        fontFamily = fonts.display,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = colors.textPrimary,
-                        maxLines = 1,
-                    )
-                }
+                    Row(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onLogoClick)
+                            .padding(vertical = 4.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (showBrandEmblem) {
+                            EujcBrandEmblem(isDark = colors.isDark, size = 32.dp)
+                        }
+                        Text(
+                            text = vm.tr("app.name"),
+                            fontFamily = fonts.display,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = if (adaptive.isUltraCompact) 16.sp else 18.sp,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (showSearchAction) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (showSearchAction) {
+                            Surface(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(onClick = onSearchClick),
+                                color = colors.bgPageAlt,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Search,
+                                        contentDescription = vm.tr("nav.search"),
+                                        tint = colors.textSecondary,
+                                        modifier = Modifier.size(19.dp),
+                                    )
+                                }
+                            }
+                        }
+
                         Surface(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = onSearchClick),
+                                .clickable {
+                                    val next = if (colors.isDark) "light" else "dark"
+                                    vm.updatePreferences { it.copy(theme = next) }
+                                },
                             color = colors.bgPageAlt,
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, colors.borderSoft),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Search,
-                                    contentDescription = vm.tr("nav.search"),
-                                    tint = colors.textSecondary,
+                                    imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                    contentDescription = vm.tr(if (colors.isDark) "theme.toLight" else "theme.toDark"),
+                                    tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
                                     modifier = Modifier.size(19.dp),
                                 )
                             }
-                        }
-                    }
-
-                    Surface(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable {
-                                val next = if (colors.isDark) "light" else "dark"
-                                vm.updatePreferences { it.copy(theme = next) }
-                            },
-                        color = colors.bgPageAlt,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, colors.borderSoft),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = vm.tr(if (colors.isDark) "theme.toLight" else "theme.toDark"),
-                                tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
-                                modifier = Modifier.size(19.dp),
-                            )
                         }
                     }
                 }
@@ -332,14 +350,15 @@ fun PwaSubScreenHeader(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (adaptive.isUltraCompact) 10.dp else 12.dp),
     ) {
         Surface(
             modifier = Modifier
-                .size(42.dp)
+                .size(if (adaptive.isUltraCompact) 38.dp else 42.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onBack),
             color = colors.bgElevated,
@@ -443,18 +462,25 @@ fun PwaHymnRow(
     onClick: () -> Unit,
 ) {
     val colors = LocalCantiquesColors.current
+    val adaptive = rememberAdaptiveLayoutSpec()
+    val startPad = if (adaptive.isUltraCompact) 12.dp else 16.dp
+    val endPad = if (onToggleFavorite != null) {
+        if (adaptive.isUltraCompact) 6.dp else 8.dp
+    } else {
+        startPad
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
-                start = 16.dp,
-                end = if (onToggleFavorite != null) 8.dp else 16.dp,
+                start = startPad,
+                end = endPad,
                 top = 13.dp,
                 bottom = 13.dp,
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (adaptive.isUltraCompact) 10.dp else 12.dp),
     ) {
         if (showNumberBadge) {
             Surface(
@@ -551,6 +577,40 @@ fun PwaHymnRow(
                 modifier = Modifier.size(17.dp),
             )
         }
+    }
+}
+
+@Composable
+fun PwaHymnCard(
+    number: String?,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    previewLine: String? = null,
+    query: String = "",
+    showNumberBadge: Boolean = false,
+    isFavorite: Boolean = false,
+    onToggleFavorite: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val colors = LocalCantiquesColors.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = colors.bgElevated,
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, colors.borderSoft),
+    ) {
+        PwaHymnRow(
+            number = number,
+            title = title,
+            subtitle = subtitle,
+            previewLine = previewLine,
+            query = query,
+            showNumberBadge = showNumberBadge,
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            onClick = onClick,
+        )
     }
 }
 
@@ -709,6 +769,7 @@ fun PwaReaderComfortPanel(
         }
 
         // Theme (Apparence)
+        val adaptive = rememberAdaptiveLayoutSpec()
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = vm.tr("prefs.appearance").uppercase(),
@@ -728,33 +789,57 @@ fun PwaReaderComfortPanel(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = if (adaptive.isUltraCompact) 54.dp else 48.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { vm.updatePreferences { it.copy(theme = id) } },
                         color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
                         border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = if (active) colors.accentPrimary else colors.textSecondary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(Modifier.width(5.dp))
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                color = if (active) colors.accentPrimary else colors.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        if (adaptive.isUltraCompact) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = if (active) colors.accentPrimary else colors.textSecondary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    text = label,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (active) colors.accentPrimary else colors.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = if (active) colors.accentPrimary else colors.textSecondary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (active) colors.accentPrimary else colors.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
@@ -950,43 +1035,49 @@ fun ReaderComfortBottomSheet(
         containerColor = colors.bgSheet,
         contentColor = colors.textPrimary,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = vm.tr("prefs.sheetTitle"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = vm.tr("prefs.sheetSubtitle"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textSecondary,
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = vm.tr("prefs.sheetTitle"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = vm.tr("prefs.sheetSubtitle"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Outlined.Close, contentDescription = vm.tr("prefs.sheetClose"))
+                    }
                 }
-                IconButton(onClick = onDismiss) {
-                    Icon(Icons.Outlined.Close, contentDescription = vm.tr("prefs.sheetClose"))
-                }
+
+                HorizontalDivider(color = colors.borderSoft)
+
+                PwaReaderComfortPanel(
+                    vm = vm,
+                    preferences = preferences,
+                )
             }
-
-            HorizontalDivider(color = colors.borderSoft)
-
-            PwaReaderComfortPanel(
-                vm = vm,
-                preferences = preferences,
-            )
         }
     }
 }
@@ -1034,15 +1125,20 @@ fun ShareHymnBottomSheet(
         containerColor = colors.bgSheet,
         contentColor = colors.textPrimary,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1267,6 +1363,7 @@ fun ShareHymnBottomSheet(
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(vm.tr("share.shareButton"))
+            }
             }
         }
     }

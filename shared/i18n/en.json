@@ -22,6 +22,10 @@
   "nav.more": "More",
   "nav.primaryAria": "Main navigation",
   "nav.mobileAria": "Mobile navigation",
+  "nav.footerNavAria": "Secondary links",
+  "nav.contribute": "Contribute",
+  "nav.about": "About",
+  "nav.report": "Report",
 
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
@@ -133,6 +137,10 @@
   "hymn.nextAria": "Next hymn",
   "hymn.reportPrompt": "Typo in the lyrics or wrong number?",
   "hymn.reportAction": "Report or fix",
+  "hymn.desktopRailActions": "Quick actions",
+  "hymn.keyboardHint": "Shortcuts: ← and → to switch hymns",
+  "hymn.comfortExpand": "Show settings",
+  "hymn.comfortCollapse": "Hide settings",
 
   "prefs.sheetTitle": "Reading comfort",
   "prefs.sheetSubtitle": "Settings synced across the entire hymnal",
@@ -274,5 +282,14 @@
   "pwa.iosStep2Prefix": "Select",
   "pwa.iosStep2Option": "Add to Home Screen",
   "pwa.iosStep2Mid": "then confirm",
-  "pwa.iosStep2Confirm": "Add"
+  "pwa.iosStep2Confirm": "Add",
+
+  "androidApp.badge": "Android App",
+  "androidApp.title": "Download Android app",
+  "androidApp.desc": "Carry the full hymnal offline in the native Android app with automatic updates.",
+  "androidApp.downloadApk": "Download APK",
+  "androidApp.downloadCompact": "Android app",
+  "androidApp.loading": "Checking latest release…",
+  "androidApp.versionMeta": "v{version} · Signed APK",
+  "androidApp.openReleases": "All releases"
 }

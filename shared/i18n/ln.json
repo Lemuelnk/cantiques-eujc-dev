@@ -15,6 +15,9 @@
   "nav.favoritesCount": "Bolingi ({count})",
   "nav.settings": "Mibeko",
   "nav.more": "Mosusu",
+  "nav.contribute": "Kopesa maboko",
+  "nav.about": "Pona aplikasiyo",
+  "nav.report": "Yebisa",
 
   "theme.system": "Ya aparɛyi",
   "theme.light": "Pole",
@@ -90,5 +93,12 @@
   "share.copyLink": "Kopiya lien",
   "share.download": "Bomba",
   "share.shareButton": "Kabola",
-  "share.close": "Kanga"
+  "share.close": "Kanga",
+
+  "androidApp.badge": "Aplikasio ya Android",
+  "androidApp.title": "Bomba aplikasio ya Android",
+  "androidApp.desc": "Tanga banzembo nyonso kozanga rezo na aplikasio ya Android.",
+  "androidApp.downloadApk": "Bomba APK",
+  "androidApp.downloadCompact": "Aplikasio Android",
+  "androidApp.openReleases": "Baversion nyonso"
 }
