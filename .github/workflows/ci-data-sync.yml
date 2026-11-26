@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/ci-data-sync.yml'
       - 'legacy-pwa/app/data/canonical/**'
       - 'legacy-pwa/app/assets/share/**'
       - 'shared/**'
@@ -30,10 +31,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
 
       - name: Build shared data & sync public assets
         run: npm run data:build
@@ -45,14 +50,25 @@ jobs:
         id: commit-derived
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if [ -n "$(git status --porcelain -- shared/data public/data public/assets/share)" ]; then
+          HAS_REAL_DATA_DIFF=false
+          if [ -n "$(git status --porcelain -- public/assets/share)" ]; then
+            HAS_REAL_DATA_DIFF=true
+          elif git status --porcelain -- shared/data public/data | grep -q '^??'; then
+            HAS_REAL_DATA_DIFF=true
+          elif git diff --unified=0 -- shared/data public/data | grep -E '^[+-]' | grep -qvE '^(---|\+\+\+|[+-][[:space:]]*"generatedAt":)'; then
+            HAS_REAL_DATA_DIFF=true
+          fi
+
+          if [ "$HAS_REAL_DATA_DIFF" = "true" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add shared/data public/data public/assets/share
             git commit -m "chore(data): sync derived catalog & search index [skip ci]"
+            git pull --rebase origin main
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           else
+            git checkout -- shared/data public/data || true
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           fi
 
