@@ -3,6 +3,7 @@ import {useCallback, useState} from 'react';
 import {useApp} from '../services/AppContext';
 import {usePWAInstall} from '../services/pwaHooks';
 import {useModalAccessibility} from './useModalAccessibility';
+import {useSheetDragDismiss} from './useSheetDragDismiss';
 
 export function PWAInstallButton({
   compact = false,
@@ -16,6 +17,11 @@ export function PWAInstallButton({
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const closeIOSGuide = useCallback(() => setShowIOSGuide(false), []);
   const dialogRef = useModalAccessibility(showIOSGuide, closeIOSGuide);
+  const {isDragging, sheetStyle, backdropStyle, dragZoneProps} = useSheetDragDismiss({
+    open: showIOSGuide,
+    onClose: closeIOSGuide,
+    sheetRef: dialogRef,
+  });
 
   if (isInstalled) return null;
   if (!canInstallNatively && !isIOSInstallable) return null;
@@ -47,7 +53,7 @@ export function PWAInstallButton({
 
       {showIOSGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeIOSGuide();
           }}
@@ -56,10 +62,31 @@ export function PWAInstallButton({
           aria-labelledby="ios-install-title"
         >
           <div
+            aria-hidden="true"
+            style={backdropStyle}
+            className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
+          />
+          <div
             ref={dialogRef}
-            className="w-full max-w-md rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-6 shadow-xl"
+            style={sheetStyle}
+            className="relative z-10 w-full max-w-md rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-5 shadow-xl sm:rounded-2xl sm:p-6"
           >
-            <div className="mb-4 flex items-start justify-between gap-3">
+            <div
+              {...dragZoneProps}
+              className="-mx-5 -mt-5 mb-1 flex min-h-[36px] cursor-grab touch-none select-none items-center justify-center px-5 pt-3 pb-1.5 active:cursor-grabbing sm:hidden"
+            >
+              <div
+                className={`h-1.5 rounded-full transition-all duration-150 ${
+                  isDragging
+                    ? 'w-12 bg-[var(--text-tertiary)]'
+                    : 'w-10 bg-[var(--border-strong)]'
+                }`}
+              />
+            </div>
+            <div
+              {...dragZoneProps}
+              className="mb-4 flex touch-none select-none items-start justify-between gap-3 sm:touch-auto"
+            >
               <div>
                 <h2
                   id="ios-install-title"

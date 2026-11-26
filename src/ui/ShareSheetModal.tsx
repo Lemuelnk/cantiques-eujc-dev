@@ -11,6 +11,7 @@ import {formatHymnPlainText, getShareFilename} from '../core/shareFormat';
 import type {Hymn, HymnVersion, ShareFormatId, ShareThemeId} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {useModalAccessibility} from './useModalAccessibility';
+import {useSheetDragDismiss} from './useSheetDragDismiss';
 
 export function ShareSheetModal({
   open,
@@ -41,6 +42,11 @@ export function ShareSheetModal({
   const [copiedLink, setCopiedLink] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dialogRef = useModalAccessibility(open, onClose);
+  const {isDragging, sheetStyle, backdropStyle, dragZoneProps} = useSheetDragDismiss({
+    open,
+    onClose,
+    sheetRef: dialogRef,
+  });
 
   const canonicalUrl =
     typeof window !== 'undefined'
@@ -143,7 +149,7 @@ export function ShareSheetModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -152,10 +158,31 @@ export function ShareSheetModal({
       aria-labelledby="share-sheet-title"
     >
       <div
+        aria-hidden="true"
+        style={backdropStyle}
+        className="pointer-events-none absolute inset-0 bg-black/55 backdrop-blur-sm"
+      />
+      <div
         ref={dialogRef}
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
+        style={sheetStyle}
+        className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-soft)] px-4 py-3.5 sm:px-6 sm:py-4">
+        <div
+          {...dragZoneProps}
+          className="flex min-h-[32px] cursor-grab touch-none select-none items-center justify-center pt-2.5 pb-1 active:cursor-grabbing sm:hidden"
+        >
+          <div
+            className={`h-1.5 rounded-full transition-all duration-150 ${
+              isDragging
+                ? 'w-12 bg-[var(--text-tertiary)]'
+                : 'w-10 bg-[var(--border-strong)]'
+            }`}
+          />
+        </div>
+        <div
+          {...dragZoneProps}
+          className="flex touch-none select-none items-center justify-between gap-2 border-b border-[var(--border-soft)] px-4 pt-1.5 pb-3.5 sm:touch-auto sm:px-6 sm:py-4"
+        >
           <div className="min-w-0">
             <h2
               id="share-sheet-title"
