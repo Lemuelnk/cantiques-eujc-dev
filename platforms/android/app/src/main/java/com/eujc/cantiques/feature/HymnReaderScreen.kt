@@ -331,7 +331,8 @@ fun HymnReaderScreen(
                             }
                         }
                     }
-                    HorizontalDivider(color = colors.borderSoft)
+                }
+                HorizontalDivider(color = colors.borderSoft)
                 }
             }
         },
@@ -706,7 +707,6 @@ fun HymnReaderScreen(
                         }
                     }
                 }
-            }
 
             if (adaptive.useTwoPaneReader) {
                 Box(
