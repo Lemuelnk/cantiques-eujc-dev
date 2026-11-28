@@ -55,7 +55,7 @@
               "id": "blk-698afb38",
               "type": "refrain",
               "lines": [
-                "Mungu wangu , mungu wangu ninakuomba ~ Mimi nisiwe kama muke wa Loti kwakutazama nyuma ~2x"
+                "Mungu wangu , mungu wangu ninakuomba ~ Mimi nisiwe kama muke wa Loti kwakutazama nyuma 2x"
               ]
             },
             {
@@ -87,8 +87,8 @@
         {
           "id": "68c382b0-5cc1-5d81-a440-0b4ed8ab8df4",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -108,31 +108,34 @@
           },
           "content": [
             {
-              "id": "blk-a1f89773",
-              "type": "source_block",
+              "id": "blk-ca90ac61",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Mwikeulu waiya ..."
+                "Mwikeulu waiya kwa kumupandija Lota atambe musodoma mu sangaji ya pano patanda ataluke mu masusu atwele mu sangaji madilo akeakalako ne kusekenya meno."
               ]
             },
             {
-              "id": "blk-5188b9a0",
+              "id": "blk-ea55b845",
               "type": "refrain",
               "lines": [
-                "Eh balunda ... biamone bumi."
+                "Eh balunda kuji kitachi kia masusu kikwabo na kio kia sangaji yesu wa Leza iya umpadije muya muyampe wiya umpempule na biamone bumi."
               ]
             },
             {
-              "id": "blk-797033da",
-              "type": "source_block",
+              "id": "blk-d50a5232",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Lota we basapwila ... mukate wa mpikwa kiyujo."
+                "Lota we basapwila fwenai kuno balunda mutwele mujibo inoi mulate bufuku bumo we balongolwe jile mukate wa mpikwa kiyujo."
               ]
             },
             {
-              "id": "blk-3b5d903f",
-              "type": "source_block",
+              "id": "blk-72f843d2",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Abe muntu wa Leza ... ne bana banji."
+                "Abe muntu wa Leza kokalonga bwa Lota lamutumua palulu wakashikata muzola , wakatwela mumuta walala ne bana banji."
               ]
             }
           ],
@@ -140,6 +143,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0223"
       ]
     },
     {
@@ -172,22 +178,24 @@
           },
           "content": [
             {
-              "id": "blk-3132de6d",
-              "type": "source_block",
+              "id": "blk-f8d698ca",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Inchi ya sodoma ... ikaangamia."
+                "Inchi ya sodoma eh na gomora inchi ya fahari za ulimwengu bwana kaichoma kibiriti na moto kutoka mbinguni kuteketeza sodoma nayo ikaangamia ."
               ]
             },
             {
-              "id": "blk-7f1efd15",
+              "id": "blk-3f6e50ef",
               "type": "refrain",
               "lines": [
-                "Abrahamu akalia ... usiangamie) 2x"
+                "Abrahamu akalia ye yoyoe Lutu wangu ee yoyoe yumo ndani humo umuokowe yoyoe asiangamie ~ Mujoli na kwarifu we yoyoye toka musodoma yoyoe moto ina kuja wende mulimani yoyoe usiangamie 2x"
               ]
             },
             {
-              "id": "blk-6dc94e94",
-              "type": "source_block",
+              "id": "blk-2a41d1b2",
+              "type": "verse",
+              "number": "2",
               "lines": [
                 "Malaika kajirika kwake kamwambia Abramu twatumwa kwenda kuchoma sodoma."
               ]
@@ -197,6 +205,11 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "sw-0220",
+        "sw-0338",
+        "sw-0542"
       ]
     },
     {
@@ -229,31 +242,34 @@
           },
           "content": [
             {
-              "id": "blk-226a28ea",
-              "type": "source_block",
+              "id": "blk-14569707",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Malaika wa kaja ... 2x"
+                "Malaika wa kaja kwa kumuokowa Lutu aondoke sodomoni katika shuruli za duniani, aondoke katika mateso aingie mu furaha, \" Kilio hakitakuwako na kusaga kwa meno 2x"
               ]
             },
             {
-              "id": "blk-827fce8b",
+              "id": "blk-48fb053b",
               "type": "refrain",
               "lines": [
-                "Wajoli wangu kuna nyakati ... tupate uzima."
+                "Wajoli wangu kuna nyakati za mateso nyakati pia za furaha, yesu wa mungu uje utuokowe ( utuokoe) na roho mwema aje atufariji hili tupate uzima ."
               ]
             },
             {
-              "id": "blk-7544347e",
-              "type": "source_block",
+              "id": "blk-11175160",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Wajoli wangu kuna nyakati ... tupate uzima."
+                "Lutu akawambia njoni kwangu wajoli \" mwingie nyumbani humu mulale usikuu 2x akawatayarishia mukate usio kuwa na chacho ( eh Lutu)"
               ]
             },
             {
-              "id": "blk-a3e1526b",
-              "type": "source_block",
+              "id": "blk-cf9daf4f",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Eh we mutu wa mungu ... wana wakawahukumu pia na wa anzi."
+                "Eh we mutu wa mungu usifanye kama Lutu walimutuma mulimani aketi zoari akaingia pangoni akazinino wanawe 2x ( eh wana ) wana wakawahukumu pia na wa anzi."
               ]
             }
           ],
@@ -261,6 +277,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0218"
       ]
     },
     {
@@ -272,8 +291,8 @@
         {
           "id": "505fab89-4341-52ff-ad14-8a1bbc18c087",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -293,41 +312,56 @@
           },
           "content": [
             {
-              "id": "blk-d55cfa06",
-              "type": "source_block",
+              "id": "blk-758da368",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Yoba mwene mishibili sodoma no gomora ..."
+                "Yoba mwene mishibili sodoma no gomora ( banesu) ububi bwa cilamo na lao ca yonse (yanse banesu )."
               ]
             },
             {
-              "id": "blk-1e21ff5d",
+              "id": "blk-685abc62",
               "type": "refrain",
               "lines": [
-                "Lesa pakufulwa ...",
-                "- Ekocha ba cende",
-                "- Ekocha ba Indoshi",
-                "- Ekocha ba Ngo",
-                "- Ekocha ba Manga",
-                "- Ekocha ba Ba lwambo",
-                "- Ekocha ba Kolio kolio"
+                "Lesa pakufulwa \" Ekocha sodoma no mulilo\""
               ]
             },
             {
-              "id": "blk-dfcf3e33",
-              "type": "source_block",
+              "id": "blk-7916ba65",
+              "type": "comment",
               "lines": [
-                "Malaika mweba Loti ati fumeni mu sodoma ..."
+                "-Ekocha ba cende",
+                "- \" \" \" Indoshi",
+                "- \" \" \" Ngo",
+                "- \" \" \" Manga",
+                "- \" \" \" Ba lwambo",
+                "- \" \" \" Kolio kolio"
               ]
             },
             {
-              "id": "blk-3635d63f",
-              "type": "source_block",
+              "id": "blk-29518583",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Bali bapelo mushilo tali kulolesha kunuma ...",
-                "- umukashi wa kwa Loti...",
-                "- umukashi wa kwa Bu cende...",
-                "- umukashi wa kwa Kolio kolio...",
-                "- umukashi wa kwa Fia manga"
+                "Malaika mweba Loti ati funeni mu sodoma 2x iwe no mukashi obe na bana bobe 2x imwe kabuyeni bonse kumpela ya lupili."
+              ]
+            },
+            {
+              "id": "blk-e35878d3",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Bali bapelo mushilo tali kulolesha kunuma imwe uloleshe kuntanshi -umukashi wa kwa Loti asanguka impinda ya mecle"
+              ]
+            },
+            {
+              "id": "blk-23354819",
+              "type": "comment",
+              "lines": [
+                "Com : Mukutemwa ba luambo Asanguka impinda ya mecle",
+                "- \" \" \" Bu cende \" \" \" \"",
+                "- \" \" \" Kolio kolio \" \" \" \"",
+                "- \" \" \" Fia manga \" \" \" \""
               ]
             }
           ],
@@ -335,6 +369,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0224"
       ]
     },
     {
@@ -367,44 +404,54 @@
           },
           "content": [
             {
-              "id": "blk-4fe440ba",
-              "type": "source_block",
+              "id": "blk-fd361b9d",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Twimbeni shangwe ... siku za Lutu."
+                "Twimbeni shangwe kwa Mutawala na bwana « yeye mufariji wetu utukufu uwe juu » hata Enoka mutu wa saba tangu Adamu alitabiri uwezo wake « utukufu tele na rehema nyingi tangu milele na kwa siku ya lutu » 2x"
               ]
             },
             {
-              "id": "blk-d58a6959",
+              "id": "blk-29fc760f",
               "type": "refrain",
               "lines": [
-                "Enyi wajoli ... 2x"
+                "Enyi wajoli twagiza twasita ee twarifu wakwe wetu twa kawia twashikwa kwa nguvu twatoshwa hata inje ya muji. « Basi tuondoke haraka mujini tukimbiye tusiunguwe tusiangalie nyuma tusisimame tukaketi milimani ». 2x"
               ]
             },
             {
-              "id": "blk-802ed889",
-              "type": "source_block",
+              "id": "blk-32bb4405",
+              "type": "comment",
               "lines": [
-                "Watu wale ...",
-                "Kumbe ondoka mujini araka ukimbie2x",
-                "- usiungue...",
-                "- Acha bulozi...",
-                "- Acha uzini...",
-                "- Acha bulevi..."
+                "Baba ondoke haraka mujini",
+                "Mama ondoke haraka mujini",
+                "Kaka ondoke haraka mujini"
               ]
             },
             {
-              "id": "blk-702116cf",
-              "type": "source_block",
+              "id": "blk-7519bfeb",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Nimeona chukizo ..."
+                "Watu wale wakamwambia lutu ondoka haraka twaharibu muji japo aliarifiu wakwe we lakini walimuona mwenye ziakaaa, kumbe undoka mujini haraka ukimbiye « usiunguwe ushike njia hata milimani usiketi zowari »"
               ]
             },
             {
-              "id": "blk-310fc5bf",
-              "type": "source_block",
+              "id": "blk-a17dbf2a",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Jua lilikuwa ...",
-                "- Alafu baba..."
+                "« J ua lilikuwa limepanda juu ya inchi wakati lutu alikuja kwa zoari » Halafu Baba akanyeshesha kibiriti na moto kutoka mbinguni"
+              ]
+            },
+            {
+              "id": "blk-8f241d9f",
+              "type": "comment",
+              "lines": [
+                "Halafu Baba akanyeshesha kibiriti na moto kutoka mbinguni 2x",
+                "Kwaajiliyauchawi Eheeee",
+                "SodomanaGomora Eheeee",
+                "Sodoma ikarungula Eheeee",
+                "Halafu Baba akanyeshesha kibiriti na moto kutoka mbinguni."
               ]
             }
           ],
@@ -412,6 +459,11 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "sw-0219",
+        "sw-0051",
+        "sw-0315"
       ]
     }
   ]

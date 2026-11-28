@@ -75,6 +75,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0243"
       ]
     },
     {
@@ -118,12 +121,18 @@
             },
             {
               "id": "blk-6018dcbc",
+              "type": "refrain",
+              "lines": [
+                "Kweli kweli ewe Musa wa baba , tumesongwa sana bahari ni mbele yetu ."
+              ]
+            },
+            {
+              "id": "blk-75b310c6",
               "type": "comment",
               "lines": [
-                "**_Ref : Kweli kweli ewe Musa wa baba , tumesongwa sana bahari ni mbele yetu ._**",
-                "**_Com : Watoto wangu wamekufa mu jangwa_**",
-                "**_Tafazali tunge baki mu misri_**",
-                "**_Tafazali tunge kufa mu misri_**"
+                "Com : Watoto wangu wamekufa mu jangwa",
+                "Tafazali tunge baki mu misri",
+                "Tafazali tunge kufa mu misri"
               ]
             },
             {
@@ -270,8 +279,7 @@
               "id": "blk-4542e884",
               "type": "source_block",
               "lines": [
-                "Musa katazama uso wa Farao ¨2x ¨ Musa kakimbia misri bwana karudisha musa kwa Farao¨2x",
-                "- **Audio source present:** `Mungu Kamwambia Musa.mp3`"
+                "Musa katazama uso wa Farao ¨2x ¨ Musa kakimbia misri bwana karudisha musa kwa Farao¨2x"
               ]
             }
           ],
@@ -279,6 +287,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0247"
       ]
     },
     {

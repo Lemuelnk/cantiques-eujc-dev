@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "appName": "Cantiques EUJC",
-  "generatedAt": "2026-11-26T05:09:19.451Z",
+  "generatedAt": "2026-11-28T19:22:39.922Z",
   "domains": [
     {
       "id": "lessons",
@@ -64,8 +64,9 @@
       "dataFile": "canonical/lesson-2-eden.json",
       "hymnCount": 15,
       "languages": [
-        "lua",
-        "sw"
+        "sw",
+        "fr",
+        "lua"
       ]
     },
     {
@@ -107,7 +108,9 @@
       "dataFile": "canonical/lesson-5-noe.json",
       "hymnCount": 13,
       "languages": [
-        "sw"
+        "sw",
+        "lua",
+        "autres"
       ]
     },
     {
@@ -136,7 +139,7 @@
       "hymnCount": 6,
       "languages": [
         "sw",
-        "lua"
+        "autres"
       ]
     },
     {
@@ -207,7 +210,8 @@
       "dataFile": "canonical/lesson-12-plaies.json",
       "hymnCount": 25,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -221,7 +225,8 @@
       "dataFile": "canonical/lesson-13-mer-rouge.json",
       "hymnCount": 12,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -277,7 +282,9 @@
       "dataFile": "canonical/lesson-23-temple.json",
       "hymnCount": 6,
       "languages": [
-        "sw"
+        "sw",
+        "autres",
+        "lua"
       ]
     },
     {
@@ -305,7 +312,8 @@
       "dataFile": "canonical/lesson-25-daniel.json",
       "hymnCount": 8,
       "languages": [
-        "sw"
+        "sw",
+        "autres"
       ]
     },
     {
@@ -345,7 +353,7 @@
       "label": "Cantiques en français",
       "status": "active",
       "dataFile": "canonical/a-classer-francais.json",
-      "hymnCount": 37,
+      "hymnCount": 32,
       "languages": [
         "fr"
       ]
@@ -359,7 +367,7 @@
       "label": "Cantiques en lingala",
       "status": "active",
       "dataFile": "canonical/a-classer-lingala.json",
-      "hymnCount": 115,
+      "hymnCount": 109,
       "languages": [
         "ln"
       ]
@@ -373,9 +381,12 @@
       "label": "Cantiques en swahili",
       "status": "active",
       "dataFile": "canonical/a-classer-swahili.json",
-      "hymnCount": 445,
+      "hymnCount": 233,
       "languages": [
-        "sw"
+        "sw",
+        "ln",
+        "lua",
+        "autres"
       ]
     },
     {
@@ -387,9 +398,11 @@
       "label": "Cantiques en tshiluba",
       "status": "active",
       "dataFile": "canonical/a-classer-tshiluba.json",
-      "hymnCount": 785,
+      "hymnCount": 521,
       "languages": [
-        "lua"
+        "sw",
+        "lua",
+        "autres"
       ]
     },
     {
@@ -403,7 +416,8 @@
       "dataFile": "canonical/dimanche-affliges.json",
       "hymnCount": 19,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -417,7 +431,8 @@
       "dataFile": "canonical/dimanche-croyants.json",
       "hymnCount": 20,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -431,6 +446,7 @@
       "dataFile": "canonical/dimanche-divers.json",
       "hymnCount": 21,
       "languages": [
+        "lua",
         "sw"
       ]
     },
@@ -445,7 +461,8 @@
       "dataFile": "canonical/dimanche-egares.json",
       "hymnCount": 10,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -460,7 +477,8 @@
       "hymnCount": 14,
       "languages": [
         "sw",
-        "fr"
+        "fr",
+        "ln"
       ]
     },
     {
@@ -474,7 +492,8 @@
       "dataFile": "canonical/dimanche-rois.json",
       "hymnCount": 14,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -516,7 +535,10 @@
       "dataFile": "canonical/priere-general.json",
       "hymnCount": 36,
       "languages": [
-        "sw"
+        "sw",
+        "lua",
+        "fr",
+        "autres"
       ]
     },
     {
@@ -530,7 +552,8 @@
       "dataFile": "canonical/priere-invocation.json",
       "hymnCount": 33,
       "languages": [
-        "sw"
+        "sw",
+        "autres"
       ]
     },
     {

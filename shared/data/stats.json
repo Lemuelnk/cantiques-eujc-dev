@@ -1,10 +1,10 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-11-26T05:09:19.451Z",
-  "totalEntries": 1755,
-  "uniqueHymns": 1746,
-  "duplicateHymns": 9,
-  "totalVersions": 1758,
+  "generatedAt": "2026-11-28T19:22:39.922Z",
+  "totalEntries": 1268,
+  "uniqueHymns": 1224,
+  "duplicateHymns": 44,
+  "totalVersions": 1271,
   "activeCategories": 37,
   "plannedCategories": 0,
   "activeLessons": 21,
@@ -12,29 +12,30 @@
   "knownLanguagesCount": 5,
   "languages": [
     {
+      "code": "sw",
+      "label": "Swahili",
+      "rawCodes": [
+        "sw"
+      ],
+      "count": 557
+    },
+    {
       "code": "lua",
       "label": "Tshiluba",
       "rawCodes": [
         "lua",
         "tsh"
       ],
-      "count": 803
-    },
-    {
-      "code": "sw",
-      "label": "Swahili",
-      "rawCodes": [
-        "sw"
-      ],
-      "count": 800
+      "count": 546
     },
     {
       "code": "ln",
       "label": "Lingala",
       "rawCodes": [
-        "lin"
+        "lin",
+        "ln"
       ],
-      "count": 115
+      "count": 119
     },
     {
       "code": "fr",
@@ -42,7 +43,7 @@
       "rawCodes": [
         "fr"
       ],
-      "count": 38
+      "count": 35
     },
     {
       "code": "autres",
@@ -50,7 +51,7 @@
       "rawCodes": [
         "autres"
       ],
-      "count": 2
+      "count": 14
     }
   ]
 }

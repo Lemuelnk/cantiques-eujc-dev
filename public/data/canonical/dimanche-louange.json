@@ -127,6 +127,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0353"
       ]
     },
     {
@@ -201,6 +204,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0081"
       ]
     },
     {
@@ -252,7 +258,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Shetani ulipinga, neno lake mwokozi (kweli,kweli ) yeye ni adui zetu,, hutaka utwangamiza."
+                "Shetani ulipinga, neno lake mwokozi (kweli,kweli ) yeye ni adui zetu, hutaka utwangamiza."
               ]
             },
             {
@@ -487,6 +493,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0089"
       ]
     },
     {
@@ -605,6 +614,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b53f2ba8-074e-5012-9e09-b5c9f2e52256"
       ]
     },
     {
@@ -845,6 +857,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0076",
+        "sw-0577"
       ]
     },
     {
@@ -922,10 +938,10 @@
         {
           "id": "8e2d0c14-c949-51d6-84ff-2833ef76962a",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "ln",
+            "label": "Lingala",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "BAOYO BA NANI OYO",
           "source": {
@@ -973,9 +989,9 @@
               "id": "extra-lin-0102",
               "type": "verse",
               "lines": [
-                "-mboka nabiso nyonso baninga lelo tokoti yerusalemе",
-                "nani oyo tozali komona ye mwana nzambe monkonzi na biso afandi na kiti ya nzambe ~2x",
-                "totambolaki na nzela ya mwana nzambe \"lelo tofandi mboka yerusalemе to sepeli molimo mosantu ~2x"
+                "-mboka nabiso nyonso baninga lelo tokoti yerusaleme",
+                "nani oyo tozali komona ye mwana nzambe monkonzi na biso afandi na kiti ya nzambe 2x",
+                "totambolaki na nzela ya mwana nzambe \"lelo tofandi mboka yerusaleme to sepeli molimo mosantu 2x"
               ]
             }
           ],

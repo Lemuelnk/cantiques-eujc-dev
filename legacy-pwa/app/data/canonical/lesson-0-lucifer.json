@@ -77,6 +77,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0144"
       ]
     },
     {
@@ -141,12 +144,17 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e9f09699-dbc5-4d7f-a460-d3e12421e0e5",
+        "dd0fd097-649b-5b6b-ab43-8d769e999ed6",
+        "sw-0142"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "05c2f056-e899-5849-82c0-23973d1f6fad",
-      "title": "FURAHAMBINGUNI",
+      "title": "FURAHA MBINGUNI",
       "status": "updated_from_a_classer",
       "versions": [
         {
@@ -157,7 +165,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "FURAHAMBINGUNI",
+          "title": "FURAHA MBINGUNI",
           "source": {
             "file": "Cantiques_swahili.pdf",
             "position": 3,
@@ -179,7 +187,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Fuhara mbinguni ametupwa yule joka, \"ole wako duniani mchongezi ameshushwa^2x"
+                "Fuhara mbinguni ametupwa yule joka, \"ole wako duniani mchongezi ameshushwa 2x"
               ]
             },
             {
@@ -202,11 +210,15 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Kwehi rehemwa yake mungu kakumbuka israeli \"Kwa neno hili la rohoni watu wakaokolewa^2x"
+                "Kwehi rehemwa yake mungu kakumbuka israeli \"Kwa neno hili la rohoni watu wakaokolewa 2x"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "abc5db07-fe6e-46ab-8d62-3c8f25849c66",
+        "sw-0312"
       ]
     },
     {
@@ -245,7 +257,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Ewe malaika wa nuru , ewe nyota alfajiri lusifero ulipendwa sana kuko bwana mumba wako \"Akakuvika mawe ya bei lulu ya damani kubwa~2x"
+                "Ewe malaika wa nuru , ewe nyota alfajiri lusifero ulipendwa sana kuko bwana mumba wako \"Akakuvika mawe ya bei lulu ya damani kubwa 2x"
               ]
             },
             {
@@ -334,6 +346,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0147"
       ]
     },
     {
@@ -372,7 +387,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Vita vikali ujirika mbinguni mwa mungu~2x Mikael iwa mungu kamushinda shetani~2x mbinguni muna furaha , dunia muna mateso.",
+                "Vita vikali ujirika mbinguni mwa mungu 2x Mikael iwa mungu kamushinda shetani 2x mbinguni muna furaha , dunia muna mateso.",
                 "– Kwani shetani yeye yule ametupwa chini.",
                 "-Kwani shetani yeye yule joka ametupwa chini."
               ]
@@ -381,7 +396,7 @@
               "id": "blk-c677a88d",
               "type": "refrain",
               "lines": [
-                "Shetani ametupwa chini~2x Yuna nahasira kali utafuta ufariki na nani kwani shetani , shetani yeye ametupwa chini."
+                "Shetani ametupwa chini 2x Yuna nahasira kali utafuta ufariki na nani kwani shetani , shetani yeye ametupwa chini."
               ]
             },
             {
@@ -489,6 +504,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0092"
       ]
     },
     {
@@ -552,6 +570,9 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "sw-0151"
       ]
     },
     {
@@ -605,7 +626,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Mufalme yesu, mufalme yesu, mufalme yesu mushindi ^2x ( mufalme yesu ) mufalme yesu mushindi apa duniani."
+                "Mufalme yesu, mufalme yesu, mufalme yesu mushindi 2x ( mufalme yesu ) mufalme yesu mushindi apa duniani."
               ]
             },
             {
@@ -613,7 +634,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Mufalme roho, mufalme roho, mufalme roho mushindi ^2x ( mufalme roho) mufalme roho mushindi apa duniani."
+                "Mufalme roho, mufalme roho, mufalme roho mushindi 2x ( mufalme roho) mufalme roho mushindi apa duniani."
               ]
             }
           ]
@@ -656,14 +677,14 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Mikael iwa mungu ameshuka kwa vita^2x enyi wana wa mungu amkeni mukuwe tayari^2x."
+                "Mikael iwa mungu ameshuka kwa vita 2x enyi wana wa mungu amkeni mukuwe tayari 2x."
               ]
             },
             {
               "id": "blk-cb1c1e17",
               "type": "refrain",
               "lines": [
-                "Kwa kushinda shetani chuweni sila zenu^2x \"enyi wana wa mungu amkeni mukuwe tayari^2x mukuwe tayari^2x"
+                "Kwa kushinda shetani chuweni sila zenu 2x \"enyi wana wa mungu amkeni mukuwe tayari 2x mukuwe tayari 2x"
               ]
             },
             {
@@ -671,7 +692,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Roho wa mungu ameshuka kwa kazi ^2x enyi wana wa mungu amkeni mukuwe tayari."
+                "Roho wa mungu ameshuka kwa kazi 2x enyi wana wa mungu amkeni mukuwe tayari."
               ]
             },
             {
@@ -679,7 +700,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Mataifa yote wa mesimama leo^2x \"Enyi wana wa mungu amukeni mukuwe tayari^2x."
+                "Mataifa yote wa mesimama leo 2x \"Enyi wana wa mungu amukeni mukuwe tayari 2x."
               ]
             }
           ]
@@ -722,14 +743,14 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Shetani mwana wa giza ampinga mwana wa nuru. \"si yeye bwana wa rehema aumbae vitu hivi^2x"
+                "Shetani mwana wa giza ampinga mwana wa nuru. \"si yeye bwana wa rehema aumbae vitu hivi 2x"
               ]
             },
             {
               "id": "blk-ac7a92de",
               "type": "refrain",
               "lines": [
-                "tumushinde shetani \"2x sisi tu wana wa nuru^2x tumushinde shetani , mungu ni mutawa wa viote."
+                "tumushinde shetani \"2x sisi tu wana wa nuru 2x tumushinde shetani , mungu ni mutawa wa viote."
               ]
             },
             {
@@ -855,12 +876,15 @@
               ]
             },
             {
-              "id": "blk-f1a54e43",
               "type": "source_block",
               "lines": [
                 "Vita ikazidi ee)2x jehova mungu kauliza malaika nani ataenda kweli kuokowa ulimwengu.",
-                "- ulimwengu wa ziki: nani ataenda kweli kuokowa ulimwengu.",
-                "SOURCE_BLOCK",
+                "- ulimwengu wa ziki: nani ataenda kweli kuokowa ulimwengu."
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Kimia ikazidi ee mwana akanena ya kwamba mimi nitaenda kweli kuokoa ulimwengu:",
                 "- Ulimwengu wa taabu: Mwana Mungu akanena kwamba mimi nitaenda kweli kuokoa ulimwenngu",
                 "- Ulimwengu wa ziki: Mwana Mungu akanena kwamba mimi nitaenda kweli kuokoa ulimwenngu"
@@ -871,6 +895,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0161"
       ]
     },
     {
@@ -1013,6 +1040,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0160"
       ]
     },
     {

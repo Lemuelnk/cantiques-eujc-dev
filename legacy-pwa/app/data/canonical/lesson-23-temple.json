@@ -101,6 +101,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0055"
       ]
     },
     {
@@ -178,10 +181,10 @@
         {
           "id": "f370c8a9-03b1-5f12-81a3-6f2d61f308a0",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "EFILE WATAJILE",
           "source": {
@@ -217,7 +220,7 @@
               "type": "comment",
               "lines": [
                 "- Yesu ne tshifulu tsha miba lele yayo aya yolele sengama lwayo.",
-                "- Kulongenji kungende lele\t¨\t¨\t¨\t¨\t¨\t¨"
+                "- Kulongenji kungende lele ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -239,6 +242,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0363"
       ]
     },
     {
@@ -306,6 +312,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0062"
       ]
     },
     {
@@ -317,10 +326,10 @@
         {
           "id": "f18bb4c0-c1b7-5785-95e7-c3a94123a372",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "DII DIA YEPOWA",
           "source": {
@@ -352,8 +361,8 @@
                 "Bakela menji bantu aba bakela shobwe, shobwe ya kakwata mwambi wa nzambi ye kelekele shobwe ya",
                 "ka kwata mwambi.",
                 "- Shobwe inghei shobwe ikakwata mwambi wa nzambi yekelekele shobwe ya kakwata mwambi.",
-                "- Shobwe ya bandi  ¨\t¨\t¨\t¨\t¨\t¨",
-                "- Shobwe yoyoyo\t¨\t¨\t¨\t¨\t¨\t¨"
+                "- Shobwe ya bandi ¨ ¨ ¨ ¨ ¨ ¨",
+                "- Shobwe yoyoyo ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -375,6 +384,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0366"
       ]
     },
     {
@@ -446,7 +458,7 @@
               "id": "blk-b959ac2c",
               "type": "source_block",
               "lines": [
-                "5.\tKusogea karibu nyumbani mwa Mungu, kuna shinda sadaka ya kutolea tu ah ! ah."
+                "5. Kusogea karibu nyumbani mwa Mungu, kuna shinda sadaka ya kutolea tu ah ! ah."
               ]
             }
           ],
@@ -454,6 +466,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0526"
       ]
     }
   ]

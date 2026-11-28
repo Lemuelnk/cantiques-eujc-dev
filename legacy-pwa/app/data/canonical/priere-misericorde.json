@@ -132,9 +132,27 @@
               "lines": [
                 "Kaka safisha moyo roho aingie e takasa, takasa moyo ginsi usafishavyo shiirt takasa, takasa moyo ginsi usafishavyo pantalon."
               ]
+            },
+            {
+              "id": "blk-4733bd2b",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Umbo safisha moyo Roho aingiye, eh takasa takasa moyo, ginsi usafisavyo joho, eh takasa takasa moyo (X2)"
+              ]
+            },
+            {
+              "id": "blk-28bd2cba",
+              "type": "comment",
+              "lines": [
+                "Nafsi yangu mikononi mwa bwana, bali yako iko sehemu gani. (X2)"
+              ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0003"
       ]
     },
     {
@@ -264,7 +282,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "a4a370cc-a7df-5609-be84-3b9f37ff29f6",
+      "id": "ddf9eb6e-82d7-5b52-92fc-4357ac6bcdd6",
       "title": "NINA TUBU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -333,6 +351,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "a4a370cc-a7df-5609-be84-3b9f37ff29f6",
+        "sw-0033"
       ]
     }
   ]

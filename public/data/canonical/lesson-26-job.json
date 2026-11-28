@@ -82,6 +82,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "31251d19-adcf-566f-b554-56dc1352c0ab"
       ]
     },
     {
@@ -135,6 +138,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e42a4fef-125e-5f61-b4a2-8a696cef343e"
       ]
     },
     {
@@ -201,6 +207,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "f86236a3-309d-57d6-8865-47c816317203",
+        "sw-0036"
       ]
     },
     {
@@ -233,28 +243,33 @@
           },
           "content": [
             {
-              "id": "blk-f904b9cc",
+              "id": "blk-a37f2569",
               "type": "source_block",
               "lines": [
-                "1. Kulikuwa mutu muniofu alie pendwa na mungu mwenye imani nyingi jina lake ayubu katika ubishi mukali wa mungu na ibilisi ¨2x"
+                "Kulikuwa mutu muniofu alie pendwa na mungu mwenye imani nyingi jina lake ayubu katika ubishi mukali wa mungu na ibilisi ¨2x"
               ]
             },
             {
-              "id": "blk-71d23f8d",
+              "id": "blk-81300a56",
               "type": "comment",
               "lines": [
-                "- Ibilisi kamwambia mungu",
-                "nataka ayubu akuhache - Ibilisi kamwambia mungu nataka ayubu akuhasi"
+                "- Ibilisi kamwambia mungu nataka ayubu akuhache",
+                "- Ibilisi kamwambia mungu nataka ayubu akuhasi"
               ]
             },
             {
-              "id": "blk-7d8501af",
+              "id": "blk-ba40d4fa",
               "type": "refrain",
               "lines": [
-                "Eh ayubu mutu mwenye imani (ayubu eh) akumutukana mungu. Mungu kamwambia Ibilisi fanya",
-                "lolote utakalo ila mimi na jua uyo awezi kuniacha, ila mimi na jua uyo awezi kuni hasi shetani kamwendea yobu na kumwambia amwabudu lakini ayubu alibaki imara mutu",
-                "mwenye imani alimuogopa mungu.Mali na vifungo viake viote vikapotea¨2x ayubu aliteseka kwa kidonda vidonda, marafiki wakamcheka, familia likamupotea ¨lakini yobu",
-                "kabaki imara kwa mungu ¨2x"
+                "Eh ayubu mutu mwenye imani (ayubu eh) akumutukana mungu. Mungu kamwambia Ibilisi fanya lolote utakalo ila mimi na jua uyo awezi kuniacha, ila mimi na jua uyo awezi kuni hasi shetani kamwendea yobu na kumwambia amwabudu lakini ayubu alibaki imara mutu mwenye imani alimuogopa mungu.Mali na vifungo viake viote vikapotea¨2x ayubu aliteseka kwa kidonda vidonda, marafiki wakamcheka, familia likamupotea ¨lakini yobu kabaki imara kwa mungu ¨2x"
+              ]
+            },
+            {
+              "id": "extra-sw-0341",
+              "type": "verse",
+              "lines": [
+                "mungu kamwambia ibilisi fanya lolote utakalo ila mimi na jua uyo awezi kuniacha , ila mimi na jua uy",
+                "mali na vifungo viake viote vikapotea \"2x ayubu aliteseka kwa kidonda vidonda , marafiki wakamcheka"
               ]
             }
           ],
@@ -262,6 +277,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "94374060-1b25-5c65-a38b-4e3565098f0d"
       ]
     },
     {
@@ -356,6 +374,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b8a23891-e302-5812-8e83-af1534bdd5bb"
       ]
     },
     {
@@ -422,6 +443,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "f4352a25-61c5-5be6-8a26-3c3f16085376"
       ]
     },
     {
@@ -487,6 +511,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b222ede5-97af-5ce7-98f2-b38fcfaca053"
       ]
     }
   ]

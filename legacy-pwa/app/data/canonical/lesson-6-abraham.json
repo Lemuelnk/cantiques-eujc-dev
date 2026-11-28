@@ -49,7 +49,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Bwana mungu wangu ee mungu wangu tenda majabu ginsi ulimwokowa abramu~2x"
+                "Bwana mungu wangu ee mungu wangu tenda majabu ginsi ulimwokowa abramu 2x"
               ]
             },
             {
@@ -99,7 +99,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Nilalapo mimi katika uzaifu ~ Jehova mungu uje ni fariji ni ku udumie ~2x ~Ulimutoa Abramu nyumbani mwa babae hukumwesabu makosa~2x"
+                "Nilalapo mimi katika uzaifu ~ Jehova mungu uje ni fariji ni ku udumie 2x ~Ulimutoa Abramu nyumbani mwa babae hukumwesabu makosa 2x"
               ]
             },
             {
@@ -192,11 +192,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0049"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "2ba58a69-41ba-558f-8ab7-65c631ab6ff0",
+      "id": "3c650e65-7dd0-4432-80d9-9fcbbc1ab39d",
       "title": "ANASA YA DUNIA",
       "status": "review",
       "versions": [
@@ -249,11 +252,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "2ba58a69-41ba-558f-8ab7-65c631ab6ff0"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "dd0fd097-649b-5b6b-ab43-8d769e999ed6",
+      "id": "a6e022d4-fb08-5db6-b287-fcf0592d1f73",
       "title": "KWANGUKA KWA JOKA",
       "status": "review",
       "versions": [
@@ -313,6 +319,11 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e9f09699-dbc5-4d7f-a460-d3e12421e0e5",
+        "dd0fd097-649b-5b6b-ab43-8d769e999ed6",
+        "sw-0142"
       ]
     },
     {
@@ -372,7 +383,7 @@
               "type": "verse",
               "lines": [
                 "bwana kamwambia abramu kwakuriti inchi wewe upasuwe ndama wa miaka tatu , upasuwe mbuzi wa miaka tat",
-                "huwa na njiwa abramu akuitenga , ibrahimu akachunga vitumba tai lisishuke , jua kushuka moto kutoka "
+                "huwa na njiwa abramu akuitenga , ibrahimu akachunga vitumba tai lisishuke , jua kushuka moto kutoka"
               ]
             }
           ],
@@ -384,7 +395,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "e77957ef-80cd-5ff9-a50f-47a7a07dec5f",
+      "id": "cc83ce03-99fb-4c0a-9dda-10daae056a83",
       "title": "NITAZAMAPO HUDUMA ULIOFANYA MUNGU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -453,6 +464,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "e77957ef-80cd-5ff9-a50f-47a7a07dec5f",
+        "sw-0026"
       ]
     },
     {
@@ -525,7 +540,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "33458059-71be-5607-a4dc-7e6a41ed57ae",
+      "id": "bf5ae4e8-4a7f-41d5-8086-40192dafe258",
       "title": "TUWA HUDUMU HABARI MAALUMU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -559,7 +574,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Tuwa hudumu habari maalumu tuliachiwa na bwana ili tuwa udumie kuvipasha viumbe habari njema \"Hayawani simba na chuwi, tembo na mbwea, viura , nyoka na panzi nge na mamba, mamba na kunguru~2x"
+                "Tuwa hudumu habari maalumu tuliachiwa na bwana ili tuwa udumie kuvipasha viumbe habari njema \"Hayawani simba na chuwi, tembo na mbwea, viura , nyoka na panzi nge na mamba, mamba na kunguru 2x"
               ]
             },
             {
@@ -574,7 +589,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Habari njema wajoli tunayo waarifu si kwa andiko la herufi liuwalo ila yesu mwana mungu mukombozi wa watu ~ Neno la mungu alie hai likajifanya mwili kuwaliwa mara moja na kufa mara moja kainuliwa ~2x"
+                "Habari njema wajoli tunayo waarifu si kwa andiko la herufi liuwalo ila yesu mwana mungu mukombozi wa watu ~ Neno la mungu alie hai likajifanya mwili kuwaliwa mara moja na kufa mara moja kainuliwa 2x"
               ]
             },
             {
@@ -582,11 +597,14 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Ubatizo maana yake , ubatizo ni fundisho tuliachiwa na bwana ili tuwa fundishe ~ Kufundisha mungu baba mumbai, kufundisha Yesu mwana mukombozi wa watu , kufundisha naye roho katika sehemu za roho yote tatu ~2x"
+                "Ubatizo maana yake , ubatizo ni fundisho tuliachiwa na bwana ili tuwa fundishe ~ Kufundisha mungu baba mumbai, kufundisha Yesu mwana mukombozi wa watu , kufundisha naye roho katika sehemu za roho yote tatu 2x"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "33458059-71be-5607-a4dc-7e6a41ed57ae"
       ]
     },
     {
@@ -625,14 +643,14 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Abramu alikuwa mwana wa mutu mukaidi ~2x yoyoyo mukaidi kweli , mukaidi tangu hawali~2x Bwana kapenda Abramu kamutoa nyumbani mwa babae akamutoa ili wote wa fanye uduma nzuri ."
+                "Abramu alikuwa mwana wa mutu mukaidi 2x yoyoyo mukaidi kweli , mukaidi tangu hawali 2x Bwana kapenda Abramu kamutoa nyumbani mwa babae akamutoa ili wote wa fanye uduma nzuri ."
               ]
             },
             {
               "id": "blk-c279f3bd",
               "type": "refrain",
               "lines": [
-                "Huduma , huduma za bwana , ~ Huduma upo miongoni mwetu ~2x twajizuwiza ku utimiza."
+                "Huduma , huduma za bwana , ~ Huduma upo miongoni mwetu 2x twajizuwiza ku utimiza."
               ]
             },
             {
@@ -653,6 +671,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0048"
       ]
     },
     {
@@ -685,37 +706,38 @@
           },
           "content": [
             {
-              "id": "blk-25fecf89",
-              "type": "source_block",
+              "id": "blk-713658e4",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Mungu kamwambia Ibrahimu, twa yule mwana wako wa peke unaemupenda ndie Isaka, ukamutoe kwa sadaka. Ibrahimu akaamka asubui akabeba kisu na kuni, akabeba mwana wa peke akabeba na moto akaenda kumutoa Isaka."
+                "Mungu akamwambia Ibrahimu twaa yule Mwana wako wa pekee, unayemupenda ndiye Isaka, ukamutowe kwa sadaka"
               ]
             },
             {
-              "id": "blk-0cd9a8cd",
+              "id": "blk-0423f7e3",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Ibrahimu akaamuka asubui, akabeba kisu na kuni, akabeba Mwana wake wa pekee, akabeba moto, alienda kumutowa Isaka"
+              ]
+            },
+            {
+              "id": "blk-801c2452",
               "type": "refrain",
               "lines": [
-                "Ibrahimu eh ee eee Ibrahimu",
-                "- Ibrahimu ni imani Ibrahimu Eh ee eee Ibrahimu",
-                "- Isaka ndiye uzima Ibrahimu Eh ee eee Ibrahimu",
-                "- Uzima waka wa peke Ibrahimu Eh ee eee Ibrahimu",
-                "- Kondoo dume ni sauti Ibrahimu Eh ee eee Ibrahimu",
-                "- Ya kufundisha wengine Ibrahimu Eh ee eee Ibrahimu",
-                "- Kuni lile ni mauti Ibrahimu Eh ee eee Ibrahimu",
-                "- Iteketezwe kwa moto Ibrahimu Eh ee eee Ibrahimu",
-                "- Kisu lile matengano Ibrahimu Eh ee eee Ibrahimu",
-                "- Alipasua na mbuzi Ibrahimu Eh ee eee Ibrahimu",
-                "- Mbuzi lile marafika Ibrahimu Eh ee eee Ibrahimu",
-                "- Alipasua na kondoo Ibrahimu Eh ee eee Ibrahimu",
-                "- Kondoo lile mwaminifu Ibrahimu Eh ee eee Ibrahimu"
-              ]
-            },
-            {
-              "id": "extra-sw-0214",
-              "type": "verse",
-              "lines": [
-                "mungu kamwambia ibrahimu , twa yule mwana wako wa peke unaemupenda ndie isaka , ukamutoe kwa sadaka.",
-                "ibrahimu akaamka asubui akabeba kisu na kuni , akabeba mwana wa peke akabeba na moto akaenda kumutoa"
+                "Ibrahimu ee ee, eee Ibrahimu",
+                "Ibrahimu ni imani Ibrahimu eh ee, eee Ibrahimu",
+                "Isaka ndiye uzima Ibrahimu eh ee, eee Ibrahimu",
+                "Uzima wako wa pekee Ibrahimu eh ee, eee Ibrahimu",
+                "Kondoo ndume ni mauti Ibrahimu eh ee, eee Ibrahimu",
+                "Yakufundisha wengine Ibrahimu eh ee, eee Ibrahimu",
+                "Kuni ile ni mauti Ibrahimu eh ee, eee Ibrahimu",
+                "Iteketezwe kwa moto Ibrahimu eh ee, eee Ibrahimu",
+                "Kisu ile matengano Ibrahimu eh ee, eee Ibrahimu",
+                "Alipasua na mbuzi Ibrahimu eh ee, eee Ibrahimu",
+                "Mbuzi ile ni marafiki Ibrahimu eh ee, eee Ibrahimu",
+                "Alipasua na kondoo Ibrahimu eh ee, eee Ibrahimu",
+                "Kondoo ile mwaminifu Ibrahimu eh ee, eee Ibrahimu"
               ]
             }
           ],
@@ -723,6 +745,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0096"
       ]
     }
   ]

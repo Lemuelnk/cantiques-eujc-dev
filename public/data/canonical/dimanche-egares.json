@@ -243,6 +243,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0060"
       ]
     },
     {
@@ -291,8 +294,8 @@
                 "- Ati baba ¨Konokono wa mama wa masikio ngumu, konokono akafwa na mizigo nyuma konokono eh (konokono) akateswa tumuzomee yuhu ¨2x konokono akateswa.",
                 "- Wenye na ulozi njoni, njoni nyinyi wa bebao ulozi rafiki yesu hukualika, njoni nyinyi wa bebao ulozi rafiki huko uko na jificha na ulozi wako",
                 "- Uwendapo na ulozi wako",
-                "- Urukapo\t¨\t¨\t¨",
-                "- Huko nawe ¨\t¨\t¨",
+                "- Urukapo ¨ ¨ ¨",
+                "- Huko nawe ¨ ¨ ¨",
                 "Konokono wa mama wa masikio ngumu"
               ]
             },
@@ -374,6 +377,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0067"
       ]
     },
     {
@@ -432,6 +438,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0009"
       ]
     },
     {
@@ -509,10 +518,10 @@
         {
           "id": "198dcdd2-ddf6-51d9-a3f3-ef00675961fb",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "PANKUVWA BENA NINAWA",
           "source": {
@@ -548,7 +557,7 @@
               "type": "comment",
               "lines": [
                 "-Kadji yepowa nzambi anghanta kumanga anya mema nykala ne moyo",
-                "-Kadji\t¨\t¨\t¨\tmasandji  ¨\t¨\t¨\t¨\t¨",
+                "-Kadji ¨ ¨ ¨ masandji ¨ ¨ ¨ ¨ ¨",
                 "-Kadji yepowa nzambi waka ponvuila bonso bakapeta moyo.",
                 "Bakayata bilulu bikaya pala bakasumba bubutu nabo bajila biakudja bena niniwa badjila bikole nzambi wakabunvuila .",
                 "Mwina niniwa tshiwewa utshintshi na buloji bweba mwina niniwa tshiwewe utshintshi ne kwansa bwa mukalenga utuluka pa mpunda wewa wakupela ùoyo utuluka pa mpunda wewa wakumona mukalenga."
@@ -594,7 +603,7 @@
               "id": "blk-22392408",
               "type": "source_block",
               "lines": [
-                "1. \tAna huyu kajirika kuwa mutumishi wa bwana naye aliitaji kupata mwana kwa faraja ya bwana ¨Basi katoa naziri yake ya kama mwana utakaenipa eh baba atakuwa",
+                "1. Ana huyu kajirika kuwa mutumishi wa bwana naye aliitaji kupata mwana kwa faraja ya bwana ¨Basi katoa naziri yake ya kama mwana utakaenipa eh baba atakuwa",
                 "wako¨2x -Mupikaji wa ngoma -Muhubiri wa neno"
               ]
             },
@@ -621,6 +630,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0368"
       ]
     },
     {
@@ -656,7 +668,7 @@
               "id": "blk-4ce00ef8",
               "type": "source_block",
               "lines": [
-                "1. \tNdugu na rafiki tazama wingu za mbingu ¨Kuongoza wana israeli kwingia inchi ya kanana¨2x"
+                "1. Ndugu na rafiki tazama wingu za mbingu ¨Kuongoza wana israeli kwingia inchi ya kanana¨2x"
               ]
             },
             {
@@ -671,13 +683,13 @@
               "id": "blk-c86459a1",
               "type": "comment",
               "lines": [
-                "-Huyu mungu wa ukweli\tmungu wa mababu ndie mungu wa ukweli",
-                "-Huyu mungu wa Mwambi\t¨\t¨\t¨\t¨\t¨",
-                "-Huyu mungu wa neno\t¨\t¨\t¨\t¨\t¨",
+                "-Huyu mungu wa ukweli mungu wa mababu ndie mungu wa ukweli",
+                "-Huyu mungu wa Mwambi ¨ ¨ ¨ ¨ ¨",
+                "-Huyu mungu wa neno ¨ ¨ ¨ ¨ ¨",
                 "¨Wewe mujoli wangu mujoli umehasi neno ¨2x ewe mujoli mujoli wangu kwajili ya anasa ya dunia¨2x",
-                "-Kwa kiburi kia macho\tkwajili ya anasa ya dunia",
-                "-Kwa kiburi kia mwili\t¨\t¨\t¨\t¨",
-                "-Kwa bwivu na chuki\t¨\t¨\t¨\t¨",
+                "-Kwa kiburi kia macho kwajili ya anasa ya dunia",
+                "-Kwa kiburi kia mwili ¨ ¨ ¨ ¨",
+                "-Kwa bwivu na chuki ¨ ¨ ¨ ¨",
                 "Sisi zote pia tulikuwa wana wa mwili tukafwata njia za watu anasa imesonga sana neema ya bwana imekuja kwangu ni meitwa mwana wa uriti."
               ]
             }

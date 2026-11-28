@@ -21,10 +21,10 @@
         {
           "id": "b108baf0-2a4a-5fe1-a9cb-d037760dcb79",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NDINGELA LUBILA",
           "source": {
@@ -61,18 +61,18 @@
               "id": "blk-06356b85",
               "type": "comment",
               "lines": [
-                "-Mbuji-mayi, mbuji-mayi  wa mukalenga nyakwela lubila",
-                "- Kolwezi-kolwezi\t¨\t¨\t¨\t¨\t¨",
-                "- Likasi –likasi\t¨\t¨\t¨\t¨\t¨",
-                "- Kalemie – kalemie\t¨\t¨\t¨\t¨\t¨",
-                "- Lubumbashi- lubumbashi ¨\t¨\t¨\t¨\t¨"
+                "-Mbuji-mayi, mbuji-mayi wa mukalenga nyakwela lubila",
+                "- Kolwezi-kolwezi ¨ ¨ ¨ ¨ ¨",
+                "- Likasi –likasi ¨ ¨ ¨ ¨ ¨",
+                "- Kalemie – kalemie ¨ ¨ ¨ ¨ ¨",
+                "- Lubumbashi- lubumbashi ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
               "id": "extra-tsh-0336",
               "type": "verse",
               "lines": [
-                "ndinghela lubila buyona wa nzambi~2x mbikila tatu nzambi wa yakobo (mbikila tatu ) bwa mibi yonso) b"
+                "ndinghela lubila buyona wa nzambi 2x mbikila tatu nzambi wa yakobo (mbikila tatu ) bwa mibi yonso) b"
               ]
             }
           ],
@@ -132,7 +132,7 @@
               "type": "comment",
               "lines": [
                 "- Lubumbashi wa mufalme natoa yow",
-                "- Kinshasa\twa mufalme natoa yowe"
+                "- Kinshasa wa mufalme natoa yowe"
               ]
             }
           ],
@@ -140,6 +140,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0488"
       ]
     },
     {
@@ -257,7 +260,7 @@
             {
               "id": "blk-b229be7e",
               "type": "verse",
-              "number": "3",
+              "number": "2",
               "lines": [
                 "Tulichaguliwa katika ulimwengu ili tuwe wafanya kazi nawe."
               ]
@@ -265,13 +268,16 @@
             {
               "id": "blk-42f13911",
               "type": "verse",
-              "number": "2",
+              "number": "3",
               "lines": [
                 "Sisi twajitolea tufanye huduma mpaka mwisho wa maisha yetu."
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0080"
       ]
     },
     {
@@ -329,6 +335,13 @@
               ]
             },
             {
+              "id": "blk-b23dd551",
+              "type": "comment",
+              "lines": [
+                "Walinita mulozi, sikupenda kujiinua kwa ajili ya Jina, waliniita muchawi, sikupenda kujiijnua kwa ajili ya Jina lako, eti chako ni change, sikupenda kujiinua kwa ajili ya Jina lako, …"
+              ]
+            },
+            {
               "id": "blk-6b63e4cd",
               "type": "verse",
               "number": "3",
@@ -338,6 +351,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0035"
       ]
     },
     {
@@ -370,20 +386,44 @@
           },
           "content": [
             {
-              "id": "blk-1aa8e846",
-              "type": "source_block",
+              "id": "blk-208a3d2a",
+              "type": "verse",
+              "number": "1",
               "lines": [
                 "Siku atakuja yesu mwana mungu sisi awa tutaenda kumusalimu."
               ]
             },
             {
-              "id": "blk-9585bfcd",
+              "id": "blk-673d2043",
               "type": "comment",
               "lines": [
-                "-Na wa baba wataenda kama utabaki sisi awa tutaenda kumusalimu",
-                "- Na wageni wataenda kama utabaki\t¨\t¨\t¨\t¨\t¨\t¨",
-                "- Na walozi wataenda kama  utabaki\t¨\t¨\t¨\t¨\t¨\t¨",
-                "- Na wageni wataenda kama utabaki\t¨\t¨\t¨\t¨\t¨\t¨"
+                "Com : -Na wa baba wataenda kama utabaki sisi awa tutaenda kumusalimu",
+                "-Na wageni wataenda kama utabaki \" \" \" \" \" \"",
+                "-Na walozi wataenda kama utabaki \" \" \" \" \" \"",
+                "-Na wageni wataenda kama utabaki \" \" \" \" \" \""
+              ]
+            },
+            {
+              "id": "blk-e25c49bd",
+              "type": "refrain",
+              "lines": [
+                "Alikeni bwana \"mungu wetu njoo , mungu wetu njoni (jnoni leo , mufalmed njoni \"2x"
+              ]
+            },
+            {
+              "id": "blk-a6a2f938",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "\"Ihii ni shangwe ya kutowa yowe \"2x"
+              ]
+            },
+            {
+              "id": "blk-989a7a90",
+              "type": "comment",
+              "lines": [
+                "Com :-Lubumbashi wa mufalme natoa yowe",
+                "-Kinshasa wa mufalme natoa yowe"
               ]
             }
           ],
@@ -391,6 +431,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0493"
       ]
     },
     {
@@ -598,7 +641,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Mambo yote ya duniani niliyatenda mara nyingi sikupata faida kwa mambo haya sikupata kitu kwa mambo haya ila ziki kwa mambo haya amani haimo duniani \"Jehova mungu unipokee~2x"
+                "Mambo yote ya duniani niliyatenda mara nyingi sikupata faida kwa mambo haya sikupata kitu kwa mambo haya ila ziki kwa mambo haya amani haimo duniani \"Jehova mungu unipokee 2x"
               ]
             },
             {
@@ -606,7 +649,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Mimi siwezi kutukuzwa kwa jambo lingine la duniani ila tu kumusalaba wa yesu mwana wa mufalume mambo haya ya ni sulubisha kwangu nami ni kafa kwa mambo haya \"Jehova mungu unipokee ~2x"
+                "Mimi siwezi kutukuzwa kwa jambo lingine la duniani ila tu kumusalaba wa yesu mwana wa mufalume mambo haya ya ni sulubisha kwangu nami ni kafa kwa mambo haya \"Jehova mungu unipokee 2x"
               ]
             }
           ]
@@ -663,9 +706,9 @@
               "type": "source_block",
               "lines": [
                 "2. ¨Ju ya nini usione fahari ya mungu wa uzima ¨2x Wakati umetimia kwa kumuhimidi",
-                "- Tazama wafundi wangaliko,\tWakati umetimia kwa kumuhimidi",
-                "- Tazama waimbaji wangaliko,\tWakati umetimia kwa kumuhimidi",
-                "- Tazama majulisho ingaliko,\tWakati umetimia kwa kumuhimidi",
+                "- Tazama wafundi wangaliko, Wakati umetimia kwa kumuhimidi",
+                "- Tazama waimbaji wangaliko, Wakati umetimia kwa kumuhimidi",
+                "- Tazama majulisho ingaliko, Wakati umetimia kwa kumuhimidi",
                 "Moyo wa wewe unakutabisha , moyo wako wakiburi una kutabisha ( ndugu yangu ) usione fahari wa mungu wa uzima."
               ]
             }
@@ -674,6 +717,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0497"
       ]
     },
     {
@@ -889,6 +935,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0019"
       ]
     },
     {
@@ -968,9 +1017,9 @@
               "lines": [
                 "Sayuni ¨ ¨ sayuni ¨, sayuni, sayuni tuaitaji Sayuni inchi nzuri sana ¨2x",
                 "-Kolwezi twaitaji sayuni inchi nzuri sana",
-                "-Bunkeya\t¨\t¨\t¨\t¨\t¨",
-                "-Likasi\t¨\t¨\t¨\t¨\t¨",
-                "-Kapolowe ¨\t¨\t¨\t¨\t¨"
+                "-Bunkeya ¨ ¨ ¨ ¨ ¨",
+                "-Likasi ¨ ¨ ¨ ¨ ¨",
+                "-Kapolowe ¨ ¨ ¨ ¨ ¨"
               ]
             }
           ],
@@ -978,6 +1027,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0502",
+        "sw-0501"
       ]
     },
     {
@@ -1023,14 +1076,6 @@
                 "Furaha njema iko kwa kila mutu (moja) atakae tubu kwa haki kweli siku zile malaika wataimba wimbo mbinguni aleluya siku zile malaika",
                 "wataimba wimbo mbinguni aleluya. Wanafiki hawapendi kamwewatu wengine wamwimidi mungu weko na kataza kazi zao njema hawapendi watu",
                 "wengine. Wajoli wangu twacheni sisi zote mambo mengine ya bure yoyote tuchukueni musalaba wa bwana kama alivio fanya mwokozi."
-              ]
-            },
-            {
-              "id": "extra-sw-0503",
-              "type": "verse",
-              "lines": [
-                "**_malaika wataimba wimbo mbinguni aleluya siku zile malaika wataimba wimbo_**",
-                "wanafiki hawapendi kamwewatu wengine wamwimidi mungu weko na kataza kazi zao njema hawapendi watu we"
               ]
             }
           ],
@@ -1100,6 +1145,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0504"
       ]
     },
     {
@@ -1294,6 +1342,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0507"
       ]
     },
     {
@@ -1343,11 +1394,11 @@
               "id": "blk-7401872a",
               "type": "comment",
               "lines": [
-                "-Dada yangu\ttufanye nini twenenda kwa mungu baba tutubu uwovu wetu",
+                "-Dada yangu tufanye nini twenenda kwa mungu baba tutubu uwovu wetu",
                 "tuzaliwe mara dufu",
-                "-Mama yangu\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Ndugu zangu\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Waminifu\t¨\t¨\t¨\t¨\t¨\t¨"
+                "-Mama yangu ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Ndugu zangu ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Waminifu ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -1363,6 +1414,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0508"
       ]
     },
     {

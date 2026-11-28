@@ -70,6 +70,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0675",
+        "sw-0109"
       ]
     },
     {
@@ -196,6 +200,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0001"
       ]
     },
     {
@@ -347,7 +354,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "\"Baba tunanza kazi yako leo , bwana mungu tunanza kazi yako leo , \"Utume malaika , aje kutuuchunga ~2x"
+                "\"Baba tunanza kazi yako leo , bwana mungu tunanza kazi yako leo , \"Utume malaika , aje kutuuchunga 2x"
               ]
             },
             {
@@ -374,7 +381,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Roho mwema tunanza kazi yako leo , roho mwema tunanza kazi yako leo \"Utume malaika aje atuchunge ~2x"
+                "Roho mwema tunanza kazi yako leo , roho mwema tunanza kazi yako leo \"Utume malaika aje atuchunge 2x"
               ]
             }
           ]
@@ -438,6 +445,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0122"
       ]
     },
     {
@@ -505,11 +515,15 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0107",
+        "sw-0121"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "b53f2ba8-074e-5012-9e09-b5c9f2e52256",
+      "id": "96c8d676-3d8f-5aec-9b80-ad8469068990",
       "title": "WAJOLI WETU PIA NA WA MALAIKA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -572,11 +586,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b53f2ba8-074e-5012-9e09-b5c9f2e52256"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "8fff4c2d-34c6-52bf-a113-eeb92101ce95",
+      "id": "53782f5d-b2b9-5f1a-9d24-0af7d4483201",
       "title": "BWANA MUNGU , MUNGU WANGU EE MUNGU WA ULIMWENGU WOTE",
       "status": "updated_from_a_classer",
       "versions": [
@@ -610,7 +627,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Bwana mungu , mungu wangu ee, mungu wa ulimwengu wote~2x",
+                "Bwana mungu , mungu wangu ee, mungu wa ulimwengu wote 2x",
                 "Mungu wa wenye uhai na wa sio huahi."
               ]
             },
@@ -619,7 +636,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Yesu wangu mwana wa mungu yesu wa ulimwengu wote ~2x",
+                "Yesu wangu mwana wa mungu yesu wa ulimwengu wote 2x",
                 "Yesu wa wasafirio na wa sio safiri."
               ]
             },
@@ -628,17 +645,20 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Roho mwema , roho wa mungu roho wa ulimwengu wote ~2x",
+                "Roho mwema , roho wa mungu roho wa ulimwengu wote 2x",
                 "Roho mufariji , roho wa wenye magonjua na wa sio magonjua."
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "8fff4c2d-34c6-52bf-a113-eeb92101ce95"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "7aa63a45-1e12-5ab8-b427-163ccebc783a",
+      "id": "7ebad09e-9edc-5c62-b31e-6d5c8e3305b3",
       "title": "JEHOVA MUNGU ANANENA",
       "status": "review",
       "versions": [
@@ -698,12 +718,17 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "7aa63a45-1e12-5ab8-b427-163ccebc783a",
+        "sw-0139",
+        "sw-0004"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "d498f836-9547-549f-9507-8a22c5bbc6bf",
-      "title": "YESU UKUALIKAA",
+      "id": "1d449bf3-e912-5dc9-b534-9558c1733e10",
+      "title": "YESU UKUALIKA",
       "status": "review",
       "versions": [
         {
@@ -714,7 +739,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "YESU UKUALIKAA",
+          "title": "YESU UKUALIKA",
           "source": {
             "file": "chant_kualika.html",
             "position": 12,
@@ -730,11 +755,14 @@
           },
           "content": [
             {
-              "id": "blk-1e2f4120",
               "type": "source_block",
               "lines": [
-                "Yesu ukualika njonii, yesu ukualika wewe",
-                "SOURCE_BLOCK",
+                "Yesu ukualika njonii, yesu ukualika wewe"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "njonii (njoni kua yesu) njoni uchukuwe nawe nira yangu hii, (nira yangu hii) nira yani musalaba. 2x"
               ]
             },
@@ -759,11 +787,15 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "d498f836-9547-549f-9507-8a22c5bbc6bf",
+        "sw-0140"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "7efb8bea-a7a5-55d3-8190-008d4f71f422",
+      "id": "7bdae62e-e051-5519-a754-f26241bf521d",
       "title": "NABOTI MUYEZESREELI",
       "status": "review",
       "versions": [
@@ -842,11 +874,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "7efb8bea-a7a5-55d3-8190-008d4f71f422"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "a1d4fd86-ce9a-5a5c-9d69-0cbc4475cafc",
+      "id": "600d4ecd-97b7-5d5c-95be-cb01c685f088",
       "title": "WAKAMUTUPA DANIELI PANGONIMWA SIMBA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -908,11 +943,15 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "a1d4fd86-ce9a-5a5c-9d69-0cbc4475cafc",
+        "sw-0059"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "6795a357-b80c-5652-90e0-cbf6392b5d9d",
+      "id": "10457b70-7785-5aec-a360-ac88f28d097e",
       "title": "DARIO MFALME",
       "status": "review",
       "versions": [
@@ -958,11 +997,15 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "6795a357-b80c-5652-90e0-cbf6392b5d9d",
+        "sw-0334"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "31251d19-adcf-566f-b554-56dc1352c0ab",
+      "id": "2341540e-9c08-5373-b349-e243d78e4980",
       "title": "MATESO MAKALI YA YOBU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1030,11 +1073,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "31251d19-adcf-566f-b554-56dc1352c0ab"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "e42a4fef-125e-5f61-b4a2-8a696cef343e",
+      "id": "aa862f09-1184-5bee-8d17-ad7ae43ec0dc",
       "title": "SUFURIA YANGU",
       "status": "review",
       "versions": [
@@ -1083,11 +1129,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e42a4fef-125e-5f61-b4a2-8a696cef343e"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "f86236a3-309d-57d6-8865-47c816317203",
+      "id": "4a2abc95-605d-5b1c-97b0-ee5f472a1c50",
       "title": "MASWALI YOTE YA DUNIA HII",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1149,11 +1198,15 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "f86236a3-309d-57d6-8865-47c816317203",
+        "sw-0036"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "94374060-1b25-5c65-a38b-4e3565098f0d",
+      "id": "90d56739-f122-5191-96c0-2fa019e76846",
       "title": "KULIKUWA MUTU MUNIOFU",
       "status": "review",
       "versions": [
@@ -1207,7 +1260,7 @@
               "type": "verse",
               "lines": [
                 "mungu kamwambia ibilisi fanya lolote utakalo ila mimi na jua uyo awezi kuniacha , ila mimi na jua uy",
-                "mali na vifungo viake viote vikapotea \"2x ayubu aliteseka kwa kidonda vidonda , marafiki wakamcheka "
+                "mali na vifungo viake viote vikapotea \"2x ayubu aliteseka kwa kidonda vidonda , marafiki wakamcheka"
               ]
             }
           ],
@@ -1215,11 +1268,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "94374060-1b25-5c65-a38b-4e3565098f0d"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "b8a23891-e302-5812-8e83-af1534bdd5bb",
+      "id": "ad642472-3632-5814-add5-ec92ae7c26fb",
       "title": "KULIKUWA RAFIKI WA TATU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1309,11 +1365,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b8a23891-e302-5812-8e83-af1534bdd5bb"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "f4352a25-61c5-5be6-8a26-3c3f16085376",
+      "id": "7ed6f63a-5257-50e1-9297-edaea6fb6221",
       "title": "TUPO MIONGONI MWA YOBU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1375,11 +1434,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "f4352a25-61c5-5be6-8a26-3c3f16085376"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "b222ede5-97af-5ce7-98f2-b38fcfaca053",
+      "id": "e88e5740-b4e9-59ea-a1fe-53d9fc756463",
       "title": "MIMI YOBU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1440,11 +1502,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "b222ede5-97af-5ce7-98f2-b38fcfaca053"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc",
+      "id": "2f6927f9-5f37-55e5-a717-e2e1b05135ed",
       "title": "NABOTI ALIKUWA NA SHAMBA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1506,21 +1571,24 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "d9a4c415-0980-5c24-b2f8-82a2df38559b",
+      "id": "363db724-bdcc-5258-90ad-87f44f31ccb1",
       "title": "NABOTE WAJI NE BUJIMI",
       "status": "review",
       "versions": [
         {
           "id": "027f2450-8146-53ee-9637-f0015d1af92d",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NABOTE WAJI NE BUJIMI",
           "source": {
@@ -1556,11 +1624,15 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "d9a4c415-0980-5c24-b2f8-82a2df38559b",
+        "tsh-0414"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "4af17e99-0be5-57b9-8a3c-40b747e179e6",
+      "id": "da5733b9-b2eb-59f9-9e82-703a30cfe9fc",
       "title": "UNIPE SHAMBA LAKO",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1637,12 +1709,16 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "4af17e99-0be5-57b9-8a3c-40b747e179e6",
+        "sw-0547"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "19caedcb-cf17-5e93-85d4-d94c5d32987e",
-      "title": "MUNGU WA IBRAHIMU...",
+      "id": "6ec42dcb-1574-543a-ac1d-6146e23aa2ff",
+      "title": "MUNGU WA IBRAHIMU MUNGU WA ISAKA",
       "status": "review",
       "versions": [
         {
@@ -1653,7 +1729,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "MUNGU WA IBRAHIMU...",
+          "title": "MUNGU WA IBRAHIMU MUNGU WA ISAKA",
           "source": {
             "file": "chant_kualika.html",
             "position": 14,
@@ -1669,36 +1745,38 @@
           },
           "content": [
             {
-              "id": "blk-bd3ba116",
-              "type": "source_block",
+              "id": "blk-5373143f",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Mungu wa Ibrahimu, Mungu Isaka, na Mungu Yakobo ulitenda mambo ya ajabu hawali kwa walio wako ulitenda mambo ya ajabu yoyoyo kwa walio wako 2x"
+                "Mungu wa Ibrahimu, Mungu wa Isaka na Mungu wa Yakobo, ulitenda mambo ya ajabu awali kwa walio wako, ulitenda mambo ya ajabu yoyoyo kwa walio wako (ata kwa sasa) utende mambo ya ajazu yoyoyo kwa walio wako."
               ]
             },
             {
-              "id": "blk-2ffb8e12",
+              "id": "blk-544133da",
               "type": "refrain",
               "lines": [
-                "Mungu wangu unifariji katika uweza wako unifariji:",
-                "- Eh baba",
-                "- Eh Mwana",
-                "- Eh Roho."
+                "Eh Mungu, unifariji katika uweza wako, unifariji",
+                "Eh Baba, unifariji katika uweza wako, unifariji",
+                "Eh Mwana, unifariji katika uweza wako, unifariji",
+                "Eh Roho, unifariji katika uweza wako, unifariji"
               ]
             },
             {
-              "id": "blk-f7bf4f5f",
-              "type": "source_block",
+              "id": "blk-9020ad3e",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Mungu kwa maajabu yako Danieli pangoni mwa simba wala umizo wala mukovu haikujirika mwili mwake ila Danieli kasitawi kwa utawala wa dario na kiro mupersi."
+                "Mungu kwa maajabu yako, Danieli pangoni mwa samba wala umizo wala ukovu aukujirika mwilini mwake “ila Danieli akasitawi kwa utawala wa Dario na Kiro mupersi”"
               ]
             },
             {
-              "id": "blk-83c4ab8d",
-              "type": "source_block",
+              "id": "blk-194ec495",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Muti murefu kajirika mulinzi toka mbinguni kahukata, muniororo ukaufunga na umande wa mbingu kaotesha.",
-                "- Mungu wa uzima tenda maajabu yoyoyo kwa walio wako",
-                "- Ata kwa sasa"
+                "Muti murefu ukajirika mulinzi toka mbingu akaukata “munyororo ukaufunga na umande wa mbingu ukaotesha”.",
+                "Mungu wa uzima utende mambo ya ajabu yoyoyo kwa walio wako (hata kwa sasa) utende maajabu yoyoyo kwa walio wako."
               ]
             }
           ],
@@ -1706,11 +1784,16 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "19caedcb-cf17-5e93-85d4-d94c5d32987e",
+        "sw-0023",
+        "sw-0330"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "6d880719-64b4-5d8c-bd66-ef3aa8f03a81",
+      "id": "b3ef2e3c-4519-5f0e-a8f0-c00c88553d33",
       "title": "SHAMBA LA NABOTI AHABA",
       "status": "review",
       "versions": [
@@ -1772,11 +1855,16 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "6d880719-64b4-5d8c-bd66-ef3aa8f03a81",
+        "sw-0350",
+        "sw-0093"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "936fa864-04ed-5b02-ab67-525474e39ea6",
+      "id": "03ddafe0-493e-5468-bece-5bfa392cf27c",
       "title": "APO MIONGONI MWA WATU",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1838,11 +1926,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "936fa864-04ed-5b02-ab67-525474e39ea6"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "1ce6dd0f-dc4d-51bf-b65a-c5c08c6c67ed",
+      "id": "111658c7-272c-5a6f-ae27-792396245eb0",
       "title": "UFALME WA DAUDI UMEINGIA NDANI MWETU",
       "status": "review",
       "versions": [
@@ -1870,22 +1961,28 @@
           },
           "content": [
             {
-              "id": "blk-6a4d058b",
               "type": "source_block",
               "lines": [
-                "Ufalme wa Daudi umeingia ndani mwetu leo kwa kufanya kazi",
-                "SOURCE_BLOCK",
+                "Ufalme wa Daudi umeingia ndani mwetu leo kwa kufanya kazi"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Parapanda italia furaha na vilio wajoli twende twende mbele tusiangamie."
               ]
             },
             {
-              "id": "blk-2e46185c",
               "type": "comment",
               "lines": [
                 "- Mu mbingu ya baba twende, twende mbele tusiangamie",
                 "- Mu mbingu ya musa",
-                "- Mu mbingu ya Elia",
-                "SOURCE_BLOCK",
+                "- Mu mbingu ya Elia"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Siku atakayo kuja wote bila kujuwa, siku atakayo kuja ni karibu."
               ]
             },
@@ -1903,11 +2000,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "1ce6dd0f-dc4d-51bf-b65a-c5c08c6c67ed"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "4c219c09-aff2-5d05-980f-789360db3abe",
+      "id": "3dd4c46d-909f-5002-9ac7-a4a180e541d9",
       "title": "DAUDI MUTU WA VITA",
       "status": "review",
       "versions": [
@@ -1935,20 +2035,26 @@
           },
           "content": [
             {
-              "id": "blk-13f733f1",
               "type": "source_block",
               "lines": [
-                "Daudi mutu wa vita (Daudi), Bwana kamupa ushindi Daudi wa kushinda Goliati. Bondeni mwa yordani wakifia ufalme.",
-                "SOURCE_BLOCK",
+                "Daudi mutu wa vita (Daudi), Bwana kamupa ushindi Daudi wa kushinda Goliati. Bondeni mwa yordani wakifia ufalme."
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Ushindi wa nan iwa Daudi, wa nani wa Daudi mufalme wa kupigana vita."
               ]
             },
             {
-              "id": "blk-3b79344f",
               "type": "comment",
               "lines": [
-                "- Wa kushinda madui wa Daudi, wa nani wa Daudi mfalme",
-                "SOURCE_BLOCK",
+                "- Wa kushinda madui wa Daudi, wa nani wa Daudi mfalme"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Walipo kuwa mulimani Goliati kasimama, mwenye urefu wa mikono sita na nusu mukuki mkononi mwake tushuke bondeni. Daudi kaona ndani mwake mulikuwa mawe mbili akaiweka kwenye kombeo akapiga Goliati mu uso akanguka Daudi mushindi kakata kichwa akaenda nakyo yerusalema."
               ]
             },
@@ -1959,25 +2065,20 @@
                 "- Kwa kuonesha ushindi kakata kichwa akaenda nakio yerusalema",
                 "- Kwa kuonesha ufalme"
               ]
-            },
-            {
-              "id": "extra-sw-0309",
-              "type": "verse",
-              "lines": [
-                "walipo kuwa mulimani goliati kasimama \"mwenye urefu wa mikono sita na nusu mukuki mkononi mwake tush",
-                "daudi kaona ndani mwake mulikuwa mawe mbili akaiweka kwenye kombeo akapiga goliati mu uso akanguka d"
-              ]
             }
           ],
           "media": {
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "4c219c09-aff2-5d05-980f-789360db3abe"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "e4583a73-298f-5abb-980f-e255c5c7113b",
+      "id": "25420f0c-2ad4-5fd1-a54f-c63deea9f74a",
       "title": "VITA NYINGI NA KALI",
       "status": "review",
       "versions": [
@@ -2040,11 +2141,16 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "e4583a73-298f-5abb-980f-e255c5c7113b",
+        "sw-0061",
+        "sw-0317"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "83c7ce0c-fb8c-57dc-9f2c-99d40b724ded",
+      "id": "17880b24-6ef2-5465-9c3a-c17819f880e0",
       "title": "JEHOVA MUNGU EH MUNGU WANGU",
       "status": "review",
       "versions": [
@@ -2079,35 +2185,44 @@
               ]
             },
             {
-              "id": "blk-3db56965",
               "type": "comment",
               "lines": [
                 "- Mumbaji wangu na kuita leo baba unishindie vita",
                 "- Mufalme wangu",
-                "- Tegemeo langu",
-                "SOURCE_BLOCK",
+                "- Tegemeo langu"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Ulimuokowa Abramu, ulimuokoa na Lutu, ukamushindia Daudi unishindie vita, Na kwita yesu mwana unishindie vita"
               ]
             },
             {
-              "id": "blk-299ccdf0",
               "type": "comment",
               "lines": [
                 "- Kweli vita ni kali na kwita yesu mwana unishindie vita",
                 "- Vita yote ya ndani",
-                "- Vita yote ya inje",
-                "SOURCE_BLOCK",
+                "- Vita yote ya inje"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Sauli unipiganisha, Goliati unipiganisha, zige nange unipiganisha sikia roho mwema unishindie vita"
               ]
             },
             {
-              "id": "blk-152b82e8",
               "type": "comment",
               "lines": [
                 "- Roho wa mitume sikia roho mwema unishindie vita",
                 "- Roho wa Kadima",
-                "- Roho wa mababu",
-                "SOURCE_BLOCK",
+                "- Roho wa mababu"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Kweli vita ni kali vit aya pembe yote"
               ]
             }
@@ -2116,11 +2231,14 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "83c7ce0c-fb8c-57dc-9f2c-99d40b724ded"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "67c47257-321f-571a-b639-31b17cb043b3",
+      "id": "3847b333-5154-5623-beae-09b7fdcf6852",
       "title": "WAISRAELI KUNYANYUWA SANDUKU YA BWANA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -2189,6 +2307,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "67c47257-321f-571a-b639-31b17cb043b3"
       ]
     }
   ]

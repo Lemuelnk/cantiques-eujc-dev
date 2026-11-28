@@ -128,8 +128,8 @@
               "lines": [
                 "- Uzima wako ni nyakuwe Baba unijaze uzima wako",
                 "- Mungu baba mumbaji wangu ni nyakuwe baba unijaze uzima wako",
-                "-Yesu mwana mukombozi wangu ¨\t¨\t¨\t¨\t¨",
-                "-Roho mwema mufariji wangu\t¨\t¨\t¨\t¨\t¨\t¨"
+                "-Yesu mwana mukombozi wangu ¨ ¨ ¨ ¨ ¨",
+                "-Roho mwema mufariji wangu ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -151,7 +151,7 @@
               "type": "comment",
               "lines": [
                 "- Kulala mu saba kazi nyingi ni lifanya njiani munamo ziki",
-                "-Kufanya faraja  ¨\t¨\t¨\t¨\t¨",
+                "-Kufanya faraja ¨ ¨ ¨ ¨ ¨",
                 "-Kufundisha nyimbo"
               ]
             }
@@ -350,6 +350,11 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0492",
+        "sw-0245",
+        "a6124a9c-7c90-540b-9267-d34736be1309"
       ]
     },
     {
@@ -436,6 +441,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0544"
       ]
     },
     {
@@ -488,6 +496,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0383"
       ]
     },
     {
@@ -554,6 +565,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0217"
       ]
     },
     {
@@ -620,6 +634,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0133"
       ]
     },
     {
@@ -655,7 +672,7 @@
               "id": "blk-22ccbba8",
               "type": "source_block",
               "lines": [
-                "1. \tKupanda kwake yesu mulimani akatwaa Petro eh Petro na Yoane , Yakobo akikisho letu."
+                "1. Kupanda kwake yesu mulimani akatwaa Petro eh Petro na Yoane , Yakobo akikisho letu."
               ]
             },
             {
@@ -670,7 +687,7 @@
               "type": "comment",
               "lines": [
                 "-Maneno ya mbingu wakisema na bwana ya siri ya roho",
-                "-Kweli Musa na Elia\t¨\t¨\t¨\t¨\t¨\t¨",
+                "-Kweli Musa na Elia ¨ ¨ ¨ ¨ ¨ ¨",
                 "Kule mulimani bwana yesu kageuzwa sura yake kangaa kwa utukufu wake¨2x",
                 "Wanafunzi kamwambia bwana tujenge hema tatu tukae hapa sisi inafaa kwetu. Co m : -Tuka subiri roho ! tukae hapa sisi inafaa kwetu ."
               ]
@@ -680,6 +697,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0389"
       ]
     },
     {
@@ -746,6 +766,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0070"
       ]
     },
     {
@@ -883,12 +906,15 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0393"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "1a8c24cb-73a3-50a1-80b1-58d78b95685b",
-      "title": "WALIPO KUWA CHOMBONIE",
+      "title": "WALIPO KUWA CHOMBONI",
       "status": "review",
       "versions": [
         {
@@ -899,7 +925,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "WALIPO KUWA CHOMBONIE",
+          "title": "WALIPO KUWA CHOMBONI",
           "source": {
             "file": "chants_de_sac_de_croyants.html",
             "position": 15,
@@ -932,18 +958,18 @@
               "id": "blk-f5a3ac0c",
               "type": "comment",
               "lines": [
-                "-Bahari ni mbele yetu\tutwokowe yoyoyo mwana wa mungu",
-                "-Tu naanza kutumbukia\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Upepo ni mbele yetu\t¨\t¨\t¨\t¨\t¨\t¨",
+                "-Bahari ni mbele yetu utwokowe yoyoyo mwana wa mungu",
+                "-Tu naanza kutumbukia ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Upepo ni mbele yetu ¨ ¨ ¨ ¨ ¨ ¨",
                 "Eh musiogope nyinyi wenye imani ndogo hamujuwi safarini yetu ni ya upepo naya magogo na shimo.",
-                "-Safari kupata uzima  niya upepo na ya magogo na shimo",
-                "-Safari ya mu kanana\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Safari ya ku mulima\t¨\t¨\t¨\t¨\t¨\t¨",
+                "-Safari kupata uzima niya upepo na ya magogo na shimo",
+                "-Safari ya mu kanana ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Safari ya ku mulima ¨ ¨ ¨ ¨ ¨ ¨",
                 "Eh wajoli wangu chombo ni uduma za baba bahari ndio dunia , upepo ndio maneno wanao tunga kwa kuharibu huduma.",
-                "-Asema kule kuneno  wanayo tunga kwa kuharibu huduma",
-                "-Asema ku chebe chani\t¨\t¨\t¨\t¨\t¨",
-                "-Akuna bibi wa mutu\t¨\t¨\t¨\t¨\t¨",
-                "-Asema niba kuzimu\t¨\t¨\t¨\t¨\t¨"
+                "-Asema kule kuneno wanayo tunga kwa kuharibu huduma",
+                "-Asema ku chebe chani ¨ ¨ ¨ ¨ ¨",
+                "-Akuna bibi wa mutu ¨ ¨ ¨ ¨ ¨",
+                "-Asema niba kuzimu ¨ ¨ ¨ ¨ ¨"
               ]
             }
           ],
@@ -951,6 +977,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0394"
       ]
     },
     {
@@ -962,10 +991,10 @@
         {
           "id": "bdd0b52a-4aa4-572c-94d8-9a3fbea5d809",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "DJINDOMBA NZAMBI",
           "source": {
@@ -1015,6 +1044,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0395"
       ]
     },
     {
@@ -1050,7 +1082,7 @@
               "id": "blk-35f2870c",
               "type": "source_block",
               "lines": [
-                "1. \tWakristu watabike kama alivio teswa yesu bwana musishangae juu ya mateso ambao ni moto miongoni mwetu ."
+                "1. Wakristu watabike kama alivio teswa yesu bwana musishangae juu ya mateso ambao ni moto miongoni mwetu ."
               ]
             },
             {
@@ -1071,7 +1103,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "143c1e6f-b1ef-5985-be0d-9fcf771d3318",
+      "id": "b077f368-0eeb-54aa-afbe-2a046ef6f2e7",
       "title": "AHADI YA BABA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -1133,6 +1165,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "143c1e6f-b1ef-5985-be0d-9fcf771d3318"
       ]
     },
     {
