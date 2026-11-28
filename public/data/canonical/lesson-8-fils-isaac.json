@@ -26,7 +26,7 @@
             "status": "confirmed",
             "detection": "manual"
           },
-          "title": "NDJIKUBIKILA MUKALENGA",
+          "title": "NDIKUBIKILA MUKALENGA",
           "source": {
             "file": "chants_de_fils_disaac.html",
             "position": 1,
@@ -42,31 +42,32 @@
           },
           "content": [
             {
-              "id": "blk-b76b3cff",
+              "id": "blk-72f474d3",
               "type": "source_block",
               "lines": [
-                "Ndjikubikila Mukalenga Zambi wa misumba ya bantu¨2x ¨ Lwakudjatakaja makalenga adji kumitshima ya bantu.¨2x"
+                "Ndikubikila mukalenga nzambi wa misumba ya bantu luakudjatakaja makalenga adji mu mitshima ya bantu."
               ]
             },
             {
-              "id": "blk-529f9470",
+              "id": "blk-07fe9dd2",
               "type": "refrain",
               "lines": [
-                "(Kaji Lebeka wewa ) Lebeka tuluka pa punda ukalala mwa Sala djituku djibidji ne uye uji baeba Isaka 2x"
+                "Kadi Rebeka wewa, Rebeka tuluka pa punda uka lale mwa sala djituku djibidji ne uye kudji bayeba Isaka.",
+                "- Rebeka mwanetu -Rebeka Rebeka"
               ]
             },
             {
-              "id": "blk-a779619c",
+              "id": "blk-d41ab1ba",
               "type": "source_block",
               "lines": [
-                "Bwa kudjangatila pa kwansa mutukundingwija mukalenga 2x kwangata butumbi bwebe utumbija nzambi mu kwabo."
+                "Bwa kujangatila kwa kwansa butuku ndinguija mukalenga kwangata butumbi bwebe kutumbija nzambi mukwabo."
               ]
             },
             {
-              "id": "blk-58bebeb2",
+              "id": "blk-c71b6be6",
               "type": "source_block",
               "lines": [
-                "Makalenga ne manfumu midjimu ibidji pa buloba idji kokesha muntu eu moyo wende wa pa buloba."
+                "Makalenga ne ma mfumu midimu ibidi pa buloba idi kokesha muntu ehu moyo wenda wa pa buloba."
               ]
             }
           ],
@@ -130,6 +131,12 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "a6e70d8b-2d25-565a-ac11-50c9cc52cfea",
+        "tsh-0061",
+        "tsh-0031",
+        "tsh-0632"
       ]
     },
     {
@@ -210,6 +217,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0040"
       ]
     },
     {
@@ -286,10 +296,10 @@
         {
           "id": "84dfce53-3b66-506c-8ec7-d732b3aba4c3",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "YAKOBO WA KADI",
           "source": {
@@ -310,7 +320,7 @@
               "id": "blk-b5204988",
               "type": "source_block",
               "lines": [
-                "1. \tYakobo wa kadi ne bana dikumi ne ba bidi¨2x Mukatchi mwa bwamu bakatungila Yosefa bobu bakela tshifufu bwa kujipa yosefa."
+                "1. Yakobo wa kadi ne bana dikumi ne ba bidi¨2x Mukatchi mwa bwamu bakatungila Yosefa bobu bakela tshifufu bwa kujipa yosefa."
               ]
             },
             {
@@ -334,6 +344,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0097"
       ]
     },
     {
@@ -407,6 +420,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0050"
       ]
     },
     {
@@ -473,6 +489,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0017"
       ]
     },
     {
@@ -515,7 +534,7 @@
               "id": "blk-5c4704f0",
               "type": "refrain",
               "lines": [
-                "- Lango hili la nani la Rubeni naSimeoni - Lawi\tna Yuda - Dani\tna Nafutali - Gadi\tna Aseri- Isakarina Zebuluni - Yusufu na BenyaminaWote wana wa yakobo Ukitenda wema wako",
+                "- Lango hili la nani la Rubeni naSimeoni - Lawi na Yuda - Dani na Nafutali - Gadi na Aseri- Isakarina Zebuluni - Yusufu na BenyaminaWote wana wa yakobo Ukitenda wema wako",
                 "hekima ni mwako ukitenda wema wako akilini na sautuni utazaa wana kumi na wawili ¨ Kabila la israeli wana wa Yakobo¨2x¨ Ukiitaji ufalme na uzae wana ¨2x kabila",
                 "tenashara wana wa yakobo."
               ]
@@ -525,6 +544,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0099"
       ]
     },
     {
@@ -668,6 +690,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0058"
       ]
     }
   ]

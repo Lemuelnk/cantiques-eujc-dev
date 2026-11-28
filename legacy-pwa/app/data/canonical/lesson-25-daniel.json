@@ -42,46 +42,50 @@
           },
           "content": [
             {
-              "id": "blk-d2c1dda4",
+              "id": "blk-0e188953",
               "type": "source_block",
               "lines": [
-                "Naboti muyezesreeli alilima shamba lake (pembeni ya Ahabawa samaria ah)2x",
-                "Bwana kamwandea kweli kamwambia Naboti unipe shamba lako mimi ni jifanyie maboga (ewe Nabo",
-                "ti) 2x kujibia kwa Naboti sita kupa uriti yoyoyo wa baba zangu."
+                "Naboti muyezesreeli alilima shamba lake (pembeni ya Ahabawa samaria ah)2x Bwana kamwandea kweli kamwambia Naboti unipe shamba lako mimi ni jifanyie maboga (ewe Naboti) 2x kujibia kwa Naboti sita kupa uriti yoyoyo wa baba zangu."
               ]
             },
             {
-              "id": "blk-8bee7bda",
+              "id": "blk-a9091f77",
               "type": "comment",
               "lines": [
-                "- Ewe mufalme\tsitakupa uriti yoyoyo wa baba zangu",
+                "- Ewe mufalme sitakupa uriti yoyoyo wa baba zangu",
                 "- Ewe mutu wa mwili"
               ]
             },
             {
-              "id": "blk-fb5ff6ac",
+              "id": "blk-d8b3d3ac",
               "type": "refrain",
               "lines": [
-                "Eh kujizuiza, kweli kujizuiza, kujizuiza ni kuzuri wajoli mbele ya mufalme tazama Naboti muyesreeli kajizuiza kwa kuzisha shamba lake¨2x Mufalme kaja na asira kali mbele",
-                "ya mukewe kwanini moyo wako unau zuni aule chakula (moyo hufurahi ule chakula eh mufalme shamba la Naboti litakuwa lako eh mufalme)2x"
+                "Eh kujizuiza, kweli kujizuiza, kujizuiza ni kuzuri wajoli mbele ya mufalme tazama Naboti muyesreeli kajizuiza kwa kuzisha shamba lake¨2x Mufalme kaja na asira kali mbele ya mukewe kwanini moyo wako unau zuni aule chakula (moyo hufurahi ule chakula eh mufalme shamba la Naboti litakuwa lako eh mufalme)2x"
               ]
             },
             {
-              "id": "blk-5da10d48",
+              "id": "blk-c9fd935a",
               "type": "source_block",
               "lines": [
-                "Yezebeli kaandika baruwa kwa muhuri wa mufalme",
-                "(mutie watu wa wili mbele ya muyezesreeli wamusingizie mambo)2x",
-                "huyu Naboti alitukana mungu na mufalme na vivio vika timia, navio vikatimia Naboti akafa kwa mawe, Naboti akafa."
+                "Yezebeli kaandika baruwa kwa muhuri wa mufalme (mutie watu wa wili mbele ya muyezesreeli wamusingizie mambo)2x huyu Naboti alitukana mungu na mufalme na vivio vika timia, navio vikatimia Naboti akafa kwa mawe, Naboti akafa."
               ]
             },
             {
-              "id": "blk-591ba8a9",
+              "id": "blk-e4fb08a8",
               "type": "comment",
               "lines": [
-                "- Eyo Naboti\takafa kwa mawe Naboti akafa",
+                "- Eyo Naboti akafa kwa mawe Naboti akafa",
                 "- Mutu wa imani chache",
                 "- Mutu wa uzima wake"
+              ]
+            },
+            {
+              "id": "extra-sw-0349",
+              "type": "verse",
+              "lines": [
+                "eh kujizuiza , kweli kujizuiza , kujizuiza ni kuzuri wajoli mbele ya mufalme \"tazama naboti muyesree",
+                "muflame kaja na asira kali mbele ya mukewe kwanini moyo wako unau zuni aule chakula \"moyo hufurahi u",
+                "yezebeli kaandika baruwa kwa muhuri wa muflame \"mutive watu wa wili mbele ya muyezesreeli wamusingiz"
               ]
             }
           ],
@@ -89,6 +93,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "7efb8bea-a7a5-55d3-8190-008d4f71f422"
       ]
     },
     {
@@ -155,6 +162,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "a1d4fd86-ce9a-5a5c-9d69-0cbc4475cafc",
+        "sw-0059"
       ]
     },
     {
@@ -211,6 +222,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "6795a357-b80c-5652-90e0-cbf6392b5d9d",
+        "sw-0334"
       ]
     },
     {
@@ -277,6 +292,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc"
       ]
     },
     {
@@ -288,10 +306,10 @@
         {
           "id": "75ca76ca-79c2-5bcb-aedd-7beaab95ef67",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NABOTE WAJI NE BUJIMI",
           "source": {
@@ -329,6 +347,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "d9a4c415-0980-5c24-b2f8-82a2df38559b",
+        "tsh-0414"
       ]
     },
     {
@@ -410,12 +432,16 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "4af17e99-0be5-57b9-8a3c-40b747e179e6",
+        "sw-0547"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "6ec42dcb-1574-543a-ac1d-6146e23aa2ff",
-      "title": "MUNGU WA IBRAHIMU...",
+      "title": "MUNGU WA IBRAHIMU MUNGU WA ISAKA",
       "status": "review",
       "versions": [
         {
@@ -426,7 +452,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "MUNGU WA IBRAHIMU...",
+          "title": "MUNGU WA IBRAHIMU MUNGU WA ISAKA",
           "source": {
             "file": "chants_de_daniel.html",
             "position": 14,
@@ -442,36 +468,38 @@
           },
           "content": [
             {
-              "id": "blk-011eda8c",
-              "type": "source_block",
+              "id": "blk-5373143f",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "1. Mungu wa Ibrahimu, Mungu Isaka, na Mungu Yakobo ulitenda mambo ya ajabu hawali kwa walio wako",
-                "ulitenda mambo ya ajabu yoyoyo kwa walio wako 2x"
+                "Mungu wa Ibrahimu, Mungu wa Isaka na Mungu wa Yakobo, ulitenda mambo ya ajabu awali kwa walio wako, ulitenda mambo ya ajabu yoyoyo kwa walio wako (ata kwa sasa) utende mambo ya ajazu yoyoyo kwa walio wako."
               ]
             },
             {
-              "id": "blk-530c9d4c",
+              "id": "blk-544133da",
               "type": "refrain",
               "lines": [
-                "Mungu wangu unifariji katika uweza wako unifariji:",
-                "- Eh baba - Eh Mwana - Eh Roho."
+                "Eh Mungu, unifariji katika uweza wako, unifariji",
+                "Eh Baba, unifariji katika uweza wako, unifariji",
+                "Eh Mwana, unifariji katika uweza wako, unifariji",
+                "Eh Roho, unifariji katika uweza wako, unifariji"
               ]
             },
             {
-              "id": "blk-073c8391",
-              "type": "source_block",
+              "id": "blk-9020ad3e",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "2.\tMungu kwa maajabu yako Danieli pangoni mwa simba wala umizo wala mukovu haikujirika mwili mwake ila Danieli kasitawi kwa utawala wa dario na",
-                "kiro mupersi."
+                "Mungu kwa maajabu yako, Danieli pangoni mwa samba wala umizo wala ukovu aukujirika mwilini mwake “ila Danieli akasitawi kwa utawala wa Dario na Kiro mupersi”"
               ]
             },
             {
-              "id": "blk-a532a5fb",
-              "type": "source_block",
+              "id": "blk-194ec495",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "3.\tMuti murefu kajirika mulinzi toka mbinguni kahukata, muniororo ukaufunga na umande wa mbingu kaotesha.",
-                "- Mungu wa uzima tenda maajabu yoyoyo kwa walio wako",
-                "- Ata kwa sasa"
+                "Muti murefu ukajirika mulinzi toka mbingu akaukata “munyororo ukaufunga na umande wa mbingu ukaotesha”.",
+                "Mungu wa uzima utende mambo ya ajabu yoyoyo kwa walio wako (hata kwa sasa) utende maajabu yoyoyo kwa walio wako."
               ]
             }
           ],
@@ -479,6 +507,11 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "19caedcb-cf17-5e93-85d4-d94c5d32987e",
+        "sw-0023",
+        "sw-0330"
       ]
     },
     {
@@ -539,6 +572,11 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "6d880719-64b4-5d8c-bd66-ef3aa8f03a81",
+        "sw-0350",
+        "sw-0093"
       ]
     }
   ]

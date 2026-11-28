@@ -78,6 +78,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0450"
       ]
     },
     {
@@ -127,7 +130,7 @@
               "id": "blk-5df9724a",
               "type": "comment",
               "lines": [
-                "- Utume na Mikaeli\ttuma malaika wako waje wapikane vita",
+                "- Utume na Mikaeli tuma malaika wako waje wapikane vita",
                 "- Utume na Samsoni...",
                 "- Utume na Gideoni...",
                 "- Utume na Kasieli..."
@@ -152,6 +155,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0451"
       ]
     },
     {
@@ -231,8 +237,8 @@
               "id": "blk-aa8348b4",
               "type": "comment",
               "lines": [
-                "- Bila sababu\tndipo mimi ni mezungukwa na vita pande zote",
-                "- Bila kujuwa\t¨\t¨\t¨\t¨\t¨\t¨\t¨\t¨",
+                "- Bila sababu ndipo mimi ni mezungukwa na vita pande zote",
+                "- Bila kujuwa ¨ ¨ ¨ ¨ ¨ ¨ ¨ ¨",
                 "- Ata ni imbe"
               ]
             }
@@ -241,6 +247,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0452"
       ]
     },
     {
@@ -331,17 +340,17 @@
     },
     {
       "schema_version": "1.0",
-      "id": "a6e70d8b-2d25-565a-ac11-50c9cc52cfea",
+      "id": "310dd9e8-36e1-5a2e-8732-89c39f36431b",
       "title": "NDIKUBIKILA MUKALENGA",
       "status": "review",
       "versions": [
         {
           "id": "d3c190aa-3c5c-5e52-9fee-f0081729f586",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NDIKUBIKILA MUKALENGA",
           "source": {
@@ -392,6 +401,12 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "a6e70d8b-2d25-565a-ac11-50c9cc52cfea",
+        "tsh-0061",
+        "tsh-0031",
+        "tsh-0632"
       ]
     },
     {
@@ -565,7 +580,7 @@
               "id": "blk-478d048f",
               "type": "comment",
               "lines": [
-                "- Na wachawi\twanaacha mungu wa uzima, wa uzima uzima wa milele.",
+                "- Na wachawi wanaacha mungu wa uzima, wa uzima uzima wa milele.",
                 "- Na wa fumu...",
                 "- Na walozi..."
               ]
@@ -581,7 +596,7 @@
               "id": "blk-d8c1978f",
               "type": "comment",
               "lines": [
-                "- Kweli nitabeba Mikaeli wa vita\tatakuja kunipigania",
+                "- Kweli nitabeba Mikaeli wa vita atakuja kunipigania",
                 "- Mimi... Kasieli",
                 "- Mimi... Gideoni",
                 "- Mimi... Nafutali"
@@ -592,6 +607,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0457"
       ]
     },
     {
@@ -603,10 +621,10 @@
         {
           "id": "ebd874e5-c75e-5685-88bc-d4b6c0cedc7a",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "WEWE MWANETU MUNANGA",
           "source": {
@@ -657,6 +675,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0306"
       ]
     },
     {
@@ -714,15 +735,21 @@
               ]
             },
             {
-              "id": "blk-a02b01aa",
+              "id": "blk-f8cd1f89",
               "type": "verse",
               "number": "3",
               "lines": [
-                "Kwa leo twimbeni shangwe (eh baba shangwe mufalme ."
+                "Kwa leo tuimbeni shangwe yoyoyo shangwe mufalme",
+                "Watoto wa Mungu twimbeni shangwe yoyoyo shangwe mufalme",
+                "Na ninyi wa baba twimbeni shangwe yoyoyo shangwe mufalme",
+                "Na ninyi wa Kristo twimbeni shangwe yoyoyo shangwe mufalme"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0032"
       ]
     },
     {
@@ -797,6 +824,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0044"
       ]
     },
     {
@@ -874,10 +904,10 @@
         {
           "id": "8c81ab76-061c-53d3-a309-ab48b45ef905",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "BENA NZAMBI TUDJIKONKE",
           "source": {
@@ -918,11 +948,11 @@
               "lines": [
                 "3. (Nyuma musambi), nyuma musambi (musambi wetu, ambula ngabu) (ambula ngabu) mwela ne djifuma unduile",
                 "vita yanyi untshimwine.",
-                "- Vita yanyi vita yanyi\tundwile vita yanyi untshimwine.",
-                "-Pabuloba pa makenga\t¨\t¨\t¨\t¨\t¨",
-                "-Mikaela wa mujulu\t¨\t¨\t¨\t¨\t¨",
-                "-Vita yanyi yak u Est\t¨\t¨\t¨\t¨\t¨",
-                "-Samsoni wa mujulu\t¨\t¨\t¨\t¨\t¨"
+                "- Vita yanyi vita yanyi undwile vita yanyi untshimwine.",
+                "-Pabuloba pa makenga ¨ ¨ ¨ ¨ ¨",
+                "-Mikaela wa mujulu ¨ ¨ ¨ ¨ ¨",
+                "-Vita yanyi yak u Est ¨ ¨ ¨ ¨ ¨",
+                "-Samsoni wa mujulu ¨ ¨ ¨ ¨ ¨"
               ]
             }
           ],
@@ -930,12 +960,15 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0314"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "c551ffe8-77b9-5a19-a124-bdf669755452",
-      "title": "NIALIKE NANI MUFALMEA",
+      "title": "NIALIKE NANI MUFALME",
       "status": "review",
       "versions": [
         {
@@ -946,7 +979,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "NIALIKE NANI MUFALMEA",
+          "title": "NIALIKE NANI MUFALME",
           "source": {
             "file": "chants_de_sac_des_rois.html",
             "position": 14,
@@ -975,6 +1008,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0463"
       ]
     }
   ]

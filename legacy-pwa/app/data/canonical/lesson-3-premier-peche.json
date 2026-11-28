@@ -76,7 +76,7 @@
               "type": "comment",
               "lines": [
                 "- Utukufu ku neno mara makumi saba na saba",
-                "- Upendo kiasi\tmara makumi saba na saba"
+                "- Upendo kiasi mara makumi saba na saba"
               ]
             }
           ],
@@ -84,6 +84,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0192"
       ]
     },
     {
@@ -215,6 +218,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0025"
       ]
     },
     {

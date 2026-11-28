@@ -76,6 +76,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "143c1e6f-b1ef-5985-be0d-9fcf771d3318"
       ]
     },
     {
@@ -140,6 +143,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0424",
+        "sw-0564"
       ]
     },
     {
@@ -206,6 +213,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0075"
       ]
     },
     {
@@ -268,7 +278,7 @@
               "type": "comment",
               "lines": [
                 "- kuombea watu nilifanya duniani kikombe kinipitie mbali",
-                "- kufukuza pepo\t¨\t¨\t¨\t¨\t¨\t¨",
+                "- kufukuza pepo ¨ ¨ ¨ ¨ ¨ ¨",
                 "- kufariji watu"
               ]
             }
@@ -277,6 +287,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0427"
       ]
     },
     {
@@ -326,7 +339,7 @@
               "id": "blk-459c1fa3",
               "type": "comment",
               "lines": [
-                "- Umeniacha na nani\tEloi eloi mungu wangu mbona umeniacha",
+                "- Umeniacha na nani Eloi eloi mungu wangu mbona umeniacha",
                 "- Umeniacha na teswa...",
                 "- Nitaenda kwa nani..."
               ]
@@ -350,6 +363,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0429"
       ]
     },
     {
@@ -361,10 +377,10 @@
         {
           "id": "931d5e30-d1ba-5112-903c-f1fbec8ec5b7",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "BAKASHIPA BA PROFETA",
           "source": {
@@ -414,6 +430,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0447"
       ]
     },
     {
@@ -471,6 +490,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0449"
       ]
     },
     {
@@ -482,10 +504,10 @@
         {
           "id": "6cfc0f50-fbad-5ea4-8c38-f171397088d6",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NAMANA MWENA SUDI",
           "source": {
@@ -585,8 +607,8 @@
               "type": "comment",
               "lines": [
                 "-Waminifu wanene mwa penda kulala wana wangu mu amke tuombe",
-                "-Watoto wa Kyungu\t¨\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Waminifu wa betheli  ¨\t¨\t¨\t¨\t¨\t¨\t¨",
+                "-Watoto wa Kyungu ¨ ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Waminifu wa betheli ¨ ¨ ¨ ¨ ¨ ¨ ¨",
                 "Kisha kajitenga nao kwajili ya kutupa jiwe pale pale akapiga magoti yesu akalia kwa baba kwajili ya kikombe iki kinipitie mbali."
               ]
             }
@@ -595,6 +617,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0430"
       ]
     },
     {
@@ -727,6 +752,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0270"
       ]
     },
     {
@@ -738,10 +766,10 @@
         {
           "id": "bc6626b1-f4f2-5736-8465-e59bc71aaa36",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "YUDASA KWENZA BWALU",
           "source": {
@@ -777,11 +805,11 @@
               "id": "blk-da213545",
               "type": "comment",
               "lines": [
-                "-Nyuma , nyuma yoyo\tnyuma wa badji ne moyo.",
-                "- Nyuma, nyuma wa tatu\t¨\t¨\t¨\t¨",
-                "- Nyuma, nyuma wa nzambi\t¨\t¨\t¨\t¨",
-                "- Nyuma, nyuma wa bukole\t¨\t¨\t¨\t¨",
-                "- Nyuma, nyuma wa Mwambi ¨\t¨\t¨\t¨",
+                "-Nyuma , nyuma yoyo nyuma wa badji ne moyo.",
+                "- Nyuma, nyuma wa tatu ¨ ¨ ¨ ¨",
+                "- Nyuma, nyuma wa nzambi ¨ ¨ ¨ ¨",
+                "- Nyuma, nyuma wa bukole ¨ ¨ ¨ ¨",
+                "- Nyuma, nyuma wa Mwambi ¨ ¨ ¨ ¨",
                 "Mwana wa mutu yesu uyaya bwakafunda bomolu mu yuda kudji bambi mutungiji uji ne mulao bivwa bimpa kalejibu lufu luntonda tatu mutshima udji unema ¨Mulao ne djikenga ne bikwata mulendwishi¨2x",
                 "Wewe kuyila dii dikwambila bwakupatuka mu malu mu bintu mu bantu (kuii umvraa ) ndumba udia uvila wamba ne kakwena tshintu lelueu badji benza malu bamba ne kakwena bwalu ¨Mulao ne djikenga ne bikwata mulenduishi.¨2x"
               ]
@@ -791,6 +819,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0280",
+        "tsh-0044"
       ]
     },
     {
@@ -1193,8 +1225,8 @@
               "lines": [
                 "Enyi wajoli, enyi wajoli jazarini na mashaka munayo jibebesha, enyinyi mwache kutumbukia mu mambo ya kujitenga na Mungu wa uzima.",
                 "- Kuchafua wengine: mwache kutumbukia mu mambo ya kujitenga na mungu wa uzima.",
-                "- Kufundisha wongo\t¨\t¨\t¨\t¨\t¨\t¨",
-                "- Kwa kufwata anasa\t¨\t¨\t¨\t¨\t¨\t¨"
+                "- Kufundisha wongo ¨ ¨ ¨ ¨ ¨ ¨",
+                "- Kwa kufwata anasa ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -1218,6 +1250,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0425"
       ]
     },
     {
@@ -1249,13 +1284,6 @@
             "lesson_label": null
           },
           "content": [
-            {
-              "id": "blk-734fcef3",
-              "type": "source_block",
-              "lines": [
-                "1."
-              ]
-            },
             {
               "id": "blk-71950f29",
               "type": "refrain",
@@ -1308,6 +1336,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0446",
+        "sw-0083"
       ]
     }
   ]

@@ -522,77 +522,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "fr-0009",
-      "title": "SOLDATS DE JESUS",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0009-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "SOLDATS DE JESUS",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 9,
-            "number": "201",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-adc24cb7",
-              "type": "verse",
-              "lines": [
-                "Soldats de jésus avançons dans le combat",
-                "Que nous ménons avec la bonne nouvelle",
-                "Dieu nous soutiendra. (2x)"
-              ]
-            },
-            {
-              "id": "blk-75964088",
-              "type": "verse",
-              "lines": [
-                "Les énnemis ont la mauvaise nouvelle",
-                "Cherchant à séduire les élus de l’Eternel",
-                "A la rebellion. (2x)"
-              ]
-            },
-            {
-              "id": "blk-473ea471",
-              "type": "verse",
-              "lines": [
-                "Demandons la puissance à l’Eternel Dieu",
-                "Qu’il nous secoure comme il a fait des israélites",
-                "Dans les anciens temps. (2x)"
-              ]
-            },
-            {
-              "id": "blk-fdbe6776",
-              "type": "refrain",
-              "lines": [
-                "rêvetons-nous",
-                "Des armes de la bonne nouvelle",
-                "Afin que les paîens connaissent jésus",
-                "Et qu’ils croient lui. (2x)"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "fr-0010",
       "title": "L’ETERNEL EST MA LUMIERE",
       "status": "review",
@@ -1583,6 +1512,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "fr-0034"
       ]
     },
     {
@@ -1876,136 +1808,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "fr-0029",
-      "title": "APRES SIX JOURS",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0029-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "APRES SIX JOURS",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 29,
-            "number": "221",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-f0559032",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Apres six jours ( six jours ) creation du monde septieme jours camarade Dieu sereposa \"2x"
-              ]
-            },
-            {
-              "id": "blk-074369e9",
-              "type": "refrain",
-              "lines": [
-                "\"Dieu est le rois , Dieu est le rois \"2x Dieu est le rois dans le monde entier (mon camarade) Dieu est le rois il n'ya pas un autre."
-              ]
-            },
-            {
-              "id": "blk-b3f00162",
-              "type": "comment",
-              "lines": [
-                "Com : - Mon camarade Dieu est le rois il ya pas un autre - Dieu de Mwambi -Dieu des apotres -Ile fungurume -Dieu d'Abraham -à lubumbashi Dieu est le rois dans le monde entier."
-              ]
-            },
-            {
-              "id": "blk-b7dbabd4",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Dieu benit (Dieu benit ) le septieme jours le sanctifia et s'y reposa \" (tout le monde) Dieu est le roi dans le monde entier\"2x"
-              ]
-            },
-            {
-              "id": "blk-f9ad2260",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Dieu benit (Dieu benit ) le septieme jours le sanctifia et s'y reposa \" (tout le monde) Dieu est le roi dans le monde entier\"2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0030",
-      "title": "DIEU D'ABRAHAM",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0030-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "DIEU D'ABRAHAM",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 30,
-            "number": "222",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-bafcf37c",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "\"Dieu d'Abraham Dieu sauve-moi \"2x \"Dieu sauve-moi sauve-moi mon Dieu \"2x"
-              ]
-            },
-            {
-              "id": "blk-b1a0c26e",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "\"Dieu d'Isaack Dieu sauve-moi \"2x \"Dieu sauve-moi sauve-moi mon Dieu \"2x"
-              ]
-            },
-            {
-              "id": "blk-08d7f6d0",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "\"Dieu de Jacob Dieu sauve-moi \"2x \"Dieu sauve-moi , sauve-moi mon Dieu \"2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "fr-0031",
       "title": "LE SEIGNEUR JESUS",
       "status": "review",
@@ -2209,71 +2011,6 @@
               "number": "4",
               "lines": [
                 "(Tu es lié), tu es lié à la coupe, fais attention à tes œuvres pour qu’elles ne te maudissent pas. 2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0034",
-      "title": "OH TOI MON SAUVEUR",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0034-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "OH TOI MON SAUVEUR",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 34,
-            "number": "226",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-ef81ea94",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Oh toi mon sauveur, Jesus fils de Dieu, je viens devant toi avec larmes aux yeux, protège ma vie, oh toi mon sauveur, et toute ma misère là voici devant toi."
-              ]
-            },
-            {
-              "id": "blk-c7764503",
-              "type": "refrain",
-              "lines": [
-                "Tu as promis: celui qui cherche trouve, tu as promis ; qui demande recevra, qui frappera il lui sera ouvert toutes les portes du royaume du seigneur. 2x"
-              ]
-            },
-            {
-              "id": "blk-c7e7b531",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Je viens en pleurant, J esus fils de Dieu, les yeux pleins de larmes qui n’en finissent pas. Mon unique salut est auprès de toi, toute ma misère là voici devant toi."
-              ]
-            },
-            {
-              "id": "blk-3ed15417",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Tues mon appui, oh toi mon sauveur, tu me sauveras de tous ces méchants, qui se réjouissent tous de mon malheur. Au mon seigneur, j’en serai délivré."
               ]
             }
           ]
@@ -2522,72 +2259,47 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "fr-0009"
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "fr-0029",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "d466bd8e-7762-524e-813e-f5e26b1e25ff",
+      "to_category_id": "lesson-2",
+      "reason": "deduplicated"
     },
     {
-      "schema_version": "1.0",
-      "id": "fr-0040",
-      "title": "BAFUE BADI BAFUE MU MUKALENGA",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0040-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "BAFUE BADI BAFUE MU MUKALENGA",
-          "source": {
-            "file": "Cantique Tshiluba.pdf",
-            "position": 40,
-            "number": "192",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-3283c760",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Bafue badi bafue mu mukalenga bobo badi ne disanka mu NZ, bualu lufu luibidi kaluena ne bukokeshi pa mitu yabu ."
-              ]
-            },
-            {
-              "id": "blk-3a31c2e5",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Bu muakafua nkambua Abalahama, Isaka, Yakoba, Yosefu ne Mose.bu muakafua yesu muana wa NZ bapostolo bakabanjinga bonso."
-              ]
-            },
-            {
-              "id": "blk-3dca90ca",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Bana betu badi bafue bonso ndi bajinga lelu mu mukalenga yesu, bualu lufu lua mubidi eu tulu kudi badi mu kilisto yesu."
-              ]
-            },
-            {
-              "id": "blk-2e1b295a",
-              "type": "refrain",
-              "lines": [
-                "NZ tatu mukalenga nfumu wa ba nfumu mukalenga (a Dieu,a Dieu, a Dieu, a Dieu, a Dieu, a Dieu , a Dieu , a Dieu , a Dieu )"
-              ]
-            }
-          ]
-        }
-      ]
+      "from_hymn_id": "fr-0030",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "0d21d322-255b-5b74-a0e4-788298cb4b9a",
+      "to_category_id": "priere-general",
+      "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "fr-0009",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "fr-0039",
+      "to_category_id": "a-classer-francais",
+      "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "fr-0034",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "fr-0024",
+      "to_category_id": "a-classer-francais",
+      "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "fr-0040",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "tsh-0434",
+      "to_category_id": "a-classer-tshiluba",
+      "reason": "deduplicated"
     }
   ]
 }

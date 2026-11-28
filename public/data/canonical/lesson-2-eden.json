@@ -15,18 +15,18 @@
     {
       "schema_version": "1.0",
       "id": "622832b0-3c46-5194-816c-398d57a47beb",
-      "title": "JINA LAKO NANII",
+      "title": "JINA LAKO NANI",
       "status": "review",
       "versions": [
         {
           "id": "8393a629-7d5a-5adc-a18c-1839ddbed243",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
-          "title": "JINA LAKO NANII",
+          "title": "JINA LAKO NANI",
           "source": {
             "file": "chants_deden.html",
             "position": 1,
@@ -76,6 +76,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0177"
       ]
     },
     {
@@ -87,8 +90,8 @@
         {
           "id": "1cb4190b-a6da-5e2b-8f2b-a3ac5fd4e955",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -135,6 +138,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0175"
       ]
     },
     {
@@ -146,8 +152,8 @@
         {
           "id": "c1683f8d-82c3-5408-95c6-0a1b05b3444e",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "fr",
+            "label": "Français",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -196,6 +202,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "fr-0029"
       ]
     },
     {
@@ -270,7 +279,7 @@
             "status": "confirmed",
             "detection": "manual"
           },
-          "title": "AWALI MU EDENi",
+          "title": "AWALI MU EDENI",
           "source": {
             "file": "chants_deden.html",
             "position": 5,
@@ -312,7 +321,7 @@
               "id": "blk-c509c3f7",
               "type": "source_block",
               "lines": [
-                "3.\tRafiki na mujoli tukuwe ku muti wa uzima (2x). muti wa ujuzi kwa kukosa matunda kilisto akaupa laana(2x)."
+                "3. Rafiki na mujoli tukuwe ku muti wa uzima (2x). muti wa ujuzi kwa kukosa matunda kilisto akaupa laana(2x)."
               ]
             }
           ],
@@ -320,6 +329,11 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "tsh-0115",
+        "tsh-0532",
+        "tsh-0166"
       ]
     },
     {
@@ -371,6 +385,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0180"
       ]
     },
     {
@@ -382,8 +399,8 @@
         {
           "id": "6c81ba4a-e619-5a2a-822a-f8badec1800a",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -406,7 +423,7 @@
               "id": "blk-f1facd81",
               "type": "source_block",
               "lines": [
-                "1. \tJehova akanungunika alipoona shamba lake (shamba lile)(shamba lile lenye kutoa matunda yenye kunyauka) 2x"
+                "1. Jehova akanungunika alipoona shamba lake (shamba lile)(shamba lile lenye kutoa matunda yenye kunyauka) 2x"
               ]
             },
             {
@@ -446,8 +463,8 @@
         {
           "id": "41581167-11a5-5206-b5ba-20037e01ac2b",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -470,7 +487,7 @@
               "id": "blk-c058d6c0",
               "type": "source_block",
               "lines": [
-                "1. \tMungu hajaribu mutu, mutu anajijaribu (Mwenyewe kwa binafsi katika ujinga wake)"
+                "1. Mungu hajaribu mutu, mutu anajijaribu (Mwenyewe kwa binafsi katika ujinga wake)"
               ]
             },
             {
@@ -512,8 +529,8 @@
         {
           "id": "696873cf-3e2e-544f-ab10-cb892c2cb26a",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -536,7 +553,7 @@
               "id": "blk-27626aa3",
               "type": "source_block",
               "lines": [
-                "1. \tSauti ikanita shambani ni kashikwa na woga, ni kashikwa na haya nika vaa majani baba unirehemu."
+                "1. Sauti ikanita shambani ni kashikwa na woga, ni kashikwa na haya nika vaa majani baba unirehemu."
               ]
             },
             {
@@ -559,6 +576,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0184"
       ]
     },
     {
@@ -570,8 +590,8 @@
         {
           "id": "20861d5f-bf4a-524e-8628-5b4e989c3846",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -638,8 +658,8 @@
         {
           "id": "f9f29c8f-e2c8-50c5-9338-2e60c87e6495",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -691,6 +711,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0094"
       ]
     },
     {
@@ -702,8 +725,8 @@
         {
           "id": "ab325d16-c4e4-56a6-aaa5-a3a82870c751",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -762,8 +785,8 @@
         {
           "id": "566fbc6b-cdad-5663-a1d9-34383a44551e",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -810,7 +833,7 @@
               "id": "blk-01745c61",
               "type": "source_block",
               "lines": [
-                "3.\tMupandaji mbegu akapanda ya gano kwa lakini shetani naye jioni kapanda magugu, kweli, kweli shamba langu eh baba shamba langu limearibika.",
+                "3. Mupandaji mbegu akapanda ya gano kwa lakini shetani naye jioni kapanda magugu, kweli, kweli shamba langu eh baba shamba langu limearibika.",
                 "- Ulipanda ulozi",
                 "- Ulipanda fitina",
                 "- Ulipanda bongo"
@@ -832,8 +855,8 @@
         {
           "id": "8f52fbd2-19e8-5c5c-8e06-eaa704d3ab06",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -901,8 +924,8 @@
         {
           "id": "37dd8c4d-eb45-51a2-b4f5-18277aee3a34",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -962,6 +985,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0185"
       ]
     },
     {
@@ -973,8 +999,8 @@
         {
           "id": "00fee3b6-b42d-5b65-8fba-7d83ab8263e2",
           "language": {
-            "code": "lua",
-            "label": "Tshiluba",
+            "code": "sw",
+            "label": "Swahili",
             "status": "confirmed",
             "detection": "manual"
           },
@@ -997,7 +1023,7 @@
               "id": "blk-2f9a7acd",
               "type": "source_block",
               "lines": [
-                "1. (Ni kitu gani kinitengacho na mungu wa uzima}2x (Eh mimi) mimi peke yangu wajoli kujitenganisha na mungu wa uzima 2x"
+                "1. (Ni kitu gani kinitengacho na mungu wa uzima) 2x (Eh mimi) mimi peke yangu wajoli kujitenganisha na mungu wa uzima 2x"
               ]
             },
             {
@@ -1026,6 +1052,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0186"
       ]
     }
   ]

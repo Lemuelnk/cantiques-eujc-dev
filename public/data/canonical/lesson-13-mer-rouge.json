@@ -114,7 +114,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Vinanda ivi via mbingu na via dunia via kumutukuza mungu baba kwa utukufu wake.~2x"
+                "Vinanda ivi via mbingu na via dunia via kumutukuza mungu baba kwa utukufu wake. 2x"
               ]
             },
             {
@@ -136,7 +136,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Mu kanana mu kanana ~ Muliingia ma babu humo twingie wote~2x"
+                "Mu kanana mu kanana ~ Muliingia ma babu humo twingie wote 2x"
               ]
             }
           ]
@@ -201,6 +201,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0399"
       ]
     },
     {
@@ -482,7 +485,7 @@
     },
     {
       "schema_version": "1.0",
-      "id": "a6124a9c-7c90-540b-9267-d34736be1309",
+      "id": "4669949a-bd6a-58fd-a903-41d26b9ac7d9",
       "title": "SAFARI YA KWENDA KANANA",
       "status": "updated_from_a_classer",
       "versions": [
@@ -512,30 +515,43 @@
           },
           "content": [
             {
-              "id": "blk-346bc518",
+              "id": "blk-b6fd9373",
               "type": "verse",
               "number": "1",
               "lines": [
-                "Safari ya kwenda kanana ilikuwa ndefu \"Watu wengi awakuriti sababu ya mizigo yao\"2x."
+                "Safari ya kwenda kanana ilikuwa ndefu watu wote awakuriti sababu ya miziko yabo."
               ]
             },
             {
-              "id": "blk-7a27325c",
+              "id": "blk-24ebeae4",
               "type": "refrain",
               "lines": [
-                "Mujoli wangu kwa kuriti kanana chunga mawazo yako, chunga ulimi wako , chunga matendo yako wewe utariti inchi."
+                "Ndugu yangu kwa kuriti kanana chunga ulimi wako, chunga matendo yako , chunga mawazo yako wewe utariti inchi ."
               ]
             },
             {
-              "id": "blk-c3b3bd9e",
+              "id": "blk-3cbe451e",
+              "type": "comment",
+              "lines": [
+                "Com : -Mujoli wangu kwa kuriti kanana chunga ulimi wako, chunga matenda yako, chunga mawazo yako wewe utariti inchi",
+                "-Baba yangu kwa kuriti kanana \" \" \" \" \""
+              ]
+            },
+            {
+              "id": "blk-481afd13",
               "type": "verse",
               "number": "2",
               "lines": [
-                "Matendo yote ya duniani ya metufungia njia kusudi tu siriti inchi inchi , inchi iyo ya hadi , kusudi tusiriti inchi , inchi iyo ya amani."
+                "Matendo yote ya duniani yametufungiya njia kusudi tusiriti inchi , inchi iyo ya hadi, kusudi tusiriti inchi , inchi hiyo ya amani."
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0492",
+        "sw-0245",
+        "a6124a9c-7c90-540b-9267-d34736be1309"
       ]
     },
     {
@@ -587,7 +603,7 @@
               "id": "extra-sw-0295",
               "type": "verse",
               "lines": [
-                "ni riti inchi, ni riti inchi, -eh mimi ni riti inchi niliachiwa na babangu lbrahimu - - - - - - - - "
+                "ni riti inchi, ni riti inchi, -eh mimi ni riti inchi niliachiwa na babangu lbrahimu - - - - - - - -"
               ]
             }
           ],
@@ -671,10 +687,10 @@
         {
           "id": "3eb2beb6-054e-555a-a848-a2d18645e04b",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NDIMBIKILA MBIKILA YESU WA NZAMBI",
           "source": {
@@ -787,6 +803,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0299"
       ]
     }
   ]

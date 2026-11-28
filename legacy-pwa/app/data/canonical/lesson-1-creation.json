@@ -92,6 +92,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0011"
       ]
     },
     {
@@ -135,11 +138,11 @@
               "id": "blk-72395dda",
               "type": "refrain",
               "lines": [
-                "- Kwa siku ya kwanza bwana kaumba nuru  ",
-                "- Kwa siku ya pili bwana katenga nafasi  ",
-                "- Kwa siku ya tatu bwana kaumba miti  ",
-                "- Kwa siku ya ine bwana akaumba miangaza  ",
-                "- Kwa siku ya tano bwana kaumba nyama  ",
+                "- Kwa siku ya kwanza bwana kaumba nuru",
+                "- Kwa siku ya pili bwana katenga nafasi",
+                "- Kwa siku ya tatu bwana kaumba miti",
+                "- Kwa siku ya ine bwana akaumba miangaza",
+                "- Kwa siku ya tano bwana kaumba nyama",
                 "- Kwa siku ya sita bwana kaumba mutuEh baba mumbaji bwana yoyoyo eh baba ni mufalme wa majabu."
               ]
             },
@@ -169,6 +172,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0167"
       ]
     },
     {
@@ -242,6 +248,10 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "e77957ef-80cd-5ff9-a50f-47a7a07dec5f",
+        "sw-0026"
       ]
     },
     {
@@ -295,11 +305,14 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Roho ulinena ya kwamba maji na maji ya tengane maji ya juu na maji ya chini~2x Katikati ukaita nafasi, nafasi ukaita mbinguni~2x Oh oh roho wa baba nafasi ukaita mbinguni."
+                "Roho ulinena ya kwamba maji na maji ya tengane maji ya juu na maji ya chini 2x Katikati ukaita nafasi, nafasi ukaita mbinguni 2x Oh oh roho wa baba nafasi ukaita mbinguni."
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "2ba58a69-41ba-558f-8ab7-65c631ab6ff0"
       ]
     },
     {
@@ -338,15 +351,15 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Mungu alianza kazi katika dunia \"mimi si ku juwa kitu kwajili ya kazi iyo ~2x"
+                "Mungu alianza kazi katika dunia \"mimi si ku juwa kitu kwajili ya kazi iyo 2x"
               ]
             },
             {
               "id": "blk-557be8c4",
               "type": "comment",
               "lines": [
-                "**_-Kitu cha mungu kwajili ya kazi : alilia alilia jina ionekane_**",
-                "**_-Alpote kulia kwajili ya wana :_**"
+                "-Kitu cha mungu kwajili ya kazi : alilia alilia jina ionekane",
+                "-Alpote kulia kwajili ya wana :"
               ]
             },
             {
@@ -354,7 +367,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Uli nibatiza wewe mumbaji wa mbingu \"Jina imebadirika kwajili ya kazi iyo ~2x",
+                "Uli nibatiza wewe mumbaji wa mbingu \"Jina imebadirika kwajili ya kazi iyo 2x",
                 "-Ulikuwa nyama leo unaitwa mutu, jina imebadirika kwajili ya kazi iyo",
                 "-Ulikuwa simba \" \" \" \" \" \""
               ]
@@ -470,12 +483,12 @@
               "id": "blk-2e8349ff",
               "type": "refrain",
               "lines": [
-                "Wewe ni nani katika dunia eyowa  ",
-                "(katika dunia)  ",
-                "- Kiburi kiako ni bure eyowa  ",
-                "- Majivuno yako ni bure eyowa  ",
-                "- Kuvala kwako ni bure eyowa  ",
-                "Mungu wetu mushindi kasimamisha haki yake kwa utukufu wake.  ",
+                "Wewe ni nani katika dunia eyowa",
+                "(katika dunia)",
+                "- Kiburi kiako ni bure eyowa",
+                "- Majivuno yako ni bure eyowa",
+                "- Kuvala kwako ni bure eyowa",
+                "Mungu wetu mushindi kasimamisha haki yake kwa utukufu wake.",
                 "Kweli, kweli mungu mwenye uwezo kasiùamisha haki yake kwa utukufu wake Kweli, kweli mumba wa viote"
               ]
             },
@@ -565,7 +578,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Nimesongwa sana mungu wangu na madui awa ~2x ( madui gani) Pisoni : sheria ya jamaa ya menisonga sana \" \" \" \" \" \" Gioni : Marafiki wa baya wamenisonga sana \" \" \" \" \" \" Idekeli : Mafundisho ya mwili ya \" \" \" \" \" \""
+                "Nimesongwa sana mungu wangu na madui awa 2x ( madui gani) Pisoni : sheria ya jamaa ya menisonga sana \" \" \" \" \" \" Gioni : Marafiki wa baya wamenisonga sana \" \" \" \" \" \" Idekeli : Mafundisho ya mwili ya \" \" \" \" \" \""
               ]
             }
           ]
@@ -608,7 +621,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Tuwa hudumu habari maalumu tuliachiwa na bwana ili tuwa udumie kuvipasha viumbe habari njema \"Hayawani simba na chuwi, tembo na mbwea, viura , nyoka na panzi nge na mamba, mamba na kunguru~2x"
+                "Tuwa hudumu habari maalumu tuliachiwa na bwana ili tuwa udumie kuvipasha viumbe habari njema \"Hayawani simba na chuwi, tembo na mbwea, viura , nyoka na panzi nge na mamba, mamba na kunguru 2x"
               ]
             },
             {
@@ -623,7 +636,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Habari njema wajoli tunayo waarifu si kwa andiko la herufi liuwalo ila yesu mwana mungu mukombozi wa watu ~ Neno la mungu alie hai likajifanya mwili kuwaliwa mara moja na kufa mara moja kainuliwa ~2x"
+                "Habari njema wajoli tunayo waarifu si kwa andiko la herufi liuwalo ila yesu mwana mungu mukombozi wa watu ~ Neno la mungu alie hai likajifanya mwili kuwaliwa mara moja na kufa mara moja kainuliwa 2x"
               ]
             },
             {
@@ -631,11 +644,14 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Ubatizo maana yake , ubatizo ni fundisho tuliachiwa na bwana ili tuwa fundishe ~ Kufundisha mungu baba mumbai, kufundisha Yesu mwana mukombozi wa watu , kufundisha naye roho katika sehemu za roho yote tatu ~2x"
+                "Ubatizo maana yake , ubatizo ni fundisho tuliachiwa na bwana ili tuwa fundishe ~ Kufundisha mungu baba mumbai, kufundisha Yesu mwana mukombozi wa watu , kufundisha naye roho katika sehemu za roho yote tatu 2x"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "33458059-71be-5607-a4dc-7e6a41ed57ae"
       ]
     },
     {
@@ -709,11 +725,14 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0007"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "e9f09699-dbc5-4d7f-a460-d3e12421e0e5",
+      "id": "a6e022d4-fb08-5db6-b287-fcf0592d1f73",
       "title": "KWANGUKA KWA JOKA",
       "status": "review",
       "versions": [
@@ -774,12 +793,17 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e9f09699-dbc5-4d7f-a460-d3e12421e0e5",
+        "dd0fd097-649b-5b6b-ab43-8d769e999ed6",
+        "sw-0142"
       ]
     },
     {
       "schema_version": "1.0",
-      "id": "abc5db07-fe6e-46ab-8d62-3c8f25849c66",
-      "title": "FURAHAMBINGUNI",
+      "id": "05c2f056-e899-5849-82c0-23973d1f6fad",
+      "title": "FURAHA MBINGUNI",
       "status": "updated_from_a_classer",
       "versions": [
         {
@@ -790,7 +814,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "FURAHAMBINGUNI",
+          "title": "FURAHA MBINGUNI",
           "source": {
             "file": "Cantiques_swahili.pdf",
             "position": 143,
@@ -812,7 +836,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Fuhara mbinguni ametupwa yule joka, \"ole wako duniani mchongezi ameshushwa^2x"
+                "Fuhara mbinguni ametupwa yule joka, \"ole wako duniani mchongezi ameshushwa 2x"
               ]
             },
             {
@@ -835,11 +859,15 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Kwehi rehemwa yake mungu kakumbuka israeli \"Kwa neno hili la rohoni watu wakaokolewa^2x"
+                "Kwehi rehemwa yake mungu kakumbuka israeli \"Kwa neno hili la rohoni watu wakaokolewa 2x"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "abc5db07-fe6e-46ab-8d62-3c8f25849c66",
+        "sw-0312"
       ]
     }
   ]

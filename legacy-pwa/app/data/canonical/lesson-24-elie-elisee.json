@@ -292,6 +292,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0016"
       ]
     },
     {

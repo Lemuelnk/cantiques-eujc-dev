@@ -76,6 +76,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "936fa864-04ed-5b02-ab67-525474e39ea6"
       ]
     },
     {
@@ -126,7 +129,7 @@
               "type": "comment",
               "lines": [
                 "- Mu mbingu ya baba twende, twende mbele tusiangamie - Mu mbingu ya musa",
-                "- Mu mbingu ya Elia\tSiku atakayo kuja wote bila kujuwa, siku atakayo kuja ni karibu.",
+                "- Mu mbingu ya Elia Siku atakayo kuja wote bila kujuwa, siku atakayo kuja ni karibu.",
                 "- Jehova mungu siku atakae kuja ni karibu",
                 "- Yesu mwana",
                 "- Roho mwema"
@@ -137,6 +140,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "1ce6dd0f-dc4d-51bf-b65a-c5c08c6c67ed"
       ]
     },
     {
@@ -192,20 +198,15 @@
                 "- Kwa kuonesha ushindi kakata kichwa akaenda nakio yerusalema",
                 "- Kwa kuonesha ufalme"
               ]
-            },
-            {
-              "id": "extra-sw-0309",
-              "type": "verse",
-              "lines": [
-                "walipo kuwa mulimani goliati kasimama \"mwenye urefu wa mikono sita na nusu mukuki mkononi mwake tush",
-                "daudi kaona ndani mwake mulikuwa mawe mbili akaiweka kwenye kombeo akapiga goliati mu uso akanguka d"
-              ]
             }
           ],
           "media": {
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "4c219c09-aff2-5d05-980f-789360db3abe"
       ]
     },
     {
@@ -273,6 +274,11 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "e4583a73-298f-5abb-980f-e255c5c7113b",
+        "sw-0061",
+        "sw-0317"
       ]
     },
     {
@@ -353,6 +359,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "83c7ce0c-fb8c-57dc-9f2c-99d40b724ded"
       ]
     },
     {
@@ -413,6 +422,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "67c47257-321f-571a-b639-31b17cb043b3"
       ]
     }
   ]

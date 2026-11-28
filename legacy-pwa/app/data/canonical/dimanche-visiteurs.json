@@ -76,6 +76,11 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0565",
+        "sw-0072",
+        "sw-0269"
       ]
     },
     {
@@ -200,7 +205,7 @@
               "id": "blk-ccec1ac6",
               "type": "refrain",
               "lines": [
-                "- Baba wa mbingu\ttazama wana kando ya mito ya babeli.",
+                "- Baba wa mbingu tazama wana kando ya mito ya babeli.",
                 "- Wakuchunga sayuni",
                 "- Wakiomboleza"
               ]
@@ -283,12 +288,15 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0022"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "16ae22eb-22f4-58f2-bc40-2c9f4570ac4c",
-      "title": "KWALIBA MUNYINAA",
+      "title": "KWALIBA MUNYINA",
       "status": "review",
       "versions": [
         {
@@ -299,7 +307,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "KWALIBA MUNYINAA",
+          "title": "KWALIBA MUNYINA",
           "source": {
             "file": "chants_de_sac_de_visiteurs.html",
             "position": 5,
@@ -347,6 +355,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0476"
       ]
     },
     {
@@ -413,6 +424,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0046"
       ]
     },
     {
@@ -655,11 +669,11 @@
               "id": "blk-43b947e2",
               "type": "comment",
               "lines": [
-                "-Mimi sina cha kukukabiza\trejeeni nyumbani mwa wazazi",
-                "-Mimi\t¨\t¨ kukulisha\t¨\t¨\t¨\t¨\t¨",
-                "-Mimi\t¨\t¨ kukuvika\t¨\t¨\t¨\t¨\t¨",
-                "-Mimi\t¨\tna wana waume ¨\t¨\t¨\t¨\t¨",
-                "-Mimi\t¨\tna A E",
+                "-Mimi sina cha kukukabiza rejeeni nyumbani mwa wazazi",
+                "-Mimi ¨ ¨ kukulisha ¨ ¨ ¨ ¨ ¨",
+                "-Mimi ¨ ¨ kukuvika ¨ ¨ ¨ ¨ ¨",
+                "-Mimi ¨ na wana waume ¨ ¨ ¨ ¨ ¨",
+                "-Mimi ¨ na A E",
                 "Eh wajoli wangu rejeeni nyumbani mwa wazazi",
                 "¨Rutu akaomboleza ¨2x Eh we mamangu sitakuacha kamwe nitaketi mahali uketipo nita vaa chochote uvaacho nita jilaza mahali ulalapo mungu wako alie hai ni wangu pia atatukirimiya wokovu atatupa uzima wa milele."
               ]
@@ -679,6 +693,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0064"
       ]
     },
     {
@@ -723,9 +740,9 @@
               "lines": [
                 "Kutaka ni kwangu, kutaka ni kwangu kutenda kilichema siwezi eh baba, eh baba ju ya nini ubaya",
                 "ni ndani mwangu",
-                "- Na madawa siache\teh baba , eh baba ju ya nini ubaya ni ndani mwangu.",
-                "- Na bulozi siache\t¨\t¨\t¨\t¨\t¨\t¨\t¨",
-                "- Na chuki siache\t¨\t¨\t¨\t¨\t¨\t¨\t¨"
+                "- Na madawa siache eh baba , eh baba ju ya nini ubaya ni ndani mwangu.",
+                "- Na bulozi siache ¨ ¨ ¨ ¨ ¨ ¨ ¨",
+                "- Na chuki siache ¨ ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             },
             {
@@ -734,7 +751,7 @@
               "lines": [
                 "2.Nitazamapo katika viungo via mwili wangu naona baba minaona sheria nyingine kwangu.",
                 "- Sheria nyingine kutoka kwa musa naona , naona kweli sheria nyingine kwangu",
-                "- Sheria nyingine kutoka ku jamaa\t¨\t¨\t¨\t¨\t¨\t¨",
+                "- Sheria nyingine kutoka ku jamaa ¨ ¨ ¨ ¨ ¨ ¨",
                 "- Sheria nyingine kutoka ku marafiki"
               ]
             }

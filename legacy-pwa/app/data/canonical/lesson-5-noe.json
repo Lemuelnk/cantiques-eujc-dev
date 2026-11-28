@@ -71,23 +71,26 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0198"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "6a8ea119-43ab-548f-af0c-620817297ab1",
-      "title": "TSHIKONDOA",
+      "title": "TSHIKONDO",
       "status": "review",
       "versions": [
         {
           "id": "09299e11-4383-5732-81da-ddb6dd3db25c",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
-          "title": "TSHIKONDOA",
+          "title": "TSHIKONDO",
           "source": {
             "file": "chant_de_noe.html",
             "position": 2,
@@ -137,6 +140,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0067"
       ]
     },
     {
@@ -148,10 +154,10 @@
         {
           "id": "89e9e8f9-4c86-5f3e-8a9c-0bdc0f2744b7",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "LESA AMWEBELE NOA",
           "source": {
@@ -689,6 +695,10 @@
             "audio_present": true
           }
         }
+      ],
+      "aliases": [
+        "sw-0197",
+        "sw-0047"
       ]
     },
     {
@@ -821,7 +831,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Adama na Hawa tazama wa kahuni mungun wetu yeye nao wao ukata uzima \"Sikilizenie watu wa melainiwa kwakuto kutii kwao magizo ya bwana yoyoyo wa kazarau uzima ( wajoli ) mateso ikawajia~2x"
+                "Adama na Hawa tazama wa kahuni mungun wetu yeye nao wao ukata uzima \"Sikilizenie watu wa melainiwa kwakuto kutii kwao magizo ya bwana yoyoyo wa kazarau uzima ( wajoli ) mateso ikawajia 2x"
               ]
             },
             {
@@ -853,10 +863,10 @@
         {
           "id": "66cc5f25-0551-5212-a5a0-2c99fedecd49",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NZAMBI WA KAMBA",
           "source": {
@@ -874,16 +884,12 @@
           },
           "content": [
             {
-              "id": "blk-a2f77556",
               "type": "source_block",
               "lines": [
-                "Zambi wa kamba noa songa bwatu kofere (ikale) ikale mutshi wa bwato uwenzele nzumbu munda mikese isatu mu bwatu.",
-                "SOURCE_BLOCK",
-                "njonii (njoni kua yesu) njoni uchukuwe nawe nira yangu hii, (nira yangu hii) nira yani musalaba. 2x"
+                "Zambi wa kamba noa songa bwatu kofere (ikale) ikale mutshi wa bwato uwenzele nzumbu munda mikese isatu mu bwatu."
               ]
             },
             {
-              "id": "blk-9e3d734e",
               "type": "refrain",
               "lines": [
                 "Mwishi wetu (Saka bwatu pa moyi enza mujimu wa nzambi papa wanyi enza mudjimu eu ujikija) 2x",
@@ -892,11 +898,14 @@
               ]
             },
             {
-              "id": "blk-cfd38326",
               "type": "source_block",
               "lines": [
-                "Nzumbu ei isatu ya kenza noa mu bwatu, kuva nzumbu wa nyama, anu ibidji, ibidji. (Mutu amu) kuvua nzumbu wa bantu, bantu mwanda mukulu. Kuvua nzumbu ya nyunyi nyunyi anu ibidji, ibidji",
-                "SOURCE_BLOCK",
+                "Nzumbu ei isatu ya kenza noa mu bwatu, kuva nzumbu wa nyama, anu ibidji, ibidji. (Mutu amu) kuvua nzumbu wa bantu, bantu mwanda mukulu. Kuvua nzumbu ya nyunyi nyunyi anu ibidji, ibidji"
+              ]
+            },
+            {
+              "type": "source_block",
+              "lines": [
                 "Bwakubwela mu bwatu bwa noa ufila kenza weba udji pwekesha kudjii, ulwata mwanda mukulu iula djiidja nzambi upeta nyuma."
               ]
             }
@@ -905,6 +914,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0069"
       ]
     }
   ]

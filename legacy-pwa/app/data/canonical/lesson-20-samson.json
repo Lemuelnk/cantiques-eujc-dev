@@ -205,6 +205,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0303"
       ]
     },
     {
@@ -270,6 +273,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0276"
       ]
     },
     {
@@ -320,7 +326,7 @@
               "id": "blk-0f6f6985",
               "type": "comment",
               "lines": [
-                "- Watu wa mwili musinge lima na ngombe zangu, amunge juwa siri zangu. - Watu dunia\t- Wa farisayo Yesu wa mungu alikuja kututoa utumwani hakuwa na kosa yoyoyo",
+                "- Watu wa mwili musinge lima na ngombe zangu, amunge juwa siri zangu. - Watu dunia - Wa farisayo Yesu wa mungu alikuja kututoa utumwani hakuwa na kosa yoyoyo",
                 "muhukumu wa haki kashitakiwa mbele ya kaisari. Na kusingiziwa mamboya uongo na walio wake ¨Yesu akawa mushindi atakufa, (yeye) yeye yuhai na milele daima.¨ 2x"
               ]
             }
@@ -329,6 +335,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0305",
+        "sw-0043"
       ]
     },
     {

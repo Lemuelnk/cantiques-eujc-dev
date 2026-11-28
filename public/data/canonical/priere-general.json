@@ -48,7 +48,7 @@
               "type": "verse",
               "number": "1",
               "lines": [
-                "Bwana mungu , mungu wangu ee, mungu wa ulimwengu wote~2x",
+                "Bwana mungu , mungu wangu ee, mungu wa ulimwengu wote 2x",
                 "Mungu wa wenye uhai na wa sio huahi."
               ]
             },
@@ -57,7 +57,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Yesu wangu mwana wa mungu yesu wa ulimwengu wote ~2x",
+                "Yesu wangu mwana wa mungu yesu wa ulimwengu wote 2x",
                 "Yesu wa wasafirio na wa sio safiri."
               ]
             },
@@ -66,12 +66,15 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Roho mwema , roho wa mungu roho wa ulimwengu wote ~2x",
+                "Roho mwema , roho wa mungu roho wa ulimwengu wote 2x",
                 "Roho mufariji , roho wa wenye magonjua na wa sio magonjua."
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "8fff4c2d-34c6-52bf-a113-eeb92101ce95"
       ]
     },
     {
@@ -132,12 +135,17 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "7aa63a45-1e12-5ab8-b427-163ccebc783a",
+        "sw-0139",
+        "sw-0004"
       ]
     },
     {
       "schema_version": "1.0",
       "id": "1d449bf3-e912-5dc9-b534-9558c1733e10",
-      "title": "YESU UKUALIKAA",
+      "title": "YESU UKUALIKA",
       "status": "review",
       "versions": [
         {
@@ -148,7 +156,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "YESU UKUALIKAA",
+          "title": "YESU UKUALIKA",
           "source": {
             "file": "flambeaux_generaux.html",
             "position": 3,
@@ -197,6 +205,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "d498f836-9547-549f-9507-8a22c5bbc6bf",
+        "sw-0140"
       ]
     },
     {
@@ -208,10 +220,10 @@
         {
           "id": "58023f27-1803-5b92-9624-b47570b31472",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "TWASANKIJILA BWA MUDJI MU NZAMBI",
           "source": {
@@ -240,7 +252,7 @@
               "type": "comment",
               "lines": [
                 "-Yepowa nzambi twakubanga neba mudjimu twakujikilija neba.",
-                "-Nzambi tatu enda wa bana ¨\t¨\t¨\t¨\t¨\t¨",
+                "-Nzambi tatu enda wa bana ¨ ¨ ¨ ¨ ¨ ¨",
                 "Twasankidjila bwa mudjimu yesu onso twa kwenza masiya.",
                 "-Masiya mwana wa nzambi twakubanga nebe mudjimu twa kujikilija neba",
                 "Twasankidjila bwa mudjimu nyuma onso twa kwenza .",
@@ -252,6 +264,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0399",
+        "tsh-0400"
       ]
     },
     {
@@ -323,6 +339,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0608",
+        "sw-0119"
       ]
     },
     {
@@ -382,6 +402,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0128"
       ]
     },
     {
@@ -429,6 +452,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0129",
+        "sw-0611"
       ]
     },
     {
@@ -440,10 +467,10 @@
         {
           "id": "d0330c0a-2d6d-57e8-8402-c9bbf3e6c6f6",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "YEPOWA NZAMBI TELEJA KUDJILA",
           "source": {
@@ -471,20 +498,20 @@
               "id": "blk-c64682af",
               "type": "comment",
               "lines": [
-                "-Tukulomba mumakenga\tteleja kudjila ne kulomba nzambi tudianu bana bebe.",
-                "-Watshijila ne butumbi\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Nzambi tatu\t\t¨\t¨\t¨\t¨\t¨\t¨",
-                "-Bena manga badia nzolo\t¨\t¨\t¨\t¨\t¨\t¨",
-                "2.  Masiya wanyi teleja kudila ne kulomba nzambi tudjanu bana bebe .",
+                "-Tukulomba mumakenga teleja kudjila ne kulomba nzambi tudianu bana bebe.",
+                "-Watshijila ne butumbi ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Nzambi tatu ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Bena manga badia nzolo ¨ ¨ ¨ ¨ ¨ ¨",
+                "2. Masiya wanyi teleja kudila ne kulomba nzambi tudjanu bana bebe .",
                 "-Mwana wa nzambi Teleja kudila ne kulomba nzambi tudianu bana bebe",
-                "-Masiya wanyi\t¨\t\t¨\t¨\t¨\t¨",
-                "-Yesu wa nzambi\t¨\t\t¨\t¨\t¨\t¨",
-                "3.  Nyuma mwimpe teleja kudila ne kulomba nyuma tudjanu bana bebe.",
-                "-Nyuma mwimpe\tteleja kudila ne kulomba nzambi tudjanu bana bebe",
-                "-Musambi wa bana\t¨\t\t¨\t¨\t¨\t¨",
-                "-Watshijila ne butumbi ¨\t\t¨\t¨\t¨\t¨",
-                "-Bamudjulu bajibemba ¨\t\t¨\t¨\t¨\t¨",
-                "-Aleluya\t¨\t\t¨\t¨\t¨\t¨"
+                "-Masiya wanyi ¨ ¨ ¨ ¨ ¨",
+                "-Yesu wa nzambi ¨ ¨ ¨ ¨ ¨",
+                "3. Nyuma mwimpe teleja kudila ne kulomba nyuma tudjanu bana bebe.",
+                "-Nyuma mwimpe teleja kudila ne kulomba nzambi tudjanu bana bebe",
+                "-Musambi wa bana ¨ ¨ ¨ ¨ ¨",
+                "-Watshijila ne butumbi ¨ ¨ ¨ ¨ ¨",
+                "-Bamudjulu bajibemba ¨ ¨ ¨ ¨ ¨",
+                "-Aleluya ¨ ¨ ¨ ¨ ¨"
               ]
             }
           ],
@@ -492,6 +519,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0402"
       ]
     },
     {
@@ -727,6 +757,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0090"
       ]
     },
     {
@@ -738,10 +771,10 @@
         {
           "id": "45fce626-f7a6-5633-b439-5a966acdefa7",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "fr",
+            "label": "Français",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "DIEU D’ABRAHAM",
           "source": {
@@ -772,6 +805,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "fr-0030"
       ]
     },
     {
@@ -890,6 +926,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0638"
       ]
     },
     {
@@ -967,10 +1006,10 @@
         {
           "id": "746816b3-016a-555e-a220-f4d385f17e9d",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NZAMBI WANYI TUZANJIKA PAMPALA",
           "source": {
@@ -1012,10 +1051,10 @@
         {
           "id": "a55700ca-d493-5fc2-a524-a03bd4c03f4e",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "YEOPOWA WA NZAMBI UTUMVWILA",
           "source": {
@@ -1036,27 +1075,27 @@
               "id": "blk-c16c6837",
               "type": "source_block",
               "lines": [
-                "1.  ¨Yeopowa wa nzambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x"
+                "1. ¨Yeopowa wa nzambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x"
               ]
             },
             {
               "id": "blk-50946c84",
               "type": "comment",
               "lines": [
-                "-Papa wanyi\t\tutumvwila kumilombo ya malu adi kumpala kwetu",
-                "-Mufuki wanyi\t\t¨\t¨\t¨\t\t¨\t¨\t¨",
-                "-Banganyi wanyi kutwaya\t¨\t¨\t¨\t\t¨\t¨\t¨",
-                "-Bakwimba nabo balala\t¨\t¨\t¨\t\t¨\t¨\t¨",
-                "-Tuluka wenda majunda\t¨\t¨\t¨\t\t¨\t¨\t¨",
-                "2.  Yesu wa nzambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x",
-                "-Musungishi wanyi\tutumvwila kumilombo ya malu adi kumpala kwetu .",
-                "-Mwana wa nzambi\t¨\t\t¨\t¨\t\t¨\t¨",
-                "-Tuluka wenda majunda ¨\t\t¨\t¨\t\t¨\t¨",
-                "3.  Nyuma musambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x",
-                "-Nyuma musambi\tutumvwila kumilombo ya malu adi kumpala kwetu",
-                "-Musambi wa bana\t¨\t\t¨\t¨\t¨\t¨\t¨",
-                "-Tuluka wenda majunda¨\t\t¨\t¨\t¨\t¨\t¨",
-                "-Bakwimba nabo balala ¨\t\t¨\t¨\t¨\t¨\t¨"
+                "-Papa wanyi utumvwila kumilombo ya malu adi kumpala kwetu",
+                "-Mufuki wanyi ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Banganyi wanyi kutwaya ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Bakwimba nabo balala ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Tuluka wenda majunda ¨ ¨ ¨ ¨ ¨ ¨",
+                "2. Yesu wa nzambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x",
+                "-Musungishi wanyi utumvwila kumilombo ya malu adi kumpala kwetu .",
+                "-Mwana wa nzambi ¨ ¨ ¨ ¨ ¨",
+                "-Tuluka wenda majunda ¨ ¨ ¨ ¨ ¨",
+                "3. Nyuma musambi utumvwila kumilombo ya malu adi kumpala kwetu ¨2x",
+                "-Nyuma musambi utumvwila kumilombo ya malu adi kumpala kwetu",
+                "-Musambi wa bana ¨ ¨ ¨ ¨ ¨ ¨",
+                "-Tuluka wenda majunda¨ ¨ ¨ ¨ ¨ ¨",
+                "-Bakwimba nabo balala ¨ ¨ ¨ ¨ ¨ ¨"
               ]
             }
           ],
@@ -1064,6 +1103,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0407"
       ]
     },
     {
@@ -1120,10 +1162,10 @@
         {
           "id": "b2acb6f2-939a-59b2-baf4-793559684402",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "MUBILUMBU BIANYI",
           "source": {
@@ -1174,6 +1216,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0408"
       ]
     },
     {
@@ -1185,10 +1230,10 @@
         {
           "id": "ca244cad-ed4e-504d-b642-4a97406af39b",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "BATWE TUDJI BASHIDJIKA BA YESU KRISTU",
           "source": {
@@ -1581,6 +1626,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0656"
       ]
     },
     {
@@ -1592,10 +1640,10 @@
         {
           "id": "8802f944-ae8b-5f6d-9d1d-7796b2689853",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "NDJIMWENA MUDJIMU WEBE",
           "source": {
@@ -1637,10 +1685,10 @@
         {
           "id": "2ff9f59c-ea0f-5b4e-a96d-68bdba42317a",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "TUDJI BIMANE KUMPALA KWEBE NZAMBI",
           "source": {
@@ -1739,6 +1787,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0120"
       ]
     },
     {
@@ -1990,7 +2041,7 @@
               "id": "blk-2044503b",
               "type": "source_block",
               "lines": [
-                "1.\t¨Kilio changu jehova mungu usiku muzima silale ¨2x  Jehova , ¨Usiku muzima silali mimi kwa",
+                "1. ¨Kilio changu jehova mungu usiku muzima silale ¨2x Jehova , ¨Usiku muzima silali mimi kwa",
                 "kupeleka itaji ¨2x"
               ]
             },
@@ -1999,8 +2050,8 @@
               "type": "comment",
               "lines": [
                 "-Itaji kwa baba usiku muzima silali kwa kupeleka itaji .",
-                "-Tegemeo langu ¨\t¨\t¨\t¨\t¨",
-                "-Mungu mushindi ¨\t¨\t¨\t¨\t¨",
+                "-Tegemeo langu ¨ ¨ ¨ ¨ ¨",
+                "-Mungu mushindi ¨ ¨ ¨ ¨ ¨",
                 "¨Kilio changu yesu wa mungu usiku muzima silale ¨2x Mukombozi wangu , ¨usiku muzima silale mimi kwa kupeleka itaji ¨2x Masiya wangu ¨Usiku muzima silale mimi kwa kupeleka itaji ¨2x",
                 "¨Kilio changu roho damilifu usiku muzima silale ¨2x mufariji wangu ¨Usiku muzima silali kwa kupeleka itaji ¨2x Roho wa salama ¨Usiku muzima silali kwa kupeleka itaji ¨2x"
               ]
@@ -2010,6 +2061,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0665"
       ]
     },
     {
@@ -2069,6 +2123,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0112"
       ]
     },
     {

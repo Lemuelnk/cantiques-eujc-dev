@@ -130,6 +130,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0251",
+        "sw-0069"
       ]
     },
     {
@@ -354,6 +358,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0255"
       ]
     },
     {
@@ -445,6 +452,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0086"
       ]
     },
     {
@@ -617,38 +627,72 @@
           },
           "content": [
             {
-              "id": "blk-fc8a5c5e",
-              "type": "source_block",
+              "id": "blk-1fc9e6f9",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Nimemuona bwana moyoni mwangu (kweli moyoni mwangu) maana neno lake limefika kwangu."
+                "Nimemuona bwana moyoni mwangu ( kweli moyoni mwangu) maana neno lako limefika kwangu."
               ]
             },
             {
-              "id": "blk-1ea4916c",
+              "id": "blk-b9b6cdaf",
               "type": "refrain",
               "lines": [
-                "\"Yesu amesimama mulangoni pa moyo\"x2(mulangoni pa moyo) \"ili akuokowe wewe unae potea\" x2 Ahaa alelua Alelua amina"
+                "Yesu amesimama mulangoni pa moyo ( mulangoni pa moyo ) ili akuokowe wewe unae potea Ahaa alelua \"2X Alelua amina"
               ]
             },
             {
-              "id": "blk-6579a3b0",
+              "id": "blk-615cae02",
               "type": "comment",
               "lines": [
-                "Pokea sifa alelua alelua amen."
+                "Com : Pokea sifa alelua alelua amen."
               ]
             },
             {
-              "id": "blk-b99d92e2",
-              "type": "source_block",
+              "id": "blk-6917f275",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "\"Kwa kuriti kanana tujitakase,(tujitaakase) tupigane vita na miji hiyo: - mu hivi, mu amori, mu yebusi, mu hamoni, mufilistini, muhu na muperezi, mugilkasi, muhiti na mutengia\".x2"
+                "Kwa kuriti kanana tujitakase ,(tujitaakase) tupigane vita na miji hiyo : -muhiti , mwamori, muyebusi, mu hamori, mufilistini, muhu na muperezi, mugilkasi , muhiti na mutengia."
               ]
             },
             {
-              "id": "vrs-185a4948",
-              "type": "source_block",
+              "id": "blk-eb55b574",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "\"Rahaba kahaba kaokolewa (kaokolewa) kwani alificha wa pelelezi ¨2x"
+                "Rahaba kahaba kaokolewa (kaokolewa) kwani alificha wa pelelezi \"2x"
+              ]
+            },
+            {
+              "id": "blk-5345735d",
+              "type": "refrain",
+              "lines": [
+                "Ila Jehova mungu uniokowe eh baba katikati ya njia , katikati ya njia uniokowe eh baba katikati ya njia"
+              ]
+            },
+            {
+              "id": "blk-aeb4ab64",
+              "type": "comment",
+              "lines": [
+                "Com :-Mbele ya walozi wote",
+                "-Mbele ya wa pinga neno"
+              ]
+            },
+            {
+              "id": "blk-22f274f0",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Ulipiga Hogi mufalume wa basani ( eh mungu wangu )2x ukagarikisha Farao pia na jeshi lake."
+              ]
+            },
+            {
+              "id": "blk-7b4edc37",
+              "type": "verse",
+              "number": "5",
+              "lines": [
+                "Jehova mungu mufalme wa haki ( mungu wangu ) jehova mungu mufalume wa haki \" Uliangusha mafalme ukasimamisha ufalme \"2x"
               ]
             }
           ],
@@ -656,6 +700,9 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0260"
       ]
     },
     {
@@ -720,6 +767,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "sw-0262",
+        "sw-0215"
       ]
     },
     {
@@ -1104,10 +1155,10 @@
         {
           "id": "087fd450-aeeb-566e-8789-09b67247338c",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "lua",
+            "label": "Tshiluba",
             "status": "confirmed",
-            "detection": "auto"
+            "detection": "manual"
           },
           "title": "DIPATUKA DIA BENA ISALELA",
           "source": {
@@ -1150,6 +1201,11 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0136",
+        "tsh-0049",
+        "tsh-0509"
       ]
     },
     {
@@ -1531,6 +1587,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "sw-0052"
       ]
     },
     {
@@ -1709,7 +1768,7 @@
               "type": "verse",
               "number": "2",
               "lines": [
-                "Mungu kwa rehema yako kawokoa misri ukawaingiza kanana inchi ulio waidia~2x"
+                "Mungu kwa rehema yako kawokoa misri ukawaingiza kanana inchi ulio waidia 2x"
               ]
             },
             {
@@ -1717,7 +1776,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Waliokuwa na chuki , waliokuwa na jeuri, waliokuwa na fitina waliabaki mujangwa~2x"
+                "Waliokuwa na chuki , waliokuwa na jeuri, waliokuwa na fitina waliabaki mujangwa 2x"
               ]
             }
           ]
@@ -1783,7 +1842,7 @@
               "type": "verse",
               "number": "3",
               "lines": [
-                "Tuta ulizana siku bwana atakuja~2x ~na wa malaika wake sikuzile itakuwa shangwe~2x"
+                "Tuta ulizana siku bwana atakuja 2x ~na wa malaika wake sikuzile itakuwa shangwe 2x"
               ]
             }
           ]
