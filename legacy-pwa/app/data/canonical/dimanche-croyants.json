@@ -237,8 +237,8 @@
         {
           "id": "badede76-cb49-5157-a1d4-097d0471fbff",
           "language": {
-            "code": "sw",
-            "label": "Swahili",
+            "code": "autres",
+            "label": "Autres langues",
             "status": "confirmed",
             "detection": "auto"
           },
@@ -269,7 +269,7 @@
               "type": "refrain",
               "lines": [
                 "Bine, bine pakutwela kenani, lama milangwe yobe, lama ludjimi lobe, lama bilongwa biobe bine ukapiane tanda.",
-                "Mulunda wetu pakutwela kenani, lama milangwe yobe Bilongwa bionso bia patanda bitujikila mashinda ¨2x pa mwanda twa kapiane tanda yoya ya mulao"
+                "Mulunda wetu pakutwela kenani, lama milangwe yobe."
               ]
             },
             {
@@ -1133,7 +1133,7 @@
           },
           "content": [
             {
-              "id": "blk-d1e52343",
+              "id": "blk-4bae219d",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1141,14 +1141,14 @@
               ]
             },
             {
-              "id": "blk-0b5be0c2",
+              "id": "blk-32996935",
               "type": "refrain",
               "lines": [
                 "Eh mungu nimepata chapa yako roho mwema ameshuka uliaidia watu wako \"Ah , eh baba nimevikwa joo lako mufariji ameshuka\"2x"
               ]
             },
             {
-              "id": "blk-78b9894a",
+              "id": "blk-98558b68",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1156,7 +1156,7 @@
               ]
             },
             {
-              "id": "blk-803ed7d7",
+              "id": "blk-0b060452",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1233,7 +1233,69 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0215-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "YESU WAKAMBILA BAYIDI NUINDILE MULAYI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 215,
+            "number": "224",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-6f155df0",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "\" Yesu wakambila bayidi nuindile mulayi\" \" nyuma muimpe waba muoyo tshianza tshiabukole\" \"wapueki lelu pa mbidi petu apa\"(bis)"
+              ]
+            },
+            {
+              "id": "blk-0ad996ce",
+              "type": "refrain",
+              "lines": [
+                "nganyi wanyi wangambidila bua Yesu wa kalua pa buloba, nganyi wanyi wa ngambidila mu Dȋ ngapetshi muoyo, nganyi wanyi wangambidila nyuma wa pueki mu mubidi.(bis)"
+              ]
+            },
+            {
+              "id": "blk-c8416c6c",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "\"Dibue dianyi dia tshieyemenu nyuma wa kua Nzambi\" \" bua bilumbu ne masama, makenga ne lufu\" \"bia kuya kule meme ngapetshi muoyo\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-9640f0fc",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "\" Bukola bundi muluata bua ngabu a mvita \", \" bua mema kutamba malu kutamba ne bubi\" \" ngatshimunu mateyi onso a bantu ne bintu\"(bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0215",
+        "tsh-0790"
       ]
     },
     {

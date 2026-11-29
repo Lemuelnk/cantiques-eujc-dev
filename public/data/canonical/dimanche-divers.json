@@ -79,15 +79,7 @@
           "media": {
             "audio_present": false
           }
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "0ba1ff80-3738-54e9-ac15-5dead1bb9333",
-      "title": "NATOWA YOWE",
-      "status": "review",
-      "versions": [
+        },
         {
           "id": "665792a9-ee21-5647-9895-be73541c4e1d",
           "language": {
@@ -100,7 +92,7 @@
           "source": {
             "file": "chants_du_communique.html",
             "position": 2,
-            "number": "320",
+            "number": "319",
             "reference": null
           },
           "taxonomy": {
@@ -142,6 +134,9 @@
         }
       ],
       "aliases": [
+        "tsh-0111",
+        "tsh-0638",
+        "0ba1ff80-3738-54e9-ac15-5dead1bb9333",
         "sw-0488"
       ]
     },
@@ -1476,6 +1471,15 @@
           ]
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "0ba1ff80-3738-54e9-ac15-5dead1bb9333",
+      "from_category_id": "dimanche-divers",
+      "to_hymn_id": "247daf09-b862-5164-99f1-fceb869aba21",
+      "to_category_id": "dimanche-divers",
+      "reason": "merged_translation"
     }
   ]
 }

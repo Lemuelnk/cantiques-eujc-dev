@@ -80,76 +80,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "3701f8a0-810a-53a8-91e3-65850e2c3b16",
-      "title": "MWIKEULU WAIYA",
-      "status": "review",
-      "versions": [
-        {
-          "id": "68c382b0-5cc1-5d81-a440-0b4ed8ab8df4",
-          "language": {
-            "code": "autres",
-            "label": "Autres langues",
-            "status": "confirmed",
-            "detection": "manual"
-          },
-          "title": "MWIKEULU WAIYA",
-          "source": {
-            "file": "chants_de_lot.html",
-            "position": 2,
-            "number": "78",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "lessons",
-            "category_id": "lesson-7",
-            "category_label": "Lot",
-            "lesson_id": "lesson-7",
-            "lesson_label": "Leçon 7 — Lot"
-          },
-          "content": [
-            {
-              "id": "blk-ca90ac61",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Mwikeulu waiya kwa kumupandija Lota atambe musodoma mu sangaji ya pano patanda ataluke mu masusu atwele mu sangaji madilo akeakalako ne kusekenya meno."
-              ]
-            },
-            {
-              "id": "blk-ea55b845",
-              "type": "refrain",
-              "lines": [
-                "Eh balunda kuji kitachi kia masusu kikwabo na kio kia sangaji yesu wa Leza iya umpadije muya muyampe wiya umpempule na biamone bumi."
-              ]
-            },
-            {
-              "id": "blk-d50a5232",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Lota we basapwila fwenai kuno balunda mutwele mujibo inoi mulate bufuku bumo we balongolwe jile mukate wa mpikwa kiyujo."
-              ]
-            },
-            {
-              "id": "blk-72f843d2",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Abe muntu wa Leza kokalonga bwa Lota lamutumua palulu wakashikata muzola , wakatwela mumuta walala ne bana banji."
-              ]
-            }
-          ],
-          "media": {
-            "audio_present": false
-          }
-        }
-      ],
-      "aliases": [
-        "sw-0223"
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "f4cc25c1-76df-536b-b954-62085a980c6f",
       "title": "INCHI YA SODOMA EH NA GOMORA",
       "status": "review",
@@ -276,10 +206,133 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "68c382b0-5cc1-5d81-a440-0b4ed8ab8df4",
+          "language": {
+            "code": "autres",
+            "label": "Autres langues",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "MWIKEULU WAIYA",
+          "source": {
+            "file": "chants_de_lot.html",
+            "position": 2,
+            "number": "74",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "lessons",
+            "category_id": "lesson-7",
+            "category_label": "Lot",
+            "lesson_id": "lesson-7",
+            "lesson_label": "Leçon 7 — Lot"
+          },
+          "content": [
+            {
+              "id": "blk-ca90ac61",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Mwikeulu waiya kwa kumupandija Lota atambe musodoma mu sangaji ya pano patanda ataluke mu masusu atwele mu sangaji madilo akeakalako ne kusekenya meno."
+              ]
+            },
+            {
+              "id": "blk-ea55b845",
+              "type": "refrain",
+              "lines": [
+                "Eh balunda kuji kitachi kia masusu kikwabo na kio kia sangaji yesu wa Leza iya umpadije muya muyampe wiya umpempule na biamone bumi."
+              ]
+            },
+            {
+              "id": "blk-d50a5232",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Lota we basapwila fwenai kuno balunda mutwele mujibo inoi mulate bufuku bumo we balongolwe jile mukate wa mpikwa kiyujo."
+              ]
+            },
+            {
+              "id": "blk-72f843d2",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Abe muntu wa Leza kokalonga bwa Lota lamutumua palulu wakashikata muzola , wakatwela mumuta walala ne bana banji."
+              ]
+            }
+          ],
+          "media": {
+            "audio_present": false
+          }
+        },
+        {
+          "id": "tsh-0451-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "BANJELU BAKAYA BUA KUSUNGILA LOTA",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 451,
+            "number": "74",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-c89f5d9a",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Benjelo bakaya bua kusungila Lota apatuka mu Sodomo mu masanka a panshi, apatuka mu dikenga abuela mu disanka",
+                "\" muadi ne uikaleku ne kusumakaja kua menu.\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-453e14be",
+              "type": "refrain",
+              "lines": [
+                "kudi tshikondo tshia makenga ne tshia masanka, Yesu wa Nzambi ulue;",
+                "utusungile ne nyuma muimpe alue atusamba tetu ne tupeta moyo."
+              ]
+            },
+            {
+              "id": "blk-89df9457",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Lota wakabambila luayi kuneku balunda, nubuele mu nzubu nulalamu butuku, nubuela mu nzubu emu nulala butuku, \" wa kabenzela bidia kabiyi luevena \" (bis)"
+              ]
+            },
+            {
+              "id": "blk-4fd80fe5",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Wewe muntu wa Nzambi kuikadi wenza bu Lota, \" ba mutuma ku mikuna ukasomba mu sowa\" \" wakabuela mu lubuebue wa kalelamu bana\"",
+                "\" bana bakadi tshilumbu luidi ne dipila \" (bis)"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0218"
+        "sw-0218",
+        "3701f8a0-810a-53a8-91e3-65850e2c3b16",
+        "sw-0223",
+        "tsh-0451",
+        "tsh-0029"
       ]
     },
     {
@@ -465,6 +518,15 @@
         "sw-0051",
         "sw-0315"
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "3701f8a0-810a-53a8-91e3-65850e2c3b16",
+      "from_category_id": "lesson-7",
+      "to_hymn_id": "dcc83a62-4c92-5f1d-b64e-3004b255e01f",
+      "to_category_id": "lesson-7",
+      "reason": "merged_translation"
     }
   ]
 }

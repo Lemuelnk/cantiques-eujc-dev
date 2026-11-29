@@ -343,20 +343,6 @@
                 "- Umeniacha na teswa...",
                 "- Nitaenda kwa nani..."
               ]
-            },
-            {
-              "id": "blk-0ba0f76a",
-              "type": "source_block",
-              "lines": [
-                "Nzambi ubungushe mukatshi mwabena sulia bamba dii tshi ngumua, mema musombela musowa ¨Yepowa ungumbusha mukantshi mwa bena sulia"
-              ]
-            },
-            {
-              "id": "blk-0afdfad2",
-              "type": "source_block",
-              "lines": [
-                "Mukwamba udianu namana mukwenza udiamu namana munyanguke ne sudi yonso ya udituta muyadena misangu mwanda muteketa"
-              ]
             }
           ],
           "media": {
@@ -557,6 +543,10 @@
             "audio_present": false
           }
         }
+      ],
+      "aliases": [
+        "tsh-0162",
+        "tsh-0614"
       ]
     },
     {

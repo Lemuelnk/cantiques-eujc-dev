@@ -75,7 +75,72 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0460-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "BENA ISALELA BASABUKI YADENA LELU",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 460,
+            "number": "123",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-b6259653",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "\"Bena Isalela basabuka Yadena lelu an an eyowe an yoyoyo, tshina musheta londa musheta panyima an an eyowe an yoyoyo,",
+                "shila musheta muaba pa nkatshi coude binunu bibidi an an eyowe an yoyoyo.(bis)"
+              ]
+            },
+            {
+              "id": "blk-b31553a4",
+              "type": "refrain",
+              "lines": [
+                "(Katonkola) waya katonkola dieba dibue ne ukonka nganyi tatu wanyi we,",
+                "dianyi diashadi bu mumanyi wa bualu pankatshi petu neba we, Yoshua wimanyiki dibue bu mutshi wa telebinta.(bis)"
+              ]
+            },
+            {
+              "id": "blk-3011666c",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bua kusabuka Yadena tuimane balulama mu Yadena an an eyowe an yoyoyo,",
+                "muntu ne muntu angula dibua dienda mu Yadena, an an eyowe an yoyoyo, tuyaya kuluangana mvita ne Yeleko an an eyowe an yoyoyo."
+              ]
+            },
+            {
+              "id": "blk-c77a1984",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "\"Bakuidi batuala musheta wa tshipungidi tshia mei a Yehowa an an eyowe an yoyoyo,",
+                "bimana balulama mu lusenga luma mu Yadena an an eyowe an yoyoyo, bonso basabuku mu lusenga luma ku makasa an an eyowe an yoyoyo."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0460",
+        "tsh-0063"
       ]
     },
     {
@@ -161,7 +226,7 @@
           "source": {
             "file": "Chants_de_jourdain.html",
             "position": 3,
-            "number": "225",
+            "number": "125",
             "reference": null
           },
           "taxonomy": {
@@ -335,7 +400,196 @@
               ]
             }
           ]
+        },
+        {
+          "id": "fr-0021-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "LA DESTRUCTION DE JERICHO",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 21,
+            "number": "127",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-48255ec4",
+              "type": "verse",
+              "lines": [
+                "Pour s’assurer de la déstruction de Jéricho",
+                "Verrouille toutes tes portes, que tu n’en puisses sortir",
+                "Que personne n’y entre, c’est la déstruction de Jéricho."
+              ]
+            },
+            {
+              "id": "blk-f2f06cb3",
+              "type": "verse",
+              "lines": [
+                "C’est donc pendant six que retentit la trempette",
+                "Pendant le septième jour, c’est l’occupation de la ville",
+                "La muraille est détruite et nous voici en Canaan."
+              ]
+            },
+            {
+              "id": "blk-6cb3ccd7",
+              "type": "verse",
+              "lines": [
+                "Maudit soit cet homme qui va rebâtir la ville",
+                "Maudit soit l’animal qui en repose les portes",
+                "C’est au prix de son ainé et de son fils cadet."
+              ]
+            },
+            {
+              "id": "blk-88ad0f0a",
+              "type": "refrain",
+              "lines": [
+                "Je n’envisagerai plus d’aller rebâtir la ville",
+                "La muraille est détruite, muraille de Jéricho.(2x)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0024-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "PONA KOSOLOLA",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 24,
+            "number": "127",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-85ac12ee",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Pona kososola kokweya ya Yeliko kanga bizipelo nionso otikaka kobima <<moto akota te bokangemi ya mboka>> 2x"
+              ]
+            },
+            {
+              "id": "blk-f3f41e8e",
+              "type": "refrain",
+              "lines": [
+                "Ngayi na kozonga te pona kotonga mboka<< lopango ekweyi lopango ya yeliko>> 2x"
+              ]
+            },
+            {
+              "id": "blk-8970d5fa",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Babeti kelelo na mikolo motoba mokolo ya sambo bokangemi ya mboka <<lopango ekweyi to koti na kanana>>2x"
+              ]
+            },
+            {
+              "id": "blk-d63fdcb2",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Pamela na moto oyo akeyi kotonga mboka oyo akozongisa bizipelo ya Yeliko <<’ako bungisa mwana ya yambo pe ya suka >>2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0066-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BUA KUJADIKA DIBUTUKA DIA YELEKO",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 66,
+            "number": "127",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-c93253ec",
+              "type": "comment",
+              "lines": [
+                "(Compositeur: Papa Londa Yesu G2)"
+              ]
+            },
+            {
+              "id": "blk-41af1c10",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Bua kujadika dibutuka dia Yeleko, ijinla bibi bionso kuikadi upatuka, muntu kabuedi nansha dibutuka dia lumbu Yeleko.(bis)"
+              ]
+            },
+            {
+              "id": "blk-31a92ca3",
+              "type": "refrain",
+              "lines": [
+                "(Kadi meme), tshiéna mpingana kabidi bua kuasulula musoko, lumbu lua tshibuku, lumbu lua Yeleko,",
+                "meme tshiéna mpingana kabidi bua kuasulula musoko, lumbu lua tshibuku, lumbu lua Yeleko."
+              ]
+            },
+            {
+              "id": "blk-fb61d4a3",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Badi bela mpungi matuku asambombo dia muanda muteketa dikuata dia musoko, lumbu lua tshibuku; tua budei mu Kanana.(bis)"
+              ]
+            },
+            {
+              "id": "blk-ecd16d62",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Mulau kudi muntu waya kasa musoko, nyama waya kajadika bibi bia Yeloko, na jimija muana wa buta ne wa mukala kabidi. (bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "fr-0021",
+        "lin-0024",
+        "tsh-0066"
       ]
     },
     {
@@ -490,7 +744,7 @@
       "status": "updated_from_a_classer",
       "versions": [
         {
-          "id": "0b2f21c6-62eb-502c-97fc-69e9952c8c4b",
+          "id": "9bc54e60-64bd-5b10-8c71-133c3340c1b9",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -500,11 +754,11 @@
           "title": "SAFARI YA KWENDA KANANA",
           "source": {
             "file": "Cantiques_swahili.pdf",
-            "position": 294,
-            "number": "130",
+            "position": 355,
+            "number": "202",
             "section": "",
             "reference": null,
-            "updated_from": "a-classer-swahili/sw-0294"
+            "updated_from": "a-classer-swahili/sw-0376"
           },
           "taxonomy": {
             "domain": "hymnal",

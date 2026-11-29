@@ -1,10 +1,10 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-11-28T19:22:39.922Z",
-  "totalEntries": 1268,
-  "uniqueHymns": 1224,
-  "duplicateHymns": 44,
-  "totalVersions": 1271,
+  "generatedAt": "2026-11-28T22:51:10.816Z",
+  "totalEntries": 1174,
+  "uniqueHymns": 1131,
+  "duplicateHymns": 43,
+  "totalVersions": 1260,
   "activeCategories": 37,
   "plannedCategories": 0,
   "activeLessons": 21,
@@ -17,7 +17,7 @@
       "rawCodes": [
         "sw"
       ],
-      "count": 557
+      "count": 545
     },
     {
       "code": "lua",
@@ -26,7 +26,7 @@
         "lua",
         "tsh"
       ],
-      "count": 546
+      "count": 540
     },
     {
       "code": "ln",
@@ -35,7 +35,7 @@
         "lin",
         "ln"
       ],
-      "count": 119
+      "count": 123
     },
     {
       "code": "fr",
@@ -51,7 +51,7 @@
       "rawCodes": [
         "autres"
       ],
-      "count": 14
+      "count": 17
     }
   ]
 }

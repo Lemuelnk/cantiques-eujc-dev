@@ -74,10 +74,62 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "lin-0051-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NZAMBE ALOBAKI",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 51,
+            "number": "93",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-f089a736",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nzambe alobaki, bana na nga bakolela Mose bimisa bango na Egypito<<bana na nga bakende na mboka oyo nakolakisa,na mboka esengo ya Yawhe>> <<Mose, Mose(biso)tomoni pasi,pesa mayi ya komela yoka mongongo ya falo>> *tokeba baninga toza n’éloko mabe, tozali kati na tata ah ah ah,pe tata kati na biso"
+              ]
+            },
+            {
+              "id": "blk-190802f9",
+              "type": "refrain",
+              "lines": [
+                "kangi ekolia lidesu ézali katina ngo2x"
+              ]
+            },
+            {
+              "id": "blk-1d1e710d",
+              "type": "comment",
+              "lines": [
+                "*ndeko ozali tata na nzambe, y’ozali mama ya Nzambe, lokuta yo",
+                "kotika te : kasi yo zali koloba ete ozali mondimi",
+                "mondimi nini...............",
+                "Kangi ekolia lidesu........"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0243"
+        "sw-0243",
+        "lin-0051"
       ]
     },
     {

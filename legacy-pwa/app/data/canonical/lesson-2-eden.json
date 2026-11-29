@@ -710,10 +710,128 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "lin-0012-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "ADAMA PE EWA",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 12,
+            "number": "49",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-b3eeab14",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Adama pe Ewa baboyaki tata nzambe ya solo pasi eyelaki bango 2x"
+              ]
+            },
+            {
+              "id": "blk-6b3eede8",
+              "type": "refrain",
+              "lines": [
+                "(Yo ndeko moyini) ndeko moyini ya nzambe omituna esika nini yozali 2x"
+              ]
+            },
+            {
+              "id": "blk-a2c39e2d",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Kolo Yesu mwana nzambe ayaki na mokili(masiya) pona kobikisa bato 2x"
+              ]
+            },
+            {
+              "id": "blk-608045fe",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Omituna lelo ndeko esika nini ozali na ngambo ya ntaba to ya ba mpate 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0015-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "ADAMA NE EVA BAKAPIDIA NZAMBI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 15,
+            "number": "49",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-e3641633",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Adama ne Eva bakapidia NZ wabo makenga akabakuata."
+              ]
+            },
+            {
+              "id": "blk-2c39005e",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nfumu yesu muana NZ wakalua pa buloba bua kupikulaye bantu."
+              ]
+            },
+            {
+              "id": "blk-c3345e26",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Udikonka wewa lelu ku luseka ludi wewa lua bunji anyi lua mikoko."
+              ]
+            },
+            {
+              "id": "blk-d6354855",
+              "type": "refrain",
+              "lines": [
+                "wewe mubengi wa NZ udikonke ku luseka luudi wewa."
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0094"
+        "sw-0094",
+        "lin-0012",
+        "lin-0105",
+        "tsh-0015",
+        "tsh-0424"
       ]
     },
     {

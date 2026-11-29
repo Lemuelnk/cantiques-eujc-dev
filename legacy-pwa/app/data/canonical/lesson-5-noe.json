@@ -267,7 +267,67 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0056-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "TOTAMBOLAKI NA MOLILI",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 56,
+            "number": "60",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-d6965837",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Totambolaki na molili “lelo moyi engengi na mitema ya bato” Yawhe Nzambe alobaki Nowa moto na sembo mokili ebebisami nakoboma yango Nowa “sala bwato mokili ekolimwa”2x"
+              ]
+            },
+            {
+              "id": "blk-3087b4d9",
+              "type": "refrain",
+              "lines": [
+                "Nakosala bwato nakoteya sango na lokota nyonso na moto nyonso na ndako nyonso Yawhe Nzambe mokili mobimba 2x"
+              ]
+            },
+            {
+              "id": "blk-dc3d7c61",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Moyi esili kongenga solo na molili<< Yawhe atindaki Mose épayi ya falo>> po amema bato na ye bakende na kanana po amema Isalele akende na ésobe po amema Isalele akende na esobe 2x"
+              ]
+            },
+            {
+              "id": "blk-797c8090",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Mose akokakite na a esobe <<Yoshwa mwana ya Nuni amonanaki >>po amema Isalele bakoma na kanana po amema bato naye bakoma na Kanana 2x"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0056"
       ]
     },
     {
@@ -558,7 +618,128 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0018-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "LEMEKA WAKADI NE BIDIMU BIA BUNYI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 18,
+            "number": "55",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-5635e70a",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Lemeka wakadi ne bidimu bia bunyi wakalela muana dina diende Noa,\"bualu wakatshina Nzambi ku malu mabi \" (bis)"
+              ]
+            },
+            {
+              "id": "blk-8524bcb7",
+              "type": "refrain",
+              "lines": [
+                "Buloba bunyaguke ne malu, buloba bula neta ne majitu bantu banyanguka ne makalenga a panshi,",
+                "\"lua undeja njila njila muimpe njila wa moyo\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-30139d32",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Eku kulondolola kua malu a Noa wakadi ne bana basatu mu nzubu muandi, \" kudi shema ne Yama ne Yafeta \" (bis)"
+              ]
+            },
+            {
+              "id": "blk-7b7e27e6",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Pakamona Nzambi ne bantu bonso bakatomboka, mudimu onso wakunyanguka, wakalokesha nvulu wa matuku makumi anayi",
+                "\" bua kutshipa ngenyi ya bantu ivua minyanguke (mitomboka) \" (bis)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0062-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "LEMEKA AZALAKI NA MBULA EBELE",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 62,
+            "number": "55",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-367e27db",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Lemeka azalaki na mbula ebela abotaki muana kombo naye Nowa <<(na tina)abangaki Nzambe na masumu>> 2x"
+              ]
+            },
+            {
+              "id": "blk-4b86f96a",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Soki tozongeli na mabota ya Nowa azalaki na bana misatu na ndako naye “bango Shema, Shama na Yapheti”2x"
+              ]
+            },
+            {
+              "id": "blk-5518f618",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Emonaki Nzambe ete bato nyonso batombokaki mosala nyonso ebebisami anokisaki mbula ya mikolo tukumine “koboma boyebi ya bato ebebisamaki”2x"
+              ]
+            },
+            {
+              "id": "blk-b22c953a",
+              "type": "refrain",
+              "lines": [
+                "Mokili ebebi na masumu mokili ebebi se na mbindo batu babebi na bokonzi ya mokili<< lakisa nga nzela nzela nayo ya bomoi>> 2x"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0018",
+        "lin-0062"
       ]
     },
     {
@@ -851,7 +1032,149 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0055-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NOWA NA BWATO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 55,
+            "number": "64",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-526962f8",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nowa na bwato atindaki yanganga (2x) kende omeka mayi soki ekiti na mokili( 2x) boyoka sango yanganga abimaki akeyi yasolo baninga,tala atindami akeyi solo kovanda yasolo atikali kodiembela yasolo baninga aboyi kozongela Nowa 2x"
+              ]
+            },
+            {
+              "id": "blk-a06a4020",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nowa na kanda ya likambo ya yanganga 2x Nowa atindi ndeke nini Nowa atindaki ebenga 2x boyoka sango ebenga abimaki akeyi ya solo baninga asosolaki pe ye azongeli Nowa ya solo na likasa abukaki yasolo baninga asilisaki mosala 2x"
+              ]
+            },
+            {
+              "id": "blk-6c071d98",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Adama na Ewa tala bango babungaki (2x) Nzambe azalaki na bango bango batshiolaki bomoyi 2x boyoka sango bato balakelami mabe ya solo baninga pona kilikili lokola nzambe alobaki ya solo bango batshiolaki bomoyi yasolo baninga pasi eyelaki bango 2x"
+              ]
+            },
+            {
+              "id": "blk-6b89c713",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Yo na ngayi totindami na mosala 2x mosala oyo biso nayo kosalisa milimo ya bato 2x boyoka sango Nzambe apesi mosala yasolo baninga kasi tosali to pe tovandina yango ya solo ndenge yanganga asalaki ya solo baninga atikali kodiembela ya solo baninga aboyi kozongela Nowa 2x"
+              ]
+            },
+            {
+              "id": "blk-4d06fc83",
+              "type": "verse",
+              "number": "5",
+              "lines": [
+                "Bandeko na nga baye balali lamuka 2x biso oyo nde tokomi bana ya Nzambe na bomoyi 2x boyoka sango baye balali lamuka yasolo baninga bokokende na biso to bozali kolala ya solo lamuka ozua bomoyi ya solo baninga bomoyi nde Yesu na lola 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0023-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NOA MU BUATU",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 23,
+            "number": "64",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-75bc5f4f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "“Noa mu buatu kutumayi tshikololo, ndaku ukateta mai ne apueki pa buloba”, monayi:",
+                "“tshikololo kupatuka, mona tshitume tshaiyla tshaiya kasomba, tshiashala tshilembelela, katshiyi tshisua kupingana”."
+              ]
+            },
+            {
+              "id": "blk-7121fd6c",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "“Noa ne tshiji tshia bualu bua tshikololo, Noa kutumaye nyunyi kayi? Noa kutumaye nkutshi”.",
+                "“monayi: Nkutshi kupatuka kuya ujadikile wapingana kudi Noa ne tshisala tshitshibula, wakajikija mudimu”"
+              ]
+            },
+            {
+              "id": "blk-c6d779a6",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "“Adama ni Eva monayi bakapambuka, NZ wetu yeya nabo bobo kubengabo muoyo”.",
+                "“Monayi:bantu bedibue maluu bua bupidia buabo bu muambidila NZ bakalengulula muoyo, makenga eku balonda”"
+              ]
+            },
+            {
+              "id": "blk-2fccef9c",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "“Wewa ne mema batumibue bua mudimu, kondopa mioyo ya bantu”,",
+                "”monayi: NZ kutupa mudimu kadi tuwenji anyi eshi tuafulu nau bu muakenza tshikololo, tshiashala tshilembelela, katshiyi tshisua kupingana »"
+              ]
+            },
+            {
+              "id": "blk-852a5286",
+              "type": "verse",
+              "number": "5",
+              "lines": [
+                "“Wayiyoyi wayiyoyi badi balala bikaye, tuetu bakadi ke bakadi bana ba NZ wa muoyo”,",
+                "”nuyaya netu anyi eshi nudi balala, bikayi nupeta muoyo, muoyo ne yesu mu duilu”"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0055",
+        "tsh-0023",
+        "tsh-0652"
       ]
     },
     {
@@ -913,10 +1236,69 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "lin-0022-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NZAMBE ALOBAKI NOWA SALA BWATO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 22,
+            "number": "59",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-d90a9624",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nzambe alobaki Nowa sala bwato <<gofele ezala ezala nzete ya bwato>> <<osala ba ndako nakati mike misato na bwato>> 2x"
+              ]
+            },
+            {
+              "id": "blk-b0f82d84",
+              "type": "refrain",
+              "lines": [
+                "Yo Nowa pusa bwatu na mayi tosala mosala ya nzambe Papa na nga tosala mosala tosilisa 2x"
+              ]
+            },
+            {
+              "id": "blk-e63a747d",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Ndako oyo misato oyo esalaki Nowa na bwato éza ndako ya niama niama kaka mibale mibale éza ndako ya ndeke ndeke kaka mibale mibale, éza ndako ya bato,bato oyo mwambe bato moke na bwatu bato oyo mwambe na bwato 2x"
+              ]
+            },
+            {
+              "id": "blk-f1c84e20",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "<<Pona kokota na bwato ya Nowa>> opesa quinze na yo omikitisa na liloba lata mbuma mwambe olanda liloba ya nzambe ozuwa bomoyi 2x"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "tsh-0069"
+        "tsh-0069",
+        "tsh-0689",
+        "lin-0022"
       ]
     }
   ]

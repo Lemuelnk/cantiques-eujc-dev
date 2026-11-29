@@ -203,10 +203,187 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0092-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "LUAYI BONSO BUENU",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 92,
+            "number": "178",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-168146b8",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Luayi bonso buenu,luayi bonso numone bumudi munya mutokesha."
+              ]
+            },
+            {
+              "id": "blk-3d3c0951",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nganyi udi kayi,udi kayi mumone bu mudi munya mutokesha."
+              ]
+            },
+            {
+              "id": "blk-29862c1a",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Disanka didiku,disanka didikoku bu mudi munya mutokesha."
+              ]
+            },
+            {
+              "id": "blk-c2376435",
+              "type": "refrain",
+              "lines": [
+                "NZ tatu ndiku:njila wa muoyo undeje, luaku unkuata ku tshianza tshianyi, mulunda wanyi kundekedi to.",
+                "Yesu muana ndiku:njila wa muoyo undeje, luaku unkuata ku tshianza tshianyi, mulunda wanyi kundekedi to.",
+                "Nyuma muimpe ndiku: njila wa muoyo undeje, luaku unkuata ku tshianza tshianyi, mulunda wanyi kundekedi to."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fr-0037-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "PEUPLE VENEZ NOMBREUX",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 37,
+            "number": "178",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-016d1cdd",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Peuples venez nombreux, venez nombreux venez voir comme la lumière a éclairée 2x"
+              ]
+            },
+            {
+              "id": "blk-c13f4925",
+              "type": "refrain",
+              "lines": [
+                "Oh Dieu Tout Puissant, montresmoi le chemin de vie, allons tous main dans la main, ne me délaisses pas tu es mon ami 3x jesu christ seigneur"
+              ]
+            },
+            {
+              "id": "blk-43592329",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "( Qui dira qu’il n’a pas) qui dira qu’iln’ a pas vu comme la lumière a éclairé 2x"
+              ]
+            },
+            {
+              "id": "blk-47309408",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "(La joie regne au sein du coeun la joie réegne au sein du coeur, comme la lumière a éclairé 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sw-0222-v1",
+          "language": {
+            "code": "ln",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BOYA BINO BANSO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 186,
+            "number": "178",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-a30c609f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Boya bino banso, boya bino komona lokola moyi ékongenga 2x"
+              ]
+            },
+            {
+              "id": "blk-5a891611",
+              "type": "refrain",
+              "lines": [
+                "Eh nzambe tata azali: nzela na bomoyi lakisa nga Yesu na nga simba nga, moninga na nga kotika ngayi te Eh yesu mwana azali: nzela na bomoyi lakisa nga, Yesu na nga simba nga, moninga na nga kotika ngayi te Molimo santu azali: nzela na bomoyi lakisa nga, Yesu na nga samba nga, moninga na nga kotika ngayi te"
+              ]
+            },
+            {
+              "id": "blk-ff5ca0cd",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nani oyo aye, ayebi te ndenge wana lokola moyi ékongenga 2x"
+              ]
+            },
+            {
+              "id": "blk-160b23e2",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Esengo ezali esengo azali lelo lokola moyi ékongenga 2x"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0081"
+        "sw-0081",
+        "tsh-0092",
+        "tsh-0539",
+        "fr-0037",
+        "sw-0222"
       ]
     },
     {
@@ -286,7 +463,7 @@
           "source": {
             "file": "Chants en Francais.pdf",
             "position": 36,
-            "number": "228",
+            "number": "179",
             "section": "",
             "reference": null
           },
@@ -856,11 +1033,180 @@
               ]
             }
           ]
+        },
+        {
+          "id": "fr-0001-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "IL Y AVAIT UN HOMME DU NOM DE SIMEON",
+          "source": {
+            "file": "CHANTS EUJC.pdf",
+            "position": 1,
+            "number": "187",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-b814e2fe",
+              "type": "verse",
+              "lines": [
+                "Il existait un homme du nom de Siméon",
+                "Il était un vieillard et comptait beaucoup d’années",
+                "Le Saint Esprit dira qu’il ne mourra pas",
+                "‘’ Avant d’avoir vu le Messie ‘’ (2x)"
+              ]
+            },
+            {
+              "id": "blk-7e92fe0a",
+              "type": "verse",
+              "lines": [
+                "Siméon dans tous ses bras reçu le fils de Dieu",
+                "Et il en bénissa l’Eternel des cieux",
+                "Alléluia allégresse la lumière m’a éclairé",
+                "‘’ Et mes yeux ont vu Jésus-Christ ‘’ (2x)"
+              ]
+            },
+            {
+              "id": "blk-10ee69da",
+              "type": "refrain",
+              "lines": [
+                "-Simé…meon",
+                "- Dira au seigneur Dieu",
+                "Permet à ton serviteur de s’en aller",
+                "Oh !oh !oh de s’en aller en paix",
+                "- Siméon",
+                "Disait au seigneur Eternel",
+                "Oh !oh !oh que je m’en aille en paix",
+                "- Il ajouta :",
+                "En effet j’ai bien vu ton salut",
+                "Oh !oh !oh que je m’en aille en paix",
+                "- Car tous mes yeux :",
+                "Ont bien vu le fils du seigneur Dieu",
+                "Oh !oh !oh que je m’en aille en paix"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0165-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "MUNTU MUKUABU WAKADIKU DINA SHIMEONA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 165,
+            "number": "187",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-e40e91ba",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Muntu mukuabu wakadiku dina Shimeona, uvua muntu mununu wa bidimu bia bungi, nyuma waka muambila ne wewe kuena ufuato\" anu pa wamona Kilisto\"(bis)"
+              ]
+            },
+            {
+              "id": "blk-b6fd0a23",
+              "type": "refrain",
+              "lines": [
+                "\" Shimeona wakambila mukalenga lekela mupika webe aya talala yoyoyo aya biandi talala\"",
+                "Shimeona wakambila tatu Nzambi yoyoyo aya biandi talala, wakamba ne ngamonu lupandu luebe yoyoyo aya biandi talala, mesu anyi akumona muana wa Nzambi yoyoyo aya biandi talala.(bis)"
+              ]
+            },
+            {
+              "id": "blk-a501ce26",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Shimeona wakambula Yesu mumaboko, yeye wakatumbisha Nzambi wa mu diulu: aleluya disanka munya wa kuntemena mesu anyi amonu Yesu(bis)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0034-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "EZALAKI MOTO MOKO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 34,
+            "number": "187",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-a03d8d4f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Ezalaki moto moko kombo Simeone, azalaki mpaka ya mikolo ébele, nzambe alobaki na ye okokufa te,<<kino okomona kilisto >>"
+              ]
+            },
+            {
+              "id": "blk-224df38c",
+              "type": "refrain",
+              "lines": [
+                "(Yemba ya solo) Simeone alobaki mokonzi, otika mohumbu na yo azala kimia ya solo nga na kende na kimia Simeone alobaki na tata nzambe ya solo nga na kende na kimya; alobaki nga na moni lobiko nay o ya solo nga na kende na kimya; miso na nga emoni muana ya nzambe ya solo nga na kende na kimya"
+              ]
+            },
+            {
+              "id": "blk-7f61beb0",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Simeone amemaki yesu na maboko,pe akumisaki nzambe wa likolo,aleluya esengo moyi ebimeli nga<< miso na nga emoni Yesu >>"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
         "sw-0076",
-        "sw-0577"
+        "sw-0577",
+        "fr-0001",
+        "fr-0025",
+        "tsh-0165",
+        "tsh-0594",
+        "lin-0034"
       ]
     },
     {

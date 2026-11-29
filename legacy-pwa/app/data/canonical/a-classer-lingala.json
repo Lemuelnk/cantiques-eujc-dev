@@ -30,7 +30,7 @@
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
             "position": 1,
-            "number": "2",
+            "number": "529",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -83,74 +83,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0002",
-      "title": "NA EBANDELI BISO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0002-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NA EBANDELI BISO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 2,
-            "number": "3",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-366bad13",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Na ebandeli biso tozalaki molili tozangaki nzambe kati na biso 2x"
-              ]
-            },
-            {
-              "id": "blk-c9e13ce7",
-              "type": "refrain",
-              "lines": [
-                "(Yasolo baninga) tongo hehe etani baninga (etani baninga), tofongola miso baninga, totambola solo kati na moyi, Yesu alongoli biso molili 2x"
-              ]
-            },
-            {
-              "id": "blk-0a0b175d",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Baninga na nga yoka ndenge nzamba akelaki, akelaki Adama, akelaki pe Ewa, akelaki elanga ya edene 2x"
-              ]
-            },
-            {
-              "id": "blk-6cf7693a",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Biso banso tosepela na mibeko ya Mose, yango ezalaki ndesi pona komema biso na bokonzi oyo ya Yesu mwana 2x"
-              ]
-            }
-          ]
-        }
       ],
       "aliases": [
-        "lin-0103"
+        "2"
       ]
     },
     {
@@ -170,8 +105,8 @@
           "title": "NZAMBE NA NGA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 3,
-            "number": "4",
+            "position": 2,
+            "number": "530",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -216,6 +151,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "4"
       ]
     },
     {
@@ -235,8 +173,8 @@
           "title": "EKOTALA NGA MOSALA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 4,
-            "number": "5",
+            "position": 3,
+            "number": "531",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -281,6 +219,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "5"
       ]
     },
     {
@@ -300,8 +241,8 @@
           "title": "TOZALI BASODAT",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 5,
-            "number": "6",
+            "position": 4,
+            "number": "532",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -346,6 +287,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "6"
       ]
     },
     {
@@ -365,8 +309,8 @@
           "title": "BISO TOZALI BASODAT",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 6,
-            "number": "7",
+            "position": 5,
+            "number": "533",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -411,6 +355,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "7"
       ]
     },
     {
@@ -430,8 +377,8 @@
           "title": "NZAMBE AKELAKI LOLA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 7,
-            "number": "8",
+            "position": 6,
+            "number": "534",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -476,6 +423,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "8"
       ]
     },
     {
@@ -495,8 +445,8 @@
           "title": "NZAMBE AKELAKI LOLA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 8,
-            "number": "9",
+            "position": 7,
+            "number": "535",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -541,6 +491,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "9"
       ]
     },
     {
@@ -560,8 +513,8 @@
           "title": "NZAMBE TOBANDI MOSALA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 9,
-            "number": "I",
+            "position": 8,
+            "number": "536",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -599,6 +552,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "I"
       ]
     },
     {
@@ -618,8 +574,8 @@
           "title": "YAWE NZAMBE NAZALI MOSALI NAYO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 10,
-            "number": "V",
+            "position": 9,
+            "number": "537",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -657,6 +613,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "V"
       ]
     },
     {
@@ -676,8 +635,8 @@
           "title": "TOZALI KATI YA EBUNDELI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 11,
-            "number": "X",
+            "position": 10,
+            "number": "538",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -717,75 +676,8 @@
         }
       ],
       "aliases": [
-        "lin-0107"
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0012",
-      "title": "ADAMA PE EWA",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0012-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "ADAMA PE EWA",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 12,
-            "number": "10",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-b3eeab14",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Adama pe Ewa baboyaki tata nzambe ya solo pasi eyelaki bango 2x"
-              ]
-            },
-            {
-              "id": "blk-6b3eede8",
-              "type": "refrain",
-              "lines": [
-                "(Yo ndeko moyini) ndeko moyini ya nzambe omituna esika nini yozali 2x"
-              ]
-            },
-            {
-              "id": "blk-a2c39e2d",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Kolo Yesu mwana nzambe ayaki na mokili(masiya) pona kobikisa bato 2x"
-              ]
-            },
-            {
-              "id": "blk-608045fe",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Omituna lelo ndeko esika nini ozali na ngambo ya ntaba to ya ba mpate 2x"
-              ]
-            }
-          ]
-        }
-      ],
-      "aliases": [
-        "lin-0105"
+        "lin-0107",
+        "X"
       ]
     },
     {
@@ -805,8 +697,8 @@
           "title": "NZAMBE ATINDAKI BATO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 13,
-            "number": "11",
+            "position": 11,
+            "number": "539",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -851,6 +743,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "11"
       ]
     },
     {
@@ -870,8 +765,8 @@
           "title": "BOYA TOYEMBA NA ESENGO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 14,
-            "number": "12",
+            "position": 12,
+            "number": "540",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -916,6 +811,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "12"
       ]
     },
     {
@@ -935,8 +833,8 @@
           "title": "KOMBO NINI MOSUSU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 15,
-            "number": "14",
+            "position": 13,
+            "number": "541",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -981,6 +879,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "14"
       ]
     },
     {
@@ -1000,8 +901,8 @@
           "title": "KOSAMBISA YA MAKAMBO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 16,
-            "number": "15",
+            "position": 14,
+            "number": "542",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1046,6 +947,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "15"
       ]
     },
     {
@@ -1065,8 +969,8 @@
           "title": "NKEMBO NKEMBO NKEMBO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 17,
-            "number": "17",
+            "position": 15,
+            "number": "543",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1111,6 +1015,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "17"
       ]
     },
     {
@@ -1130,8 +1037,8 @@
           "title": "MOTO MOKO AZALAKI NA LIBOTA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 18,
-            "number": "18",
+            "position": 16,
+            "number": "544",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1176,71 +1083,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0019",
-      "title": "KOBOTAMA YA EZAWU PE YAKOBO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0019-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "KOBOTAMA YA EZAWU PE YAKOBO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 19,
-            "number": "19",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-d140fc42",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "(Kobotama) kobotama ya Ezau pe Yakobo bana ya mapasa kati na Lebeka mabota mibale ekobima na libumu"
-              ]
-            },
-            {
-              "id": "blk-116f97f0",
-              "type": "refrain",
-              "lines": [
-                "Biso tokumisa nzambe lokumu ya nzambe na lola Yakobo mwana lokumu ya nzambe na lola loboko na ye lokumu ya nzambe na lola na litingi na ye lokumu ya nzambe na lola"
-              ]
-            },
-            {
-              "id": "blk-1e2e42e2",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "(Ezau eh) Ezau azalaki moluki niama nzoto ya motane pe kunza ebele yango kombo na ye ebiangamaki Edoma 2x"
-              ]
-            },
-            {
-              "id": "blk-ff200a02",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "(Yakobo eh) Yakobo azalaki moto na kimia oyo avanda na kati ya ema nzambe alingi Yakobo ayini Ezau penza 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "18"
       ]
     },
     {
@@ -1260,8 +1105,8 @@
           "title": "BANINGA TOMITUNA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 20,
-            "number": "21",
+            "position": 17,
+            "number": "545",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1298,6 +1143,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "21"
       ]
     },
     {
@@ -1317,8 +1165,8 @@
           "title": "MABOTA LIBWA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 21,
-            "number": "22",
+            "position": 18,
+            "number": "546",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1363,71 +1211,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0022",
-      "title": "NZAMBE ALOBAKI NOWA SALA BWATO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0022-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NZAMBE ALOBAKI NOWA SALA BWATO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 22,
-            "number": "23",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-d90a9624",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Nzambe alobaki Nowa sala bwato <<gofele ezala ezala nzete ya bwato>> <<osala ba ndako nakati mike misato na bwato>> 2x"
-              ]
-            },
-            {
-              "id": "blk-b0f82d84",
-              "type": "refrain",
-              "lines": [
-                "Yo Nowa pusa bwatu na mayi tosala mosala ya nzambe Papa na nga tosala mosala tosilisa 2x"
-              ]
-            },
-            {
-              "id": "blk-e63a747d",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Ndako oyo misato oyo esalaki Nowa na bwato éza ndako ya niama niama kaka mibale mibale éza ndako ya ndeke ndeke kaka mibale mibale, éza ndako ya bato,bato oyo mwambe bato moke na bwatu bato oyo mwambe na bwato 2x"
-              ]
-            },
-            {
-              "id": "blk-f1c84e20",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "<<Pona kokota na bwato ya Nowa>> opesa quinze na yo omikitisa na liloba lata mbuma mwambe olanda liloba ya nzambe ozuwa bomoyi 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "22"
       ]
     },
     {
@@ -1447,8 +1233,8 @@
           "title": "MOKILI EZALISAKI TATA NZAMBE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 23,
-            "number": "24",
+            "position": 19,
+            "number": "547",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1493,71 +1279,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0024",
-      "title": "PONA KOSOLOLA",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0024-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "PONA KOSOLOLA",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 24,
-            "number": "25",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-85ac12ee",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Pona kososola kokweya ya Yeliko kanga bizipelo nionso otikaka kobima <<moto akota te bokangemi ya mboka>> 2x"
-              ]
-            },
-            {
-              "id": "blk-f3f41e8e",
-              "type": "refrain",
-              "lines": [
-                "Ngayi na kozonga te pona kotonga mboka<< lopango ekweyi lopango ya yeliko>> 2x"
-              ]
-            },
-            {
-              "id": "blk-8970d5fa",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Babeti kelelo na mikolo motoba mokolo ya sambo bokangemi ya mboka <<lopango ekweyi to koti na kanana>>2x"
-              ]
-            },
-            {
-              "id": "blk-d63fdcb2",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Pamela na moto oyo akeyi kotonga mboka oyo akozongisa bizipelo ya Yeliko <<’ako bungisa mwana ya yambo pe ya suka >>2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "24"
       ]
     },
     {
@@ -1577,8 +1301,8 @@
           "title": "NAKUMISI NZAMBE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 25,
-            "number": "26",
+            "position": 20,
+            "number": "548",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1631,6 +1355,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "26"
       ]
     },
     {
@@ -1650,8 +1377,8 @@
           "title": "KOMONANA YA MWANJE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 26,
-            "number": "27",
+            "position": 21,
+            "number": "549",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1688,6 +1415,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "27"
       ]
     },
     {
@@ -1707,8 +1437,8 @@
           "title": "ENDIMAKI BA SAMALIYA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 27,
-            "number": "28",
+            "position": 22,
+            "number": "550",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1753,6 +1483,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "28"
       ]
     },
     {
@@ -1772,8 +1505,8 @@
           "title": "BANSO BALINGI LOBIKO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 28,
-            "number": "29",
+            "position": 23,
+            "number": "551",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1818,6 +1551,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "29"
       ]
     },
     {
@@ -1837,8 +1573,8 @@
           "title": "YAKA NA YESU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 29,
-            "number": "30",
+            "position": 24,
+            "number": "552",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1883,6 +1619,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "30"
       ]
     },
     {
@@ -1902,8 +1641,8 @@
           "title": "NZAMBE YOKA KOLELA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 30,
-            "number": "31",
+            "position": 25,
+            "number": "553",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -1956,6 +1695,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "31"
       ]
     },
     {
@@ -1975,8 +1717,8 @@
           "title": "OYO TANGO MALAMU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 31,
-            "number": "32",
+            "position": 26,
+            "number": "554",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2021,6 +1763,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "32"
       ]
     },
     {
@@ -2040,8 +1785,8 @@
           "title": "ESILISAKI NZAMBE KOKELA BILOKO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 32,
-            "number": "33",
+            "position": 27,
+            "number": "555",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2086,6 +1831,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "33"
       ]
     },
     {
@@ -2105,8 +1853,8 @@
           "title": "MAKAMBO NIONSO YA MOKILI OYO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 33,
-            "number": "34",
+            "position": 28,
+            "number": "556",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2151,63 +1899,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0034",
-      "title": "EZALAKI MOTO MOKO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0034-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "EZALAKI MOTO MOKO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 34,
-            "number": "35",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-a03d8d4f",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Ezalaki moto moko kombo Simeone, azalaki mpaka ya mikolo ébele, nzambe alobaki na ye okokufa te,<<kino okomona kilisto >>"
-              ]
-            },
-            {
-              "id": "blk-224df38c",
-              "type": "refrain",
-              "lines": [
-                "(Yemba ya solo) Simeone alobaki mokonzi, otika mohumbu na yo azala kimia ya solo nga na kende na kimia Simeone alobaki na tata nzambe ya solo nga na kende na kimya; alobaki nga na moni lobiko nay o ya solo nga na kende na kimya; miso na nga emoni muana ya nzambe ya solo nga na kende na kimya"
-              ]
-            },
-            {
-              "id": "blk-7f61beb0",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Simeone amemaki yesu na maboko,pe akumisaki nzambe wa likolo,aleluya esengo moyi ebimeli nga<< miso na nga emoni Yesu >>"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "34"
       ]
     },
     {
@@ -2227,8 +1921,8 @@
           "title": "EBANDELI YA SANGO MALAMU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 35,
-            "number": "36",
+            "position": 29,
+            "number": "557",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2279,7 +1973,134 @@
               ]
             }
           ]
+        },
+        {
+          "id": "sw-0523-v1",
+          "language": {
+            "code": "sw",
+            "label": "Swahili",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "CHANZO CHA HABARI NJEMA YA YESU KRISTO",
+          "source": {
+            "file": "Cantiques_swahili.pdf",
+            "position": 370,
+            "number": "557",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-6f8bf1b3",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Chanzo cha habari njema ya yesu kristo Yoane mwana wa Zakaria kuhani wa mungu , Zakaria hekaluni akichoma uvumba malaika mwema wa mungu akajirika kwake \"Zakaria utabaki bubu paka siku Elizabethi atakapo zaa mwana mume ataitwa jina lake Yoane sababu hatageuza mioyo ya wana israeli 2x"
+              ]
+            },
+            {
+              "id": "blk-f50583cb",
+              "type": "refrain",
+              "lines": [
+                "Ewe baba ewe mama yu Zakaria (Zakaria) fikili kwa jina gani utakalo ita mwana jamaa lako laitaji aitwe Zakaria ila mungu aitaji aitwe Yoane."
+              ]
+            },
+            {
+              "id": "blk-96e71267",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Sikuzilipotimia kwa Ezabeti yeye kweli akazaa mwana mume bahadala jamaa lake lote lika mujia baadala jamaa lake lote lika mujia ili aitwe Zakaria jina la babae."
+              ]
+            },
+            {
+              "id": "blk-0eb4e1e0",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Yoane akakuwa moyoni mwa Zakaria alikuwa humo nyikani hamukuwa watu \"Siku zilipotimia kwa wana israeli chakula chake ni asali pia na nzige \"2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0212-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "TSHIBANGIDILU TSHIA LUMU LUIMPE LUA KILISTO",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 212,
+            "number": "557",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-ebc343ce",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Tshibangidilu tshia lumu luimpe lua kilisto Yona muana wa Zekayo muakuidi wa Nzambi Zekayo mu mtempelo bua koshaye musenga muanjelo muimpe wa Nzambi kumumuenekela."
+              ]
+            },
+            {
+              "id": "blk-a69fd269",
+              "type": "refrain",
+              "lines": [
+                "(We Zekayo) we Zekayi ne upuwe to ne dituku dia kalela Elisabeta muana mulume umuidika dina dienda Yona bualu bua yeye nekudimuja mishima ya bena Isalela.(bis)"
+              ]
+            },
+            {
+              "id": "blk-b1fc16d0",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Pakakumbana matuku a Elisabeta yeye wakalela muana muana mulume bena tshiota tshiandi bonso bakamuimanyina bua amuinyike Zekayo bu tatu wandi."
+              ]
+            },
+            {
+              "id": "blk-43d8da90",
+              "type": "refrain",
+              "lines": [
+                "Wewe tatu wewe mamu udi Zekayo wamanya buimpe bua dina diwidika muana bena tshota tshienu badibasue bua uidika Zekayo kadi Nzambi udi musue umuidike Yona."
+              ]
+            },
+            {
+              "id": "blk-896c3c5c",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Yona wakakola mu mushima wa Zekayo wakadianu mu tshipela kavua mu bantu to to ne pakamuinekeye kudi Isalela biakudia bia Yona bivua mikumbi ne buishi."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "sw-0523",
+        "tsh-0212",
+        "36"
       ]
     },
     {
@@ -2299,8 +2120,8 @@
           "title": "TALA BATO YA MIKOLO OYO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 36,
-            "number": "45",
+            "position": 30,
+            "number": "558",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2345,6 +2166,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "45"
       ]
     },
     {
@@ -2364,8 +2188,8 @@
           "title": "BANJE BAKENDEKI PONA KOSUNGA LOTA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 37,
-            "number": "46",
+            "position": 31,
+            "number": "559",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2410,6 +2234,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "46"
       ]
     },
     {
@@ -2429,8 +2256,8 @@
           "title": "NZAMBE AMITUNGISAKI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 38,
-            "number": "47",
+            "position": 32,
+            "number": "560",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2475,6 +2302,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "47"
       ]
     },
     {
@@ -2494,8 +2324,8 @@
           "title": "TOSALA MOSALA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 39,
-            "number": "52",
+            "position": 33,
+            "number": "561",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2540,6 +2370,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "52"
       ]
     },
     {
@@ -2559,8 +2392,8 @@
           "title": "KATI NA MOBEMBO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 40,
-            "number": "53",
+            "position": 34,
+            "number": "562",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2607,7 +2440,8 @@
         }
       ],
       "aliases": [
-        "lin-0106"
+        "lin-0106",
+        "53"
       ]
     },
     {
@@ -2627,8 +2461,8 @@
           "title": "NASALI MOBEMBO LELO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 41,
-            "number": "55",
+            "position": 35,
+            "number": "563",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2673,6 +2507,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "55"
       ]
     },
     {
@@ -2692,8 +2529,8 @@
           "title": "NA NDAKO YA TATA EZA BISIKA MINGI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 42,
-            "number": "56",
+            "position": 36,
+            "number": "564",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2738,71 +2575,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0043",
-      "title": "LUCIFELO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0043-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "LUCIFELO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 43,
-            "number": "66",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-cd1a2296",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Yo mwanje na kongenga yo monzoto ya tongo (lucifero) olingamaki mingi na nkolo nzambe na yo, « alatisa yo mabanga ya talo, mabanga ya motuya » 2x"
-              ]
-            },
-            {
-              "id": "blk-3a4f0821",
-              "type": "refrain",
-              "lines": [
-                "Kasi mombongo na yo etondisaki yo na mabe, wuta katikati ya mabanga ya moto oyo Osalaki mabe (lucifelo)olobaki ete nakomata likolo koleka monzoto ya tongo, (lucifelo) alobaki ete nakobuta likolo koleka ngomba ya Nzambe 2x"
-              ]
-            },
-            {
-              "id": "blk-77fc3aea",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Mabanga ya talo lucifelo,olatisamaki tala samali,pe topaze,pe y’ amali,kulusulite,pe soama,pe yasipi,safili,samala,balekete,wolo 2x"
-              ]
-            },
-            {
-              "id": "blk-b6833b74",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Bitumba ebimaki likolo, Mikaele na ba anje na ye, kobunda na satana na mapinga na ye nionso, zabolo abuakamaki nase na mapinga na ye nionso, satana abuakamaki nase na mapinga na ye nionso 2x Sepela o likolo, na ba anje na ye nionso Pamela na mokili na bafandi na mayi Esengo na ba oyo bazali kati na yezu 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "56"
       ]
     },
     {
@@ -2822,8 +2597,8 @@
           "title": "NZAMBE NDE MOKONZI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 44,
-            "number": "68",
+            "position": 37,
+            "number": "565",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2868,6 +2643,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "68"
       ]
     },
     {
@@ -2887,8 +2665,8 @@
           "title": "MOTO MOKO AKITAKI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 45,
-            "number": "70",
+            "position": 38,
+            "number": "566",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2933,6 +2711,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "70"
       ]
     },
     {
@@ -2952,8 +2733,8 @@
           "title": "NZAMBE YA SOLO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 46,
-            "number": "71",
+            "position": 39,
+            "number": "567",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -2997,7 +2778,64 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0045-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NZAMBI YOYOYO AN",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 45,
+            "number": "567",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-6ee19c4e",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "”NZ yoyoyo an”,”NZ kena musua bantu badi badisua ne tudi tutumbisha NZ ne nyuma tshiendelela”."
+              ]
+            },
+            {
+              "id": "blk-a0163c2f",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "”Bundu yoyoyo an”,”bundu ne bukuata bantu badi badisua ne tudi tutumbisha NZ ne nyuma tshiendelela”."
+              ]
+            },
+            {
+              "id": "blk-c144adfe",
+              "type": "refrain",
+              "lines": [
+                "”Bakasabuka misulu minene benda ku makasa”bena isalela “bavua benda” batumbisha NZ.",
+                "«Nzala mikole yoyo kubasuma NZ kubadisha»bena isalela «bavua benda» batumbisha NZ.",
+                "«Nyoka minene yoyo kubasuma NZ kubondopa»bena isalela “bavua benda” batumbisha NZ.",
+                "«Pakabuelabo bonso mu kanana bavua ne disanka»bena isalela «bavua benda»batumbisha Nzambi."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0045",
+        "tsh-0709",
+        "71"
       ]
     },
     {
@@ -3017,8 +2855,8 @@
           "title": "YEZU MWANA YA NZAMBE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 47,
-            "number": "74",
+            "position": 40,
+            "number": "568",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -3063,6 +2901,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "74"
       ]
     },
     {
@@ -3082,8 +2923,8 @@
           "title": "MOKONZI SAULO APAKOLAMI MAFUTA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 48,
-            "number": "75",
+            "position": 41,
+            "number": "569",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -3128,6 +2969,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "75"
       ]
     },
     {
@@ -3147,8 +2991,8 @@
           "title": "TOSALA MOSALA YA NZAMBE MOKONZI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 49,
-            "number": "76",
+            "position": 42,
+            "number": "570",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -3193,204 +3037,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0050",
-      "title": "NGA NAMONAKI MBOKA MOSANTU",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0050-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NGA NAMONAKI MBOKA MOSANTU",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 50,
-            "number": "78",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-e48229f8",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Nga namonaki mboka mosantu Yelusalema kokita na mokili, <<kowuta na lola na kiti ya bule>>, lopango ya mboka ézali na bikuke zomi na mibale, <<mabota ya Isalele bana ya yakobo>> 2x"
-              ]
-            },
-            {
-              "id": "blk-42cc42c5",
-              "type": "refrain",
-              "number": "1",
-              "lines": [
-                "(oyo ekuke ya nani) *ya Lubena pe Simeona (Simeona ya nani) *ya Lewi pe ndeko Yuda (ndeko Yuda ya nani) *ya Dana pe Nafatala (Nafatala ya nani) *ya Gada pe ndeko Aseli (ndeko Aseli ya nani) *ya Isaka pe Zabulona (Zabulona ya nani) *Yosefu pe Benjamina….banso bana na Yakobo 2x"
-              ]
-            },
-            {
-              "id": "blk-7e04dace",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "<<Soki olingi nkolo y’okobota bana>>, misala malamu nayo,na mayele pe liloba<<ndeko y’okobota bana zomi na mibale>><<bana yango mabota zomi na mibale bana ya Yakobo>>2x"
-              ]
-            },
-            {
-              "id": "blk-0ba71cfe",
-              "type": "refrain",
-              "number": "2",
-              "lines": [
-                "(Ndeko na nga okobota) *Lubena pe Simeona (Simeona okobota) *Lewi pe ndeko Yuda (ndeko yuda okobota) *Dana pe Nafatala (Nafatala okobota) *Gada pe ndeko Aseli (ndeko Aseli okobota) *Isaka pe Zabulona (Zabulona okobota) *Yosefu pe Benjamina banso bana ya Yakobo 2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0051",
-      "title": "NZAMBE ALOBAKI",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0051-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NZAMBE ALOBAKI",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 51,
-            "number": "81",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-f089a736",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Nzambe alobaki, bana na nga bakolela Mose bimisa bango na Egypito<<bana na nga bakende na mboka oyo nakolakisa,na mboka esengo ya Yawhe>> <<Mose, Mose(biso)tomoni pasi,pesa mayi ya komela yoka mongongo ya falo>> *tokeba baninga toza n’éloko mabe, tozali kati na tata ah ah ah,pe tata kati na biso"
-              ]
-            },
-            {
-              "id": "blk-190802f9",
-              "type": "refrain",
-              "lines": [
-                "kangi ekolia lidesu ézali katina ngo2x"
-              ]
-            },
-            {
-              "id": "blk-1d1e710d",
-              "type": "comment",
-              "lines": [
-                "*ndeko ozali tata na nzambe, y’ozali mama ya Nzambe, lokuta yo",
-                "kotika te : kasi yo zali koloba ete ozali mondimi",
-                "mondimi nini...............",
-                "Kangi ekolia lidesu........"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0052",
-      "title": "BANA ISALELE BAKOTAKI NA BOWUMBU",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0052-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "BANA ISALELE BAKOTAKI NA BOWUMBU",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 52,
-            "number": "82",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-20728d69",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Bana Isalele bakotaki na bowumbu ya falo<< po batekaki ndeko na bango, Yosefu liloba Nzambe>> 2x"
-              ]
-            },
-            {
-              "id": "blk-7056fdb8",
-              "type": "refrain",
-              "lines": [
-                "(ndeko na nga) soki osili koteka solo liloba ya Nzambe nayo (po y’ ozongela) po y’ ozongela okonyokwama pe okolela solo 2x"
-              ]
-            },
-            {
-              "id": "blk-09570a14",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Nzambe ayokaki kolela, pe atindaki Mose (eh Mose) <<kobimisa bango na bowumbu, na liboso ya falo>>2x"
-              ]
-            },
-            {
-              "id": "blk-1175d456",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Ezalaki Mose na lisobe koleyisa bampate (eh Mose) « amonaki nzele epeli moto apusani pembeni» 2x"
-              ]
-            },
-            {
-              "id": "blk-e0784994",
-              "type": "verse",
-              "number": "4",
-              "lines": [
-                "Ayokaki mongongo na nzete uta epayi na yahwe (eh mose) « longola sapato na makolo esika oyo ya bule » 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "76"
       ]
     },
     {
@@ -3410,8 +3059,8 @@
           "title": "BETESETA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 53,
-            "number": "85",
+            "position": 43,
+            "number": "571",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -3456,6 +3105,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "85"
       ]
     },
     {
@@ -3475,8 +3127,8 @@
           "title": "NA EBANDELI NZAMBE AKELAKI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 54,
-            "number": "86",
+            "position": 44,
+            "number": "572",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -3530,145 +3182,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0055",
-      "title": "NOWA NA BWATO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0055-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NOWA NA BWATO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 55,
-            "number": "91",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-526962f8",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Nowa na bwato atindaki yanganga (2x) kende omeka mayi soki ekiti na mokili( 2x) boyoka sango yanganga abimaki akeyi yasolo baninga,tala atindami akeyi solo kovanda yasolo atikali kodiembela yasolo baninga aboyi kozongela Nowa 2x"
-              ]
-            },
-            {
-              "id": "blk-a06a4020",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Nowa na kanda ya likambo ya yanganga 2x Nowa atindi ndeke nini Nowa atindaki ebenga 2x boyoka sango ebenga abimaki akeyi ya solo baninga asosolaki pe ye azongeli Nowa ya solo na likasa abukaki yasolo baninga asilisaki mosala 2x"
-              ]
-            },
-            {
-              "id": "blk-6c071d98",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Adama na Ewa tala bango babungaki (2x) Nzambe azalaki na bango bango batshiolaki bomoyi 2x boyoka sango bato balakelami mabe ya solo baninga pona kilikili lokola nzambe alobaki ya solo bango batshiolaki bomoyi yasolo baninga pasi eyelaki bango 2x"
-              ]
-            },
-            {
-              "id": "blk-6b89c713",
-              "type": "verse",
-              "number": "4",
-              "lines": [
-                "Yo na ngayi totindami na mosala 2x mosala oyo biso nayo kosalisa milimo ya bato 2x boyoka sango Nzambe apesi mosala yasolo baninga kasi tosali to pe tovandina yango ya solo ndenge yanganga asalaki ya solo baninga atikali kodiembela ya solo baninga aboyi kozongela Nowa 2x"
-              ]
-            },
-            {
-              "id": "blk-4d06fc83",
-              "type": "verse",
-              "number": "5",
-              "lines": [
-                "Bandeko na nga baye balali lamuka 2x biso oyo nde tokomi bana ya Nzambe na bomoyi 2x boyoka sango baye balali lamuka yasolo baninga bokokende na biso to bozali kolala ya solo lamuka ozua bomoyi ya solo baninga bomoyi nde Yesu na lola 2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0056",
-      "title": "TOTAMBOLAKI NA MOLILI",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0056-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "TOTAMBOLAKI NA MOLILI",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 56,
-            "number": "95",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-d6965837",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Totambolaki na molili “lelo moyi engengi na mitema ya bato” Yawhe Nzambe alobaki Nowa moto na sembo mokili ebebisami nakoboma yango Nowa “sala bwato mokili ekolimwa”2x"
-              ]
-            },
-            {
-              "id": "blk-3087b4d9",
-              "type": "refrain",
-              "lines": [
-                "Nakosala bwato nakoteya sango na lokota nyonso na moto nyonso na ndako nyonso Yawhe Nzambe mokili mobimba 2x"
-              ]
-            },
-            {
-              "id": "blk-dc3d7c61",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Moyi esili kongenga solo na molili<< Yawhe atindaki Mose épayi ya falo>> po amema bato na ye bakende na kanana po amema Isalele akende na ésobe po amema Isalele akende na esobe 2x"
-              ]
-            },
-            {
-              "id": "blk-797c8090",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Mose akokakite na a esobe <<Yoshwa mwana ya Nuni amonanaki >>po amema Isalele bakoma na kanana po amema bato naye bakoma na Kanana 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "86"
       ]
     },
     {
@@ -3688,8 +3204,8 @@
           "title": "NZAMBE NABELEMI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 57,
-            "number": "II",
+            "position": 45,
+            "number": "573",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -3727,6 +3243,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "II"
       ]
     },
     {
@@ -3746,8 +3265,8 @@
           "title": "NZAMBE TATA NA BISO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 58,
-            "number": "IV",
+            "position": 46,
+            "number": "574",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -3785,6 +3304,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "IV"
       ]
     },
     {
@@ -3804,8 +3326,8 @@
           "title": "NZAMBE N’ABALAYAMA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 59,
-            "number": "IX",
+            "position": 47,
+            "number": "575",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -3843,6 +3365,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "IX"
       ]
     },
     {
@@ -3862,8 +3387,8 @@
           "title": "YAWE NZAMBE MOKELI NA BISO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 60,
-            "number": "VI",
+            "position": 48,
+            "number": "576",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -3901,6 +3426,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "VI"
       ]
     },
     {
@@ -3920,8 +3448,8 @@
           "title": "NZAMBE LAKISA NGUYA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 61,
-            "number": "XI",
+            "position": 49,
+            "number": "577",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -3959,71 +3487,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0062",
-      "title": "LEMEKA AZALAKI NA MBULA EBELE",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0062-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "LEMEKA AZALAKI NA MBULA EBELE",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 62,
-            "number": "100",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-367e27db",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Lemeka azalaki na mbula ebela abotaki muana kombo naye Nowa <<(na tina)abangaki Nzambe na masumu>> 2x"
-              ]
-            },
-            {
-              "id": "blk-4b86f96a",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Soki tozongeli na mabota ya Nowa azalaki na bana misatu na ndako naye “bango Shema, Shama na Yapheti”2x"
-              ]
-            },
-            {
-              "id": "blk-5518f618",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Emonaki Nzambe ete bato nyonso batombokaki mosala nyonso ebebisami anokisaki mbula ya mikolo tukumine “koboma boyebi ya bato ebebisamaki”2x"
-              ]
-            },
-            {
-              "id": "blk-b22c953a",
-              "type": "refrain",
-              "lines": [
-                "Mokili ebebi na masumu mokili ebebi se na mbindo batu babebi na bokonzi ya mokili<< lakisa nga nzela nzela nayo ya bomoi>> 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "XI"
       ]
     },
     {
@@ -4043,8 +3509,8 @@
           "title": "EZALAKI MOLONI MOKO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 63,
-            "number": "101",
+            "position": 50,
+            "number": "578",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4089,6 +3555,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "101"
       ]
     },
     {
@@ -4108,8 +3577,8 @@
           "title": "MAYE MANSO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 64,
-            "number": "107",
+            "position": 51,
+            "number": "579",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4154,6 +3623,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "107"
       ]
     },
     {
@@ -4173,8 +3645,8 @@
           "title": "BANDEKO NANGA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 65,
-            "number": "111",
+            "position": 52,
+            "number": "580",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4226,63 +3698,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0066",
-      "title": "TALA LIKAMBO YA KOKAMUA",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0066-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "TALA LIKAMBO YA KOKAMUA",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 66,
-            "number": "114",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-39168f49",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Tala Likambo ya kokamua likambo ya somobatekaki Yosefu liloba nzambe na bomoyina ba Ismaela 2x"
-              ]
-            },
-            {
-              "id": "blk-e8c4ff36",
-              "type": "refrain",
-              "lines": [
-                "(Kapitene)Kapitene Potiphar ya ba Egypito akangaki Yosefu atie ye na boloko po ete muasi naye alobelaki ye solo talaka Yosefu akoteli nga lelo tala mokoto naye yango na maboko na ngai 2x"
-              ]
-            },
-            {
-              "id": "blk-47098d80",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "« Yawhe Nzambe alobelaki Mose mokambi naye » « ngai nakoboma Isalele pona mabe na bango » « na ngomba Sinai na sanza ya ebandeli » « na mbula mibale na sanza ya ebandeli »2x Ngai nakoboma isalele mpona mabe mabango"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "111"
       ]
     },
     {
@@ -4302,8 +3720,8 @@
           "title": "LILOBA NAYO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 67,
-            "number": "115",
+            "position": 53,
+            "number": "581",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4348,6 +3766,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "115"
       ]
     },
     {
@@ -4367,8 +3788,8 @@
           "title": "KOBIANGAMA NA NGA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 68,
-            "number": "120",
+            "position": 54,
+            "number": "582",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4413,6 +3834,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "120"
       ]
     },
     {
@@ -4432,8 +3856,8 @@
           "title": "BETANI EZALI MBOKA YA MARTA PE MARIA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 69,
-            "number": "122",
+            "position": 55,
+            "number": "583",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4477,7 +3901,137 @@
               ]
             }
           ]
+        },
+        {
+          "id": "sw-0444-v1",
+          "language": {
+            "code": "sw",
+            "label": "Swahili",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BETANIA",
+          "source": {
+            "file": "Cantiques_swahili.pdf",
+            "position": 318,
+            "number": "583",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-23146b55",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "(Betania ), betania ni mujini wa Martha na Mariamu na ndugu zao Lazaro yuna , yuna mufano wa mutu yuna hekima ya mwili na uzima wa milele."
+              ]
+            },
+            {
+              "id": "blk-0c65b7a1",
+              "type": "refrain",
+              "lines": [
+                "Aah Aah Lazaro mwenye taabu wajoli na mwenye mauti tunae mutabisha, Sisi watu kwa kuwa katika uzima haba wa duniani Lazaro uko na tabika wandugu tazameni tamaa zenu wajoli ndizo zimuwazo."
+              ]
+            },
+            {
+              "id": "blk-07ecfb4e",
+              "type": "comment",
+              "lines": [
+                "Com :-Kupenda ulozi tamaa zenu wajoli ndizo zimuwazo.",
+                "-Kupenda macheo \" \" \" \" \" \"",
+                "-Enyi wafumu awa \" \" \" \" \" \""
+              ]
+            },
+            {
+              "id": "blk-73974b19",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "(Kuna) kuna hekima ya mwili inamutabisha Lazaro na kumukata kwa jeraha ,mutajiri, mutajiri mezani Lazaro yuko inje akiwa akila magombo bwa kamu ramba na akafa."
+              ]
+            },
+            {
+              "id": "blk-cf6ab5da",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Ndugu zangu, katika bwana Maria aketi mezani Lazaro ale anywe kwa shangwe Marta, Marta aketi mezani akumbukapo mutajiri alipoona Lazaro kifuwani mwa Abramu ."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0471-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "BETANIYA UDI MUSOKO WA MATA NE MALIA NE MUANABO LAZALO",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 471,
+            "number": "583",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-abe0d3f8",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Betania udi musoko wa Mata ne Malia ne muanabo Lazalo, \" uditshilejelu tshia muntu udi ne meji a mubidi, udi ne meji a Nzambi ne muoyo wa tshiendelela\"."
+              ]
+            },
+            {
+              "id": "blk-f25718cc",
+              "type": "refrain",
+              "lines": [
+                "\" Lazalo m uena dikenga balunda ne m uena lufu utudi tuenda tukengesha\" tudi tuenda tudiundisha muoyo mukese wa pa buloba Lazalo uenda utapika.",
+                "\"Bantu muamoniwe lukuka luenu bananga ke ludi lunushipa\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-f6bc9249",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Mona meji a mubidi aka kengesha Lazalo amu tapa ne mputa \" pavua mubanji ku mesa Lazalo uvua pambelu uvua udia anu nkototo mbuya yaka mulaka wafua\"."
+              ]
+            },
+            {
+              "id": "blk-3b7fc43e",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Bana betu bena Nzambi Malia asomba ku mesa Lazalo adie anue asanke \" biasomba Mata ku mesa uvuluka bua mubanji pakamonaye Lazalo mu tshiadi tshia Abalahama\"."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "sw-0444",
+        "tsh-0471",
+        "tsh-0100",
+        "122"
       ]
     },
     {
@@ -4497,8 +4051,8 @@
           "title": "KOBIMAYA BANA ISALELE KALA NA EGYPITO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 70,
-            "number": "123",
+            "position": 56,
+            "number": "584",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4543,6 +4097,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "123"
       ]
     },
     {
@@ -4562,8 +4119,8 @@
           "title": "KAKA OKATIYA BATO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 71,
-            "number": "124",
+            "position": 57,
+            "number": "585",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4607,72 +4164,70 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0073",
-      "title": "KOZALA NA NZAMBE MOSUSUTE (10 cmd)",
-      "status": "review",
-      "versions": [
+        },
         {
-          "id": "lin-0073-v1",
+          "id": "tsh-0132-v1",
           "language": {
-            "code": "lin",
-            "label": "Lingala",
+            "code": "tsh",
+            "label": "Tshiluba",
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "KOZALA NA NZAMBE MOSUSUTE (10 cmd)",
+          "title": "ANU MUNKATSHI MUA BANTU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 73,
-            "number": "126",
+            "position": 132,
+            "number": "585",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
           "taxonomy": {
             "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
           },
           "content": [
             {
-              "id": "blk-7c4294be",
+              "id": "blk-6f6e8dc2",
               "type": "verse",
               "number": "1",
               "lines": [
-                "Kozala na nzambe mosusu te liboso na ngai kosala ekeko te, ata elilingi ya ekolo ya mokili, to pe eloko ya likolo, « ya mayi ko gumbamela te kobondela mpe te » 2x"
+                "Anu munkatshi mua bantu ke mudi bukalenga bua nzambi <<ke mudi makalenga a bantu mvita minene kuenzeka mu diulu>><<munkatshi amu ke mudi Goliata ne Dawidi> >2x"
               ]
             },
             {
-              "id": "blk-7b865cf6",
+              "id": "blk-fa85f5be",
               "type": "verse",
               "number": "2",
               "lines": [
-                "Kotanga kombo ya yawhe na pamba te, okanisa mokolo ya lomingo omimbulisa, osala mosala na yo, na mikolo oyo motoba, « kasi mokolo oyo ya sambu omi bulisa » 2x"
+                "Goliata kujuka wamba bua bukole <<wakadi umuluisha anu bua bukalenga>><< Dawidi wamuashi lusoka wakumi mpala panshi >>2x"
               ]
             },
             {
-              "id": "blk-0bf0c887",
+              "id": "blk-ba417406",
               "type": "verse",
               "number": "3",
               "lines": [
-                "Otosa tata na yo na mama nayo, kobotama te ko sala ekobo te koyiba te, kokosela te moninga kotiya motema na yo, « na ndako ya moninga te to na eloko naye » 2x"
+                "Dawidi udi uluishibua mishindu ya bungi Goliata umuluisha S aula eku umuluisha <<S aula wakasanka bua wakashipa nkama ya bantu Dawidi wamutambi bua washipi binunu bia bantu >> 2x"
               ]
             },
             {
-              "id": "blk-7e18fe47",
+              "id": "blk-71c59849",
               "type": "refrain",
               "lines": [
-                "na ngomba moto lokito lokito, na ngomba kele lomikali kali, kosimba te sinai nokite oko kufa, kosimba te na mabe noki te oko kufa 2x"
+                "(Nzambi wanyi wansamba)nansha mu makenga nansha mu masanka mvita ni yalua mu dinda yoyo ni yalua dilolo nansha munda nkulu nzambi wanyi ngikala ni moyo 2x"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "tsh-0132",
+        "tsh-0077",
+        "tsh-0430",
+        "124"
       ]
     },
     {
@@ -4692,8 +4247,8 @@
           "title": "NAKOMBO YA TATA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 74,
-            "number": "127",
+            "position": 58,
+            "number": "586",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4754,6 +4309,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "127"
       ]
     },
     {
@@ -4773,8 +4331,8 @@
           "title": "NDEKO BOTUNGISA NGAI TE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 75,
-            "number": "128",
+            "position": 59,
+            "number": "587",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4819,6 +4377,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "128"
       ]
     },
     {
@@ -4838,8 +4399,8 @@
           "title": "EBANDA YA SANGO MALAMU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 76,
-            "number": "130",
+            "position": 60,
+            "number": "588",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4883,7 +4444,73 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0734-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "TSHIBANGIDILU TSHIA LUMU LUIMPE",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 734,
+            "number": "588",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-2055e252",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Tshibangidilu tshia lumu luimpe lua Yesu Kilisto; Yesu muana wa Nzambi, bakasungula bayidi bandi dikumi ne babidi \"(muana wa Nzambi) wakenza mudimu mukole bua mioyo ya bantu\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-b9f299f2",
+              "type": "refrain",
+              "lines": [
+                "Muanetu wamanya; Nzambi, Nzambi tatu udi munda muetu",
+                "Muanetu wamanya; Yesu, Yesu muana udi munda muetu",
+                "Muanetu wamanya; Nyuma, Nyuma muimpe udi munda muetu (bis)"
+              ]
+            },
+            {
+              "id": "blk-01fb8ff0",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "\"Yudasa kutungila Yesu kilisto muana Nzambi\"; bakamupopela yoyoyo milonda mu bianza ne minga mu makasa Yesu kayi ne bualu,",
+                "bakamutua difuma luanga ne mayi biapatuki \"bua kusungila bantu bonso ba panshi pa buloba\"(bis)"
+              ]
+            },
+            {
+              "id": "blk-af3d8d97",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "\"Pilato kubatekelaye Yesu ne Balaba\" bena Yuda bonso bakasungula Balaba; Balaba mushipi wa bantu, bakasungula Balaba,",
+                "Balaba ikala ne moyo, bakambila Pilato Yesu watufuidi, \"mashi a Yesu ikala pa nbidi petu ne bana betu\" (bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0734",
+        "tsh-0343",
+        "130"
       ]
     },
     {
@@ -4903,8 +4530,8 @@
           "title": "MOZUI MOKO YA ELENGE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 77,
-            "number": "131",
+            "position": 61,
+            "number": "589",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -4949,6 +4576,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "131"
       ]
     },
     {
@@ -4968,8 +4598,8 @@
           "title": "MUANA NA NZAMBE ALOBAKI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 78,
-            "number": "133",
+            "position": 62,
+            "number": "590",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5014,6 +4644,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "133"
       ]
     },
     {
@@ -5033,8 +4666,8 @@
           "title": "BOYAKA MAKELELE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 79,
-            "number": "134",
+            "position": 63,
+            "number": "591",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5079,6 +4712,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "134"
       ]
     },
     {
@@ -5098,8 +4734,8 @@
           "title": "NAMONI MOKONZI NA MOTEMA NA NGA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 81,
-            "number": "136",
+            "position": 64,
+            "number": "592",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5151,7 +4787,77 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0064-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NDI MONA MUKALENGA MU MUOYO WANYI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 64,
+            "number": "592",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-3f3107bd",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Ndi mona mukalenga mu muoyo wanyi, bualu Di diandi didi munda muanyi."
+              ]
+            },
+            {
+              "id": "blk-679b502d",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Lahaba muena tshiendeda wakasungidibue bualu wakasokoka batentekedi."
+              ]
+            },
+            {
+              "id": "blk-99f0a753",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Bua kubuela mu kanana tudilengejayi, tulua nvita tutshimuna misoko ei."
+              ]
+            },
+            {
+              "id": "blk-89e37f92",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Bena Hiwi Amola, Yebuse Amona, Pelesheta ne Hu ne bena Pelese, Jikashi ne Hiti nanku ne tubuele."
+              ]
+            },
+            {
+              "id": "blk-2e206839",
+              "type": "refrain",
+              "lines": [
+                "«yesu udi muimane ku tshibi ukokola», «bua akusungile wewe udi mujimina» «a aleluya aleluya amena»"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0064",
+        "tsh-0623",
+        "136"
       ]
     },
     {
@@ -5171,8 +4877,8 @@
           "title": "TATA NA LOLA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 82,
-            "number": "137",
+            "position": 65,
+            "number": "593",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5217,6 +4923,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "137"
       ]
     },
     {
@@ -5236,8 +4945,8 @@
           "title": "MAKAMBO MABE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 83,
-            "number": "138",
+            "position": 66,
+            "number": "594",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5275,6 +4984,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "138"
       ]
     },
     {
@@ -5294,8 +5006,8 @@
           "title": "YESU AZA KOKEBISA BAYEKOLI NAYE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 84,
-            "number": "139",
+            "position": 67,
+            "number": "595",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5340,6 +5052,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "139"
       ]
     },
     {
@@ -5359,8 +5074,8 @@
           "title": "MOTEMA NA NGA ETUNGISAMI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 85,
-            "number": "140",
+            "position": 68,
+            "number": "596",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5405,6 +5120,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "140"
       ]
     },
     {
@@ -5424,8 +5142,8 @@
           "title": "BATINDAKI NGAI NA MABOTA YA BATO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 86,
-            "number": "141",
+            "position": 69,
+            "number": "597",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5461,72 +5179,73 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0087",
-      "title": "BATO YASODOMA NA AMOLA",
-      "status": "review",
-      "versions": [
+        },
         {
-          "id": "lin-0087-v1",
+          "id": "tsh-0055-v1",
           "language": {
-            "code": "lin",
-            "label": "Lingala",
+            "code": "tsh",
+            "label": "Tshiluba",
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "BATO YASODOMA NA AMOLA",
+          "title": "BAKANTUMA MEME MU BISAMBA BIA BENDE",
           "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 87,
-            "number": "144",
-            "section": "CANTIQUES TOME I",
+            "file": "Cantique Tshiluba.pdf",
+            "position": 55,
+            "number": "597",
+            "section": "",
             "reference": null
           },
           "taxonomy": {
             "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
           },
           "content": [
             {
-              "id": "blk-3ef36d3e",
+              "id": "blk-2c9d72db",
               "type": "verse",
               "number": "1",
               "lines": [
-                "« Bato ya sodoma na Amola bayokaki» « Nzambe na bango, ya esengo, pe ya mawa solo » 2x"
+                "Bakantuma meme mu bisamba bia bende bua ngambila bantu lumu lua bukalenga bua NZ.",
+                "“bena lukuna banyi kabena bananga badi bakeba muoyo wanyi bua mpanga mudimu”"
               ]
             },
             {
-              "id": "blk-35df63ae",
-              "type": "refrain",
-              "lines": [
-                "Nzambe alobaki naboma Sodoma, ngai naboma Sodoma, ngai naboma Amola. «Sodoma eh! Sodoma pe Amola baboyaki Nzambe »"
-              ]
-            },
-            {
-              "id": "blk-478a44a4",
+              "id": "blk-de4e9390",
               "type": "verse",
               "number": "2",
               "lines": [
-                "« yo tata moteyi, kumisa Nzambe nayo » « soki y’otali miso na sima y’ okozala libanga ya mungwa »"
+                "Mu bualu bua NZ mudi anu makenga mudi ntatu ne lufu bionso bidi bikuindile,",
+                "”kolesha mutshima jukula kilisto bua munya utema bantu batumbisha NZ”"
               ]
             },
             {
-              "id": "blk-3d1342a0",
+              "id": "blk-3c6b4ba8",
               "type": "verse",
               "number": "3",
               "lines": [
-                "« Yo tata yo mama pe yo elenge mobali» « Soki y’otali na Sodoma okozika solo »"
+                "Patuvua mu tshipela ne Mose wa NZ nyoka yakasuma bantu babungi bakafua",
+                "“wewe muanetu tangila kulu nyoka wa Mose udi usungila bantu”"
+              ]
+            },
+            {
+              "id": "blk-f8f15036",
+              "type": "refrain",
+              "lines": [
+                "Mudimu wa NZ wa misumba, mudimu udi munene, bawenji kabena koku badi bakese",
+                "“nuenu bakawitabuia lelu nualekedi maluu udi munuindile kudi yehowa”"
               ]
             }
           ]
         }
+      ],
+      "aliases": [
+        "tsh-0055",
+        "tsh-0436",
+        "141"
       ]
     },
     {
@@ -5546,8 +5265,8 @@
           "title": "NAZANGAKI KOYEBA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 88,
-            "number": "149",
+            "position": 70,
+            "number": "598",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5592,6 +5311,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "149"
       ]
     },
     {
@@ -5611,8 +5333,8 @@
           "title": "BAKILISTO BANYOKWAMA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 89,
-            "number": "150",
+            "position": 71,
+            "number": "599",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5657,6 +5379,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "150"
       ]
     },
     {
@@ -5676,8 +5401,8 @@
           "title": "KELELO EKOBETA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 90,
-            "number": "151",
+            "position": 72,
+            "number": "600",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5730,6 +5455,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "151"
       ]
     },
     {
@@ -5749,8 +5477,8 @@
           "title": "YAKOBO ABUNDAKI ETUMBA NA YAWE NZAMBE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 91,
-            "number": "152",
+            "position": 73,
+            "number": "601",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5795,6 +5523,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "152"
       ]
     },
     {
@@ -5814,8 +5545,8 @@
           "title": "NDEKO NANGA KATINA YESU",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 92,
-            "number": "153",
+            "position": 74,
+            "number": "602",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5860,6 +5591,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "153"
       ]
     },
     {
@@ -5879,8 +5613,8 @@
           "title": "NKOLO AKOLINGAKA ETE BANINGA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 93,
-            "number": "154",
+            "position": 75,
+            "number": "603",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5925,6 +5659,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "154"
       ]
     },
     {
@@ -5944,8 +5681,8 @@
           "title": "EKOLONGWA MOLIMO YA MBINDO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 94,
-            "number": "155",
+            "position": 76,
+            "number": "604",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -5982,6 +5719,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "155"
       ]
     },
     {
@@ -6001,8 +5741,8 @@
           "title": "LILOBAYA MOTO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 95,
-            "number": "157",
+            "position": 77,
+            "number": "605",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6047,6 +5787,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "157"
       ]
     },
     {
@@ -6066,8 +5809,8 @@
           "title": "PO OKOMA MOKILISTO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 96,
-            "number": "158",
+            "position": 78,
+            "number": "606",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6112,74 +5855,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0097",
-      "title": "EBOSONO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0097-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "EBOSONO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 97,
-            "number": "159",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-fea82b79",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Ebosono na Yerusalema bantoma ya Yesu basalisa ye na ngonga misato. 2x"
-              ]
-            },
-            {
-              "id": "blk-5d43978a",
-              "type": "refrain",
-              "lines": [
-                "(Ebosono) ye akendeki na esengo apumbuaki, alobaki alleluia nkolo ngai nabikisami. 2x"
-              ]
-            },
-            {
-              "id": "blk-acbd6768",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "(Petelo) Petelo alobaki ngai nazangi wolo, ngai ata palata kaka na kombo ya nkolo Yesu telema otambola. 2x"
-              ]
-            },
-            {
-              "id": "blk-833b39a2",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "(Bato) kati na lopango tango bamoni ye kopumbwa n’esengo, bamitunis aki na kati na bango. 2x"
-              ]
-            }
-          ]
-        }
       ],
       "aliases": [
-        "lin-0072"
+        "158"
       ]
     },
     {
@@ -6199,8 +5877,8 @@
           "title": "NZAMBE ABANDAKI MOSALA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 98,
-            "number": "160",
+            "position": 79,
+            "number": "607",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6246,6 +5924,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "160"
       ]
     },
     {
@@ -6265,8 +5946,8 @@
           "title": "NDEKO KATI MOKOLO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 99,
-            "number": "161",
+            "position": 80,
+            "number": "608",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6303,6 +5984,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "161"
       ]
     },
     {
@@ -6322,8 +6006,8 @@
           "title": "NAZALAKI KOTAMBOLA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 100,
-            "number": "162",
+            "position": 81,
+            "number": "609",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6368,6 +6052,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "162"
       ]
     },
     {
@@ -6387,8 +6074,8 @@
           "title": "ELANGAYA NABOTA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 101,
-            "number": "167",
+            "position": 82,
+            "number": "610",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6451,6 +6138,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "167"
       ]
     },
     {
@@ -6470,8 +6160,8 @@
           "title": "SATANA ATELEMI",
           "source": {
             "file": "Cantique Tshiluba.pdf",
-            "position": 104,
-            "number": "402",
+            "position": 83,
+            "number": "611",
             "section": "",
             "reference": null
           },
@@ -6526,7 +6216,8 @@
         }
       ],
       "aliases": [
-        "lin-0080"
+        "lin-0080",
+        "402"
       ]
     },
     {
@@ -6546,8 +6237,8 @@
           "title": "YOKA KOLELA PE KOSENGA NA BISO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 108,
-            "number": "III",
+            "position": 84,
+            "number": "612",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -6569,6 +6260,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "III"
       ]
     },
     {
@@ -6588,8 +6282,8 @@
           "title": "NZAMBE TATA",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 109,
-            "number": "VII",
+            "position": 85,
+            "number": "613",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -6627,6 +6321,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "VII"
       ]
     },
     {
@@ -6646,8 +6343,8 @@
           "title": "EH YAWE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 110,
-            "number": "XII",
+            "position": 86,
+            "number": "614",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -6705,79 +6402,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "lin-0111",
-      "title": "NAZANGI EKIMELO",
-      "status": "review",
-      "versions": [
-        {
-          "id": "lin-0111-v1",
-          "language": {
-            "code": "lin",
-            "label": "Lingala",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NAZANGI EKIMELO",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 111,
-            "number": "XIX",
-            "section": "FLAMBEAUX",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-lingala",
-            "category_label": "Cantiques en lingala",
-            "lesson_id": "a-classer-lingala",
-            "lesson_label": "Cantiques en lingala"
-          },
-          "content": [
-            {
-              "id": "blk-26c47ae3",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Nazangi ekimelo eboyaki ngayi yo, Yawe libanga nanga aah eh Yawe nguya nanga. 2x"
-              ]
-            },
-            {
-              "id": "blk-711d7d87",
-              "type": "refrain",
-              "lines": [
-                "Solo Yawe, Yawe kotika ngayi te Yawe, Yawe kobuaka ngayi te, libanga, libanga batela pe eeh, bomba ngayi na mawa, libanga, libanga n’ekimeloooh, limbisa mabe nanga. 2x"
-              ]
-            },
-            {
-              "id": "blk-0b120229",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Motema kobanga te eeh ozali na mosungi, mobateli malamu Yawe ekoya pasi nyonso. 2x"
-              ]
-            },
-            {
-              "id": "blk-d57abab6",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Nakotia bomoyi nanga aah na loboko na Yawe, nako sepela pona Yawe akokebisaka nga. 2x"
-              ]
-            },
-            {
-              "id": "blk-ebc9ff90",
-              "type": "verse",
-              "number": "4",
-              "lines": [
-                "Nzambe na Abalayama aah ya Izaka, Yakobo, libanga ya siona aah, limbisa mabe nanga. 2x"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "XII"
       ]
     },
     {
@@ -6797,8 +6424,8 @@
           "title": "NZAMBE AZA NA BISO",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 112,
-            "number": "XVI",
+            "position": 87,
+            "number": "615",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -6836,6 +6463,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "XVI"
       ]
     },
     {
@@ -6855,8 +6485,8 @@
           "title": "YAWE NZAMBE NABELEMI N’EKUKE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 113,
-            "number": "VIII",
+            "position": 88,
+            "number": "616",
             "section": "FLAMBEAUX",
             "reference": null
           },
@@ -6894,6 +6524,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "VIII"
       ]
     },
     {
@@ -6913,8 +6546,8 @@
           "title": "NGA NAMONAKI PASI",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 114,
-            "number": "69",
+            "position": 89,
+            "number": "617",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -6959,6 +6592,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "69"
       ]
     },
     {
@@ -6978,8 +6614,8 @@
           "title": "NZAMBE ATINDAKI MWANA NA YE",
           "source": {
             "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 115,
-            "number": "80",
+            "position": 90,
+            "number": "618",
             "section": "CANTIQUES TOME I",
             "reference": null
           },
@@ -7024,6 +6660,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "80"
       ]
     },
     {
@@ -7043,8 +6682,8 @@
           "title": "MOLIMO MOSANTU YA YAWE",
           "source": {
             "file": "Cantiques_swahili.pdf",
-            "position": 116,
-            "number": "410",
+            "position": 91,
+            "number": "619",
             "section": "",
             "reference": null
           },
@@ -7096,7 +6735,76 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0397-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NYUMA MWIMPE WA YEPOWA",
+          "source": {
+            "file": "Cantiques_swahili.pdf",
+            "position": 397,
+            "number": "619",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-7a4c172f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nyuma mwimpe wa yepowa mufuma mudjulu mwa nzambi kupwekela bakamwitabuja ndimi ya kapia kumoneka ya mitu."
+              ]
+            },
+            {
+              "id": "blk-8d765cd2",
+              "type": "refrain",
+              "lines": [
+                "Yoyoïwe wakubwela , wa kubwela mu mutshima ne ulwe nyuma mwimpe musambi wa kutusamba , tatu yoyoïwe wa kubwela yoyoïwe wakubwela mu muchima ne ulwe nyuma mwimpe musambi ulwaku tusamba."
+              ]
+            },
+            {
+              "id": "blk-7c21a744",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bakashala mu dii baka angata nyuma mwimpe tshipepe laku fuma mujulu kuyuja nzumbu yonso tenta."
+              ]
+            },
+            {
+              "id": "blk-49601522",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Vulukamei ya yowela profeto mutumwa kudji nzambi milayi ya kukumbanaiwe masanka amudjulu akulwa."
+              ]
+            },
+            {
+              "id": "blk-fc8bdb36",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Mukanda njila mulelela munya munena wa mudjulu utua kuidji kudji tatu utukwatisha mu mateketa yetu."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0397",
+        "410"
       ]
     }
   ],
@@ -7104,8 +6812,8 @@
     {
       "from_hymn_id": "lin-0103",
       "from_category_id": "a-classer-lingala",
-      "to_hymn_id": "lin-0002",
-      "to_category_id": "a-classer-lingala",
+      "to_hymn_id": "fr-0007",
+      "to_category_id": "a-classer-francais",
       "reason": "deduplicated"
     },
     {
@@ -7118,8 +6826,8 @@
     {
       "from_hymn_id": "lin-0072",
       "from_category_id": "a-classer-lingala",
-      "to_hymn_id": "lin-0097",
-      "to_category_id": "a-classer-lingala",
+      "to_hymn_id": "sw-0014",
+      "to_category_id": "a-classer-swahili",
       "reason": "deduplicated"
     },
     {
@@ -7132,8 +6840,8 @@
     {
       "from_hymn_id": "lin-0105",
       "from_category_id": "a-classer-lingala",
-      "to_hymn_id": "lin-0012",
-      "to_category_id": "a-classer-lingala",
+      "to_hymn_id": "99eb42a2-a7ab-5d30-9b68-f561b81d7b3b",
+      "to_category_id": "lesson-2",
       "reason": "deduplicated"
     },
     {
@@ -7142,6 +6850,132 @@
       "to_hymn_id": "lin-0011",
       "to_category_id": "a-classer-lingala",
       "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "lin-0034",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "6cb06fef-1516-5a53-9fe0-9a95f6a85d6e",
+      "to_category_id": "dimanche-louange",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0024",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "5c9a3b15-26ce-52a3-b768-f9df997d9f20",
+      "to_category_id": "lesson-13",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0062",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "adc0fe6a-1cd4-53f7-b538-7a6ae7a5fde8",
+      "to_category_id": "lesson-5",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0066",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "e69cc5c0-4c87-5475-94ab-8aad99e26c98",
+      "to_category_id": "lesson-9",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0111",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "aac3c057-7fd2-5473-b77f-abe7efe09b39",
+      "to_category_id": "priere-general",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0097",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "sw-0014",
+      "to_category_id": "a-classer-swahili",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0019",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "fr-0020",
+      "to_category_id": "a-classer-francais",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0087",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "fr-0016",
+      "to_category_id": "a-classer-francais",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0052",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "fr-0032",
+      "to_category_id": "a-classer-francais",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0002",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "fr-0007",
+      "to_category_id": "a-classer-francais",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0055",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "99ce313a-84e9-5393-954c-9951a5b699fd",
+      "to_category_id": "lesson-5",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0012",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "99eb42a2-a7ab-5d30-9b68-f561b81d7b3b",
+      "to_category_id": "lesson-2",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0050",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "1cde9234-325b-59ee-9676-3c694c88784a",
+      "to_category_id": "lesson-8",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0022",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "95bc24ff-755d-51dc-a1f3-14eead1dd0d3",
+      "to_category_id": "lesson-5",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0073",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "4a19ed8c-6240-5e45-9fbf-f4b6697cebaa",
+      "to_category_id": "lesson-12",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0056",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "66e0c715-ac2c-5d50-b65e-05b678d83d6b",
+      "to_category_id": "lesson-5",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0051",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "cedfb693-5840-5f8c-a46b-d354b906e1e4",
+      "to_category_id": "lesson-11",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "lin-0043",
+      "from_category_id": "a-classer-lingala",
+      "to_hymn_id": "b5fb5909-d76e-5767-a993-5f66ffb325d0",
+      "to_category_id": "lesson-0",
+      "reason": "merged_translation"
     }
   ]
 }

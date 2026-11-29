@@ -84,7 +84,65 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0516-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "ELIYA WAKAMBILA ELISHA MUYIDI WENDE TUAKUMANA KUMBUKA.",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 516,
+            "number": "153",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-355cba1d",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Eliya wakambila Elisha muyidi wende tuakumana kumuka ku Gilegala ndi kusengelela ne ushikame kunoku, bualu!",
+                "Bualu Yehowa wanyi wakuntuma bua meme kuya ku Betele, bualu! Bualu Yehowa wanyi wakuntuma ku Yeleko,",
+                "bualu bualu Yehowa wanyi wakuntuma bua meme kuya ku Yadena kudiyisha dia nyuma muimpe.(bis)"
+              ]
+            },
+            {
+              "id": "blk-df73bc8e",
+              "type": "refrain",
+              "lines": [
+                "Nzambi ne tuya nebe, Nzambi ne tuya nebe, Yehowa ne tuya nebe bualu bihumbishi bia bungi,",
+                "meme anu kutamba bualu bihumbishi biabungi, meme anu kupiana tshikowelu tshiebe,",
+                "meme anu kupiana nyuma muimpe, meme anu kupiana muoyo watshiendelela. (bis)"
+              ]
+            },
+            {
+              "id": "blk-a106bdd7",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bana ba ba profeta makumi atanu bakambila Elisha\" udi mumanye ne\" Yehowa ne umbushe mukalenga webe kumutukuebe anyi?",
+                "dia ndamuna dia Elisha\"indi mumanye nuanji kuhuwa\"(bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0516",
+        "tsh-0282"
       ]
     },
     {
@@ -291,10 +349,74 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0285-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "DIA MUAMUA DIA MUSULU WA YADENA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 285,
+            "number": "156",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-f0a4e5a7",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Dia muamua dia musulu wa Yadena Elisha ne tshikowelu tshia Eliya, udi penyi Nzambi wa Eliya-luayi nu mone dimanya dia Nzambi\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-a5e448c3",
+              "type": "refrain",
+              "lines": [
+                "Bua milayi yendai tuapetshi lelu: atumbishibue Nzambi wa muoyo, Ne makola onso atuapetshi lelu: atumbi shi bue Nzambi wa muoyo",
+                "• Ne manyi atuakulabi bua lelu: atumbishibue Nzambi wa muoyo",
+                "• Atumbisha tatu atumbisha muana: atumbishibue Nzambi wa muoyo",
+                "• Atumbisha muana atumbisha nyuma: atumbishibue Nzambi wa muoyo",
+                "• Atumbishibue: Nzambi wa muoyo(bis)"
+              ]
+            },
+            {
+              "id": "blk-f028dda8",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nyuma muimpe wa kamba Yoela, kumueneka kudi batumibue, kujadi ki bua pamitu Yetu\" waküji bua mu mioyo ya yetu\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-14064984",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Di mueneka dia kutokeshi bua, dipeta dia luse lujalama, dituangaja dia Nzambi ne bantu \" nyuma muimpe, nyuma wa Kilisto\" (bis)"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0016"
+        "sw-0016",
+        "sw-0559",
+        "tsh-0285"
       ]
     },
     {

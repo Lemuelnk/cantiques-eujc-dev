@@ -19,7 +19,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "f240f279-e9c0-577f-be6d-19e162bf6d01",
+          "id": "d3c190aa-3c5c-5e52-9fee-f0081729f586",
           "language": {
             "code": "lua",
             "label": "Tshiluba",
@@ -28,17 +28,17 @@
           },
           "title": "NDIKUBIKILA MUKALENGA",
           "source": {
-            "file": "chants_de_fils_disaac.html",
-            "position": 1,
-            "number": "80",
+            "file": "chants_de_sac_des_rois.html",
+            "position": 5,
+            "number": "283",
             "reference": null
           },
           "taxonomy": {
-            "domain": "lessons",
-            "category_id": "lesson-8",
-            "category_label": "Les fils d'Isaac",
-            "lesson_id": "lesson-8",
-            "lesson_label": "Leçon 8 — Les fils d'Isaac"
+            "domain": "sunday",
+            "category_id": "dimanche-rois",
+            "category_label": "Sacrifice des rois",
+            "lesson_id": null,
+            "lesson_label": null
           },
           "content": [
             {
@@ -76,67 +76,70 @@
           }
         },
         {
-          "id": "9e6ac7e1-3499-55eb-88b1-c47a466cdc01",
+          "id": "d3fa829c-f498-5eb7-9304-adde2f405319",
           "language": {
             "code": "sw",
             "label": "Swahili",
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "NDJIKUBIKILA MUKALENGA (Swahili)",
+          "title": "NA KUALIKA MUFALME",
           "source": {
-            "file": "chants_de_fils_disaac.html",
-            "position": 2,
-            "number": "80",
-            "reference": null
+            "file": "Cantiques_swahili.pdf",
+            "position": 430,
+            "number": "283",
+            "section": "",
+            "reference": null,
+            "updated_from": "a-classer-swahili/sw-0462"
           },
           "taxonomy": {
-            "domain": "lessons",
-            "category_id": "lesson-8",
-            "category_label": "Les fils d'Isaac",
-            "lesson_id": "lesson-8",
-            "lesson_label": "Leçon 8 — Les fils d'Isaac"
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
           },
           "content": [
             {
-              "id": "blk-39af7e41",
-              "type": "source_block",
+              "id": "blk-d26c66f7",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Minakualika mufalme Mungu mumbaji wawatu (×2 Uje utawala mafalme tano miongoni mwa watu(×2)"
+                "Na kualika mufalme mungu mumbaji wa watu \"uje utawale mafalme apo myongoni mwa watu \"2x"
               ]
             },
             {
-              "id": "blk-f3f14cce",
+              "id": "blk-c1cb3cf1",
               "type": "refrain",
               "lines": [
-                "kweli Rebeka wewe, Rebeka shuka kupunda ukalale kwa Sara, masiku mbili na urudi kwa mumeo Isaka (×2)"
+                "Rebeka wewe ) Rebeka shuka kupunda ukalale kwa Sara kwa siku ,mbili na urudi kwa mume wako Isaka."
               ]
             },
             {
-              "id": "blk-f2310aee",
-              "type": "source_block",
+              "id": "blk-0df72246",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Ujichukuliye kwa kiti usiku umeingia mufalme×2 kamata utukufu wako utukuzwe nao miungu mingine (×2)."
+                "Kujichukulia kwa kiti usiku uneingia mu ufalme ( muchana na usiku mu ufalme ) kukamata utukufu wako kutuza na miungu mingine ."
               ]
             },
             {
-              "id": "blk-679fdbb1",
-              "type": "source_block",
+              "id": "blk-179b411d",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Mafalume na sultani ni waovu wa wili duniani×2wakonatabisha mutu huyu katika fahari za duniani (×2)"
+                "Mafalme na usultani na mawazo maovu duniani wapona tabisha mutu katika shuruli za dunia."
               ]
             }
-          ],
-          "media": {
-            "audio_present": false
-          }
+          ]
         }
       ],
       "aliases": [
         "a6e70d8b-2d25-565a-ac11-50c9cc52cfea",
         "tsh-0061",
         "tsh-0031",
-        "tsh-0632"
+        "tsh-0632",
+        "1e648292-5599-5f66-984a-42c8fbf7e3b4"
       ]
     },
     {
@@ -216,10 +219,127 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0032-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "ISAKA MUNTU MUNUNU",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 32,
+            "number": "81",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-543e91ce",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Isaka muntu mununu mesu mbilejileji wakalomba muanandi Esau munyinyi wantole wadipembu amuvudijile disanka.(bis)"
+              ]
+            },
+            {
+              "id": "blk-32b79b06",
+              "type": "refrain",
+              "lines": [
+                "Izaka wanyi we inda wangata lukungulu lua mbuji wiya wangata disanka.(bis)"
+              ]
+            },
+            {
+              "id": "blk-4a084b02",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Lebeka wakalamba kungulu ibidi wakapa Yakoba apeshe Isaka amuvudijile disanka.(bis)"
+              ]
+            },
+            {
+              "id": "blk-461580a9",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Esau wakaula muadi wakadila bua disanka dianyi nenshipe Yakoba bumua kunyengayi disanka.(bis)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sw-0157-v1",
+          "language": {
+            "code": "ln",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "IZAKA MOTO MOBANGE",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 142,
+            "number": "81",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-8af65998",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Izaka moto mobange miso na ye motawu asengaki mwana na ye Ezau mosuni ya niama na lisobe na tina ete apambola ye 2x"
+              ]
+            },
+            {
+              "id": "blk-2aaf054e",
+              "type": "refrain",
+              "lines": [
+                "Yakobo mwana eh kende na etonga yaka na mwana ya ntaba ozwa lipamboli 2x"
+              ]
+            },
+            {
+              "id": "blk-1730e921",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Lebeka alambaki bana ntaba mibale apesaki Yakobo apesa Izaka na tina ete apambola ye 2x"
+              ]
+            },
+            {
+              "id": "blk-e8896741",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Ezau abandaki kolela makasi lipamboli na nga,na koboma Yakobo po abotoli nga lipamboli 2x"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0040"
+        "sw-0040",
+        "tsh-0032",
+        "sw-0157"
       ]
     },
     {
@@ -543,10 +663,130 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "lin-0050-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NGA NAMONAKI MBOKA MOSANTU",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 50,
+            "number": "86",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-e48229f8",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nga namonaki mboka mosantu Yelusalema kokita na mokili, <<kowuta na lola na kiti ya bule>>, lopango ya mboka ézali na bikuke zomi na mibale, <<mabota ya Isalele bana ya yakobo>> 2x"
+              ]
+            },
+            {
+              "id": "blk-42cc42c5",
+              "type": "refrain",
+              "number": "1",
+              "lines": [
+                "(oyo ekuke ya nani) *ya Lubena pe Simeona (Simeona ya nani) *ya Lewi pe ndeko Yuda (ndeko Yuda ya nani) *ya Dana pe Nafatala (Nafatala ya nani) *ya Gada pe ndeko Aseli (ndeko Aseli ya nani) *ya Isaka pe Zabulona (Zabulona ya nani) *Yosefu pe Benjamina….banso bana na Yakobo 2x"
+              ]
+            },
+            {
+              "id": "blk-7e04dace",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "<<Soki olingi nkolo y’okobota bana>>, misala malamu nayo,na mayele pe liloba<<ndeko y’okobota bana zomi na mibale>><<bana yango mabota zomi na mibale bana ya Yakobo>>2x"
+              ]
+            },
+            {
+              "id": "blk-0ba71cfe",
+              "type": "refrain",
+              "number": "2",
+              "lines": [
+                "(Ndeko na nga okobota) *Lubena pe Simeona (Simeona okobota) *Lewi pe ndeko Yuda (ndeko yuda okobota) *Dana pe Nafatala (Nafatala okobota) *Gada pe ndeko Aseli (ndeko Aseli okobota) *Isaka pe Zabulona (Zabulona okobota) *Yosefu pe Benjamina banso bana ya Yakobo 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0173-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NAKATANGILA MUSOKO WA TSHIJILA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 173,
+            "number": "86",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-e4892e38",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nakatangila musoko wa tshijila yelushalema upueka pa buloba mufuma mu diulu ku nkuasa wa tshijila.",
+                "Lumbu lua musoko luakadi ne bibi dikumi ne bibidi «bisamba bia isalela bana ba yakoba»"
+              ]
+            },
+            {
+              "id": "blk-9b7deffd",
+              "type": "refrain",
+              "lines": [
+                "ebi bibi bia nganyi?: bia Lubena ne Shimeona ; bia Lewi ne Yuda wabo ;bia Dana ne Nafatala ;bia Gada ne Asha wabo ;",
+                "bia Yisaka ne Zebulona ; bia Yosefu ne Benyamina.bonso bana ba yakoba."
+              ]
+            },
+            {
+              "id": "blk-ae80cf8c",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Biwasua mukalenga ne ulele bana, «bisamba dikumi ne bibidi bana ba Yakoba»",
+                ".biwenza buakana buebe mu lungenyi luebe, biwenza buakana bueba mu meji ne mu Dî ne ulele bana dikumi ne babidi,«bisamba dikumi ne bibidi bana ba Yakoba»"
+              ]
+            },
+            {
+              "id": "blk-3eb62859",
+              "type": "refrain",
+              "lines": [
+                "Muan’etu ne ulela: Lubena, ne ulele :Shimeona ;…Lewi,…Yuda wabo ; …Dana ; … Nafatala ;…Gada ; … Asha wabo ;…Yisaka,… Zebulona ; …Yozefu,…Benyamina, bonso bana ba Yakoba."
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "tsh-0099"
+        "tsh-0099",
+        "lin-0050",
+        "tsh-0173",
+        "tsh-0613"
       ]
     },
     {
