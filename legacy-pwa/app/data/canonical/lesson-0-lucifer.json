@@ -284,7 +284,67 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0043-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "LUCIFELO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 43,
+            "number": "9",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-cd1a2296",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Yo mwanje na kongenga yo monzoto ya tongo (lucifero) olingamaki mingi na nkolo nzambe na yo, « alatisa yo mabanga ya talo, mabanga ya motuya » 2x"
+              ]
+            },
+            {
+              "id": "blk-3a4f0821",
+              "type": "refrain",
+              "lines": [
+                "Kasi mombongo na yo etondisaki yo na mabe, wuta katikati ya mabanga ya moto oyo Osalaki mabe (lucifelo)olobaki ete nakomata likolo koleka monzoto ya tongo, (lucifelo) alobaki ete nakobuta likolo koleka ngomba ya Nzambe 2x"
+              ]
+            },
+            {
+              "id": "blk-77fc3aea",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Mabanga ya talo lucifelo,olatisamaki tala samali,pe topaze,pe y’ amali,kulusulite,pe soama,pe yasipi,safili,samala,balekete,wolo 2x"
+              ]
+            },
+            {
+              "id": "blk-b6833b74",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Bitumba ebimaki likolo, Mikaele na ba anje na ye, kobunda na satana na mapinga na ye nionso, zabolo abuakamaki nase na mapinga na ye nionso, satana abuakamaki nase na mapinga na ye nionso 2x Sepela o likolo, na ba anje na ye nionso Pamela na mokili na bafandi na mayi Esengo na ba oyo bazali kati na yezu 2x"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0043"
       ]
     },
     {

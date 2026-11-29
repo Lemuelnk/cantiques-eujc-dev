@@ -553,7 +553,7 @@
           },
           "content": [
             {
-              "id": "blk-f4251a35",
+              "id": "blk-ad2ac5a1",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -561,14 +561,14 @@
               ]
             },
             {
-              "id": "blk-5c094912",
+              "id": "blk-61d4a79b",
               "type": "refrain",
               "lines": [
                 "Shangwe , shangwe yowe twimbeni shangwe yowe \"2x"
               ]
             },
             {
-              "id": "blk-3424830a",
+              "id": "blk-b7005c0e",
               "type": "comment",
               "lines": [
                 "-Shangwe ya mufalme kitini pa jehoa mungu",
@@ -577,7 +577,7 @@
               ]
             },
             {
-              "id": "blk-4e366e0d",
+              "id": "blk-5510b7d4",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -623,7 +623,7 @@
           },
           "content": [
             {
-              "id": "blk-575d966b",
+              "id": "blk-ac90af4e",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -632,7 +632,7 @@
               ]
             },
             {
-              "id": "blk-f8182719",
+              "id": "blk-352e84a9",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -641,7 +641,7 @@
               ]
             },
             {
-              "id": "blk-66e7e5c7",
+              "id": "blk-25659101",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -663,7 +663,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "ff06c859-6152-5a4b-8dfe-7a850e43f6b1",
+          "id": "3dca9db3-82e1-5a1d-ae1a-2fdfd608d714",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -672,45 +672,41 @@
           },
           "title": "JEHOVA MUNGU ANANENA",
           "source": {
-            "file": "chant_kualika.html",
-            "position": 11,
+            "file": "flambeaux_generaux.html",
+            "position": 2,
             "number": "5",
             "reference": null
           },
           "taxonomy": {
             "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
+            "category_id": "priere-general",
+            "category_label": "Cantiques de prière — général",
             "lesson_id": null,
             "lesson_label": null
           },
           "content": [
             {
-              "id": "blk-b7d64954",
+              "id": "blk-2b4eec6b",
               "type": "source_block",
               "lines": [
-                "Jehova Mungu ananena, ananena watu wote njoni (njoni leo) njoni, wote, njoni wote yeye anawalika."
+                "1. Jehova Mungu ananena, ananena watu wote njoni (njoni leo) njoni, wote, njoni wote yeye anawalika."
               ]
             },
             {
-              "id": "blk-72fb11ed",
+              "id": "blk-87be2b60",
               "type": "refrain",
               "lines": [
-                "Neno la uzima linanena (linanena) watu wote njoni (njoni leo) njoniwote, njoni wote linawalika wote."
+                "Neno la uzima linanena (linanena) watu wote",
+                "njoni (njoni leo) njoniwote, njoni wote linawalika wote."
               ]
             },
             {
-              "id": "blk-8bad2bc7",
+              "id": "blk-0e51cd96",
               "type": "source_block",
               "lines": [
-                "Yesu wa Mungu ananena (ananena) watu wote njoni (njoni leo) njoni wote, njoni wote yeye anawalika."
-              ]
-            },
-            {
-              "id": "blk-8e470dfa",
-              "type": "source_block",
-              "lines": [
-                "Roho damilifu ananena (ananena) watu wote njoni (njoni leo) njoni wote, njoni wote yeye anawalika."
+                "2. Yesu wa Mungu ananena (ananena) watu wote njoni (njoni leo) njoni wote, njoni wote yeye",
+                "anawalika.",
+                "3. Roho damilifu ananena (ananena) watu wote njoni (njoni leo) njoni wote, njoni wote yeye anawalika."
               ]
             }
           ],
@@ -732,7 +728,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "15d0d67e-774c-55bf-a8de-7d7ca1563d12",
+          "id": "848d1eda-87fa-5f31-baef-1300745c6ee5",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -741,56 +737,99 @@
           },
           "title": "YESU UKUALIKA",
           "source": {
-            "file": "chant_kualika.html",
-            "position": 12,
+            "file": "flambeaux_generaux.html",
+            "position": 3,
             "number": "6",
             "reference": null
           },
           "taxonomy": {
             "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
+            "category_id": "priere-general",
+            "category_label": "Cantiques de prière — général",
             "lesson_id": null,
             "lesson_label": null
           },
           "content": [
             {
+              "id": "blk-bea09df2",
               "type": "source_block",
               "lines": [
-                "Yesu ukualika njonii, yesu ukualika wewe"
+                "1. Yesu ukualika njonii, yesu ukualika wewe"
               ]
             },
             {
+              "id": "blk-6c0a3d26",
               "type": "source_block",
               "lines": [
-                "njonii (njoni kua yesu) njoni uchukuwe nawe nira yangu hii, (nira yangu hii) nira yani musalaba. 2x"
+                "njonii (njoni kua yesu) njoni uchukuwe nawe nira yangu hii,",
+                "(nira yangu hii) nira yani musalaba. 2x"
               ]
             },
             {
-              "id": "blk-55e3699e",
+              "id": "blk-1ef99bf0",
               "type": "refrain",
               "lines": [
-                "- baba yangu",
-                "- ata ukiwa mwenye ulozi",
-                "- ata ukiwa mutenda zambi (Twimbe haleluya, haleluya)2x"
+                "- baba yangu - ata ukiwa mwenye ulozi - ata ukiwa mutenda zambi (Twimbe haleluya, haleluya)2x"
               ]
             },
             {
-              "id": "blk-c452f12f",
+              "id": "blk-de8ccc9d",
               "type": "source_block",
               "lines": [
-                "Fahari na iwe kwake Mungu wa mbingu p amani na iwe inchini"
+                "2. Fahari na iwe kwake Mungu wa mbingu p amani na iwe inchini"
               ]
             }
           ],
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "fr-0038-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "JESUS T’APPELLE",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 38,
+            "number": "6",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-4f10b99c",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Jésus t’appelle : viens, viens, viens mon ami; viens vite m’aider à transporter la croix ; viens m’aider à transporter ma croix."
+              ]
+            },
+            {
+              "id": "blk-cd05448e",
+              "type": "refrain",
+              "lines": [
+                "« Chantons alleluia alleluia amen », la gloire soit à lui et à Dieu le Père et que la paix règne sur la terre."
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
         "d498f836-9547-549f-9507-8a22c5bbc6bf",
-        "sw-0140"
+        "sw-0140",
+        "fr-0038"
       ]
     },
     {
@@ -800,7 +839,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "85bb7f4c-eb9d-54af-abb8-4afa67adee26",
+          "id": "5906ac9e-242a-5638-bbe0-c60cc07031cc",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -809,17 +848,17 @@
           },
           "title": "NABOTI MUYEZESREELI",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_daniel.html",
             "position": 1,
             "number": "173",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-25",
+            "category_label": "Daniel",
+            "lesson_id": "lesson-25",
+            "lesson_label": "Leçon 25 — Daniel"
           },
           "content": [
             {
@@ -911,7 +950,7 @@
           },
           "content": [
             {
-              "id": "blk-4e19bbce",
+              "id": "blk-37365ca2",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -919,14 +958,14 @@
               ]
             },
             {
-              "id": "blk-ccc41fcf",
+              "id": "blk-d6a33fb8",
               "type": "refrain",
               "lines": [
                 "Mwalimu Danieli , Danieli wewe pangoni mwa simba \"2x Basi tazama Danieli simba akumula yoyo kwa jina la mufalme \"2x Tazama kerubi, kerubi wa mufalme wa bwana kafungae simba."
               ]
             },
             {
-              "id": "blk-e8285a5b",
+              "id": "blk-0920698e",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -934,7 +973,7 @@
               ]
             },
             {
-              "id": "blk-41592253",
+              "id": "blk-217612f2",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -956,7 +995,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "46c5dea0-23fd-512c-9ec1-ee0520fd3a0e",
+          "id": "3db38211-fe87-580c-85a3-35dbe8e8ffef",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -965,31 +1004,37 @@
           },
           "title": "DARIO MFALME",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_daniel.html",
             "position": 3,
             "number": "162",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-25",
+            "category_label": "Daniel",
+            "lesson_id": "lesson-25",
+            "lesson_label": "Leçon 25 — Daniel"
           },
           "content": [
             {
-              "id": "blk-c95f750f",
+              "id": "blk-c8d7bd61",
               "type": "source_block",
               "lines": [
-                "Dario mfalme yoyoyo katuma watupe Danieli na mungu pangoni mwa simba wajoli ipate kumula Danieli akomba eh bwana kwa bwana mumbaji mwokozi wa watu tazama mateso jehova simba akanguruma ( kalia yoyoe)Danieli akaweka eh moyo wake katika mikono ya bwana mwokozi wa watu mushinda alie mwamini)2x(Jehovamfalme yoyowe)2x akatuma kerubi pangoni mwa simba kuponya Danieli mpendwa katika jaribu ( kalia yoyowe )Wajoli tufurahi yoyowe twibeni furaha kwa bwana mumbaji (mufariji) mufariji wetu mushinda ajabu sikia. Tazama mfalme dario akashududu bwanamungu wa Danieli kashinda adui mkali akamwimidi (kalia yoyowe )"
+                "Dario mfalme yoyoyo katuma watupe Danieli na mungu pangoni mwa simba wajoli ipate kumula Danieli akomba eh bwana kwa bwana mumbaji mwokozi wa watu tazama mateso jehova",
+                "simba akanguruma ( kalia yoyoe)Danieli akaweka eh moyo wake katika mikono ya bwana mwokozi wa watu mushinda alie mwamini)2x",
+                "(Jehovamfalme yoyowe)2x",
+                "akatuma kerubi pangoni mwa simba kuponya Danieli mpendwa katika jaribu ( kalia yoyowe )Wajoli tufurahi yoyowe twibeni furaha kwa bwana mumbaji (mufariji) mufariji",
+                "wetu mushinda ajabu sikia. Tazama mfalme dario akashududu bwanamungu wa Danieli kashinda adui mkali akamwimidi (kalia yoyowe )"
               ]
             },
             {
-              "id": "blk-e514c5bd",
+              "id": "blk-ff9a3b57",
               "type": "refrain",
               "lines": [
-                "Ni husuri wapo kwa mambo mengine ya ulimwengu uniombee eh kwa jehova mungu, ùungu wa uweza katika jaribu yeye ataniponyesha ni tiliwapo pangoni mwa simba nisiwake kamwe eh niombee eh kwa jehova mungu, mungu wa uwezo yeye katika jaribu ataniponyesha. ni fiolewapo na mutu yeyote ni sikasirike eh niombee kwa jehova mungu, mungu wa uwezo katika jaribu yeye ataniponyesha."
+                "Ni husuri wapo kwa mambo mengine ya ulimwengu uniombee eh kwa jehova mungu, ùungu wa uweza katika jaribu yeye ataniponyesha ni tiliwapo pangoni mwa simba nisiwake kamwe",
+                "eh niombee eh kwa jehova mungu, mungu wa uwezo yeye katika jaribu ataniponyesha. ni fiolewapo na mutu yeyote ni sikasirike eh niombee kwa jehova mungu, mungu wa uwezo",
+                "katika jaribu yeye ataniponyesha."
               ]
             }
           ],
@@ -1035,7 +1080,7 @@
           },
           "content": [
             {
-              "id": "blk-6e89086c",
+              "id": "blk-d1fb6c64",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1043,21 +1088,21 @@
               ]
             },
             {
-              "id": "blk-d9190c4b",
+              "id": "blk-370dff1b",
               "type": "refrain",
               "lines": [
                 "Mwanadamu wewe usikufuru mungu ukipata mateso ."
               ]
             },
             {
-              "id": "blk-7f3ea18c",
+              "id": "blk-56c57bc2",
               "type": "comment",
               "lines": [
                 "Com : -Magonjua njiani usikufuru mungu ukipata mateso -Mateso njiani \" \" \" \" \" \""
               ]
             },
             {
-              "id": "blk-be22777a",
+              "id": "blk-4310fb8c",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1065,7 +1110,7 @@
               ]
             },
             {
-              "id": "blk-0ec722f6",
+              "id": "blk-36d07934",
               "type": "comment",
               "lines": [
                 "Com : -Ya kumuhasi mungu akunena kamwe mambo yote wanenayo."
@@ -1085,7 +1130,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "be026d67-d154-5f42-a18c-14ecf32eead3",
+          "id": "464f89c7-adfe-59b9-b8b7-fa33a6d7bcb3",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -1094,34 +1139,34 @@
           },
           "title": "SUFURIA YANGU",
           "source": {
-            "file": "chant_kualika.html",
-            "position": 5,
+            "file": "chants_de_daniel.html",
+            "position": 2,
             "number": "164",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-26",
+            "category_label": "Job",
+            "lesson_id": "lesson-26",
+            "lesson_label": "Leçon 26 — Job"
           },
           "content": [
             {
-              "id": "blk-1f3a4f7e",
+              "id": "blk-524780a3",
               "type": "source_block",
               "lines": [
                 "Sufuria yangu ndani ya shamba ya bwana, mimi yobu nyalike nuhuru initenge na marafiki awa."
               ]
             },
             {
-              "id": "blk-179df08a",
+              "id": "blk-82c728ec",
               "type": "refrain",
               "lines": [
                 "Pembe ine za dunianizimefungwa na pepo mbele yangu mimi yobu kweli mumbaji wangu usinyache kamwe na marafikiza dunia:",
                 "- Sitara langu usiniache kamwe na marafiki za dunia",
-                "- Mumbaji wangu",
-                "- Wewe ni ukingoni wangu Na nilipo kuwa umu shambani mwa bwana, habari nyingi zikanijia umu shambani mwa bwana mimi yobu ni kufuru mungu ni fwate njia za mababu"
+                "- Mumbaji wangu - Wewe ni ukingoni wangu Na nilipo kuwa umu shambani mwa bwana, habari nyingi zikanijia umu shambani mwa bwana mimi yobu ni kufuru mungu ni fwate njia",
+                "za mababu"
               ]
             }
           ],
@@ -1166,7 +1211,7 @@
           },
           "content": [
             {
-              "id": "blk-3d59e90a",
+              "id": "blk-28011674",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1174,14 +1219,14 @@
               ]
             },
             {
-              "id": "blk-8a3569c3",
+              "id": "blk-5164eb5d",
               "type": "refrain",
               "lines": [
                 "Yavoyo mateso , haya mateso moyoni mwangu \"Ya meniuzunisha \"2x ninge lifahamu mimi singe lizaliwa ninge lifariki tumboni mwa mamangu ili ni sione mateso ya duniani."
               ]
             },
             {
-              "id": "blk-445a7f7c",
+              "id": "blk-a218e202",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1189,7 +1234,7 @@
               ]
             },
             {
-              "id": "blk-4af840d6",
+              "id": "blk-fc0ed2ed",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1211,7 +1256,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "f6b4bb2b-d7a7-5089-bdc3-8821055c289d",
+          "id": "ebf8fff9-8941-5bb2-bee4-2c49e9d61995",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -1220,17 +1265,17 @@
           },
           "title": "KULIKUWA MUTU MUNIOFU",
           "source": {
-            "file": "chant_kualika.html",
-            "position": 7,
+            "file": "chants_de_daniel.html",
+            "position": 4,
             "number": "166",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-26",
+            "category_label": "Job",
+            "lesson_id": "lesson-26",
+            "lesson_label": "Leçon 26 — Job"
           },
           "content": [
             {
@@ -1305,7 +1350,7 @@
           },
           "content": [
             {
-              "id": "blk-9666a990",
+              "id": "blk-41465ba3",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1313,28 +1358,28 @@
               ]
             },
             {
-              "id": "blk-cb234d12",
+              "id": "blk-9126e73d",
               "type": "comment",
               "lines": [
                 "Com :-Yobu mateso yobue yobu yobu mwenye taabu -Yobu teseka \" \" \" \" \" \" \""
               ]
             },
             {
-              "id": "blk-822cdab1",
+              "id": "blk-4b0410cd",
               "type": "refrain",
               "lines": [
                 "Bildadi musui \"2x Elifasi mutemani, tazama Zofahari munamati rafiki ze yobu , yobu yobue yobu yobu mwenye taabu ."
               ]
             },
             {
-              "id": "blk-267a1863",
+              "id": "blk-1d0556b0",
               "type": "comment",
               "lines": [
                 "Com : -Yobu mateso yobue yobu , yobu mwenye taabu ."
               ]
             },
             {
-              "id": "blk-c76fca3e",
+              "id": "blk-89a0c663",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1342,14 +1387,14 @@
               ]
             },
             {
-              "id": "blk-2fc4e61a",
+              "id": "blk-088617d3",
               "type": "comment",
               "lines": [
                 "Com : -Yobu mateso yobu eh yobu ,yobu mwenye taabu."
               ]
             },
             {
-              "id": "blk-e40496b1",
+              "id": "blk-df3737c2",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1357,7 +1402,7 @@
               ]
             },
             {
-              "id": "blk-698acd8c",
+              "id": "blk-af0c915c",
               "type": "comment",
               "lines": [
                 "Com : -Yobu tabika yobu eh yobu yobu mwenye taabu."
@@ -1402,7 +1447,7 @@
           },
           "content": [
             {
-              "id": "blk-769c56cd",
+              "id": "blk-180efa7d",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1410,14 +1455,14 @@
               ]
             },
             {
-              "id": "blk-db087550",
+              "id": "blk-4efbe407",
               "type": "refrain",
               "lines": [
                 "Kujikuza kwako wewe usizarau uduma huwa bwana mu mambo mafu anasa za duniani kwa wewe mujoli mu mambo mafu hekima ya duniani."
               ]
             },
             {
-              "id": "blk-9da41668",
+              "id": "blk-6f5c3d27",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1425,7 +1470,7 @@
               ]
             },
             {
-              "id": "blk-67732360",
+              "id": "blk-2688fb48",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1471,7 +1516,7 @@
           },
           "content": [
             {
-              "id": "blk-df538486",
+              "id": "blk-a7fad8d3",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1479,21 +1524,21 @@
               ]
             },
             {
-              "id": "blk-e5776f4a",
+              "id": "blk-8139e00f",
               "type": "refrain",
               "lines": [
                 "Kweli wa ngombe wa menishutumu mungu wenu yuko wapi ."
               ]
             },
             {
-              "id": "blk-d3467760",
+              "id": "blk-3d1696f1",
               "type": "comment",
               "lines": [
                 "Com : -Marafiki wa bava wamenishutumu mungu wenu yuko wapi -Majirani wa baya \" \" \" \" \" \" \" \" Ewe mungu muzima shuka leo unione ."
               ]
             },
             {
-              "id": "blk-a0d786ef",
+              "id": "blk-c6e01bb6",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1539,7 +1584,7 @@
           },
           "content": [
             {
-              "id": "blk-a52d7262",
+              "id": "blk-bf06df2e",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1547,14 +1592,14 @@
               ]
             },
             {
-              "id": "blk-ee14931f",
+              "id": "blk-37a8d43d",
               "type": "refrain",
               "lines": [
                 "Muhulaa , muhula umekuja , muhula huo umekaribia Naboti watatakuzulumu shamba lako . \"Ah yoyowe , yoyowe machozi ya meshuka isabela amefarikisha Naboti \"2x"
               ]
             },
             {
-              "id": "blk-220acd68",
+              "id": "blk-6e128b7e",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1562,7 +1607,7 @@
               ]
             },
             {
-              "id": "blk-4ca0cd8e",
+              "id": "blk-70b923b3",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1570,20 +1615,9 @@
               ]
             }
           ]
-        }
-      ],
-      "aliases": [
-        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc"
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "363db724-bdcc-5258-90ad-87f44f31ccb1",
-      "title": "NABOTE WAJI NE BUJIMI",
-      "status": "review",
-      "versions": [
+        },
         {
-          "id": "027f2450-8146-53ee-9637-f0015d1af92d",
+          "id": "75ca76ca-79c2-5bcb-aedd-7beaab95ef67",
           "language": {
             "code": "autres",
             "label": "Autres langues",
@@ -1592,42 +1626,106 @@
           },
           "title": "NABOTE WAJI NE BUJIMI",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_daniel.html",
             "position": 12,
-            "number": "171",
+            "number": "170",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-25",
+            "category_label": "Daniel",
+            "lesson_id": "lesson-25",
+            "lesson_label": "Leçon 25 — Daniel"
           },
           "content": [
             {
-              "id": "blk-65f6c8df",
+              "id": "blk-afd847c2",
               "type": "source_block",
               "lines": [
-                "Nabote waji ne bujimibwa tubipa tu cheche pabwipi ne njimbo ya mulopwe ahaba mwine samaria ah"
+                "1. Nabote waji ne bujimibwa tubipa tu cheche pabwipi ne njimbo ya mulopwe ahaba mwine samaria ah"
               ]
             },
             {
-              "id": "blk-8187d233",
+              "id": "blk-e6e9ce39",
               "type": "refrain",
               "lines": [
-                "Kiaba kikaya (kino kiaba) ke kidi pa bwipi mwanetu ke ba kuyata bujimi bobe, yoyo yuwe yoyoya na suma impolo Yezebeli waipaija Nabote. Ahaba wasappwila Nabote umpe bujimi bobe bwikale mujitumba diami diasankusanku ¨2x Nabote wa sapwila Ahaba jehova wampeleja kwa ami kukupa kipianwa kia ba kambo bami¨2x"
+                "Kiaba kikaya (kino kiaba) ke kidi pa bwipi mwanetu ke ba",
+                "kuyata bujimi bobe, yoyo yuwe yoyoya na suma impolo Yezebeli waipaija Nabote. Ahaba wasappwila Nabote umpe bujimi bobe bwikale mujitumba diami diasankusanku ¨2x",
+                "Nabote wa sapwila Ahaba jehova wampeleja kwa ami kukupa kipianwa kia ba kambo bami¨2x"
               ]
             }
           ],
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0095-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NABOTA WAKADI NE BUDIMI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 95,
+            "number": "170",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-229b74c6",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nabota wakadi ne budimi bua tumuma tukese pa buipi ne nzubu wa mukalenga Ahaba muna samalea a."
+              ]
+            },
+            {
+              "id": "blk-dcbec000",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Ahaba wakambila Nabota umpe budimi buebe buikale bu tshibundu tshianyi tshia matshitshi a."
+              ]
+            },
+            {
+              "id": "blk-71553c86",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Nabota wakambila Ahaba yehowa ampidishe bua meme kukupa bumpianyi bua bankambua banyi a."
+              ]
+            },
+            {
+              "id": "blk-378e8260",
+              "type": "refrain",
+              "lines": [
+                "“tshikondo tshilualua tshikadi pa buipi ne bakunyenga budimi buebe”",
+                "yoyoiwie bia pueki we binsonji Izabela wa shipeshi Nabota”"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
+        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc",
+        "363db724-bdcc-5258-90ad-87f44f31ccb1",
         "d9a4c415-0980-5c24-b2f8-82a2df38559b",
-        "tsh-0414"
+        "tsh-0414",
+        "tsh-0095",
+        "tsh-0611"
       ]
     },
     {
@@ -1662,7 +1760,7 @@
           },
           "content": [
             {
-              "id": "blk-53ecedb3",
+              "id": "blk-a69e2974",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1670,21 +1768,21 @@
               ]
             },
             {
-              "id": "blk-e9d47648",
+              "id": "blk-11003b62",
               "type": "refrain",
               "lines": [
                 "Shamba langu , shamba langu mujoli sita kwachiya wewe ."
               ]
             },
             {
-              "id": "blk-a16d2992",
+              "id": "blk-9d5625cf",
               "type": "comment",
               "lines": [
                 "Com : Shamba langu , shamba langu mujoli sita kwa chia yewa wewe Jiwé langu la kutukuza mungu \" \" \" \" Jiwé langu la kuhubiri neno \" \" \" \""
               ]
             },
             {
-              "id": "blk-ea342054",
+              "id": "blk-83b2d803",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1692,7 +1790,7 @@
               ]
             },
             {
-              "id": "blk-5dced5dd",
+              "id": "blk-b7c134e0",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1700,7 +1798,7 @@
               ]
             },
             {
-              "id": "blk-9389506a",
+              "id": "blk-004e62ed",
               "type": "verse",
               "number": "4",
               "lines": [
@@ -1722,7 +1820,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "dfe98875-faeb-5fef-8205-5880b2136675",
+          "id": "a061d088-fd8c-57cd-baa7-2293a9589c79",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -1731,17 +1829,17 @@
           },
           "title": "MUNGU WA IBRAHIMU MUNGU WA ISAKA",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_daniel.html",
             "position": 14,
             "number": "160",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-25",
+            "category_label": "Daniel",
+            "lesson_id": "lesson-25",
+            "lesson_label": "Leçon 25 — Daniel"
           },
           "content": [
             {
@@ -1781,7 +1879,7 @@
             }
           ],
           "media": {
-            "audio_present": true
+            "audio_present": false
           }
         }
       ],
@@ -1798,7 +1896,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "9e04d648-9bf0-5b54-8b85-99d509980657",
+          "id": "cea19e5c-0b01-5464-bb7c-2e091a1078fb",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -1807,47 +1905,41 @@
           },
           "title": "SHAMBA LA NABOTI AHABA",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_daniel.html",
             "position": 15,
             "number": "174",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-25",
+            "category_label": "Daniel",
+            "lesson_id": "lesson-25",
+            "lesson_label": "Leçon 25 — Daniel"
           },
           "content": [
             {
-              "id": "blk-2243a4de",
+              "id": "blk-37347401",
               "type": "source_block",
               "lines": [
-                "Shamba la Naboti ahaba ameuisha nafsi yangu amepanda maboga nimefariki kwa bwana¨2x"
+                "1. Shamba la Naboti ahaba ameuisha nafsi yangu amepanda maboga nimefariki kwa bwana¨2x"
               ]
             },
             {
-              "id": "blk-69e89713",
+              "id": "blk-75c3f1b6",
               "type": "refrain",
               "lines": [
-                "Yakini yakini imani yako ndio wa nayo ipiganisha mutu akiaribu imani yeye anabaki tuta. 2x"
+                "Yakini yakini imani yako ndio wa nayo ipiganisha mutu akiaribu imani",
+                "yeye anabaki tuta. 2x"
               ]
             },
             {
-              "id": "blk-5a2a385b",
+              "id": "blk-a94ef2c3",
               "type": "comment",
               "lines": [
-                "- Na bakituta ya kupanda buovu imani yako ndio wanayo ipiganisha mutu akiaribu imani yeye anabaki tuta",
-                "- Na bakituta ya kupanda bulozi",
-                "- Na bakituta ya kupanda buchawi"
-              ]
-            },
-            {
-              "id": "blk-0575e380",
-              "type": "source_block",
-              "lines": [
-                "Shamba, shamba la Naboti yezebeli kauwisha Naboti kwajili ya shamba. Shamba, shamba la Naboti wa kamutumia yezebeli habari leo Naboti ameuwawa kwa mawe. Shamba, shamba la Naboti mujoli ficha zawabu yako utafariki damu yako mikononi mwako."
+                "- Na bakituta ya kupanda buovu imani yako ndio wanayo ipiganisha mutu akiaribu imani yeye anabaki tuta - Na bakituta ya kupanda bulozi",
+                "- Na bakituta ya kupanda buchawi Shamba, shamba la Naboti yezebeli kauwisha Naboti kwajili ya shamba. Shamba, shamba la Naboti wa kamutumia yezebeli habari leo",
+                "Naboti ameuwawa kwa mawe. Shamba, shamba la Naboti mujoli ficha zawabu yako utafariki damu yako mikononi mwako."
               ]
             }
           ],
@@ -1894,7 +1986,7 @@
           },
           "content": [
             {
-              "id": "blk-5690adde",
+              "id": "blk-8dde28eb",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -1902,14 +1994,14 @@
               ]
             },
             {
-              "id": "blk-1dad465f",
+              "id": "blk-21c34d79",
               "type": "refrain",
               "lines": [
                 "-Mungu unifariji ata mu mateso yangu pia ata mufuraha (eh baba ) vita ijapo asubui , vita ijapo jioni ata kati ya usiku mungu wangu niwe na uzima \"2X"
               ]
             },
             {
-              "id": "blk-2fae6ba8",
+              "id": "blk-c42474b4",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -1917,7 +2009,7 @@
               ]
             },
             {
-              "id": "blk-d7921ce8",
+              "id": "blk-d37ca806",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -1938,7 +2030,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "d6368731-246b-5f29-8121-9e055efdce45",
+          "id": "0bb544d5-85cc-506e-8997-aa6c59075c06",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -1947,49 +2039,39 @@
           },
           "title": "UFALME WA DAUDI UMEINGIA NDANI MWETU",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_david.html",
             "position": 2,
             "number": "142",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-21",
+            "category_label": "Le royaume de David",
+            "lesson_id": "lesson-21",
+            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
           },
           "content": [
             {
+              "id": "blk-02d8fba6",
               "type": "source_block",
               "lines": [
                 "Ufalme wa Daudi umeingia ndani mwetu leo kwa kufanya kazi"
               ]
             },
             {
+              "id": "blk-1500f239",
               "type": "source_block",
               "lines": [
                 "Parapanda italia furaha na vilio wajoli twende twende mbele tusiangamie."
               ]
             },
             {
+              "id": "blk-c58bae21",
               "type": "comment",
               "lines": [
-                "- Mu mbingu ya baba twende, twende mbele tusiangamie",
-                "- Mu mbingu ya musa",
-                "- Mu mbingu ya Elia"
-              ]
-            },
-            {
-              "type": "source_block",
-              "lines": [
-                "Siku atakayo kuja wote bila kujuwa, siku atakayo kuja ni karibu."
-              ]
-            },
-            {
-              "id": "blk-134ea181",
-              "type": "comment",
-              "lines": [
+                "- Mu mbingu ya baba twende, twende mbele tusiangamie - Mu mbingu ya musa",
+                "- Mu mbingu ya Elia Siku atakayo kuja wote bila kujuwa, siku atakayo kuja ni karibu.",
                 "- Jehova mungu siku atakae kuja ni karibu",
                 "- Yesu mwana",
                 "- Roho mwema"
@@ -2012,7 +2094,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "7b09bc55-4929-5aa2-a38b-c2de259a528c",
+          "id": "42df9453-5269-5224-94ad-8ebf5d7356b9",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -2021,47 +2103,40 @@
           },
           "title": "DAUDI MUTU WA VITA",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_david.html",
             "position": 3,
             "number": "143",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-21",
+            "category_label": "Le royaume de David",
+            "lesson_id": "lesson-21",
+            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
           },
           "content": [
             {
+              "id": "blk-170c4e78",
               "type": "source_block",
               "lines": [
                 "Daudi mutu wa vita (Daudi), Bwana kamupa ushindi Daudi wa kushinda Goliati. Bondeni mwa yordani wakifia ufalme."
               ]
             },
             {
+              "id": "blk-95e47483",
               "type": "source_block",
               "lines": [
                 "Ushindi wa nan iwa Daudi, wa nani wa Daudi mufalme wa kupigana vita."
               ]
             },
             {
+              "id": "blk-c030fb99",
               "type": "comment",
               "lines": [
-                "- Wa kushinda madui wa Daudi, wa nani wa Daudi mfalme"
-              ]
-            },
-            {
-              "type": "source_block",
-              "lines": [
-                "Walipo kuwa mulimani Goliati kasimama, mwenye urefu wa mikono sita na nusu mukuki mkononi mwake tushuke bondeni. Daudi kaona ndani mwake mulikuwa mawe mbili akaiweka kwenye kombeo akapiga Goliati mu uso akanguka Daudi mushindi kakata kichwa akaenda nakyo yerusalema."
-              ]
-            },
-            {
-              "id": "blk-8b35076b",
-              "type": "comment",
-              "lines": [
+                "- Wa kushinda madui wa Daudi, wa nani wa Daudi mfalme Walipo kuwa mulimani Goliati kasimama, mwenye urefu wa mikono sita na nusu mukuki mkononi mwake tushuke",
+                "bondeni. Daudi kaona ndani mwake mulikuwa mawe mbili akaiweka kwenye kombeo akapiga Goliati mu uso akanguka Daudi mushindi kakata",
+                "kichwa akaenda nakyo yerusalema.",
                 "- Kwa kuonesha ushindi kakata kichwa akaenda nakio yerusalema",
                 "- Kwa kuonesha ufalme"
               ]
@@ -2083,7 +2158,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "9ada2919-e5d7-5d72-8265-3902be9ffa9d",
+          "id": "bbf8ade1-7a16-5987-a9ab-2e9b23d62d07",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -2092,28 +2167,28 @@
           },
           "title": "VITA NYINGI NA KALI",
           "source": {
-            "file": "chant_kualika.html",
+            "file": "chants_de_david.html",
             "position": 4,
             "number": "144",
             "reference": null
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "lessons",
+            "category_id": "lesson-21",
+            "category_label": "Le royaume de David",
+            "lesson_id": "lesson-21",
+            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
           },
           "content": [
             {
-              "id": "blk-b7da91ca",
+              "id": "blk-d6a18c29",
               "type": "source_block",
               "lines": [
                 "Vita nyingi na kali zi menijia mimi huyu ¨Jehova Mungu mufalme ujitukuze kwa mambo aya¨2x"
               ]
             },
             {
-              "id": "blk-5a6d537d",
+              "id": "blk-7a033c62",
               "type": "refrain",
               "lines": [
                 "Ila kwa jina lako baba mufalme wangu usinyache.",
@@ -2123,14 +2198,14 @@
               ]
             },
             {
-              "id": "blk-b844f1f9",
+              "id": "blk-c0eb521a",
               "type": "source_block",
               "lines": [
                 "Wame nichimbia shimo wametandika mitego wa metafuta uzima wangu kwajili ya neno la uzima."
               ]
             },
             {
-              "id": "blk-93e2d4ef",
+              "id": "blk-2fc24549",
               "type": "source_block",
               "lines": [
                 "Ulimwokoa Abramu, ulimwokoa na Lutu, Ulimwokoa Danieli pangoni, ukamushindia Daudi 2x"
@@ -2138,7 +2213,7 @@
             }
           ],
           "media": {
-            "audio_present": true
+            "audio_present": false
           }
         }
       ],
@@ -2155,7 +2230,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "e1d385d1-5311-59c7-82d4-11771b227433",
+          "id": "8cacd316-1104-5fde-81a1-22a3ac9d8583",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -2164,72 +2239,67 @@
           },
           "title": "JEHOVA MUNGU EH MUNGU WANGU",
           "source": {
-            "file": "chant_kualika.html",
-            "position": 5,
+            "file": "Cantiques_swahili.pdf",
+            "position": 296,
             "number": "145",
-            "reference": null
+            "section": "",
+            "reference": null,
+            "updated_from": "a-classer-swahili/sw-0311"
           },
           "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-invocation",
-            "category_label": "Cantiques d’invocation",
-            "lesson_id": null,
-            "lesson_label": null
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
           },
           "content": [
             {
-              "id": "blk-e71ee1fd",
-              "type": "source_block",
+              "id": "blk-b0a333d5",
+              "type": "verse",
+              "number": "1",
               "lines": [
-                "Jehova mungu eh mungu wangu Na kuita leo baba unirshindie vita."
+                "Jehova mungu eh mungu wangu \"Na kuita leo baba unirshindie vita\"2x"
               ]
             },
             {
+              "id": "blk-a4e03f5b",
               "type": "comment",
               "lines": [
-                "- Mumbaji wangu na kuita leo baba unishindie vita",
-                "- Mufalme wangu",
-                "- Tegemeo langu"
+                "Com : -Mumbaji wangu na kuita leo baba unishindie vita -Mufalme wangu \" \" \" \" \" \" \" \" -Tegemeo langu \" \" \" \" \" \" \" \""
               ]
             },
             {
-              "type": "source_block",
+              "id": "blk-cbb17cc9",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "Ulimuokowa Abramu, ulimuokoa na Lutu, ukamushindia Daudi unishindie vita, Na kwita yesu mwana unishindie vita"
+                "Ulimuokowa Abramu , ulimuokoa na Lutu , ukamushindia Daudi unishindie vita , \"Na kwita yesu mwana unishindie vita \"2x"
               ]
             },
             {
+              "id": "blk-2d3ef276",
               "type": "comment",
               "lines": [
-                "- Kweli vita ni kali na kwita yesu mwana unishindie vita",
-                "- Vita yote ya ndani",
-                "- Vita yote ya inje"
+                "Com : -Kweli vita ni kali na kwita yesu mwana unishindie vita. -Vita yote ya ndani \" \" \" \" \" \" \" -Vita yote ya inje \" \" \" \" \" \" \""
               ]
             },
             {
-              "type": "source_block",
+              "id": "blk-a2568010",
+              "type": "verse",
+              "number": "3",
               "lines": [
-                "Sauli unipiganisha, Goliati unipiganisha, zige nange unipiganisha sikia roho mwema unishindie vita"
+                "Sauli unipiganisha , Goliati unipiganisha , zige nange unipiganisha sikia roho mwema unishindie vita \"2X"
               ]
             },
             {
+              "id": "blk-e693c4f5",
               "type": "comment",
               "lines": [
-                "- Roho wa mitume sikia roho mwema unishindie vita",
-                "- Roho wa Kadima",
-                "- Roho wa mababu"
-              ]
-            },
-            {
-              "type": "source_block",
-              "lines": [
-                "Kweli vita ni kali vit aya pembe yote"
+                "Com : -Roho wa mitume sikia roho mwema unishindie vita -Roho wa Kadima \" \" \" \" \" \" \" -Roho wa mababu \" \" \" \" \" \" \" Kweli vita ni kali vit aya pembe yote"
               ]
             }
-          ],
-          "media": {
-            "audio_present": false
-          }
+          ]
         }
       ],
       "aliases": [
@@ -2243,7 +2313,7 @@
       "status": "updated_from_a_classer",
       "versions": [
         {
-          "id": "86e985d1-3eae-562c-b399-70520f2cef06",
+          "id": "95e8e9f0-840c-5a90-b54c-3e9bc5cee2b8",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -2252,65 +2322,61 @@
           },
           "title": "WAISRAELI KUNYANYUWA SANDUKU YA BWANA",
           "source": {
-            "file": "Cantiques_swahili.pdf",
-            "position": 298,
+            "file": "chants_de_david.html",
+            "position": 6,
             "number": "146",
-            "section": "",
-            "reference": null,
-            "updated_from": "a-classer-swahili/sw-0313"
+            "reference": null
           },
           "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-swahili",
-            "category_label": "Cantiques en swahili",
-            "lesson_id": "a-classer-swahili",
-            "lesson_label": "Cantiques en swahili"
+            "domain": "lessons",
+            "category_id": "lesson-21",
+            "category_label": "Le royaume de David",
+            "lesson_id": "lesson-21",
+            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
           },
           "content": [
             {
-              "id": "blk-653b7cd5",
-              "type": "verse",
-              "number": "1",
+              "id": "blk-cbfda5f6",
+              "type": "source_block",
               "lines": [
-                "Waisraeli kunyanyuwa sanduku ya bwana kwa shangwe miguu sita mfalme kacheza \"2x mfalme Daudi akafunga Efondi ."
+                "1. Waisraeli kunyanyuwa sanduku ya bwana kwa shangwe miguu sita mfalme kacheza ¨2x mfalme Daudi akafunga Efondi."
               ]
             },
             {
-              "id": "blk-ce84e1e7",
+              "id": "blk-6385e63c",
               "type": "refrain",
               "lines": [
-                "Nasi wajoli wangu tudumu katika uduma huwo tazama Delila musaliti kweli wa neno la uzima ,"
+                "Nasi wajoli wangu tudumu katika uduma huwo",
+                "tazama Delila musaliti kweli wa neno la uzima,"
               ]
             },
             {
-              "id": "blk-0aabaf5c",
+              "id": "blk-3511dfc8",
               "type": "comment",
               "lines": [
-                "Com : - Tazama Yudas musaliti naye wa neno la uzima -Tazama na wewe \" \" \" \" \" \" \" Jazareni \" Basi wajoli wangu tumwimbie yoyoyo tumwimbie mufalme. \"2x"
-              ]
-            },
-            {
-              "id": "blk-3b4f4837",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Mikali katika dirisha katazama Daudi yeye kamutusi moyoni mwake kwani amejifunuwa, mufalme Daudi akuacha kuimba , mufalme Daudi akuacha kucheza."
-              ]
-            },
-            {
-              "id": "blk-a74f397b",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Yesu kapewa mamlaka yote ( mamlaka) ya mbinguni na duniani tumwimbie yoyoyo tutukuze mfalme."
+                "- Tazama Yudas musaliti naye wa neno la uzima - Tazama na wewe Jazareni ¨ Basi wajoli wangu tumwimbie yoyoyo",
+                "tumwimbie mufalme.¨2x Mikali katika dirisha katazama Daudi yeye kamutusi moyoni mwake kwani amejifunuwa, mufalme Daudi akuacha kuimba, mufalme Daudi akuacha kucheza.",
+                "Yesu kapewa mamlaka yote (mamlaka) ya mbinguni na duniani tumwimbie yoyoyo tutukuze mfalme."
               ]
             }
-          ]
+          ],
+          "media": {
+            "audio_present": false
+          }
         }
       ],
       "aliases": [
         "67c47257-321f-571a-b639-31b17cb043b3"
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "363db724-bdcc-5258-90ad-87f44f31ccb1",
+      "from_category_id": "priere-invocation",
+      "to_hymn_id": "2f6927f9-5f37-55e5-a717-e2e1b05135ed",
+      "to_category_id": "priere-invocation",
+      "reason": "merged_translation"
     }
   ]
 }

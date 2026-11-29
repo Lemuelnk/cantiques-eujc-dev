@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "appName": "Cantiques EUJC",
-  "generatedAt": "2026-11-28T19:22:39.922Z",
+  "generatedAt": "2026-11-28T22:51:10.816Z",
   "domains": [
     {
       "id": "lessons",
@@ -36,7 +36,8 @@
       "dataFile": "canonical/lesson-0-lucifer.json",
       "hymnCount": 16,
       "languages": [
-        "sw"
+        "sw",
+        "ln"
       ]
     },
     {
@@ -66,7 +67,8 @@
       "languages": [
         "sw",
         "fr",
-        "lua"
+        "lua",
+        "ln"
       ]
     },
     {
@@ -110,7 +112,8 @@
       "languages": [
         "sw",
         "lua",
-        "autres"
+        "autres",
+        "ln"
       ]
     },
     {
@@ -136,10 +139,11 @@
       "label": "Lot",
       "status": "active",
       "dataFile": "canonical/lesson-7-lot.json",
-      "hymnCount": 6,
+      "hymnCount": 5,
       "languages": [
         "sw",
-        "autres"
+        "autres",
+        "lua"
       ]
     },
     {
@@ -154,7 +158,8 @@
       "hymnCount": 9,
       "languages": [
         "lua",
-        "sw"
+        "sw",
+        "ln"
       ]
     },
     {
@@ -168,7 +173,9 @@
       "dataFile": "canonical/lesson-9-jacob.json",
       "hymnCount": 2,
       "languages": [
-        "sw"
+        "sw",
+        "lua",
+        "ln"
       ]
     },
     {
@@ -182,7 +189,8 @@
       "dataFile": "canonical/lesson-10-egypte.json",
       "hymnCount": 5,
       "languages": [
-        "sw"
+        "sw",
+        "ln"
       ]
     },
     {
@@ -196,7 +204,8 @@
       "dataFile": "canonical/lesson-11-moise.json",
       "hymnCount": 5,
       "languages": [
-        "sw"
+        "sw",
+        "ln"
       ]
     },
     {
@@ -211,6 +220,7 @@
       "hymnCount": 25,
       "languages": [
         "sw",
+        "ln",
         "lua"
       ]
     },
@@ -226,7 +236,9 @@
       "hymnCount": 12,
       "languages": [
         "sw",
-        "lua"
+        "lua",
+        "fr",
+        "ln"
       ]
     },
     {
@@ -240,7 +252,8 @@
       "dataFile": "canonical/lesson-20-samson.json",
       "hymnCount": 6,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -298,7 +311,8 @@
       "dataFile": "canonical/lesson-24-elie-elisee.json",
       "hymnCount": 7,
       "languages": [
-        "sw"
+        "sw",
+        "lua"
       ]
     },
     {
@@ -310,10 +324,11 @@
       "label": "Daniel",
       "status": "active",
       "dataFile": "canonical/lesson-25-daniel.json",
-      "hymnCount": 8,
+      "hymnCount": 7,
       "languages": [
         "sw",
-        "autres"
+        "autres",
+        "lua"
       ]
     },
     {
@@ -353,9 +368,11 @@
       "label": "Cantiques en français",
       "status": "active",
       "dataFile": "canonical/a-classer-francais.json",
-      "hymnCount": 32,
+      "hymnCount": 24,
       "languages": [
-        "fr"
+        "fr",
+        "lua",
+        "ln"
       ]
     },
     {
@@ -367,9 +384,11 @@
       "label": "Cantiques en lingala",
       "status": "active",
       "dataFile": "canonical/a-classer-lingala.json",
-      "hymnCount": 109,
+      "hymnCount": 91,
       "languages": [
-        "ln"
+        "ln",
+        "sw",
+        "lua"
       ]
     },
     {
@@ -381,10 +400,10 @@
       "label": "Cantiques en swahili",
       "status": "active",
       "dataFile": "canonical/a-classer-swahili.json",
-      "hymnCount": 233,
+      "hymnCount": 217,
       "languages": [
-        "sw",
         "ln",
+        "sw",
         "lua",
         "autres"
       ]
@@ -398,11 +417,12 @@
       "label": "Cantiques en tshiluba",
       "status": "active",
       "dataFile": "canonical/a-classer-tshiluba.json",
-      "hymnCount": 521,
+      "hymnCount": 475,
       "languages": [
-        "sw",
         "lua",
-        "autres"
+        "autres",
+        "sw",
+        "ln"
       ]
     },
     {
@@ -432,6 +452,7 @@
       "hymnCount": 20,
       "languages": [
         "sw",
+        "autres",
         "lua"
       ]
     },
@@ -444,7 +465,7 @@
       "label": "Communiquer et divers",
       "status": "active",
       "dataFile": "canonical/dimanche-divers.json",
-      "hymnCount": 21,
+      "hymnCount": 20,
       "languages": [
         "lua",
         "sw"
@@ -477,6 +498,7 @@
       "hymnCount": 14,
       "languages": [
         "sw",
+        "lua",
         "fr",
         "ln"
       ]
@@ -490,7 +512,7 @@
       "label": "Sacrifice des rois",
       "status": "active",
       "dataFile": "canonical/dimanche-rois.json",
-      "hymnCount": 14,
+      "hymnCount": 13,
       "languages": [
         "sw",
         "lua"
@@ -533,11 +555,12 @@
       "label": "Cantiques de prière — général",
       "status": "active",
       "dataFile": "canonical/priere-general.json",
-      "hymnCount": 36,
+      "hymnCount": 35,
       "languages": [
         "sw",
-        "lua",
         "fr",
+        "lua",
+        "ln",
         "autres"
       ]
     },
@@ -550,10 +573,12 @@
       "label": "Cantiques d’invocation",
       "status": "active",
       "dataFile": "canonical/priere-invocation.json",
-      "hymnCount": 33,
+      "hymnCount": 32,
       "languages": [
         "sw",
-        "autres"
+        "fr",
+        "autres",
+        "lua"
       ]
     },
     {

@@ -737,55 +737,54 @@
       "status": "review",
       "versions": [
         {
-          "id": "9566ceb9-ad21-42b6-bd9f-d69596c1bd9f",
+          "id": "42ff5a55-dd66-5eb9-9ef1-4ab6d6cc33a0",
           "language": {
             "code": "sw",
             "label": "Swahili",
             "status": "confirmed",
-            "detection": "auto",
-            "score": 6
+            "detection": "auto"
           },
           "title": "KWANGUKA KWA JOKA",
           "source": {
-            "file": "chants_de_la_creation.html",
-            "position": 11,
+            "file": "chants_de_lucifer.html",
+            "position": 2,
             "number": "11",
             "reference": null
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-1",
-            "category_label": "Création",
-            "lesson_id": "lesson-1",
-            "lesson_label": "Leçon 1 — Création"
+            "category_id": "lesson-0",
+            "category_label": "Lucifer",
+            "lesson_id": "lesson-0",
+            "lesson_label": "Leçon 0 — Lucifer"
           },
           "content": [
             {
-              "id": "blk-78f64757",
+              "id": "blk-d247e9c0",
               "type": "source_block",
               "lines": [
-                "1. Njoni kwa yesu mimi nawe njia tuonya hatuijui juwa jioni na mwenyezi Mungu na tu mu sii njo."
+                "Njoni kwa yesu mimi nawe njia tuonya hatuijui juwa jioni na mwenyezi Mungu na tu mu sii njo."
               ]
             },
             {
-              "id": "blk-4c29fc66",
+              "id": "blk-a7ad4095",
               "type": "refrain",
               "lines": [
-                "(Wajoli twimbe na faraha) na furaha tutaiona (tutaiona)mioyoi ikitakaswa sana (kwake)kwake mwokozi kuonana(kuonana)na milele kukaa."
+                "(Wajoli twimbe na faraha) na furaha tutaiona (tutaiona)mioyoi ikitakaswa sana (kwake)kwake mwokozi kuonana(kuonana) na milele kukaa."
               ]
             },
             {
-              "id": "blk-36dc4669",
+              "id": "blk-7dcc5ff5",
               "type": "source_block",
               "lines": [
-                "2. Wana na wazee watwambia furahaini mukisikia (wajoli) ndie Mufalme wetu pia natumusii njo."
+                "Wana na wazee watwambia furahaini mukisikia (wajoli) ndie Mufalme wetu pia natumusii njo."
               ]
             },
             {
-              "id": "blk-99f63339",
+              "id": "blk-bf878177",
               "type": "source_block",
               "lines": [
-                "3. Tumukaribie eh sisi zote Yesu Bwana utualika tumupingapo nimuoti na tumusii njo"
+                "Tumukaribie eh sisi zote Yesu Bwana utualika tumupingapo nimuoti na tumusii njo"
               ]
             }
           ],
@@ -817,7 +816,7 @@
           "title": "FURAHA MBINGUNI",
           "source": {
             "file": "Cantiques_swahili.pdf",
-            "position": 143,
+            "position": 3,
             "number": "12",
             "section": "",
             "reference": null,
@@ -832,7 +831,7 @@
           },
           "content": [
             {
-              "id": "blk-c96053c0",
+              "id": "blk-ffeb2dfb",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -840,14 +839,14 @@
               ]
             },
             {
-              "id": "blk-bb5b6b65",
+              "id": "blk-1f3fe5c8",
               "type": "refrain",
               "lines": [
                 "Twimbe wokovu kwa bwana mungu yeye anae keti juu ya kiti cha enzi mwana kondoo wa mungu, juu ya kiti cha enzi mwana kondoo wa baba."
               ]
             },
             {
-              "id": "blk-d3d413a4",
+              "id": "blk-61d4c630",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -855,7 +854,7 @@
               ]
             },
             {
-              "id": "blk-576d1ec7",
+              "id": "blk-a6b37f8b",
               "type": "verse",
               "number": "3",
               "lines": [

@@ -1077,7 +1077,67 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0073-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "KOZALA NA NZAMBE MOSUSUTE (10 cmd)",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 73,
+            "number": "111",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-7c4294be",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Kozala na nzambe mosusu te liboso na ngai kosala ekeko te, ata elilingi ya ekolo ya mokili, to pe eloko ya likolo, « ya mayi ko gumbamela te kobondela mpe te » 2x"
+              ]
+            },
+            {
+              "id": "blk-7b865cf6",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Kotanga kombo ya yawhe na pamba te, okanisa mokolo ya lomingo omimbulisa, osala mosala na yo, na mikolo oyo motoba, « kasi mokolo oyo ya sambu omi bulisa » 2x"
+              ]
+            },
+            {
+              "id": "blk-0bf0c887",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Otosa tata na yo na mama nayo, kobotama te ko sala ekobo te koyiba te, kokosela te moninga kotiya motema na yo, « na ndako ya moninga te to na eloko naye » 2x"
+              ]
+            },
+            {
+              "id": "blk-7e18fe47",
+              "type": "refrain",
+              "lines": [
+                "na ngomba moto lokito lokito, na ngomba kele lomikali kali, kosimba te sinai nokite oko kufa, kosimba te na mabe noki te oko kufa 2x"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0073"
       ]
     },
     {
@@ -1510,7 +1570,62 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0076-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BANJELU BADI MIDIULU",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 76,
+            "number": "117",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-5c15cf65",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Banjelu badi mudiulu badi bamutumbisha kadi wewe pa buloba udi mwena tshiendenda,Yepowawanyi mufuki tatu wakaya biandi muduilu wakangata dinga diulu bua kufuka nadi dikuabu,wakambila nyunyi ya muulu bua nyunyi inyunge panyunga nyunyi ya muulu buloba busanke 2x"
+              ]
+            },
+            {
+              "id": "blk-605d8173",
+              "type": "refrain",
+              "lines": [
+                "(Ewu Nzambi munene) bunene yoyoyo, bunene bua Yepowa <<bena isalela bakabuela weyo, kubuela mu kanana>> <<benda bela mpungi ya disanka weyo kubuela mu kanana >>"
+              ]
+            },
+            {
+              "id": "blk-395307ac",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Mose wakaya mumpata mowaba 2x Ku mikuna ya Nebo ne Pisega 2x Mitangilangana ne Yeliko 2x Bakamuleja buloba bonso bua2x Jilada ne Dana ne Nafatala 2x Efelayima Manasa Yuda 2x"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "sw-0027",
+        "tsh-0076",
+        "tsh-0070",
+        "tsh-0450"
       ]
     },
     {

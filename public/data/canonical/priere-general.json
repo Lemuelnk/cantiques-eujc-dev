@@ -204,11 +204,53 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "fr-0038-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "JESUS T’APPELLE",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 38,
+            "number": "6",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-4f10b99c",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Jésus t’appelle : viens, viens, viens mon ami; viens vite m’aider à transporter la croix ; viens m’aider à transporter ma croix."
+              ]
+            },
+            {
+              "id": "blk-cd05448e",
+              "type": "refrain",
+              "lines": [
+                "« Chantons alleluia alleluia amen », la gloire soit à lui et à Dieu le Père et que la paix règne sur la terre."
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
         "d498f836-9547-549f-9507-8a22c5bbc6bf",
-        "sw-0140"
+        "sw-0140",
+        "fr-0038"
       ]
     },
     {
@@ -338,11 +380,145 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0332-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "TSHIENA NE KUA KUNYEMENA TO",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 332,
+            "number": "426",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-c355da66",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Tshiena ne kua kukenyema too panakupidia wewe Yepowa dibue dianyi Yepowa ngambu wanyi (bis)"
+              ]
+            },
+            {
+              "id": "blk-13af6b67",
+              "type": "refrain",
+              "lines": [
+                "Nzambi kuyi kule to wa luse kudenkedi to dibue dianyi undame meme usonkoka ne luse dibue dia tshieyemenu Nzambi umbuikidila mibi (bis)"
+              ]
+            },
+            {
+              "id": "blk-4420d687",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Mushima kukanki to udi mukusambi ne mukulami muimpe Nzambi palua makenga onso (bis)"
+              ]
+            },
+            {
+              "id": "blk-8191569b",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Ne nteke moyo wanyi meme mu bianza bia Yepowa nensanka bua Yepowa Nzambi utshidi ukolesha (bis)"
+              ]
+            },
+            {
+              "id": "blk-bc8ec288",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Nzambi wa Abalahama Nzambi wa Izaka ne Yakobo dibue dia mu Siyona Nzambi usokoka ne luse (bis)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0111-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NAZANGI EKIMELO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 111,
+            "number": "426",
+            "section": "FLAMBEAUX",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-26c47ae3",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nazangi ekimelo eboyaki ngayi yo, Yawe libanga nanga aah eh Yawe nguya nanga. 2x"
+              ]
+            },
+            {
+              "id": "blk-711d7d87",
+              "type": "refrain",
+              "lines": [
+                "Solo Yawe, Yawe kotika ngayi te Yawe, Yawe kobuaka ngayi te, libanga, libanga batela pe eeh, bomba ngayi na mawa, libanga, libanga n’ekimeloooh, limbisa mabe nanga. 2x"
+              ]
+            },
+            {
+              "id": "blk-0b120229",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Motema kobanga te eeh ozali na mosungi, mobateli malamu Yawe ekoya pasi nyonso. 2x"
+              ]
+            },
+            {
+              "id": "blk-d57abab6",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Nakotia bomoyi nanga aah na loboko na Yawe, nako sepela pona Yawe akokebisaka nga. 2x"
+              ]
+            },
+            {
+              "id": "blk-ebc9ff90",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Nzambe na Abalayama aah ya Izaka, Yakobo, libanga ya siona aah, limbisa mabe nanga. 2x"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
         "sw-0608",
-        "sw-0119"
+        "sw-0119",
+        "tsh-0332",
+        "tsh-0738",
+        "lin-0111"
       ]
     },
     {
@@ -925,10 +1101,114 @@
               ]
             }
           ]
+        },
+        {
+          "id": "fr-0011-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "ECOUTE NOS PRIERES",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 11,
+            "number": "470",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-500e0468",
+              "type": "verse",
+              "lines": [
+                "Dieu le père: oh! Oh! Seigneur",
+                "Dieu créateur: Jéhovah écoute nos prières. (2x) (Dieu tout puissant)"
+              ]
+            },
+            {
+              "id": "blk-073ea49e",
+              "type": "verse",
+              "lines": [
+                "Jésus-Christ: Oh! Oh! Jésus",
+                "Tu es sauveur: sauve-nous et donne-nous ta grâce. (2x)"
+              ]
+            },
+            {
+              "id": "blk-25ebde6c",
+              "type": "verse",
+              "lines": [
+                "Saint Esprit: Oh! Saint Esprit",
+                "Consolateur: console-nous people d’Israël. (2x)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0673-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "NZAMBI TATU OOO NZAMBI MUFUKI WETU YEPOWA UNVUA KULOMBA KUETU",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 673,
+            "number": "470",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-a3b80f89",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nzambi tatu ooo Nzambi, mufuki wetu; Yepowa unvua kulomba kuetu(bis)"
+              ]
+            },
+            {
+              "id": "blk-a1dd84e7",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nzambi tatu ooo Yesu , muana wa nzambi; teleja kudila utuakuile(bis)"
+              ]
+            },
+            {
+              "id": "blk-d1cdf436",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Nzambi tatu ooo Nyuma , nyuma musambi; usamba Isalela bantu bebe(bis)"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0638"
+        "sw-0638",
+        "sw-0117",
+        "sw-0605",
+        "fr-0011",
+        "tsh-0673"
       ]
     },
     {
@@ -994,7 +1274,68 @@
               ]
             }
           ]
+        },
+        {
+          "id": "b2acb6f2-939a-59b2-baf4-793559684402",
+          "language": {
+            "code": "lua",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "MUBILUMBU BIANYI",
+          "source": {
+            "file": "flambeaux_generaux.html",
+            "position": 20,
+            "number": "471",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "prayer",
+            "category_id": "priere-general",
+            "category_label": "Cantiques de prière — général",
+            "lesson_id": null,
+            "lesson_label": null
+          },
+          "content": [
+            {
+              "id": "blk-fc39fc9b",
+              "type": "source_block",
+              "lines": [
+                "1. Mubilumbu bianyi (bianyi ) ne mumakenga onso ndjituma nzambi kumpala bwakuntshimwina vita."
+              ]
+            },
+            {
+              "id": "blk-cd4fb8a2",
+              "type": "refrain",
+              "lines": [
+                "(Aleluya) lomba nzambi tatu wetu e ulombe ne upete (wewe ne upete) keba yesu musungidji ukebe ne umone (wewe ne umone)",
+                "ukokola nu kutshibi nyuma na kunzulwile."
+              ]
+            },
+            {
+              "id": "blk-11b709a7",
+              "type": "source_block",
+              "lines": [
+                "2. Banga badji bateketa bwamasama ne lufu twikalay ne yesu mubitupa ebibionso."
+              ]
+            },
+            {
+              "id": "blk-094d5470",
+              "type": "source_block",
+              "lines": [
+                "3. Tudji muntatu ne mumalu amishindu yonso bwakupeta nyuma musambi wetu."
+              ]
+            }
+          ],
+          "media": {
+            "audio_present": false
+          }
         }
+      ],
+      "aliases": [
+        "a39acb9e-fd6d-5b8b-bc8a-fb132d90f7f9",
+        "tsh-0408"
       ]
     },
     {
@@ -1155,74 +1496,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "a39acb9e-fd6d-5b8b-bc8a-fb132d90f7f9",
-      "title": "MUBILUMBU BIANYI",
-      "status": "review",
-      "versions": [
-        {
-          "id": "b2acb6f2-939a-59b2-baf4-793559684402",
-          "language": {
-            "code": "lua",
-            "label": "Tshiluba",
-            "status": "confirmed",
-            "detection": "manual"
-          },
-          "title": "MUBILUMBU BIANYI",
-          "source": {
-            "file": "flambeaux_generaux.html",
-            "position": 20,
-            "number": "475",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "prayer",
-            "category_id": "priere-general",
-            "category_label": "Cantiques de prière — général",
-            "lesson_id": null,
-            "lesson_label": null
-          },
-          "content": [
-            {
-              "id": "blk-fc39fc9b",
-              "type": "source_block",
-              "lines": [
-                "1. Mubilumbu bianyi (bianyi ) ne mumakenga onso ndjituma nzambi kumpala bwakuntshimwina vita."
-              ]
-            },
-            {
-              "id": "blk-cd4fb8a2",
-              "type": "refrain",
-              "lines": [
-                "(Aleluya) lomba nzambi tatu wetu e ulombe ne upete (wewe ne upete) keba yesu musungidji ukebe ne umone (wewe ne umone)",
-                "ukokola nu kutshibi nyuma na kunzulwile."
-              ]
-            },
-            {
-              "id": "blk-11b709a7",
-              "type": "source_block",
-              "lines": [
-                "2. Banga badji bateketa bwamasama ne lufu twikalay ne yesu mubitupa ebibionso."
-              ]
-            },
-            {
-              "id": "blk-094d5470",
-              "type": "source_block",
-              "lines": [
-                "3. Tudji muntatu ne mumalu amishindu yonso bwakupeta nyuma musambi wetu."
-              ]
-            }
-          ],
-          "media": {
-            "audio_present": false
-          }
-        }
-      ],
-      "aliases": [
-        "tsh-0408"
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "f3775725-0ae3-5a23-b2c0-cc714f0385fa",
       "title": "BATWE TUDJI BASHIDJIKA BA YESU KRISTU",
       "status": "updated_from_a_classer",
@@ -1284,7 +1557,186 @@
               ]
             }
           ]
+        },
+        {
+          "id": "fr-0039-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "SOLDATS DE JESUS",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 39,
+            "number": "477",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-60564cba",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Soldats de Jésus avançons dans le combat que nous menons avec la bonne nouvelle, Dieu nous soutiendra. 2x"
+              ]
+            },
+            {
+              "id": "blk-9756e8f3",
+              "type": "refrain",
+              "lines": [
+                "Chers amis revêtonsnous des armes de la bonne nouvelle, afin que les paiens connaissent J esus, et qu’ils croient en lui. 2x"
+              ]
+            },
+            {
+              "id": "blk-bf3430a1",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Les ennemis ont la mauvaise nouvelle cherchant à séduire les élus de l’Eternel à la rebellion 2x"
+              ]
+            },
+            {
+              "id": "blk-e9dc2823",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Demandons la puissance à l’Eternel Dieu, qu’il nous aide comme ila fait des Israélites dans les temps anciens. 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sw-0063-v1",
+          "language": {
+            "code": "sw",
+            "label": "Swahili",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "SISI TU ASKARI WA YESU KRISTO",
+          "source": {
+            "file": "CHANTS EUJC.pdf",
+            "position": 63,
+            "number": "477",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-e3c6ac5e",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "(Sisi) sisi tu askar iwa Yesu Kristo twanena vitani ya habari njema Bwana atufariji (X2)"
+              ]
+            },
+            {
+              "id": "blk-8ca6ab81",
+              "type": "refrain",
+              "lines": [
+                "Basi vaeni silaha za vita za habari njema eeh watu wamujue Yesu wa Mungu nao wamuamini (X2)"
+              ]
+            },
+            {
+              "id": "blk-e2c65384",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "(Maadui), maadui wapo na maandishi ya uongo kwa kupotosha wafuasi wao wahuni wasimuche Mungu (X2)"
+              ]
+            },
+            {
+              "id": "blk-bfeb3249",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "(Tuombe), tuombe uweza kwa Jehova Mungu Baba atufarijo kama vile Israeli zamani zile (X2)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0361-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "TUDI MASALAYI A YESU",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 361,
+            "number": "477",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-92079d39",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Tudi masalayi ya Yesu tuyaya bua kuluangana mvita ya lumu luimpe Nzambi neatukuatshishe (bis)"
+              ]
+            },
+            {
+              "id": "blk-14edc05b",
+              "type": "refrain",
+              "lines": [
+                "(kadi luatayi we) Bintu bia mvita ya lumu luimpe, bantu bamanya muana wa Nzambi bamuitabuje.(bis)"
+              ]
+            },
+            {
+              "id": "blk-097e9954",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Baluishi badiku ne vinsa ya matshimi bayisha bena kilisto bua batomboke bapanga Nzambi (bis)"
+              ]
+            },
+            {
+              "id": "blk-3fe25bba",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Tulomba bukole kudi Yepowa Nzambi ne atukuatshisha mua kenzela Isalela matuku akale (bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "fr-0039",
+        "fr-0009",
+        "sw-0063",
+        "sw-0649",
+        "tsh-0361",
+        "tsh-0748"
       ]
     },
     {
@@ -1502,7 +1954,211 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "fr-0022-v1",
+          "language": {
+            "code": "fr",
+            "label": "Français",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "JESUS DEMANDA A SON PERE",
+          "source": {
+            "file": "Chants en Francais.pdf",
+            "position": 22,
+            "number": "481",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-francais",
+            "category_label": "Cantiques en français",
+            "lesson_id": "a-classer-francais",
+            "lesson_label": "Cantiques en français"
+          },
+          "content": [
+            {
+              "id": "blk-919f6cf7",
+              "type": "verse",
+              "lines": [
+                "Jésus demanda à son père",
+                "Je vais descendre dans le monde ah !ah !",
+                "J’irai pour chercher et pour sauver",
+                "Tout ce qui était perdu",
+                "Et tout celui qui :",
+                "‘’Tout celui qui reçoit ma parole",
+                "Ne verra jamais la mort’’ (2x)"
+              ]
+            },
+            {
+              "id": "blk-23fe90c9",
+              "type": "verse",
+              "lines": [
+                "Jésus déclara aux disciples",
+                "Vaut mieux pour vous que je m’en aille ah !ah !",
+                "Ainsi je vous enverrai l’Esprit",
+                "Qui viendra vous consoler",
+                "‘’L’Esprit du seigneur",
+                "Il reposera sur ses fidèles",
+                "Sur les enfants d’Israël’’ (2x)"
+              ]
+            },
+            {
+              "id": "blk-0558308f",
+              "type": "verse",
+              "lines": [
+                "Le saint Esprit est descendu",
+                "Sur tous ceux qui ont cru en lui ah !ah !",
+                "Car eux seuls sont dignes de résider",
+                "Sur la montagne de Sion",
+                "‘’ Et Jérusalem :",
+                "La Jérusalem céleste",
+                "L’unique ville du bonheur’’"
+              ]
+            },
+            {
+              "id": "blk-8eb7569e",
+              "type": "refrain",
+              "lines": [
+                "-Béni l’Eternel",
+                "Béni soit l’Eternel tout puissant",
+                "Tu nous as donné l’Esprit",
+                "-Beni soit Jésus",
+                "Béni soit Jésus le fils de Dieu",
+                "Ta parole est accomplie",
+                "- Béni soit l’Esprit :",
+                "Béni soit le saint Esprit de Dieu",
+                "Tu nous a comblés de joie",
+                "-louez l’Eternel :",
+                "Loué soit l’Eternel notre Dieu",
+                "Car nous sommes pleins de bonheur (2x)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sw-0199-v1",
+          "language": {
+            "code": "ln",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "YESU ALOBAKI NA TATA",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 171,
+            "number": "481",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-42555fc7",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Yesu alobaki na tata nakokende na mokili ah alleluya nakeyi kobikisa nionso ésilaki kobunga <<(kasi moto oyo)oyo akondima liloba akoki kokufa te>> 2x"
+              ]
+            },
+            {
+              "id": "blk-fa33fb44",
+              "type": "refrain",
+              "lines": [
+                "(Totondi yawhe) totondi yawhe nzambe tata mpo molimo ekiti (Totondi mwana) totondi mwana nkolo yezu maloba ekokisami (Totondi molimo) totondi molimo mosantu ekoti na mitema Kasi lelo toyemba: lelo toyemba kembo kembo kembo kembo esengo 2x"
+              ]
+            },
+            {
+              "id": "blk-858d8859",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Yesu alobaki na bayekoli na ye soki nakeyi bo sepela ah alleluya, sima mosungi akokita pona komema bino<<molimo mosantu aye komema batu na ye bana ya isalela>>2x"
+              ]
+            },
+            {
+              "id": "blk-b69d0fdb",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Lelo molimo ekitina baye bandimelaye ah, alleluya bakoti na mboka ya sika, mboka ya siona<<(na yelushalema)yelushalema ya likolo nde mboka ya esengo >>2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0262-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "YESU WAKAMBILA TATU",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 262,
+            "number": "481",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-6688537c",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Yesu wakambila tatu nyaya pa buloba buabua aa, nyaya bua kusungila tshionso tshiakadi tshijimina «yonso udi vitaba Dî kena ufua kashidi»"
+              ]
+            },
+            {
+              "id": "blk-4ae608df",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Yesu kuambila bayidi binaya bimpe nusanke aa, kunyima musambi ne apueke, ne alue bua ku nusamba «ne aya ne bantu bandi bonso bana ba isalela»"
+              ]
+            },
+            {
+              "id": "blk-bda9acf2",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Lelu nyuma wapueki kudi bakamuitabuja, tuabuedi musoko muakane, musoko wa disanka «yelushalema wa mu duilu musoko wa tshijila»"
+              ]
+            },
+            {
+              "id": "blk-ca6eaa48",
+              "type": "refrain",
+              "lines": [
+                "Tuasakidila NZ tatu bualu nyuma wakulua, tuasakidila nfumu yesu mei akukumbana, tuasakidila nyuma muimpe wabuedi mu mutshima",
+                "«lelu tukadi tutua tshianga we, tshianga, tshianga disanka»"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "fr-0022",
+        "sw-0199",
+        "tsh-0262",
+        "tsh-0788"
       ]
     },
     {
@@ -2195,6 +2851,15 @@
           ]
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "a39acb9e-fd6d-5b8b-bc8a-fb132d90f7f9",
+      "from_category_id": "priere-general",
+      "to_hymn_id": "ab4862e6-c6ce-54dc-8064-ba17be99912e",
+      "to_category_id": "priere-general",
+      "reason": "merged_translation"
     }
   ]
 }

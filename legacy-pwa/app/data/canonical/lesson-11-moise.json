@@ -35,28 +35,28 @@
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-11",
-            "category_label": "Moïse",
-            "lesson_id": "lesson-11",
-            "lesson_label": "Leçon 11 — Moïse"
+            "category_id": "lesson-10",
+            "category_label": "Départ d’Israël pour l’Égypte",
+            "lesson_id": "lesson-10",
+            "lesson_label": "Leçon 10 — Départ d’Israël pour l’Égypte"
           },
           "content": [
             {
-              "id": "blk-caad9e4e",
+              "id": "blk-6b0fc6b0",
               "type": "source_block",
               "lines": [
                 "Bwana kanena watu wangu wanateswa, Musa ukawatoe huko misri ¨Wanenda katika muji (muji) ni liowahidia inchi iyo ya furaha ya jehova ¨2x Musa, Musa, Musa tuna tabika tupe maji ya kunywa tazama shindo la Farao, jazareni wajoli tupo ndani ya kibofu tupo ndani ya baba aleluya na yeye ndani mwetu."
               ]
             },
             {
-              "id": "blk-cda068ef",
+              "id": "blk-2f540a3f",
               "type": "refrain",
               "lines": [
                 "Yoyoyo buatafunae kunde ni miongoni mwetu¨2x"
               ]
             },
             {
-              "id": "blk-5425ebd5",
+              "id": "blk-a60658c1",
               "type": "comment",
               "lines": [
                 "- Ukijesabia kuwa mu kisto, bulevi nabo aujaacha, ila unadanganya watu ni kumucha mungu.",
@@ -64,7 +64,7 @@
               ]
             },
             {
-              "id": "blk-a6379a3d",
+              "id": "blk-906beee6",
               "type": "source_block",
               "lines": [
                 "ila unadanganya watu ni kumucha mungu. (yoyoyo) buatafunae kunde ni miongoni mwetu."
@@ -74,10 +74,62 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "lin-0051-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NZAMBE ALOBAKI",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 51,
+            "number": "93",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-f089a736",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nzambe alobaki, bana na nga bakolela Mose bimisa bango na Egypito<<bana na nga bakende na mboka oyo nakolakisa,na mboka esengo ya Yawhe>> <<Mose, Mose(biso)tomoni pasi,pesa mayi ya komela yoka mongongo ya falo>> *tokeba baninga toza n’éloko mabe, tozali kati na tata ah ah ah,pe tata kati na biso"
+              ]
+            },
+            {
+              "id": "blk-190802f9",
+              "type": "refrain",
+              "lines": [
+                "kangi ekolia lidesu ézali katina ngo2x"
+              ]
+            },
+            {
+              "id": "blk-1d1e710d",
+              "type": "comment",
+              "lines": [
+                "*ndeko ozali tata na nzambe, y’ozali mama ya Nzambe, lokuta yo",
+                "kotika te : kasi yo zali koloba ete ozali mondimi",
+                "mondimi nini...............",
+                "Kangi ekolia lidesu........"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0243"
+        "sw-0243",
+        "lin-0051"
       ]
     },
     {
@@ -112,7 +164,7 @@
           },
           "content": [
             {
-              "id": "blk-abff5bcb",
+              "id": "blk-03c857f0",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -120,14 +172,14 @@
               ]
             },
             {
-              "id": "blk-b0d791d5",
+              "id": "blk-6018dcbc",
               "type": "refrain",
               "lines": [
                 "Kweli kweli ewe Musa wa baba , tumesongwa sana bahari ni mbele yetu ."
               ]
             },
             {
-              "id": "blk-4db8b7fb",
+              "id": "blk-75b310c6",
               "type": "comment",
               "lines": [
                 "Com : Watoto wangu wamekufa mu jangwa",
@@ -136,7 +188,7 @@
               ]
             },
             {
-              "id": "blk-823df645",
+              "id": "blk-5cbe9b02",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -144,7 +196,7 @@
               ]
             },
             {
-              "id": "blk-e5bfd4d9",
+              "id": "blk-c96fab2d",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -178,28 +230,28 @@
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-11",
-            "category_label": "Moïse",
-            "lesson_id": "lesson-11",
-            "lesson_label": "Leçon 11 — Moïse"
+            "category_id": "lesson-10",
+            "category_label": "Départ d’Israël pour l’Égypte",
+            "lesson_id": "lesson-10",
+            "lesson_label": "Leçon 10 — Départ d’Israël pour l’Égypte"
           },
           "content": [
             {
-              "id": "blk-8a20e674",
+              "id": "blk-877bb51d",
               "type": "source_block",
               "lines": [
                 "Mutu mwengine alikuwa Musa muteule kwa kwanza wana isrzeli njiani, mufalme akawapa hekima akawafanyia mema akafurahisha wajoli aliokuwa nao hawali."
               ]
             },
             {
-              "id": "blk-fa5b80db",
+              "id": "blk-387032af",
               "type": "source_block",
               "lines": [
                 "Kuku vifaranga usiviache jehova mungu wasije kushikwa wana kuko nyama."
               ]
             },
             {
-              "id": "blk-1644bf55",
+              "id": "blk-5c67342a",
               "type": "comment",
               "lines": [
                 "- Eh mungu: wasije kushikwa wana kuko nyama",
@@ -236,21 +288,21 @@
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-11",
-            "category_label": "Moïse",
-            "lesson_id": "lesson-11",
-            "lesson_label": "Leçon 11 — Moïse"
+            "category_id": "lesson-10",
+            "category_label": "Départ d’Israël pour l’Égypte",
+            "lesson_id": "lesson-10",
+            "lesson_label": "Leçon 10 — Départ d’Israël pour l’Égypte"
           },
           "content": [
             {
-              "id": "blk-c472f8d6",
+              "id": "blk-53c6d9cf",
               "type": "source_block",
               "lines": [
                 "Mungu kamwambwa Musa mutumishi wangu (2x) (Eh musa) chukuwa israeli uwapeleke kanana (Eh musa ) ishara nyingi ni kwako utamonesha Farao."
               ]
             },
             {
-              "id": "blk-8ec4e1af",
+              "id": "blk-a046492c",
               "type": "comment",
               "lines": [
                 "- Mapigo ya chawa",
@@ -260,14 +312,14 @@
               ]
             },
             {
-              "id": "blk-33b77514",
+              "id": "blk-409bf64d",
               "type": "refrain",
               "lines": [
                 "Bwana akamwambia Musa ewe Musa, Musa mulawi toka wende kanana"
               ]
             },
             {
-              "id": "blk-a141beb3",
+              "id": "blk-3c2792f4",
               "type": "comment",
               "lines": [
                 "- Ukaokowe watu: Musa ewe Musa, Musa mulawi toka wende kanana",
@@ -276,7 +328,7 @@
               ]
             },
             {
-              "id": "blk-3541e680",
+              "id": "blk-4542e884",
               "type": "source_block",
               "lines": [
                 "Musa katazama uso wa Farao ¨2x ¨ Musa kakimbia misri bwana karudisha musa kwa Farao¨2x"
@@ -324,7 +376,7 @@
           },
           "content": [
             {
-              "id": "blk-554dbac7",
+              "id": "blk-80f9f14d",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -333,14 +385,14 @@
               ]
             },
             {
-              "id": "blk-38e929c9",
+              "id": "blk-33c5215a",
               "type": "refrain",
               "lines": [
                 "( Tahiri mwana ) Eh ee wajoli sikilizeni \"2x jambo lilifanya Sipora alipo elekea nyumbani mwa kulala kuwageni jehova alitaka kumuwa Sipora kachukua jiwe katahiri mwana ngovi ikamwangukia Musa miguuni \" Ewe tukuza mungu wa uzima akilini mwako ewe chunga hekima kwake mungu wa uzima tumufanie uduma . \"2x"
               ]
             },
             {
-              "id": "blk-764d2d2c",
+              "id": "blk-0b429b1b",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -348,7 +400,7 @@
               ]
             },
             {
-              "id": "blk-cc833103",
+              "id": "blk-54d52d59",
               "type": "verse",
               "number": "3",
               "lines": [

@@ -140,7 +140,69 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0484-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "BUA KULEDIBUA KUA TSHIMISHONA MUNAZI",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 484,
+            "number": "136",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-a58a805f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Bua kuledibua kua Shimishona munazi, muanjelo wakaya Manoa muna Solea \" wakamuambila neuwalela munda muebe munazi \" (bis)"
+              ]
+            },
+            {
+              "id": "blk-a9e86516",
+              "type": "refrain",
+              "lines": [
+                "Bana betu wayaya nuadimuka bua bunazi \" bualu buebe bua munda kuambidi muna kuebe,\",",
+                "\"wamanya dihaya kadi luku hita ku mutu kuebe\",\"wamanya Delila wakamanya bukola bua Shimishona\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-150d70fc",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Shimishona yeye mumane kuledibua wakaluangana nvita ne Pelesheta bena lukuna\" bua kupikulaye tshisamba tshia Isalela mubupika\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-00cba2fc",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Monayi lubombo lua meji a mubidi, Delila wakatungila Shimishona tshitungu tshikole\" yeye kakamona mua kudi sombuela bananga\" (bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0484",
+        "tsh-0145"
       ]
     },
     {
@@ -204,10 +266,72 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0072-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "KUVUA MUNTU MUKUABU WA MU DIKU DIA DANA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 72,
+            "number": "137",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-fdb58400",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Kuvua muntu mukuabu wa mudiku dia Dana Manoa ne mukaji wandi, dina dienda Manoa ne mukaji wandi. \"Muanjelo wa mukalenga eku bamuenekelaye pakadibo mu budimi\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-f14edc75",
+              "type": "refrain",
+              "lines": [
+                "alleluia butumbi butumbi butumbi bua Yepowa, lelu ngaledi muana, butumbi butumbi bua Yepowa.",
+                "Tshimishona munazi butumbi butumbi bua Yepowa (bis)"
+              ]
+            },
+            {
+              "id": "blk-2227c798",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Muanjelo kubambila ne nulele muana mulume munazi wa Nzambi, nenulele muana munazi wa Nzambi.",
+                "\"Muanjelo wa mukalenga ekubadimuishaye pakadibo mu budimi\"(bis)"
+              ]
+            },
+            {
+              "id": "blk-a7b305ac",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Kubeyi nsuki yandi, kunu nvinyo mukole, wewe kudi tshintu tshibi, muana eu idi munazi wa Nzambi",
+                "\" neasungila Isalela kudi bena Pelesheta bua bumbuka mu bupika\"(bis)"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "sw-0303"
+        "sw-0303",
+        "tsh-0072"
       ]
     },
     {

@@ -383,10 +383,71 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "sw-0038-v1",
+          "language": {
+            "code": "sw",
+            "label": "Swahili",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NENO LA JEHOVA LILIKUJA KWAKE YONA",
+          "source": {
+            "file": "CHANTS EUJC.pdf",
+            "position": 38,
+            "number": "348",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-4a44b48f",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Neno la Jehova lilikuja kwake Yona ku nena ivi mabaya ya watu yamefika machoni pangu « nani wangu awambiyeyo kwa kujitengeneza »(X2)"
+              ]
+            },
+            {
+              "id": "blk-b3fefb4f",
+              "type": "refrain",
+              "lines": [
+                "Wakafiri watu awa wapiga kura, kura ukapata muhubiri wa Mungu yoyoyo Kura ikapata muhubiri wa Mungu",
+                "Kura ya Yona kura ikapata muhubiri wa Mungu yoyoyo kura ikapata muhubiri"
+              ]
+            },
+            {
+              "id": "blk-7ff9feae",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bahada wakamuuliza sisi tukufanyie nini « kwa habari iyi kubwa inatujia » « nani wangu awambiayo kwa kujitengeneza » (X2)"
+              ]
+            },
+            {
+              "id": "blk-5f59bf6b",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Munikamate munitupe mu maji (X2) « ivi vyote vitaka kuja ni kwa ajili yangu » « nani wangu awambiayo kwa kujitengeneza » (X2)"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
-        "tsh-0366"
+        "tsh-0366",
+        "tsh-0101",
+        "sw-0038",
+        "sw-0538"
       ]
     },
     {

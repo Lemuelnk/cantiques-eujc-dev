@@ -291,18 +291,7 @@
               ]
             }
           ]
-        }
-      ],
-      "aliases": [
-        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc"
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "363db724-bdcc-5258-90ad-87f44f31ccb1",
-      "title": "NABOTE WAJI NE BUJIMI",
-      "status": "review",
-      "versions": [
+        },
         {
           "id": "75ca76ca-79c2-5bcb-aedd-7beaab95ef67",
           "language": {
@@ -315,7 +304,7 @@
           "source": {
             "file": "chants_de_daniel.html",
             "position": 12,
-            "number": "171",
+            "number": "170",
             "reference": null
           },
           "taxonomy": {
@@ -346,11 +335,73 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "tsh-0095-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NABOTA WAKADI NE BUDIMI",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 95,
+            "number": "170",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-229b74c6",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Nabota wakadi ne budimi bua tumuma tukese pa buipi ne nzubu wa mukalenga Ahaba muna samalea a."
+              ]
+            },
+            {
+              "id": "blk-dcbec000",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Ahaba wakambila Nabota umpe budimi buebe buikale bu tshibundu tshianyi tshia matshitshi a."
+              ]
+            },
+            {
+              "id": "blk-71553c86",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Nabota wakambila Ahaba yehowa ampidishe bua meme kukupa bumpianyi bua bankambua banyi a."
+              ]
+            },
+            {
+              "id": "blk-378e8260",
+              "type": "refrain",
+              "lines": [
+                "“tshikondo tshilualua tshikadi pa buipi ne bakunyenga budimi buebe”",
+                "yoyoiwie bia pueki we binsonji Izabela wa shipeshi Nabota”"
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
+        "6f394b4d-06ef-5575-a0aa-47aa4c7c08dc",
+        "363db724-bdcc-5258-90ad-87f44f31ccb1",
         "d9a4c415-0980-5c24-b2f8-82a2df38559b",
-        "tsh-0414"
+        "tsh-0414",
+        "tsh-0095",
+        "tsh-0611"
       ]
     },
     {
@@ -578,6 +629,15 @@
         "sw-0350",
         "sw-0093"
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "363db724-bdcc-5258-90ad-87f44f31ccb1",
+      "from_category_id": "lesson-25",
+      "to_hymn_id": "2f6927f9-5f37-55e5-a717-e2e1b05135ed",
+      "to_category_id": "priere-invocation",
+      "reason": "merged_translation"
     }
   ]
 }

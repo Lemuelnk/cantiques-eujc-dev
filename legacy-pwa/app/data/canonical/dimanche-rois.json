@@ -400,13 +400,72 @@
           "media": {
             "audio_present": false
           }
+        },
+        {
+          "id": "d3fa829c-f498-5eb7-9304-adde2f405319",
+          "language": {
+            "code": "sw",
+            "label": "Swahili",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NA KUALIKA MUFALME",
+          "source": {
+            "file": "Cantiques_swahili.pdf",
+            "position": 430,
+            "number": "283",
+            "section": "",
+            "reference": null,
+            "updated_from": "a-classer-swahili/sw-0462"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
+          },
+          "content": [
+            {
+              "id": "blk-d26c66f7",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Na kualika mufalme mungu mumbaji wa watu \"uje utawale mafalme apo myongoni mwa watu \"2x"
+              ]
+            },
+            {
+              "id": "blk-c1cb3cf1",
+              "type": "refrain",
+              "lines": [
+                "Rebeka wewe ) Rebeka shuka kupunda ukalale kwa Sara kwa siku ,mbili na urudi kwa mume wako Isaka."
+              ]
+            },
+            {
+              "id": "blk-0df72246",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Kujichukulia kwa kiti usiku uneingia mu ufalme ( muchana na usiku mu ufalme ) kukamata utukufu wako kutuza na miungu mingine ."
+              ]
+            },
+            {
+              "id": "blk-179b411d",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Mafalme na usultani na mawazo maovu duniani wapona tabisha mutu katika shuruli za dunia."
+              ]
+            }
+          ]
         }
       ],
       "aliases": [
         "a6e70d8b-2d25-565a-ac11-50c9cc52cfea",
         "tsh-0061",
         "tsh-0031",
-        "tsh-0632"
+        "tsh-0632",
+        "1e648292-5599-5f66-984a-42c8fbf7e3b4"
       ]
     },
     {
@@ -831,72 +890,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "1e648292-5599-5f66-984a-42c8fbf7e3b4",
-      "title": "NA KUALIKA MUFALME",
-      "status": "updated_from_a_classer",
-      "versions": [
-        {
-          "id": "d3fa829c-f498-5eb7-9304-adde2f405319",
-          "language": {
-            "code": "sw",
-            "label": "Swahili",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "NA KUALIKA MUFALME",
-          "source": {
-            "file": "Cantiques_swahili.pdf",
-            "position": 430,
-            "number": "293",
-            "section": "",
-            "reference": null,
-            "updated_from": "a-classer-swahili/sw-0462"
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-swahili",
-            "category_label": "Cantiques en swahili",
-            "lesson_id": "a-classer-swahili",
-            "lesson_label": "Cantiques en swahili"
-          },
-          "content": [
-            {
-              "id": "blk-d26c66f7",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Na kualika mufalme mungu mumbaji wa watu \"uje utawale mafalme apo myongoni mwa watu \"2x"
-              ]
-            },
-            {
-              "id": "blk-c1cb3cf1",
-              "type": "refrain",
-              "lines": [
-                "Rebeka wewe ) Rebeka shuka kupunda ukalale kwa Sara kwa siku ,mbili na urudi kwa mume wako Isaka."
-              ]
-            },
-            {
-              "id": "blk-0df72246",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Kujichukulia kwa kiti usiku uneingia mu ufalme ( muchana na usiku mu ufalme ) kukamata utukufu wako kutuza na miungu mingine ."
-              ]
-            },
-            {
-              "id": "blk-179b411d",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Mafalme na usultani na mawazo maovu duniani wapona tabisha mutu katika shuruli za dunia."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "537db0f0-ae22-5b78-ba01-8fffafe25626",
       "title": "BENA NZAMBI TUDJIKONKE",
       "status": "review",
@@ -1012,6 +1005,15 @@
       "aliases": [
         "sw-0463"
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "from_hymn_id": "1e648292-5599-5f66-984a-42c8fbf7e3b4",
+      "from_category_id": "dimanche-rois",
+      "to_hymn_id": "310dd9e8-36e1-5a2e-8732-89c39f36431b",
+      "to_category_id": "lesson-8",
+      "reason": "deduplicated"
     }
   ]
 }

@@ -204,53 +204,54 @@
       "status": "review",
       "versions": [
         {
-          "id": "76f4eecd-de79-5571-9891-7f3c42eff7d0",
+          "id": "4e436c8e-45f7-4060-bda2-eb9f6d66539d",
           "language": {
             "code": "sw",
             "label": "Swahili",
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "ANASA YA DUNIA",
+          "title": "ANASA ZA DUNIA",
           "source": {
-            "file": "chant_dabraham.html",
-            "position": 4,
+            "file": "Cantiques_swahili.pdf",
+            "position": 169,
             "number": "32",
-            "reference": null
+            "section": "",
+            "reference": null,
+            "updated_from": "a-classer-swahili/sw-0169"
           },
           "taxonomy": {
-            "domain": "lessons",
-            "category_id": "lesson-6",
-            "category_label": "Abraham",
-            "lesson_id": "lesson-6",
-            "lesson_label": "Leçon 6 — Abraham"
+            "domain": "hymnal",
+            "category_id": "a-classer-swahili",
+            "category_label": "Cantiques en swahili",
+            "lesson_id": "a-classer-swahili",
+            "lesson_label": "Cantiques en swahili"
           },
           "content": [
             {
-              "id": "blk-11f88585",
-              "type": "source_block",
+              "id": "blk-abd579db",
+              "type": "verse",
+              "number": "1",
               "lines": [
                 "Anasa, anasa za dunia zimetusonga sana oh anasa za dunia."
               ]
             },
             {
-              "id": "blk-b6739e2b",
+              "id": "blk-86fee1e3",
               "type": "refrain",
               "lines": [
-                "Roho wewe ndiye mungu (eh roho) roho oh wewe ndiye mungu (Eh roho wewe ndiye mufalme kuliko mafalme za dunia)2x"
+                "Roho wewe ndiye mungu (eh roho) roho oh wewe ndiye mungu \"Eh roho wewe ndiye mufalme kuliko mafalme za dunia \"2x"
               ]
             },
             {
-              "id": "blk-f8753071",
-              "type": "source_block",
+              "id": "blk-110fb0a5",
+              "type": "verse",
+              "number": "2",
               "lines": [
-                "(Roho ulinena ya kwamba maji na maji ya tengane maji ya juu na maji ya chini)2x (Katikati ukaita nafasi, nafasi ukaita mbinguni)2x Oh oh roho wa baba nafasi ukaita mbinguni."
+                "Roho ulinena ya kwamba maji na maji ya tengane maji ya juu na maji ya chini 2x Katikati ukaita nafasi, nafasi ukaita mbinguni 2x Oh oh roho wa baba nafasi ukaita mbinguni."
               ]
             }
-          ],
-          "media": {
-            "audio_present": false
-          }
+          ]
         }
       ],
       "aliases": [
@@ -264,7 +265,7 @@
       "status": "review",
       "versions": [
         {
-          "id": "fcc507cb-57a1-5e95-8ff8-277486fdb46f",
+          "id": "42ff5a55-dd66-5eb9-9ef1-4ab6d6cc33a0",
           "language": {
             "code": "sw",
             "label": "Swahili",
@@ -273,42 +274,42 @@
           },
           "title": "KWANGUKA KWA JOKA",
           "source": {
-            "file": "chant_dabraham.html",
-            "position": 5,
+            "file": "chants_de_lucifer.html",
+            "position": 2,
             "number": "11",
             "reference": null
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-6",
-            "category_label": "Abraham",
-            "lesson_id": "lesson-6",
-            "lesson_label": "Leçon 6 — Abraham"
+            "category_id": "lesson-0",
+            "category_label": "Lucifer",
+            "lesson_id": "lesson-0",
+            "lesson_label": "Leçon 0 — Lucifer"
           },
           "content": [
             {
-              "id": "blk-cdc2078a",
+              "id": "blk-d247e9c0",
               "type": "source_block",
               "lines": [
                 "Njoni kwa yesu mimi nawe njia tuonya hatuijui juwa jioni na mwenyezi Mungu na tu mu sii njo."
               ]
             },
             {
-              "id": "blk-ffee6087",
+              "id": "blk-a7ad4095",
               "type": "refrain",
               "lines": [
-                "(Wajoli twimbe na faraha) na furaha tutaiona (tutaiona) mioyoi ikitakaswa sana (kwake) kwake mwokozi kuonana (kuonana) na milele kukaa."
+                "(Wajoli twimbe na faraha) na furaha tutaiona (tutaiona)mioyoi ikitakaswa sana (kwake)kwake mwokozi kuonana(kuonana) na milele kukaa."
               ]
             },
             {
-              "id": "blk-54850233",
+              "id": "blk-7dcc5ff5",
               "type": "source_block",
               "lines": [
                 "Wana na wazee watwambia furahaini mukisikia (wajoli) ndie Mufalme wetu pia natumusii njo."
               ]
             },
             {
-              "id": "blk-82a90b29",
+              "id": "blk-bf878177",
               "type": "source_block",
               "lines": [
                 "Tumukaribie eh sisi zote Yesu Bwana utualika tumupingapo nimuoti na tumusii njo"
@@ -425,7 +426,7 @@
           },
           "content": [
             {
-              "id": "blk-dfe4bc9d",
+              "id": "blk-26537240",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -433,21 +434,21 @@
               ]
             },
             {
-              "id": "blk-86499809",
+              "id": "blk-1cdf75a6",
               "type": "refrain",
               "lines": [
                 "Mungu akaumba mbingu na dunia mito na bahari kubwa kazi ya mikono yake mungu wangu paka wewe akuna mwingine."
               ]
             },
             {
-              "id": "blk-15b04c03",
+              "id": "blk-160af4ee",
               "type": "comment",
               "lines": [
                 "Com :Mumbaji wangu paka wewe akuna mwingine -Tegemeo langu paka wewe akuna mwingine"
               ]
             },
             {
-              "id": "blk-0a34eae4",
+              "id": "blk-f04c5f00",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -455,7 +456,7 @@
               ]
             },
             {
-              "id": "blk-d0044236",
+              "id": "blk-3b78a35a",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -570,7 +571,7 @@
           },
           "content": [
             {
-              "id": "blk-603efbdf",
+              "id": "blk-71e96474",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -578,14 +579,14 @@
               ]
             },
             {
-              "id": "blk-8435fead",
+              "id": "blk-3c5a1bdc",
               "type": "refrain",
               "lines": [
                 "Kwa leo tuwa batize kwa jina la baba ( kwa jina la baba)tbatize kwa jina la mwana ( kwa jina la mwana) tuwa batize kwa jina la roho damilifu amina."
               ]
             },
             {
-              "id": "blk-5140f95e",
+              "id": "blk-d372b012",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -593,7 +594,7 @@
               ]
             },
             {
-              "id": "blk-fa98401b",
+              "id": "blk-859feecc",
               "type": "verse",
               "number": "3",
               "lines": [

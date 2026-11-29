@@ -35,21 +35,21 @@
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-4",
-            "category_label": "Les fils d'Adam",
-            "lesson_id": "lesson-4",
-            "lesson_label": "Leçon 4 — Les fils d'Adam"
+            "category_id": "lesson-3",
+            "category_label": "Premier péché",
+            "lesson_id": "lesson-3",
+            "lesson_label": "Leçon 3 — Premier péché"
           },
           "content": [
             {
-              "id": "blk-9df13eff",
+              "id": "blk-36bdcf4e",
               "type": "source_block",
               "lines": [
                 "Adama alikuwa na wana wa wili, mukubwa Kaini mulimaji udongo ( mudogo) Abeli mulinzi wa kondoo."
               ]
             },
             {
-              "id": "blk-430e719c",
+              "id": "blk-597743f1",
               "type": "refrain",
               "lines": [
                 "Wa ndugu tu chunge neno , sisi twache ku chukiana tu sije tu kaangamia kwajili ya anas aya dunia.",
@@ -58,21 +58,21 @@
               ]
             },
             {
-              "id": "blk-90b8a405",
+              "id": "blk-c9635a28",
               "type": "source_block",
               "lines": [
                 "Siku zilipita kaini na Abeli Wote (wawili) wakatoa zabihu zao kwa bwana (udogo) Abeli kaeshimiwa."
               ]
             },
             {
-              "id": "blk-fac8da73",
+              "id": "blk-8828c160",
               "type": "source_block",
               "lines": [
                 "Sikilizeni usemi wa mumbaji enyi wajoli kama Kaini akalipishwa kisasi mara saba eh iwe kwako mara makumi sabana saba."
               ]
             },
             {
-              "id": "blk-c477f2b9",
+              "id": "blk-9d84de70",
               "type": "comment",
               "lines": [
                 "- Utukufu ku neno mara makumi saba na saba",
@@ -86,7 +86,8 @@
         }
       ],
       "aliases": [
-        "sw-0192"
+        "sw-0192",
+        "sw-0191"
       ]
     },
     {
@@ -121,7 +122,7 @@
           },
           "content": [
             {
-              "id": "blk-27bd45ee",
+              "id": "blk-af04bc3e",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -129,21 +130,21 @@
               ]
             },
             {
-              "id": "blk-3a61914c",
+              "id": "blk-7ecad981",
               "type": "refrain",
               "lines": [
                 "Ndugu mujoli sina jambo na wewe , umeniuwa bure kumashariki ya Edeni"
               ]
             },
             {
-              "id": "blk-ad52989c",
+              "id": "blk-2fb206be",
               "type": "comment",
               "lines": [
                 "Com : -Acha asira sina jambo na wewe Umeniuwa bure ku mashariki ya Edeni -Acha chuki sina jambo na wewe -Acha fitina sina jambo na wewe"
               ]
             },
             {
-              "id": "blk-be3a7c0b",
+              "id": "blk-682a359c",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -186,7 +187,7 @@
           },
           "content": [
             {
-              "id": "blk-a4e5049e",
+              "id": "blk-0a729bd8",
               "type": "verse",
               "number": "1",
               "lines": [
@@ -194,14 +195,14 @@
               ]
             },
             {
-              "id": "blk-6625d662",
+              "id": "blk-8c078270",
               "type": "refrain",
               "lines": [
                 "Ndugu tutafia nini kila mutu na zawadi yake mbele yake mungu , Ata ukila na kunywa kwangu mimi sikitu (sikitu) kamwe sitaiga mutu ."
               ]
             },
             {
-              "id": "blk-a047073e",
+              "id": "blk-638a60a0",
               "type": "verse",
               "number": "2",
               "lines": [
@@ -209,7 +210,7 @@
               ]
             },
             {
-              "id": "blk-d7a6b9e2",
+              "id": "blk-9591143f",
               "type": "verse",
               "number": "3",
               "lines": [
@@ -246,21 +247,21 @@
           },
           "taxonomy": {
             "domain": "lessons",
-            "category_id": "lesson-4",
-            "category_label": "Les fils d'Adam",
-            "lesson_id": "lesson-4",
-            "lesson_label": "Leçon 4 — Les fils d'Adam"
+            "category_id": "lesson-3",
+            "category_label": "Premier péché",
+            "lesson_id": "lesson-3",
+            "lesson_label": "Leçon 3 — Premier péché"
           },
           "content": [
             {
-              "id": "blk-bd319f8d",
+              "id": "blk-cc09adf9",
               "type": "source_block",
               "lines": [
                 "Enyi wanangu wa changa sikieni vinene via huduma, Abeli mutu wa kwanza yeye amemuzaa Kaini pia na Abeli."
               ]
             },
             {
-              "id": "blk-445bab7e",
+              "id": "blk-036a9cba",
               "type": "comment",
               "lines": [
                 "- Chuki mu shamba: Adamu mutu wa kwanza yeye amemuzaa Kaini pia na Abeli",
@@ -268,7 +269,7 @@
               ]
             },
             {
-              "id": "blk-5fdaebb5",
+              "id": "blk-858361d4",
               "type": "refrain",
               "lines": [
                 "Kilio e kilio e kilio baba, kilio e Abeli kalia baba, Kaini ameniuwa, sikuwa upanga si kuchukuwa mali za shamba, ameniuwa bure ngongo",
@@ -276,14 +277,14 @@
               ]
             },
             {
-              "id": "blk-b5e3f84d",
+              "id": "blk-a0093c99",
               "type": "source_block",
               "lines": [
                 "Siku ya sadaka yao mbele yake mumbaji wenye watu."
               ]
             },
             {
-              "id": "blk-4028d1d3",
+              "id": "blk-16035210",
               "type": "comment",
               "lines": [
                 "- Abeli mutume wa neno mumbaji wenye watu",

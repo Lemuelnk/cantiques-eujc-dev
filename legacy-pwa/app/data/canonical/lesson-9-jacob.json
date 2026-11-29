@@ -67,7 +67,110 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0036-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "MONAYI! BUALU EBU BUA DIKEMA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 36,
+            "number": "90",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-614e6efd",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Monayi! bualu ebu bua dikema, bualu ebu bua dikema,bakapana Yosefu Di dia NZ wa muoyo kudi bena yishamaela."
+              ]
+            },
+            {
+              "id": "blk-5887ffe7",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "”Yehowa NZ wakambila Mose mulombodi”,”ne nsombuela isalela bualu bua mibi yandi”,”ku mukuna Sinai mu ngondo wa ku mudilu”,”mu tshidimu tshibidi mu ngondo wa ku mudilu”,”ne nsombuela isalela bualu bua mibi yandi”."
+              ]
+            },
+            {
+              "id": "blk-815b51f8",
+              "type": "refrain",
+              "lines": [
+                "Kapitena Potifa wa mu bena ejipitu, wakakuata Yosefu wakamuela mu lukanu, bualu mukaji wandi wakamuambila diyi",
+                "ne tangila Yosefu wakumbuelela lelu,”mona tshinkuntu tshiandi tshidi mu bianza”"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0066-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "TALA LIKAMBO YA KOKAMUA",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 66,
+            "number": "90",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-39168f49",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Tala Likambo ya kokamua likambo ya somobatekaki Yosefu liloba nzambe na bomoyina ba Ismaela 2x"
+              ]
+            },
+            {
+              "id": "blk-e8c4ff36",
+              "type": "refrain",
+              "lines": [
+                "(Kapitene)Kapitene Potiphar ya ba Egypito akangaki Yosefu atie ye na boloko po ete muasi naye alobelaki ye solo talaka Yosefu akoteli nga lelo tala mokoto naye yango na maboko na ngai 2x"
+              ]
+            },
+            {
+              "id": "blk-47098d80",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "« Yawhe Nzambe alobelaki Mose mokambi naye » « ngai nakoboma Isalele pona mabe na bango » « na ngomba Sinai na sanza ya ebandeli » « na mbula mibale na sanza ya ebandeli »2x Ngai nakoboma isalele mpona mabe mabango"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0036",
+        "lin-0066"
       ]
     },
     {

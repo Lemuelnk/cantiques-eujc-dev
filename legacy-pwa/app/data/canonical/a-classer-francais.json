@@ -14,63 +14,6 @@
   "hymns": [
     {
       "schema_version": "1.0",
-      "id": "fr-0001",
-      "title": "IL Y AVAIT UN HOMME DU NOM DE SIMEON",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0001-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "IL Y AVAIT UN HOMME DU NOM DE SIMEON",
-          "source": {
-            "file": "CHANTS EUJC.pdf",
-            "position": 1,
-            "number": "193",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-d6376072",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Il y avait un homme du nom de Siméon, il était un pieux compte beaucoup d’années, il implora Dieu pour voir Messie « que mes yeux voyent le Messie ah » (X2)"
-              ]
-            },
-            {
-              "id": "blk-f3468adf",
-              "type": "refrain",
-              "lines": [
-                "Siméon, il glorifie beaucoup, il glorifia son Dieu aah que ke m’en aille en paix il implora que je m’en aille en paix ee, ee que je m’en aille en paix comme mes ues yeux vu que je m’en aille en paix ee, ee que je m’en aille en paix."
-              ]
-            },
-            {
-              "id": "blk-b98458a8",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Siméon le reçu dans ses bras, il bénit au ciel notre Dieu, allelua ma joie la lumière m’a éclairé « mes yeux viennent de voir le Messie ah » (X2)"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
       "id": "fr-0003",
       "title": "PARMI LES FILS DE JACOB",
       "status": "review",
@@ -86,8 +29,8 @@
           "title": "PARMI LES FILS DE JACOB",
           "source": {
             "file": "CHANTS EUJC.pdf",
-            "position": 3,
-            "number": "195",
+            "position": 1,
+            "number": "505",
             "section": "",
             "reference": null
           },
@@ -131,7 +74,70 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0035-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "MU BANA BA YAKOBA KABAKASUANGANA TO",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 35,
+            "number": "505",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-ce5f9a7b",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Mu bana ba Yakoba kabakasuangana to, “bakapana mukuabo uvua dina Yosefu”"
+              ]
+            },
+            {
+              "id": "blk-531a17c7",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bakakuata Yosefu kumuela mu mukela,”bakaya ku mupana kudi bena yishamaela”"
+              ]
+            },
+            {
+              "id": "blk-bbe42ef5",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Kunyanga tshikowelu ne mashi a tshimuna,”kudingabo Yakoba nyama mubi wamudi”"
+              ]
+            },
+            {
+              "id": "blk-22cfc6a2",
+              "type": "refrain",
+              "lines": [
+                "”wewe muanetu uyaya lelu mu njila wa mukalenga”",
+                "kusombeshi muana mu malu a pa buloba, kusombeshi Di mu malu apa buloba."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0035",
+        "tsh-0563",
+        "195"
       ]
     },
     {
@@ -151,8 +157,8 @@
           "title": "OH CONDUIS-MOI",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 4,
-            "number": "196",
+            "position": 2,
+            "number": "506",
             "section": "",
             "reference": null
           },
@@ -205,6 +211,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "196"
       ]
     },
     {
@@ -224,8 +233,8 @@
           "title": "METTONS-NOUS A L’OEUVRE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 5,
-            "number": "197",
+            "position": 3,
+            "number": "507",
             "section": "",
             "reference": null
           },
@@ -293,6 +302,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "197"
       ]
     },
     {
@@ -312,8 +324,8 @@
           "title": "AU COMMENCEMENT DE L’UNIVERS",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 6,
-            "number": "198",
+            "position": 4,
+            "number": "508",
             "section": "",
             "reference": null
           },
@@ -366,6 +378,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "198"
       ]
     },
     {
@@ -385,8 +400,8 @@
           "title": "LES TENEBRES",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 7,
-            "number": "199",
+            "position": 5,
+            "number": "509",
             "section": "",
             "reference": null
           },
@@ -441,7 +456,128 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0002-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "NA EBANDELI BISO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 2,
+            "number": "509",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-366bad13",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Na ebandeli biso tozalaki molili tozangaki nzambe kati na biso 2x"
+              ]
+            },
+            {
+              "id": "blk-c9e13ce7",
+              "type": "refrain",
+              "lines": [
+                "(Yasolo baninga) tongo hehe etani baninga (etani baninga), tofongola miso baninga, totambola solo kati na moyi, Yesu alongoli biso molili 2x"
+              ]
+            },
+            {
+              "id": "blk-0a0b175d",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Baninga na nga yoka ndenge nzamba akelaki, akelaki Adama, akelaki pe Ewa, akelaki elanga ya edene 2x"
+              ]
+            },
+            {
+              "id": "blk-6cf7693a",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Biso banso tosepela na mibeko ya Mose, yango ezalaki ndesi pona komema biso na bokonzi oyo ya Yesu mwana 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0187-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "KUDIAMBEDI TUAKADI MU MIDIMA YA MUNYA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 187,
+            "number": "509",
+            "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-7e15429e",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Kudiambedi tuakadi mu midima ya munya, tuakadi katuyi ne Nzambi wa moyo. (bis)"
+              ]
+            },
+            {
+              "id": "blk-40240132",
+              "type": "refrain",
+              "lines": [
+                "dinda diakulua kutudi, tutabalayi bietu katataka tuendayi mu munya tupidia butuku, Yesu wa katumbushila midima.(bis)"
+              ]
+            },
+            {
+              "id": "blk-19189213",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Bana betu unvuayi muakafuka mufuki, ufukila Adama yeye kufuka ne Eva, ufukila budimi bua Edena. (bis)"
+              ]
+            },
+            {
+              "id": "blk-804a6e26",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Tuetu bonso tusanka bua mikenji ya Mose, yoyo ya kadi ndeji buakufikisha bantu mu bukalenga bua nfumu wetu Yesu. (bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0002",
+        "lin-0103",
+        "tsh-0187",
+        "199"
       ]
     },
     {
@@ -461,8 +597,8 @@
           "title": "TA PAROLE OH DIEU",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 8,
-            "number": "200",
+            "position": 6,
+            "number": "510",
             "section": "",
             "reference": null
           },
@@ -518,6 +654,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "200"
       ]
     },
     {
@@ -537,8 +676,8 @@
           "title": "L’ETERNEL EST MA LUMIERE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 10,
-            "number": "202",
+            "position": 7,
+            "number": "511",
             "section": "",
             "reference": null
           },
@@ -603,64 +742,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0011",
-      "title": "ECOUTE NOS PRIERES",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0011-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "ECOUTE NOS PRIERES",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 11,
-            "number": "203",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-500e0468",
-              "type": "verse",
-              "lines": [
-                "Dieu le père: oh! Oh! Seigneur",
-                "Dieu créateur: Jéhovah écoute nos prières. (2x) (Dieu tout puissant)"
-              ]
-            },
-            {
-              "id": "blk-073ea49e",
-              "type": "verse",
-              "lines": [
-                "Jésus-Christ: Oh! Oh! Jésus",
-                "Tu es sauveur: sauve-nous et donne-nous ta grâce. (2x)"
-              ]
-            },
-            {
-              "id": "blk-25ebde6c",
-              "type": "verse",
-              "lines": [
-                "Saint Esprit: Oh! Saint Esprit",
-                "Consolateur: console-nous people d’Israël. (2x)"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "202"
       ]
     },
     {
@@ -680,8 +764,8 @@
           "title": "JE SUIS TON HUMBLE SERVITEUR",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 12,
-            "number": "204",
+            "position": 8,
+            "number": "512",
             "section": "",
             "reference": null
           },
@@ -726,6 +810,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "204"
       ]
     },
     {
@@ -745,8 +832,8 @@
           "title": "NOUS TE BENISSONS",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 13,
-            "number": "205",
+            "position": 9,
+            "number": "513",
             "section": "",
             "reference": null
           },
@@ -775,6 +862,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "205"
       ]
     },
     {
@@ -794,8 +884,8 @@
           "title": "NOUS TE SUPPLIONS",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 14,
-            "number": "206",
+            "position": 10,
+            "number": "514",
             "section": "",
             "reference": null
           },
@@ -833,6 +923,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "206"
       ]
     },
     {
@@ -852,8 +945,8 @@
           "title": "PEU DE GENS IRONT AU CIEL",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 15,
-            "number": "207",
+            "position": 11,
+            "number": "515",
             "section": "",
             "reference": null
           },
@@ -915,6 +1008,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "207"
       ]
     },
     {
@@ -934,8 +1030,8 @@
           "title": "SODOME ET GOMORRHE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 16,
-            "number": "208",
+            "position": 12,
+            "number": "516",
             "section": "",
             "reference": null
           },
@@ -991,7 +1087,128 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0028-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BANTU BA SODOMA NE AMOLA",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 28,
+            "number": "516",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-036a4e81",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "\" Bantu ba Sodomo ne Amola bakapidia Nzambi \" \" Nzambi wabo, Nzambi wabo, wa disanka, wa lusa be eyo.\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-3971636a",
+              "type": "refrain",
+              "lines": [
+                "Nzambi wa kamba ne Ngosha Sodomo, meme ; ne ngosha Sodomo, meme ; ne ngosha Amola,",
+                "\" Sodomo we, Sodomo ne Amola bakapidia Nzambi\" (bis)"
+              ]
+            },
+            {
+              "id": "blk-6e0f407a",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "(Wewe), wewe tatu we mamu wewe, wewe songalume \"biwikale mu Sodomo ne oshiue bushuwa\" (bis)."
+              ]
+            },
+            {
+              "id": "blk-3fe13c95",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Wewe muambi wa Nzambi wa Nzambi tumbisha Nzambi weba, \"biwaluja mesu pa nyima ne ulwe dibua dia luepu\" (bis)."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0087-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BATO YASODOMA NA AMOLA",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 87,
+            "number": "516",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-3ef36d3e",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "« Bato ya sodoma na Amola bayokaki» « Nzambe na bango, ya esengo, pe ya mawa solo » 2x"
+              ]
+            },
+            {
+              "id": "blk-35df63ae",
+              "type": "refrain",
+              "lines": [
+                "Nzambe alobaki naboma Sodoma, ngai naboma Sodoma, ngai naboma Amola. «Sodoma eh! Sodoma pe Amola baboyaki Nzambe »"
+              ]
+            },
+            {
+              "id": "blk-478a44a4",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "« yo tata moteyi, kumisa Nzambe nayo » « soki y’otali miso na sima y’ okozala libanga ya mungwa »"
+              ]
+            },
+            {
+              "id": "blk-3d1342a0",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "« Yo tata yo mama pe yo elenge mobali» « Soki y’otali na Sodoma okozika solo »"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0028",
+        "tsh-0454",
+        "lin-0087",
+        "208"
       ]
     },
     {
@@ -1011,8 +1228,8 @@
           "title": "METTONS-NOUS AU TRAVAIL",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 17,
-            "number": "209",
+            "position": 13,
+            "number": "517",
             "section": "",
             "reference": null
           },
@@ -1063,6 +1280,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "209"
       ]
     },
     {
@@ -1082,8 +1302,8 @@
           "title": "MON LONG PERIPLE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 19,
-            "number": "211",
+            "position": 14,
+            "number": "518",
             "section": "",
             "reference": null
           },
@@ -1139,6 +1359,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "211"
       ]
     },
     {
@@ -1158,8 +1381,8 @@
           "title": "NAISSANCE D’ESAÜ ET DE JACOB",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 20,
-            "number": "212",
+            "position": 15,
+            "number": "519",
             "section": "",
             "reference": null
           },
@@ -1219,167 +1442,131 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0021",
-      "title": "LA DESTRUCTION DE JERICHO",
-      "status": "review",
-      "versions": [
+        },
         {
-          "id": "fr-0021-v1",
+          "id": "tsh-0217-v1",
           "language": {
-            "code": "fr",
-            "label": "Français",
+            "code": "tsh",
+            "label": "Tshiluba",
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "LA DESTRUCTION DE JERICHO",
+          "title": "KULEDIBUA KUA ESAU NE YAKOBA",
           "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 21,
-            "number": "213",
+            "file": "Cantique Tshiluba.pdf",
+            "position": 217,
+            "number": "519",
             "section": "",
+            "reference": null,
+            "updated_from": "syllabus-tshiluba-v2"
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-6ffc0c70",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "kuledibua kua Esau ne Yakoba ; bana ba mapasa munda mua lebeka bisamba bibidi ne bilopoka munda muebe (bis)"
+              ]
+            },
+            {
+              "id": "blk-d35726a8",
+              "type": "refrain",
+              "lines": [
+                "• Tumbisha Nzambi butumbi bua Nzambi wa moyo,",
+                "• Yakobo wanyi butumbi bua Nzambi wa moyo,",
+                "• Tshianza tshiebe butumbi bua Nzambi wa moyo,",
+                "• ne tshikukuata butumbi bua Nzambi wa moyo",
+                "• Tumbisha Nzambi butumbi bua Nzambi wa moyo,"
+              ]
+            },
+            {
+              "id": "blk-b4b3975c",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Esau tshilembi tshidi ne budimu, mubidi mukunza, miosa ya bunyi be,wa kalomba bidia bakamuinyika Edoma(bis)"
+              ]
+            },
+            {
+              "id": "blk-52320f78",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Yakobo wakadi muntu wa bupole, wakashikaama mu nteta wandi, Nzambi musue Yakoba munyoka Esau bushuwa (bis)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lin-0019-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "KOBOTAMA YA EZAWU PE YAKOBO",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 19,
+            "number": "519",
+            "section": "CANTIQUES TOME I",
             "reference": null
           },
           "taxonomy": {
             "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
           },
           "content": [
             {
-              "id": "blk-48255ec4",
+              "id": "blk-d140fc42",
               "type": "verse",
+              "number": "1",
               "lines": [
-                "Pour s’assurer de la déstruction de Jéricho",
-                "Verrouille toutes tes portes, que tu n’en puisses sortir",
-                "Que personne n’y entre, c’est la déstruction de Jéricho."
+                "(Kobotama) kobotama ya Ezau pe Yakobo bana ya mapasa kati na Lebeka mabota mibale ekobima na libumu"
               ]
             },
             {
-              "id": "blk-f2f06cb3",
-              "type": "verse",
-              "lines": [
-                "C’est donc pendant six que retentit la trempette",
-                "Pendant le septième jour, c’est l’occupation de la ville",
-                "La muraille est détruite et nous voici en Canaan."
-              ]
-            },
-            {
-              "id": "blk-6cb3ccd7",
-              "type": "verse",
-              "lines": [
-                "Maudit soit cet homme qui va rebâtir la ville",
-                "Maudit soit l’animal qui en repose les portes",
-                "C’est au prix de son ainé et de son fils cadet."
-              ]
-            },
-            {
-              "id": "blk-88ad0f0a",
+              "id": "blk-116f97f0",
               "type": "refrain",
               "lines": [
-                "Je n’envisagerai plus d’aller rebâtir la ville",
-                "La muraille est détruite, muraille de Jéricho.(2x)"
+                "Biso tokumisa nzambe lokumu ya nzambe na lola Yakobo mwana lokumu ya nzambe na lola loboko na ye lokumu ya nzambe na lola na litingi na ye lokumu ya nzambe na lola"
+              ]
+            },
+            {
+              "id": "blk-1e2e42e2",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "(Ezau eh) Ezau azalaki moluki niama nzoto ya motane pe kunza ebele yango kombo na ye ebiangamaki Edoma 2x"
+              ]
+            },
+            {
+              "id": "blk-ff200a02",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "(Yakobo eh) Yakobo azalaki moto na kimia oyo avanda na kati ya ema nzambe alingi Yakobo ayini Ezau penza 2x"
               ]
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0022",
-      "title": "JESUS DEMANDA A SON PERE",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0022-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "JESUS DEMANDA A SON PERE",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 22,
-            "number": "214",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-919f6cf7",
-              "type": "verse",
-              "lines": [
-                "Jésus demanda à son père",
-                "Je vais descendre dans le monde ah !ah !",
-                "J’irai pour chercher et pour sauver",
-                "Tout ce qui était perdu",
-                "Et tout celui qui :",
-                "‘’Tout celui qui reçoit ma parole",
-                "Ne verra jamais la mort’’ (2x)"
-              ]
-            },
-            {
-              "id": "blk-23fe90c9",
-              "type": "verse",
-              "lines": [
-                "Jésus déclara aux disciples",
-                "Vaut mieux pour vous que je m’en aille ah !ah !",
-                "Ainsi je vous enverrai l’Esprit",
-                "Qui viendra vous consoler",
-                "‘’L’Esprit du seigneur",
-                "Il reposera sur ses fidèles",
-                "Sur les enfants d’Israël’’ (2x)"
-              ]
-            },
-            {
-              "id": "blk-0558308f",
-              "type": "verse",
-              "lines": [
-                "Le saint Esprit est descendu",
-                "Sur tous ceux qui ont cru en lui ah !ah !",
-                "Car eux seuls sont dignes de résider",
-                "Sur la montagne de Sion",
-                "‘’ Et Jérusalem :",
-                "La Jérusalem céleste",
-                "L’unique ville du bonheur’’"
-              ]
-            },
-            {
-              "id": "blk-8eb7569e",
-              "type": "refrain",
-              "lines": [
-                "-Béni l’Eternel",
-                "Béni soit l’Eternel tout puissant",
-                "Tu nous as donné l’Esprit",
-                "-Beni soit Jésus",
-                "Béni soit Jésus le fils de Dieu",
-                "Ta parole est accomplie",
-                "- Béni soit l’Esprit :",
-                "Béni soit le saint Esprit de Dieu",
-                "Tu nous a comblés de joie",
-                "-louez l’Eternel :",
-                "Loué soit l’Eternel notre Dieu",
-                "Car nous sommes pleins de bonheur (2x)"
-              ]
-            }
-          ]
-        }
+      ],
+      "aliases": [
+        "tsh-0217",
+        "lin-0019",
+        "212"
       ]
     },
     {
@@ -1399,8 +1586,8 @@
           "title": "LOUONS L’ETERNEL",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 23,
-            "number": "215",
+            "position": 16,
+            "number": "520",
             "section": "",
             "reference": null
           },
@@ -1438,6 +1625,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "215"
       ]
     },
     {
@@ -1457,8 +1647,8 @@
           "title": "TOI MON SEIGNEUR",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 24,
-            "number": "216",
+            "position": 17,
+            "number": "521",
             "section": "",
             "reference": null
           },
@@ -1514,80 +1704,8 @@
         }
       ],
       "aliases": [
-        "fr-0034"
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0025",
-      "title": "IL EXISTAIT UN HOMME",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0025-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "IL EXISTAIT UN HOMME",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 25,
-            "number": "217",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-b814e2fe",
-              "type": "verse",
-              "lines": [
-                "Il existait un homme du nom de Siméon",
-                "Il était un vieillard et comptait beaucoup d’années",
-                "Le Saint Esprit dira qu’il ne mourra pas",
-                "‘’ Avant d’avoir vu le Messie ‘’ (2x)"
-              ]
-            },
-            {
-              "id": "blk-7e92fe0a",
-              "type": "verse",
-              "lines": [
-                "Siméon dans tous ses bras reçu le fils de Dieu",
-                "Et il en bénissa l’Eternel des cieux",
-                "Alléluia allégresse la lumière m’a éclairé",
-                "‘’ Et mes yeux ont vu Jésus-Christ ‘’ (2x)"
-              ]
-            },
-            {
-              "id": "blk-10ee69da",
-              "type": "refrain",
-              "lines": [
-                "-Simé…meon",
-                "- Dira au seigneur Dieu",
-                "Permet à ton serviteur de s’en aller",
-                "Oh !oh !oh de s’en aller en paix",
-                "- Siméon",
-                "Disait au seigneur Eternel",
-                "Oh !oh !oh que je m’en aille en paix",
-                "- Il ajouta :",
-                "En effet j’ai bien vu ton salut",
-                "Oh !oh !oh que je m’en aille en paix",
-                "- Car tous mes yeux :",
-                "Ont bien vu le fils du seigneur Dieu",
-                "Oh !oh !oh que je m’en aille en paix"
-              ]
-            }
-          ]
-        }
+        "fr-0034",
+        "216"
       ]
     },
     {
@@ -1607,8 +1725,8 @@
           "title": "NOUS SOMMES LES SOLDATS",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 26,
-            "number": "218",
+            "position": 18,
+            "number": "522",
             "section": "",
             "reference": null
           },
@@ -1660,6 +1778,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "218"
       ]
     },
     {
@@ -1679,8 +1800,8 @@
           "title": "SORTIE D’EGYPTE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 27,
-            "number": "219",
+            "position": 19,
+            "number": "523",
             "section": "",
             "reference": null
           },
@@ -1730,6 +1851,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "219"
       ]
     },
     {
@@ -1749,8 +1873,8 @@
           "title": "NOTRE EXHORTATEUR",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 28,
-            "number": "220",
+            "position": 20,
+            "number": "524",
             "section": "",
             "reference": null
           },
@@ -1804,6 +1928,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "220"
       ]
     },
     {
@@ -1823,8 +1950,8 @@
           "title": "LE SEIGNEUR JESUS",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 31,
-            "number": "223",
+            "position": 21,
+            "number": "525",
             "section": "",
             "reference": null
           },
@@ -1869,6 +1996,9 @@
             }
           ]
         }
+      ],
+      "aliases": [
+        "223"
       ]
     },
     {
@@ -1888,8 +2018,8 @@
           "title": "LES ENFANTS D’ISRAEL",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 32,
-            "number": "224",
+            "position": 22,
+            "number": "526",
             "section": "",
             "reference": null
           },
@@ -1941,7 +2071,143 @@
               ]
             }
           ]
+        },
+        {
+          "id": "lin-0052-v1",
+          "language": {
+            "code": "lin",
+            "label": "Lingala",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BANA ISALELE BAKOTAKI NA BOWUMBU",
+          "source": {
+            "file": "Cantiques_EUJC_Lingala.pdf",
+            "position": 52,
+            "number": "526",
+            "section": "CANTIQUES TOME I",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-lingala",
+            "category_label": "Cantiques en lingala",
+            "lesson_id": "a-classer-lingala",
+            "lesson_label": "Cantiques en lingala"
+          },
+          "content": [
+            {
+              "id": "blk-20728d69",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Bana Isalele bakotaki na bowumbu ya falo<< po batekaki ndeko na bango, Yosefu liloba Nzambe>> 2x"
+              ]
+            },
+            {
+              "id": "blk-7056fdb8",
+              "type": "refrain",
+              "lines": [
+                "(ndeko na nga) soki osili koteka solo liloba ya Nzambe nayo (po y’ ozongela) po y’ ozongela okonyokwama pe okolela solo 2x"
+              ]
+            },
+            {
+              "id": "blk-09570a14",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "Nzambe ayokaki kolela, pe atindaki Mose (eh Mose) <<kobimisa bango na bowumbu, na liboso ya falo>>2x"
+              ]
+            },
+            {
+              "id": "blk-1175d456",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Ezalaki Mose na lisobe koleyisa bampate (eh Mose) « amonaki nzele epeli moto apusani pembeni» 2x"
+              ]
+            },
+            {
+              "id": "blk-e0784994",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Ayokaki mongongo na nzete uta epayi na yahwe (eh mose) « longola sapato na makolo esika oyo ya bule » 2x"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tsh-0037-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "auto"
+          },
+          "title": "BENA ISALELA KUDIBUEJA MU BUPIKA BUA PALO",
+          "source": {
+            "file": "Cantique Tshiluba.pdf",
+            "position": 37,
+            "number": "526",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-19af122a",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "Bena isalela kudibueja mu bupika bua palo, pakapanabo muan’abo mene Yosefu Di dia NZ."
+              ]
+            },
+            {
+              "id": "blk-8103e5b7",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "NZ kunvuaye miadi yabo kubatumina Mose, bua kubapatula mu bupika kumpala kua nfumu palo."
+              ]
+            },
+            {
+              "id": "blk-f23a47da",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "Mose pakadiye mu tshipela udishamu mikoko, wakamona katshi kakuata kapia, wakasemena hehi."
+              ]
+            },
+            {
+              "id": "blk-4bb1662e",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "Wakunvua Di mu katshi aku kudi yehowa NZ, umusha bilatu ku makasa muaba eu wa tshijila."
+              ]
+            },
+            {
+              "id": "blk-570cf09b",
+              "type": "refrain",
+              "lines": [
+                "Biwikale mumana kupana Di dia NZ webe, bua kudipeta ne ukenga be ne udila ne muadi."
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "lin-0052",
+        "tsh-0037",
+        "tsh-0462",
+        "224"
       ]
     },
     {
@@ -1961,8 +2227,8 @@
           "title": "CHANTONS L’UNITE",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 33,
-            "number": "225",
+            "position": 23,
+            "number": "527",
             "section": "",
             "reference": null
           },
@@ -2014,7 +2280,76 @@
               ]
             }
           ]
+        },
+        {
+          "id": "tsh-0478-v1",
+          "language": {
+            "code": "tsh",
+            "label": "Tshiluba",
+            "status": "confirmed",
+            "detection": "manual"
+          },
+          "title": "BOBUMUE BUKOLA BUETU, BOBUMUE LUPANDU LUETU BOBUMUE MIOYO YETU",
+          "source": {
+            "file": "SYLLABUS CANTIQUES TSHILUBA.pdf",
+            "position": 478,
+            "number": "527",
+            "section": "",
+            "reference": null
+          },
+          "taxonomy": {
+            "domain": "hymnal",
+            "category_id": "a-classer-tshiluba",
+            "category_label": "Cantiques en tshiluba",
+            "lesson_id": "a-classer-tshiluba",
+            "lesson_label": "Cantiques en tshiluba"
+          },
+          "content": [
+            {
+              "id": "blk-a8823826",
+              "type": "refrain",
+              "lines": [
+                "(tuimbayi bobumue) Bobumue bukola buetu, bobumue lupandu luetu bobumue mioyo yetu"
+              ]
+            },
+            {
+              "id": "blk-796aa05e",
+              "type": "verse",
+              "number": "1",
+              "lines": [
+                "(Tuetu tudi bietu) tudi bietu bu mikoku misokoka mu tshikumbi tshia nfumu wetu yesu(bis)"
+              ]
+            },
+            {
+              "id": "blk-c93c7434",
+              "type": "verse",
+              "number": "2",
+              "lines": [
+                "(Tuetu tudi bietu) tudi bietu ne bobumue ne muinda muteka ku mesa ne manjelu mu diulu(bis)"
+              ]
+            },
+            {
+              "id": "blk-4e1a898e",
+              "type": "verse",
+              "number": "3",
+              "lines": [
+                "(Tuetu tuakapunga) tuakapunga diyi dimue dipungila mu lupanza lua mashi a musungidi(bis)"
+              ]
+            },
+            {
+              "id": "blk-bbdf8968",
+              "type": "verse",
+              "number": "4",
+              "lines": [
+                "(Wewe wakapunga) wakapunga ne lupanza wamanya bienzedi biebe kabikuedi maluu(bis)"
+              ]
+            }
+          ]
         }
+      ],
+      "aliases": [
+        "tsh-0478",
+        "225"
       ]
     },
     {
@@ -2034,8 +2369,8 @@
           "title": "AU TEMPS DE LA FIN",
           "source": {
             "file": "Chants en Francais.pdf",
-            "position": 35,
-            "number": "227",
+            "position": 24,
+            "number": "528",
             "section": "",
             "reference": null
           },
@@ -2080,188 +2415,9 @@
             }
           ]
         }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0037",
-      "title": "PEUPLE VENEZ NOMBREUX",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0037-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "PEUPLE VENEZ NOMBREUX",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 37,
-            "number": "229",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-016d1cdd",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Peuples venez nombreux, venez nombreux venez voir comme la lumière a éclairée 2x"
-              ]
-            },
-            {
-              "id": "blk-c13f4925",
-              "type": "refrain",
-              "lines": [
-                "Oh Dieu Tout Puissant, montresmoi le chemin de vie, allons tous main dans la main, ne me délaisses pas tu es mon ami 3x jesu christ seigneur"
-              ]
-            },
-            {
-              "id": "blk-43592329",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "( Qui dira qu’il n’a pas) qui dira qu’iln’ a pas vu comme la lumière a éclairé 2x"
-              ]
-            },
-            {
-              "id": "blk-47309408",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "(La joie regne au sein du coeun la joie réegne au sein du coeur, comme la lumière a éclairé 2x"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0038",
-      "title": "JESUS T’APPELLE",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0038-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "JESUS T’APPELLE",
-          "source": {
-            "file": "Chants en Francais.pdf",
-            "position": 38,
-            "number": "230",
-            "section": "",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-4f10b99c",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Jésus t’appelle : viens, viens, viens mon ami; viens vite m’aider à transporter la croix ; viens m’aider à transporter ma croix."
-              ]
-            },
-            {
-              "id": "blk-cd05448e",
-              "type": "refrain",
-              "lines": [
-                "« Chantons alleluia alleluia amen », la gloire soit à lui et à Dieu le Père et que la paix règne sur la terre."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "schema_version": "1.0",
-      "id": "fr-0039",
-      "title": "SOLDATS DE JESUS",
-      "status": "review",
-      "versions": [
-        {
-          "id": "fr-0039-v1",
-          "language": {
-            "code": "fr",
-            "label": "Français",
-            "status": "confirmed",
-            "detection": "auto"
-          },
-          "title": "SOLDATS DE JESUS",
-          "source": {
-            "file": "Cantiques_EUJC_Lingala.pdf",
-            "position": 39,
-            "number": "142",
-            "section": "CANTIQUES TOME I",
-            "reference": null
-          },
-          "taxonomy": {
-            "domain": "hymnal",
-            "category_id": "a-classer-francais",
-            "category_label": "Cantiques en français",
-            "lesson_id": "a-classer-francais",
-            "lesson_label": "Cantiques en français"
-          },
-          "content": [
-            {
-              "id": "blk-60564cba",
-              "type": "verse",
-              "number": "1",
-              "lines": [
-                "Soldats de Jésus avançons dans le combat que nous menons avec la bonne nouvelle, Dieu nous soutiendra. 2x"
-              ]
-            },
-            {
-              "id": "blk-9756e8f3",
-              "type": "refrain",
-              "lines": [
-                "Chers amis revêtonsnous des armes de la bonne nouvelle, afin que les paiens connaissent J esus, et qu’ils croient en lui. 2x"
-              ]
-            },
-            {
-              "id": "blk-bf3430a1",
-              "type": "verse",
-              "number": "2",
-              "lines": [
-                "Les ennemis ont la mauvaise nouvelle cherchant à séduire les élus de l’Eternel à la rebellion 2x"
-              ]
-            },
-            {
-              "id": "blk-e9dc2823",
-              "type": "verse",
-              "number": "3",
-              "lines": [
-                "Demandons la puissance à l’Eternel Dieu, qu’il nous aide comme ila fait des Israélites dans les temps anciens. 2x"
-              ]
-            }
-          ]
-        }
       ],
       "aliases": [
-        "fr-0009"
+        "227"
       ]
     }
   ],
@@ -2283,8 +2439,8 @@
     {
       "from_hymn_id": "fr-0009",
       "from_category_id": "a-classer-francais",
-      "to_hymn_id": "fr-0039",
-      "to_category_id": "a-classer-francais",
+      "to_hymn_id": "f3775725-0ae3-5a23-b2c0-cc714f0385fa",
+      "to_category_id": "priere-general",
       "reason": "deduplicated"
     },
     {
@@ -2300,6 +2456,62 @@
       "to_hymn_id": "tsh-0434",
       "to_category_id": "a-classer-tshiluba",
       "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "fr-0025",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "6cb06fef-1516-5a53-9fe0-9a95f6a85d6e",
+      "to_category_id": "dimanche-louange",
+      "reason": "deduplicated"
+    },
+    {
+      "from_hymn_id": "fr-0037",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "cd008f45-50f1-5dfb-b029-1cf345738466",
+      "to_category_id": "dimanche-louange",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0039",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "f3775725-0ae3-5a23-b2c0-cc714f0385fa",
+      "to_category_id": "priere-general",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0022",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "5711821b-224a-5f97-9695-b42cdde1bcb2",
+      "to_category_id": "priere-general",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0001",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "6cb06fef-1516-5a53-9fe0-9a95f6a85d6e",
+      "to_category_id": "dimanche-louange",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0021",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "5c9a3b15-26ce-52a3-b768-f9df997d9f20",
+      "to_category_id": "lesson-13",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0011",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "d304f4e6-c943-57ca-8dc3-3bc1e03f99ca",
+      "to_category_id": "priere-general",
+      "reason": "merged_translation"
+    },
+    {
+      "from_hymn_id": "fr-0038",
+      "from_category_id": "a-classer-francais",
+      "to_hymn_id": "1d449bf3-e912-5dc9-b534-9558c1733e10",
+      "to_category_id": "priere-invocation",
+      "reason": "merged_translation"
     }
   ]
 }
