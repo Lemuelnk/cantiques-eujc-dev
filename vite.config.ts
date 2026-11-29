@@ -78,12 +78,15 @@ export default defineConfig(() => {
           runtimeCaching: [
             {
               urlPattern: /\/data\/canonical\/.*\.json$/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'NetworkFirst',
               options: {
-                cacheName: 'cantiques-canonical-v2',
+                // Always prefer the deployed corpus when online; retain a cache fallback for offline reading.
+                cacheName: 'cantiques-canonical-v3',
+                networkTimeoutSeconds: 4,
+                fetchOptions: {cache: 'no-store'},
                 expiration: {
                   maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {statuses: [0, 200]},
               },
