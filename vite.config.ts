@@ -58,14 +58,23 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff2}', 'data/*.json'],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/data\//,
+            /^\/admin(?:\/|$)/,
+            /^\/admin-sw\.js$/,
+            /^\/admin-manifest\.webmanifest$/,
+          ],
           globIgnores: [
             '**/assets/share/sources/**',
             '**/assets/share/themes/**',
             '**/assets/cantiques-eujc/**',
             '**/og-image.png',
+            '**/admin/**',
+            '**/admin-sw.js',
+            '**/admin-manifest.webmanifest',
           ],
-          navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/data\//],
           runtimeCaching: [
             {
               urlPattern: /\/data\/canonical\/.*\.json$/i,
@@ -111,6 +120,40 @@ export default defineConfig(() => {
         },
       }),
       {
+        name: 'admin-pwa-isolation',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url === '/admin') {
+              res.statusCode = 302;
+              res.setHeader('Location', '/admin/');
+              res.end();
+              return;
+            }
+            next();
+          });
+        },
+        transformIndexHtml: {
+          order: 'post',
+          handler(html, ctx) {
+            if (ctx.filename.replace(/\\/g, '/').endsWith('/admin/index.html')) {
+              return html.replace(/<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/gi, '');
+            }
+            return html;
+          },
+        },
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const adminHtmlPath = path.resolve(__dirname, 'dist/admin/index.html');
+          if (fs.existsSync(adminHtmlPath)) {
+            const raw = fs.readFileSync(adminHtmlPath, 'utf8');
+            const cleaned = raw.replace(/<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/gi, '');
+            if (cleaned !== raw) {
+              fs.writeFileSync(adminHtmlPath, cleaned, 'utf8');
+            }
+          }
+        },
+      },
+      {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
@@ -126,6 +169,14 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          admin: path.resolve(__dirname, 'admin/index.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
