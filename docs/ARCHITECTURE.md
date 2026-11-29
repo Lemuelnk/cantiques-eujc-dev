@@ -44,12 +44,13 @@ cantiques-eujc-dev/
 ## 2. Pipeline de données canoniques
 
 1. Les cantiques résident dans `legacy-pwa/app/data/canonical/*.json` (`37` recueils, `1 746` cantiques uniques).
-2. `npm run data:build` (`scripts/build-shared-data.mjs`) :
+2. Avant chaque build Web, le hook npm `prebuild` exécute automatiquement `npm run data:build` puis `npm run data:validate`. Il est donc impossible de publier le bundle Web sans régénérer et contrôler les données.
+3. `npm run data:build` (`scripts/build-shared-data.mjs`) :
    - Normalise les codes langues (`fr`, `sw`, `lua`, `ln`, `autres`) et retire les diacritiques pour l’indexation (`normalizedTitle`, `normalizedLyrics`).
    - Calcule des clés de route stables (`routeKey`).
    - Produit `catalog.json`, `stats.json` et `search-index.json` dans `shared/data/` et `public/data/`.
    - Synchronise `public/data/canonical/` et `public/assets/share/`.
-3. `npm run data:validate` vérifie qu’aucun fichier actif ne manque et que les tokens sont complets.
+4. `npm run data:validate` vérifie les tokens, les fichiers actifs et l’identité binaire entre chaque JSON canonique source et sa copie publique. Les fichiers supprimés de la source sont également retirés du dossier public lors de la génération.
 
 ---
 
@@ -78,7 +79,7 @@ Les couleurs reposent sur deux ambiances complémentaires inspirées de l’embl
 - Configuration dans `vite.config.ts` via `vite-plugin-pwa` (Workbox `autoUpdate`) :
   - **Précache installation** : bundle JS/CSS/HTML, `data/{catalog,stats,search-index}.json`, icônes et logos UI légers.
   - **Exclus du précache initial** : `assets/share/sources/**` et `assets/share/themes/**` pour préserver une installation rapide ; chaque fond consulté est mis en cache à la demande (`CacheFirst`, 60 jours).
-  - **Corpus canoniques** (`public/data/canonical/*.json`) : stratégie `StaleWhileRevalidate` + bouton *« Télécharger tout le recueil hors ligne »* dans **Paramètres**.
+  - **Corpus canoniques** (`public/data/canonical/*.json`) : stratégie `NetworkFirst` (réseau prioritaire, cache de secours hors ligne), avec un nouveau nom de cache `cantiques-canonical-v3` pour écarter les anciennes copies runtime ; bouton *« Télécharger tout le recueil hors ligne »* dans **Paramètres**.
 - **Optimisation iOS** : `apple-touch-icon.png` (`180×180` opaque), `viewport-fit=cover`, `apple-mobile-web-app-status-bar-style="black-translucent"`, Wake Lock pendant la lecture, et navigation tactile sécurisée (`min-h-[44px]`).
 
 ---
