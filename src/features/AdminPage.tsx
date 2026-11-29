@@ -690,13 +690,13 @@ export function AdminPage() {
                     onClick={async () => {
                       const ok = await adminPwa.sendTestNotification();
                       if (ok) {
-                        showToast('Notification de test envoyée.', 'success');
+                        showToast('Notification locale de test affichée.', 'success');
                       }
                     }}
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    <span>Tester</span>
+                    <span>Tester en local</span>
                   </button>
 
                   {adminPwa.hasVapidKey && !adminPwa.hasPushSubscription && (
