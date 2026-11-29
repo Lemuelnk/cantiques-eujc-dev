@@ -5,6 +5,8 @@ La configuration technique complète et les commandes DEV sont documentées dans
 
 ## Variables frontend DEV
 
+Configurer ces variables dans **Preview et Production** du projet Cloudflare Pages `cantiques-eujc-dev` : les déploiements de branches/PR utilisent Preview, tandis que le domaine `dev-cantiques-eujc.lnk-studio.com` utilise Production de ce projet DEV.
+
 - `VITE_REPORT_API_ENDPOINT=https://dev.lnk-studio.com/api/cantiques-reports`
 - `VITE_VAPID_PUBLIC_KEY` : la même clé publique que `VAPID_PUBLIC_KEY` dans les secrets du projet LNK Studio DEV.
 
