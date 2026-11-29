@@ -15,7 +15,8 @@
     "data:build": "node scripts/build-shared-data.mjs",
     "data:validate": "node scripts/validate-shared.mjs",
     "platforms:sync": "node scripts/sync-platforms.mjs",
-    "android:sync": "node scripts/sync-android-assets.mjs"
+    "android:sync": "node scripts/sync-android-assets.mjs",
+    "prebuild": "npm run data:build && npm run data:validate"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
