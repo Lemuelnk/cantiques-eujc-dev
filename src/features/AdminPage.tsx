@@ -1,5 +1,9 @@
 import {
+  Bell,
+  BellOff,
+  BellRing,
   CheckCircle2,
+  Copy,
   ExternalLink,
   GitPullRequest,
   Lock,
@@ -7,12 +11,13 @@ import {
   RefreshCw,
   Save,
   Search,
+  Send,
   ShieldCheck,
   Trash2,
   Wrench,
   XCircle,
 } from 'lucide-react';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {CanonicalCorpus} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {
@@ -31,8 +36,9 @@ import {
 } from '../services/adminReportService';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {resolveReportApiEndpoint} from '../services/reportService';
-import {Link} from '../ui/router';
+import {Link, useRouter} from '../ui/router';
 import {AdminDirectPatchPanel} from './AdminDirectPatchPanel';
+import {isStandaloneAdminPwa, useAdminPwa} from './admin/useAdminPwa';
 
 const STATUS_META: Record<
   AdminReportStatus,
@@ -91,6 +97,7 @@ function formatDate(iso?: string | null): string {
 
 export function AdminPage() {
   const {showToast} = useApp();
+  const {params} = useRouter();
   const apiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
   const isDevApi = apiEndpoint.includes('dev.lnk-studio.com');
 
@@ -100,6 +107,11 @@ export function AdminPage() {
   const [checkingAuth, setCheckingAuth] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'queue' | 'direct'>('queue');
+  const [showPushPanel, setShowPushPanel] = useState(false);
+
+  const adminPwa = useAdminPwa(token);
+  const seenReportIdsRef = useRef<Set<string> | null>(null);
+  const standalonePwa = useMemo(() => isStandaloneAdminPwa(), []);
 
   // Queue filters & state
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -112,7 +124,7 @@ export function AdminPage() {
   const [counts, setCounts] = useState<AdminReportCounts>(EMPTY_COUNTS);
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => params.get('report'));
 
   // Selected report edit draft
   const [draftStatus, setDraftStatus] = useState<AdminReportStatus>('new');
@@ -143,6 +155,7 @@ export function AdminPage() {
   const handleUnauthorized = useCallback(
     (msg: string) => {
       clearAdminToken();
+      seenReportIdsRef.current = null;
       setToken('');
       setAuthError(msg);
       showToast(msg, 'error');
@@ -151,9 +164,11 @@ export function AdminPage() {
   );
 
   const loadReports = useCallback(
-    async (activeToken: string) => {
+    async (activeToken: string, options?: {silent?: boolean}) => {
       if (!activeToken) return;
-      setLoadingList(true);
+      if (!options?.silent) {
+        setLoadingList(true);
+      }
       setListError(null);
       try {
         const res = await fetchAdminReports(activeToken, {
@@ -164,20 +179,44 @@ export function AdminPage() {
           limit: 200,
           offset: 0,
         });
-        setReports(res.reports || []);
+        const nextReports = res.reports || [];
+        if (seenReportIdsRef.current === null) {
+          seenReportIdsRef.current = new Set(nextReports.map((r) => r.id));
+        } else {
+          const newlyArrived = nextReports.filter(
+            (r) => r.status === 'new' && !seenReportIdsRef.current!.has(r.id),
+          );
+          nextReports.forEach((r) => seenReportIdsRef.current!.add(r.id));
+          if (newlyArrived.length > 0 && adminPwa.permission === 'granted') {
+            void adminPwa.notifyNewReports(newlyArrived);
+          }
+        }
+        setReports(nextReports);
         setCounts(res.counts || EMPTY_COUNTS);
       } catch (err) {
         if (err instanceof AdminApiError && err.status === 401) {
           handleUnauthorized('Jeton Admin invalide ou expiré.');
           return;
         }
-        const msg = err instanceof Error ? err.message : 'Impossible de charger les signalements.';
-        setListError(msg);
+        if (!options?.silent) {
+          const msg = err instanceof Error ? err.message : 'Impossible de charger les signalements.';
+          setListError(msg);
+        }
       } finally {
-        setLoadingList(false);
+        if (!options?.silent) {
+          setLoadingList(false);
+        }
       }
     },
-    [statusFilter, typeFilter, scopeFilter, sourceFilter, handleUnauthorized],
+    [
+      statusFilter,
+      typeFilter,
+      scopeFilter,
+      sourceFilter,
+      handleUnauthorized,
+      adminPwa.permission,
+      adminPwa.notifyNewReports,
+    ],
   );
 
   useEffect(() => {
@@ -185,6 +224,44 @@ export function AdminPage() {
       loadReports(token);
     }
   }, [token, loadReports]);
+
+  // Deep-link via ?report=<id> or Service Worker notification click message
+  useEffect(() => {
+    const queryReportId = params.get('report');
+    if (queryReportId) {
+      setActiveTab('queue');
+      setSelectedId(queryReportId);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onSwMessage = (event: MessageEvent) => {
+      const payload = event.data as {type?: string; reportId?: string} | null;
+      if (payload?.type === 'ADMIN_OPEN_REPORT') {
+        setActiveTab('queue');
+        if (payload.reportId) {
+          setSelectedId(payload.reportId);
+        }
+        if (token) {
+          void loadReports(token, {silent: true});
+        }
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', onSwMessage);
+    };
+  }, [token, loadReports]);
+
+  // Foreground / minimized polling every 60s when notifications are enabled
+  useEffect(() => {
+    if (!token || !adminPwa.autoPollEnabled || adminPwa.permission !== 'granted') return;
+    const timer = window.setInterval(() => {
+      void loadReports(token, {silent: true});
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [token, adminPwa.autoPollEnabled, adminPwa.permission, loadReports]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,6 +290,7 @@ export function AdminPage() {
 
   const handleLogout = () => {
     clearAdminToken();
+    seenReportIdsRef.current = null;
     setToken('');
     setReports([]);
     setSelectedId(null);
@@ -511,7 +589,33 @@ export function AdminPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {adminPwa.notificationsSupported && (
+            <button
+              type="button"
+              onClick={() => setShowPushPanel((v) => !v)}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                adminPwa.permission === 'granted'
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]'
+              }`}
+            >
+              {adminPwa.permission === 'granted' ? (
+                <BellRing className="h-3.5 w-3.5" />
+              ) : adminPwa.permission === 'denied' ? (
+                <BellOff className="h-3.5 w-3.5 text-red-500" />
+              ) : (
+                <Bell className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {adminPwa.permission === 'granted'
+                  ? adminPwa.hasPushSubscription
+                    ? 'Push actif'
+                    : 'Alertes actives'
+                  : 'Notifications'}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => loadReports(token)}
@@ -531,6 +635,126 @@ export function AdminPage() {
           </button>
         </div>
       </div>
+
+      {/* Push Notifications & PWA Control Panel */}
+      {showPushPanel && adminPwa.notificationsSupported && (
+        <section className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                Notifications Push Admin (`/admin/`)
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {adminPwa.permission === 'denied'
+                  ? 'Les notifications sont bloquées dans les réglages du navigateur pour ce site.'
+                  : adminPwa.hasVapidKey && adminPwa.hasPushSubscription && adminPwa.pushStatus === 'synced'
+                    ? 'Web Push actif : vous recevrez une alerte même lorsque l’application est fermée.'
+                    : adminPwa.hasVapidKey && adminPwa.hasPushSubscription
+                      ? 'Abonnement navigateur prêt. Activez `action: "push_subscribe"` sur LNK Studio pour l’envoi en arrière-plan.'
+                      : 'Alertes locales prêtes lorsque la PWA est ouverte. Ajoutez `VITE_VAPID_PUBLIC_KEY` + envoi VAPID côté LNK Studio pour le push en arrière-plan.'}
+              </p>
+              {adminPwa.errorMessage && (
+                <p className="text-xs font-medium text-red-600 dark:text-red-400">
+                  {adminPwa.errorMessage}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {adminPwa.permission !== 'granted' ? (
+                <button
+                  type="button"
+                  disabled={adminPwa.busy || adminPwa.permission === 'denied'}
+                  onClick={async () => {
+                    const res = await adminPwa.enableNotifications();
+                    if (res.granted) {
+                      showToast('Notifications Admin activées.', 'success');
+                    } else {
+                      showToast('Permission de notification refusée.', 'error');
+                    }
+                  }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-45"
+                >
+                  <BellRing className="h-3.5 w-3.5" />
+                  <span>{adminPwa.busy ? 'Activation…' : 'Activer les notifications'}</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={adminPwa.busy}
+                    onClick={async () => {
+                      const ok = await adminPwa.sendTestNotification();
+                      if (ok) {
+                        showToast('Notification de test envoyée.', 'success');
+                      }
+                    }}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>Tester</span>
+                  </button>
+
+                  {adminPwa.hasVapidKey && !adminPwa.hasPushSubscription && (
+                    <button
+                      type="button"
+                      disabled={adminPwa.busy}
+                      onClick={() => adminPwa.enableNotifications()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--text-inverse)]"
+                    >
+                      <BellRing className="h-3.5 w-3.5" />
+                      <span>Abonner au Push serveur</span>
+                    </button>
+                  )}
+
+                  {adminPwa.hasPushSubscription && (
+                    <button
+                      type="button"
+                      disabled={adminPwa.busy}
+                      onClick={async () => {
+                        await adminPwa.disablePushSubscription();
+                        showToast('Abonnement Push désactivé.', 'success');
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3 text-xs font-semibold text-red-700 dark:text-red-300"
+                    >
+                      <BellOff className="h-3.5 w-3.5" />
+                      <span>Désactiver Push</span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-3 text-xs text-[var(--text-secondary)]">
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={adminPwa.autoPollEnabled}
+                onChange={(e) => adminPwa.setAutoPollEnabled(e.target.checked)}
+                className="h-4 w-4 rounded accent-[var(--accent-primary)]"
+              />
+              <span>Vérifier automatiquement les nouveaux signalements (60 s)</span>
+            </label>
+
+            {adminPwa.subscriptionJson && (
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard
+                    .writeText(adminPwa.subscriptionJson || '')
+                    .then(() => showToast('Abonnement PushSubscription copié.', 'success'))
+                    .catch(() => {});
+                }}
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                <span>Copier JSON PushSubscription</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Mode Switch Tabs */}
       <div className="flex flex-wrap gap-2">
@@ -759,13 +983,25 @@ export function AdminPage() {
 
                     <div className="flex flex-wrap gap-2">
                       {selectedReport.categoryId && selectedReport.cantiqueId && (
-                        <Link
-                          to={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-                        >
-                          <span>Ouvrir cantique</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
+                        standalonePwa ? (
+                          <a
+                            href={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                          >
+                            <span>Ouvrir cantique</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : (
+                          <Link
+                            to={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                          >
+                            <span>Ouvrir cantique</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        )
                       )}
                       {activePrUrl && (
                         <a

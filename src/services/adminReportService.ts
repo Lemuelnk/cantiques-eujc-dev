@@ -255,3 +255,45 @@ export function applyDirectAdminPatch(
     }),
   });
 }
+
+export async function registerAdminPushSubscription(
+  token: string,
+  subscription: PushSubscriptionJSON,
+): Promise<{ok: boolean; supported: boolean}> {
+  const base = resolveReportApiEndpoint();
+  try {
+    await adminRequest<{ok?: boolean}>(token, base, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'push_subscribe',
+        subscription,
+        platform: 'admin-pwa',
+      }),
+    });
+    return {ok: true, supported: true};
+  } catch (err) {
+    if (err instanceof AdminApiError && (err.status === 400 || err.status === 404 || err.status === 405)) {
+      return {ok: false, supported: false};
+    }
+    throw err;
+  }
+}
+
+export async function unregisterAdminPushSubscription(
+  token: string,
+  endpoint: string,
+): Promise<void> {
+  const base = resolveReportApiEndpoint();
+  try {
+    await adminRequest<{ok?: boolean}>(token, base, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'push_unsubscribe',
+        endpoint,
+      }),
+    });
+  } catch {
+    // Ignore if backend endpoint does not support push_unsubscribe yet
+  }
+}
+
