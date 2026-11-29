@@ -649,9 +649,13 @@ export function AdminPage() {
                   ? 'Les notifications sont bloquées dans les réglages du navigateur pour ce site.'
                   : adminPwa.hasVapidKey && adminPwa.hasPushSubscription && adminPwa.pushStatus === 'synced'
                     ? 'Web Push actif : vous recevrez une alerte même lorsque l’application est fermée.'
-                    : adminPwa.hasVapidKey && adminPwa.hasPushSubscription
-                      ? 'Abonnement navigateur prêt. Activez `action: "push_subscribe"` sur LNK Studio pour l’envoi en arrière-plan.'
-                      : 'Alertes locales prêtes lorsque la PWA est ouverte. Ajoutez `VITE_VAPID_PUBLIC_KEY` + envoi VAPID côté LNK Studio pour le push en arrière-plan.'}
+                    : adminPwa.pushStatus === 'backend_missing'
+                      ? 'Abonnement créé sur cet appareil, mais non enregistré côté serveur. Vérifiez l’API LNK Studio et la table D1 des abonnements.'
+                      : adminPwa.pushStatus === 'error'
+                        ? 'Le service Push a rencontré une erreur. Vérifiez la configuration VAPID, le backend et la connexion.'
+                        : adminPwa.hasVapidKey && adminPwa.hasPushSubscription
+                          ? 'Abonnement navigateur prêt. La synchronisation avec LNK Studio est en cours.'
+                          : 'Alertes locales disponibles lorsque la PWA est ouverte. Configurez la clé publique VAPID et le backend LNK Studio pour activer le Push en arrière-plan.'}
               </p>
               {adminPwa.errorMessage && (
                 <p className="text-xs font-medium text-red-600 dark:text-red-400">
