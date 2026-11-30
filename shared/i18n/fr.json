@@ -271,7 +271,7 @@
   "share.close": "Fermer",
 
   "pwa.installCompact": "Installer",
-  "pwa.installFull": "Installer l’app",
+  "pwa.installFull": "Installer la PWA",
   "pwa.installTitle": "Installer l’application hors ligne",
   "pwa.installingToast": "Cantiques EUJC est en cours d’installation.",
   "pwa.iosTitle": "Installer sur iPhone / iPad",
