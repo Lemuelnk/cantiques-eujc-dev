@@ -21,6 +21,25 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return outputArray;
 }
 
+/**
+ * A subscription must be bound to the configured application-server key.
+ * Browsers that do not expose applicationServerKey are treated as unknown/
+ * incompatible so we do not silently keep an unverifiable subscription.
+ */
+function subscriptionMatchesVapidKey(
+  subscription: PushSubscription,
+  vapidPublicKey: string,
+): boolean {
+  const subscribedKey = subscription.options.applicationServerKey;
+  if (!subscribedKey) return false;
+
+  const actual = new Uint8Array(subscribedKey);
+  const expected = urlBase64ToUint8Array(vapidPublicKey);
+  if (actual.length !== expected.length) return false;
+
+  return actual.every((byte, index) => byte === expected[index]);
+}
+
 async function waitForActiveRegistration(
   reg: ServiceWorkerRegistration,
 ): Promise<ServiceWorkerRegistration> {
@@ -60,6 +79,7 @@ export function useAdminPwa(adminToken?: string) {
       : 'unsupported',
   );
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  const [pendingUnsubscribeEndpoint, setPendingUnsubscribeEndpoint] = useState<string | null>(null);
   const [pushStatus, setPushStatus] = useState<PushServerStatus>(() =>
     vapidPublicKey ? 'idle' : 'no_vapid',
   );
@@ -83,6 +103,25 @@ export function useAdminPwa(adminToken?: string) {
     }
   }, []);
 
+  // Remove the old endpoint from the server after the admin token becomes available.
+  // This covers the case where the VAPID key changed before the admin logged in.
+  useEffect(() => {
+    if (!adminToken || !pendingUnsubscribeEndpoint) return;
+    let cancelled = false;
+
+    unregisterAdminPushSubscription(adminToken, pendingUnsubscribeEndpoint)
+      .then(() => {
+        if (!cancelled) setPendingUnsubscribeEndpoint(null);
+      })
+      .catch(() => {
+        if (!cancelled) setPushStatus('error');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminToken, pendingUnsubscribeEndpoint]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
     let active = true;
@@ -98,7 +137,22 @@ export function useAdminPwa(adminToken?: string) {
         setSwReady(true);
 
         if ('pushManager' in readyReg) {
-          const existing = await readyReg.pushManager.getSubscription();
+          let existing = await readyReg.pushManager.getSubscription();
+
+          if (existing && vapidPublicKey && !subscriptionMatchesVapidKey(existing, vapidPublicKey)) {
+            const staleEndpoint = existing.endpoint;
+            const unsubscribed = await existing.unsubscribe();
+            if (!unsubscribed) {
+              throw new Error('Impossible de remplacer l’ancien abonnement Web Push.');
+            }
+
+            if (active) setPendingUnsubscribeEndpoint(staleEndpoint);
+            existing = await readyReg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+            });
+          }
+
           if (active) {
             setSubscription(existing);
             if (existing) {
@@ -108,6 +162,10 @@ export function useAdminPwa(adminToken?: string) {
         }
       } catch (err) {
         if (active) {
+          setPushStatus('error');
+          setErrorMessage(
+            err instanceof Error ? err.message : 'Initialisation des notifications impossible.',
+          );
           console.warn('[Admin PWA] Service Worker registration skipped:', err);
         }
       }
@@ -117,9 +175,9 @@ export function useAdminPwa(adminToken?: string) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [vapidPublicKey]);
 
-  // Re-sync existing browser push subscription when admin logs in with token
+  // Re-sync the current browser subscription when admin logs in with token.
   useEffect(() => {
     if (!adminToken || !subscription) return;
     let cancelled = false;
@@ -202,6 +260,16 @@ export function useAdminPwa(adminToken?: string) {
       }
 
       let sub = await reg.pushManager.getSubscription();
+      if (sub && !subscriptionMatchesVapidKey(sub, vapidPublicKey)) {
+        const staleEndpoint = sub.endpoint;
+        const unsubscribed = await sub.unsubscribe();
+        if (!unsubscribed) {
+          throw new Error('Impossible de remplacer l’ancien abonnement Web Push.');
+        }
+        setPendingUnsubscribeEndpoint(staleEndpoint);
+        sub = null;
+      }
+
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
@@ -239,6 +307,8 @@ export function useAdminPwa(adminToken?: string) {
       setSubscription(null);
       if (adminToken) {
         await unregisterAdminPushSubscription(adminToken, endpoint);
+      } else {
+        setPendingUnsubscribeEndpoint(endpoint);
       }
       setPushStatus(vapidPublicKey ? 'idle' : 'no_vapid');
     } catch (err) {
