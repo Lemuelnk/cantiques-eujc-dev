@@ -1,6 +1,7 @@
 import {Download, Smartphone} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {useApp} from '../services/AppContext';
+import {isAndroidDevice} from '../services/pwaHooks';
 import {
   type AndroidReleaseInfo,
   formatApkSizeMb,
@@ -33,7 +34,10 @@ export function AndroidDownloadButton({
   const [release, setRelease] = useState<AndroidReleaseInfo>(INITIAL_RELEASE);
   const [loading, setLoading] = useState(true);
 
+  const isAndroid = isAndroidDevice();
+
   useEffect(() => {
+    if (!isAndroid) return;
     let active = true;
     getLatestAndroidRelease()
       .then((info) => {
@@ -45,7 +49,9 @@ export function AndroidDownloadButton({
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAndroid]);
+
+  if (!isAndroid) return null;
 
   const sizeLabel = formatApkSizeMb(release.sizeBytes);
   const versionMeta = release.versionName
