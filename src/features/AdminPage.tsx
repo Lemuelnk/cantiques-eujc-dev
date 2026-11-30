@@ -99,7 +99,24 @@ export function AdminPage() {
   const {showToast} = useApp();
   const {params} = useRouter();
   const apiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
-  const isDevApi = apiEndpoint.includes('dev.lnk-studio.com');
+  const apiEnvironment = useMemo(() => {
+    try {
+      const hostname = new URL(apiEndpoint).hostname.toLowerCase();
+      if (
+        hostname === 'dev.lnk-studio.com' ||
+        hostname === 'lnk-design-touch-staging.pages.dev' ||
+        hostname.endsWith('.lnk-design-touch-staging.pages.dev')
+      ) {
+        return 'dev' as const;
+      }
+      if (hostname === 'lnk-studio.com' || hostname === 'www.lnk-studio.com') {
+        return 'prod' as const;
+      }
+    } catch {
+      // An invalid or unrecognized endpoint must never be labeled as production.
+    }
+    return 'unknown' as const;
+  }, [apiEndpoint]);
 
   const [token, setToken] = useState<string>(() => loadAdminToken());
   const [tokenInput, setTokenInput] = useState('');
@@ -576,12 +593,14 @@ export function AdminPage() {
             </h1>
             <span
               className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold uppercase ${
-                isDevApi
+                apiEnvironment === 'dev'
                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                  : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : apiEnvironment === 'prod'
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                    : 'border-slate-500/40 bg-slate-500/10 text-slate-600 dark:text-slate-300'
               }`}
             >
-              {isDevApi ? 'DEV' : 'PROD'}
+              {apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'ENV INCONNU'}
             </span>
           </div>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
