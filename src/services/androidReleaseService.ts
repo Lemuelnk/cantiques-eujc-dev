@@ -37,13 +37,30 @@ function getDirectSupabaseApkOverride(): string | null {
   return isSafeHttpsUrl(direct) ? direct : null;
 }
 
-async function fetchJsonWithTimeout<T>(url: string, headers?: Record<string, string>): Promise<T> {
+function toSupabaseDownloadUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.hostname.endsWith('.supabase.co') &&
+      parsed.pathname.includes('/storage/v1/object/public/') &&
+      !parsed.searchParams.has('download')
+    ) {
+      parsed.searchParams.set('download', '');
+    }
+    return parsed.toString();
+  } catch {
+    return trimmed;
+  }
+}
+
+async function fetchJsonWithTimeout<T>(url: string): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 6500);
   try {
     const res = await fetch(url, {
       method: 'GET',
-      headers,
+      cache: 'no-store',
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -73,12 +90,10 @@ async function resolveLatestAndroidRelease(): Promise<AndroidReleaseInfo> {
 
   if (manifestUrl) {
     try {
-      const manifest = await fetchJsonWithTimeout<SupabaseOtaManifest>(manifestUrl, {
-        'Cache-Control': 'no-cache',
-      });
+      const manifest = await fetchJsonWithTimeout<SupabaseOtaManifest>(manifestUrl);
       if (isSafeHttpsUrl(manifest?.apkUrl)) {
         return {
-          downloadUrl: manifest.apkUrl.trim(),
+          downloadUrl: toSupabaseDownloadUrl(manifest.apkUrl),
           manifestUrl,
           isDirectApk: true,
           isAvailable: true,
@@ -106,7 +121,7 @@ async function resolveLatestAndroidRelease(): Promise<AndroidReleaseInfo> {
 
   if (directApkOverride) {
     return {
-      downloadUrl: directApkOverride,
+      downloadUrl: toSupabaseDownloadUrl(directApkOverride),
       manifestUrl,
       isDirectApk: true,
       isAvailable: true,
