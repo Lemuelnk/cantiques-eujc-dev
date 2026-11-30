@@ -306,7 +306,14 @@ export function useAdminPwa(adminToken?: string) {
       await subscription.unsubscribe();
       setSubscription(null);
       if (adminToken) {
-        await unregisterAdminPushSubscription(adminToken, endpoint);
+        try {
+          await unregisterAdminPushSubscription(adminToken, endpoint);
+        } catch (err) {
+          // Keep the endpoint queued so the authenticated retry effect can
+          // remove it later; local unsubscribe must not erase server cleanup work.
+          setPendingUnsubscribeEndpoint(endpoint);
+          throw err;
+        }
       } else {
         setPendingUnsubscribeEndpoint(endpoint);
       }
