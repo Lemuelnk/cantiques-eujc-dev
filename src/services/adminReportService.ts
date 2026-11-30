@@ -284,16 +284,22 @@ export async function unregisterAdminPushSubscription(
   endpoint: string,
 ): Promise<void> {
   const base = resolveReportApiEndpoint();
-  try {
-    await adminRequest<{ok?: boolean}>(token, base, {
+  const result = await adminRequest<{ok?: boolean; error?: string; message?: string}>(
+    token,
+    base,
+    {
       method: 'POST',
       body: JSON.stringify({
         action: 'push_unsubscribe',
         endpoint,
       }),
-    });
-  } catch {
-    // Ignore if backend endpoint does not support push_unsubscribe yet
+    },
+  );
+
+  if (result.ok !== true) {
+    throw new Error(
+      result.error || result.message || 'La suppression de l’abonnement côté serveur n’a pas été confirmée.',
+    );
   }
 }
 
