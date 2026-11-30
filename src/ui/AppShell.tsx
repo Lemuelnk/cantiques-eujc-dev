@@ -15,7 +15,6 @@ import {formatCount} from '../core/i18n';
 import {useApp} from '../services/AppContext';
 import {useOnlineStatus, usePWAUpdate} from '../services/pwaHooks';
 import {AndroidDownloadButton} from './AndroidDownloadButton';
-import {PWAInstallButton} from './PWAInstallButton';
 import {Link, useRouter} from './router';
 
 export function AppShell({children}: {children: React.ReactNode}) {
@@ -98,7 +97,6 @@ export function AppShell({children}: {children: React.ReactNode}) {
           </nav>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <PWAInstallButton compact className="hidden sm:inline-flex" />
             {hideNav && (
               <Link
                 to="/recherche"
