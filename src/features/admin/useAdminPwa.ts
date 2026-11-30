@@ -178,41 +178,50 @@ export function useAdminPwa(adminToken?: string) {
     if (!adminToken) return;
     let cancelled = false;
 
+    let retryTimer: number | undefined;
+
     const retryPendingUnsubscribes = async () => {
-      for (const endpoint of [...pendingUnsubscribeQueueRef.current.immediate]) {
-        if (cancelled) return;
-        await unregisterAdminPushSubscription(adminToken, endpoint);
-        if (!cancelled) removePendingUnsubscribe(endpoint);
-      }
-
-      const queue = pendingUnsubscribeQueueRef.current;
-      if (queue.afterReplacement.length > 0) {
-        // Never treat the stale subscription as its own replacement. This also
-        // prevents an enable-flow race from deleting the endpoint prematurely.
-        if (
-          !subscription ||
-          !vapidPublicKey ||
-          !subscriptionMatchesVapidKey(subscription, vapidPublicKey) ||
-          queue.afterReplacement.includes(subscription.endpoint)
-        ) return;
-
-        const replacement = await registerAdminPushSubscription(adminToken, subscription.toJSON());
-        if (!replacement.supported) return;
-
-        for (const endpoint of [...pendingUnsubscribeQueueRef.current.afterReplacement]) {
+      try {
+        for (const endpoint of [...pendingUnsubscribeQueueRef.current.immediate]) {
           if (cancelled) return;
           await unregisterAdminPushSubscription(adminToken, endpoint);
           if (!cancelled) removePendingUnsubscribe(endpoint);
         }
+
+        const queue = pendingUnsubscribeQueueRef.current;
+        if (queue.afterReplacement.length > 0) {
+          // Never treat the stale subscription as its own replacement. This also
+          // prevents an enable-flow race from deleting the endpoint prematurely.
+          if (
+            !subscription ||
+            !vapidPublicKey ||
+            !subscriptionMatchesVapidKey(subscription, vapidPublicKey) ||
+            queue.afterReplacement.includes(subscription.endpoint)
+          ) return;
+
+          const replacement = await registerAdminPushSubscription(adminToken, subscription.toJSON());
+          if (!replacement.supported) return;
+
+          for (const endpoint of [...pendingUnsubscribeQueueRef.current.afterReplacement]) {
+            if (cancelled) return;
+            await unregisterAdminPushSubscription(adminToken, endpoint);
+            if (!cancelled) removePendingUnsubscribe(endpoint);
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setPushStatus('error');
+          // Retry transient network/server failures without requiring a reload.
+          retryTimer = window.setTimeout(() => void retryPendingUnsubscribes(), 30_000);
+        }
       }
     };
 
-    void retryPendingUnsubscribes().catch(() => {
-      if (!cancelled) setPushStatus('error');
-    });
+    void retryPendingUnsubscribes();
 
     return () => {
       cancelled = true;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     };
   }, [adminToken, pendingUnsubscribeQueue, subscription, vapidPublicKey, removePendingUnsubscribe]);
 
