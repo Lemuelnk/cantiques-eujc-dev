@@ -70,6 +70,8 @@ export function AndroidDownloadButton({
     return (
       <a
         href={downloadUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         download=""
         className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] whitespace-nowrap ${className}`}
         title={versionMeta ? `${t('androidApp.title')} (${versionMeta})` : t('androidApp.title')}
@@ -100,6 +102,8 @@ export function AndroidDownloadButton({
     return (
       <a
         href={downloadUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         download=""
         className={`flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-page-alt)] ${className}`}
       >
@@ -149,6 +153,8 @@ export function AndroidDownloadButton({
           {downloadUrl ? (
             <a
               href={downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               download=""
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] whitespace-nowrap sm:w-auto"
             >
@@ -187,6 +193,8 @@ export function AndroidDownloadButton({
   return (
     <a
       href={downloadUrl}
+      target="_blank"
+      rel="noopener noreferrer"
       download=""
       className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] whitespace-nowrap ${className}`}
       title={versionMeta || t('androidApp.title')}
