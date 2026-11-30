@@ -179,10 +179,23 @@ export function useAdminPwa(adminToken?: string) {
     let cancelled = false;
 
     const retryPendingUnsubscribes = async () => {
-      const queue = pendingUnsubscribeQueueRef.current;
+      for (const endpoint of [...pendingUnsubscribeQueueRef.current.immediate]) {
+        if (cancelled) return;
+        await unregisterAdminPushSubscription(adminToken, endpoint);
+        if (!cancelled) removePendingUnsubscribe(endpoint);
+      }
 
+      const queue = pendingUnsubscribeQueueRef.current;
       if (queue.afterReplacement.length > 0) {
-        if (!subscription) return;
+        // Never treat the stale subscription as its own replacement. This also
+        // prevents an enable-flow race from deleting the endpoint prematurely.
+        if (
+          !subscription ||
+          !vapidPublicKey ||
+          !subscriptionMatchesVapidKey(subscription, vapidPublicKey) ||
+          queue.afterReplacement.includes(subscription.endpoint)
+        ) return;
+
         const replacement = await registerAdminPushSubscription(adminToken, subscription.toJSON());
         if (!replacement.supported) return;
 
@@ -191,12 +204,6 @@ export function useAdminPwa(adminToken?: string) {
           await unregisterAdminPushSubscription(adminToken, endpoint);
           if (!cancelled) removePendingUnsubscribe(endpoint);
         }
-      }
-
-      for (const endpoint of [...pendingUnsubscribeQueueRef.current.immediate]) {
-        if (cancelled) return;
-        await unregisterAdminPushSubscription(adminToken, endpoint);
-        if (!cancelled) removePendingUnsubscribe(endpoint);
       }
     };
 
@@ -207,7 +214,7 @@ export function useAdminPwa(adminToken?: string) {
     return () => {
       cancelled = true;
     };
-  }, [adminToken, pendingUnsubscribeQueue, subscription, removePendingUnsubscribe]);
+  }, [adminToken, pendingUnsubscribeQueue, subscription, vapidPublicKey, removePendingUnsubscribe]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -277,7 +284,7 @@ export function useAdminPwa(adminToken?: string) {
 
   // Re-sync the current browser subscription when admin logs in with token.
   useEffect(() => {
-    if (!adminToken || !subscription) return;
+    if (!adminToken || !subscription || !vapidPublicKey || !subscriptionMatchesVapidKey(subscription, vapidPublicKey)) return;
     let cancelled = false;
     registerAdminPushSubscription(adminToken, subscription.toJSON())
       .then((res) => {
@@ -290,7 +297,7 @@ export function useAdminPwa(adminToken?: string) {
     return () => {
       cancelled = true;
     };
-  }, [adminToken, subscription]);
+  }, [adminToken, subscription, vapidPublicKey]);
 
   const showNotification = useCallback(
     async (
