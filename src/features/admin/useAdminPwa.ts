@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import type {AdminReport} from '../../services/adminReportService';
 import {
   registerAdminPushSubscription,
@@ -8,6 +8,33 @@ import {
 export type PushServerStatus = 'idle' | 'synced' | 'backend_missing' | 'no_vapid' | 'error';
 
 const AUTO_POLL_STORAGE_KEY = 'cantiques-eujc-admin-auto-poll';
+const PENDING_UNSUBSCRIBE_STORAGE_KEY = 'cantiques-eujc-admin-pending-unsubscribes';
+
+interface PendingUnsubscribeQueue {
+  afterReplacement: string[];
+  immediate: string[];
+}
+
+function readPendingUnsubscribeQueue(): PendingUnsubscribeQueue {
+  const empty: PendingUnsubscribeQueue = {afterReplacement: [], immediate: []};
+  try {
+    const raw = localStorage.getItem(PENDING_UNSUBSCRIBE_STORAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<PendingUnsubscribeQueue>;
+    const validEndpoints = (items: unknown) =>
+      Array.isArray(items)
+        ? [...new Set(items.filter((item): item is string =>
+            typeof item === 'string' && item.startsWith('https://') && item.length <= 1000,
+          ))]
+        : [];
+    return {
+      afterReplacement: validEndpoints(parsed.afterReplacement),
+      immediate: validEndpoints(parsed.immediate),
+    };
+  } catch {
+    return empty;
+  }
+}
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -79,7 +106,49 @@ export function useAdminPwa(adminToken?: string) {
       : 'unsupported',
   );
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
-  const [pendingUnsubscribeEndpoint, setPendingUnsubscribeEndpoint] = useState<string | null>(null);
+  const [pendingUnsubscribeQueue, setPendingUnsubscribeQueue] = useState<PendingUnsubscribeQueue>(
+    readPendingUnsubscribeQueue,
+  );
+  const pendingUnsubscribeQueueRef = useRef(pendingUnsubscribeQueue);
+
+  const updatePendingUnsubscribeQueue = useCallback(
+    (update: (current: PendingUnsubscribeQueue) => PendingUnsubscribeQueue) => {
+      const next = update(pendingUnsubscribeQueueRef.current);
+      pendingUnsubscribeQueueRef.current = next;
+      try {
+        localStorage.setItem(PENDING_UNSUBSCRIBE_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Keep the in-memory queue if browser storage is unavailable.
+      }
+      setPendingUnsubscribeQueue(next);
+    },
+    [],
+  );
+
+  const queuePendingUnsubscribe = useCallback(
+    (endpoint: string, mode: 'afterReplacement' | 'immediate') => {
+      if (!endpoint) return;
+      updatePendingUnsubscribeQueue((current) => {
+        const next: PendingUnsubscribeQueue = {
+          afterReplacement: current.afterReplacement.filter((item) => item !== endpoint),
+          immediate: current.immediate.filter((item) => item !== endpoint),
+        };
+        next[mode] = [...next[mode], endpoint];
+        return next;
+      });
+    },
+    [updatePendingUnsubscribeQueue],
+  );
+
+  const removePendingUnsubscribe = useCallback(
+    (endpoint: string) => {
+      updatePendingUnsubscribeQueue((current) => ({
+        afterReplacement: current.afterReplacement.filter((item) => item !== endpoint),
+        immediate: current.immediate.filter((item) => item !== endpoint),
+      }));
+    },
+    [updatePendingUnsubscribeQueue],
+  );
   const [pushStatus, setPushStatus] = useState<PushServerStatus>(() =>
     vapidPublicKey ? 'idle' : 'no_vapid',
   );
@@ -103,24 +172,42 @@ export function useAdminPwa(adminToken?: string) {
     }
   }, []);
 
-  // Remove the old endpoint from the server after the admin token becomes available.
-  // This covers the case where the VAPID key changed before the admin logged in.
+  // Retry persisted cleanup work. A rotated endpoint is removed from the
+  // server only after the replacement subscription has been accepted there.
   useEffect(() => {
-    if (!adminToken || !pendingUnsubscribeEndpoint) return;
+    if (!adminToken) return;
     let cancelled = false;
 
-    unregisterAdminPushSubscription(adminToken, pendingUnsubscribeEndpoint)
-      .then(() => {
-        if (!cancelled) setPendingUnsubscribeEndpoint(null);
-      })
-      .catch(() => {
-        if (!cancelled) setPushStatus('error');
-      });
+    const retryPendingUnsubscribes = async () => {
+      const queue = pendingUnsubscribeQueueRef.current;
+
+      if (queue.afterReplacement.length > 0) {
+        if (!subscription) return;
+        const replacement = await registerAdminPushSubscription(adminToken, subscription.toJSON());
+        if (!replacement.supported) return;
+
+        for (const endpoint of [...pendingUnsubscribeQueueRef.current.afterReplacement]) {
+          if (cancelled) return;
+          await unregisterAdminPushSubscription(adminToken, endpoint);
+          if (!cancelled) removePendingUnsubscribe(endpoint);
+        }
+      }
+
+      for (const endpoint of [...pendingUnsubscribeQueueRef.current.immediate]) {
+        if (cancelled) return;
+        await unregisterAdminPushSubscription(adminToken, endpoint);
+        if (!cancelled) removePendingUnsubscribe(endpoint);
+      }
+    };
+
+    void retryPendingUnsubscribes().catch(() => {
+      if (!cancelled) setPushStatus('error');
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [adminToken, pendingUnsubscribeEndpoint]);
+  }, [adminToken, pendingUnsubscribeQueue, subscription, removePendingUnsubscribe]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -140,17 +227,28 @@ export function useAdminPwa(adminToken?: string) {
           let existing = await readyReg.pushManager.getSubscription();
 
           if (existing && vapidPublicKey && !subscriptionMatchesVapidKey(existing, vapidPublicKey)) {
-            const staleEndpoint = existing.endpoint;
-            const unsubscribed = await existing.unsubscribe();
-            if (!unsubscribed) {
-              throw new Error('Impossible de remplacer l’ancien abonnement Web Push.');
-            }
+            // Do not mutate a subscription while browser permission is blocked or undecided.
+            // The user can complete the rotation from the explicit enable action later.
+            if (Notification.permission !== 'granted') {
+              if (active) {
+                setErrorMessage('Un ancien abonnement Web Push a été détecté. Rétablissez d’abord l’autorisation des notifications dans les paramètres du navigateur.');
+              }
+              existing = null;
+            } else {
+              const staleEndpoint = existing.endpoint;
+              const unsubscribed = await existing.unsubscribe();
+              if (!unsubscribed) {
+                throw new Error('Impossible de remplacer l’ancien abonnement Web Push.');
+              }
 
-            if (active) setPendingUnsubscribeEndpoint(staleEndpoint);
-            existing = await readyReg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-            });
+              // Persist cleanup intent before attempting replacement. The backend
+              // endpoint is retained until the replacement is registered successfully.
+              if (active) queuePendingUnsubscribe(staleEndpoint, 'afterReplacement');
+              existing = await readyReg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+              });
+            }
           }
 
           if (active) {
@@ -266,7 +364,7 @@ export function useAdminPwa(adminToken?: string) {
         if (!unsubscribed) {
           throw new Error('Impossible de remplacer l’ancien abonnement Web Push.');
         }
-        setPendingUnsubscribeEndpoint(staleEndpoint);
+        queuePendingUnsubscribe(staleEndpoint, 'afterReplacement');
         sub = null;
       }
 
@@ -295,7 +393,7 @@ export function useAdminPwa(adminToken?: string) {
     } finally {
       setBusy(false);
     }
-  }, [adminToken, notificationsSupported, pushStatus, swRegistration, vapidPublicKey]);
+  }, [adminToken, notificationsSupported, pushStatus, queuePendingUnsubscribe, swRegistration, vapidPublicKey]);
 
   const disablePushSubscription = useCallback(async () => {
     if (!subscription) return;
@@ -303,19 +401,21 @@ export function useAdminPwa(adminToken?: string) {
     setErrorMessage(null);
     try {
       const endpoint = subscription.endpoint;
-      await subscription.unsubscribe();
+      const unsubscribed = await subscription.unsubscribe();
+      if (!unsubscribed) {
+        throw new Error('Le navigateur n’a pas confirmé la désinscription locale.');
+      }
       setSubscription(null);
       if (adminToken) {
         try {
           await unregisterAdminPushSubscription(adminToken, endpoint);
         } catch (err) {
-          // Keep the endpoint queued so the authenticated retry effect can
-          // remove it later; local unsubscribe must not erase server cleanup work.
-          setPendingUnsubscribeEndpoint(endpoint);
+          // Explicit disable authorizes immediate server cleanup retries.
+          queuePendingUnsubscribe(endpoint, 'immediate');
           throw err;
         }
       } else {
-        setPendingUnsubscribeEndpoint(endpoint);
+        queuePendingUnsubscribe(endpoint, 'immediate');
       }
       setPushStatus(vapidPublicKey ? 'idle' : 'no_vapid');
     } catch (err) {
@@ -325,7 +425,7 @@ export function useAdminPwa(adminToken?: string) {
     } finally {
       setBusy(false);
     }
-  }, [adminToken, subscription, vapidPublicKey]);
+  }, [adminToken, queuePendingUnsubscribe, subscription, vapidPublicKey]);
 
   const sendTestNotification = useCallback(async () => {
     if (!notificationsSupported) return false;
