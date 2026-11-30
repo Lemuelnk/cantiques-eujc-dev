@@ -271,7 +271,7 @@
   "share.close": "Close",
 
   "pwa.installCompact": "Install",
-  "pwa.installFull": "Install app",
+  "pwa.installFull": "Install PWA",
   "pwa.installTitle": "Install app offline",
   "pwa.installingToast": "Cantiques EUJC is being installed.",
   "pwa.iosTitle": "Install on iPhone / iPad",
