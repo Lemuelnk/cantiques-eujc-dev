@@ -15,6 +15,7 @@ import {formatCount} from '../core/i18n';
 import {filterSearchItems} from '../core/search';
 import type {DomainId, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {isAndroidDevice, isIOSDevice} from '../services/pwaHooks';
 import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {HighlightText} from '../ui/HighlightText';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
@@ -53,6 +54,8 @@ export function HomePage() {
   const {catalog, stats, recents, favorites, searchItems, uiLanguage, t, ensureSearchIndexLoaded} =
     useApp();
   const [query, setQuery] = useState('');
+  const isAndroid = isAndroidDevice();
+  const isIOS = isIOSDevice();
 
   useEffect(() => {
     if ((recents.length > 0 || query.trim().length > 0) && searchItems.length === 0) {
@@ -148,8 +151,8 @@ export function HomePage() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2.5 lg:hidden">
-              <PWAInstallButton className="sm:hidden" />
-              <AndroidDownloadButton variant="compact" />
+              {isIOS && <PWAInstallButton className="sm:hidden" />}
+              {isAndroid && <AndroidDownloadButton variant="compact" />}
               <Link
                 to="/favoris"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
@@ -263,8 +266,8 @@ export function HomePage() {
               <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
             </Link>
 
-            <AndroidDownloadButton variant="panel" />
-            <PWAInstallButton className="w-full" />
+            {isAndroid && <AndroidDownloadButton variant="panel" />}
+            {isIOS && <PWAInstallButton className="w-full" />}
           </aside>
         </div>
       </section>
