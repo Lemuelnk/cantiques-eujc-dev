@@ -47,9 +47,11 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Monitor
+import androidx.compose.material.icons.outlined.Park
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -1250,17 +1252,34 @@ fun ShareHymnBottomSheet(
                         shape = RoundedCornerShape(12.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
+                            val themeIcon = when (th.id) {
+                                "cream" -> Icons.Outlined.LightMode
+                                "midnight" -> Icons.Outlined.DarkMode
+                                "forest" -> Icons.Outlined.Park
+                                else -> Icons.Outlined.Spa
+                            }
+                            val themeIconTint = Color(
+                                if (th.id == "cream" || th.id == "forest") th.accentLight else th.accent
+                            )
                             Box(
                                 modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(CircleShape)
+                                    .size(22.dp)
+                                    .clip(RoundedCornerShape(7.dp))
                                     .background(Color(th.background))
-                                    .border(1.dp, colors.borderStrong, CircleShape),
-                            )
+                                    .border(1.dp, colors.borderStrong, RoundedCornerShape(7.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = themeIcon,
+                                    contentDescription = null,
+                                    tint = themeIconTint,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
                             Text(
                                 text = th.label,
                                 style = MaterialTheme.typography.labelMedium,

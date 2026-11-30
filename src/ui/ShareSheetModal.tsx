@@ -1,4 +1,15 @@
-import {Check, Copy, Download, Image as ImageIcon, Share2, X} from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  Image as ImageIcon,
+  Leaf,
+  Moon,
+  Share2,
+  Sun,
+  TreePine,
+  X,
+} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {
   autoShareFormatFor,
@@ -12,6 +23,13 @@ import type {Hymn, HymnVersion, ShareFormatId, ShareThemeId} from '../core/types
 import {useApp} from '../services/AppContext';
 import {useModalAccessibility} from './useModalAccessibility';
 import {useSheetDragDismiss} from './useSheetDragDismiss';
+
+const THEME_ICON_MAP: Record<ShareThemeId, typeof Sun> = {
+  cream: Sun,
+  midnight: Moon,
+  forest: TreePine,
+  botanical: Leaf,
+};
 
 export function ShareSheetModal({
   open,
@@ -245,6 +263,11 @@ export function ShareSheetModal({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {SHARE_THEMES.map((theme) => {
                 const active = themeId === theme.id;
+                const ThemeIcon = THEME_ICON_MAP[theme.id] || Sun;
+                const iconColor =
+                  theme.id === 'cream' || theme.id === 'forest'
+                    ? theme.accentLight
+                    : theme.accent;
                 return (
                   <button
                     key={theme.id}
@@ -258,9 +281,12 @@ export function ShareSheetModal({
                     }`}
                   >
                     <span
-                      className="h-4 w-4 shrink-0 rounded-full ring-1 ring-black/15"
-                      style={{backgroundColor: theme.background}}
-                    />
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ring-1 ring-black/10 dark:ring-white/15"
+                      style={{backgroundColor: theme.background, color: iconColor}}
+                      aria-hidden="true"
+                    >
+                      <ThemeIcon className="h-3.5 w-3.5" />
+                    </span>
                     <span className="truncate">{theme.label}</span>
                   </button>
                 );
