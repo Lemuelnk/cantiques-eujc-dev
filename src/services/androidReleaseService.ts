@@ -11,8 +11,27 @@ export interface AndroidReleaseInfo {
   source: 'supabase' | 'unavailable';
 }
 
+const DEFAULT_SUPABASE_URL = 'https://pvwtstuublcphlluonnx.supabase.co';
+const DEFAULT_SUPABASE_BUCKET = 'cantiques-releases';
+
 function getChannel(): 'prod' | 'dev' {
-  return import.meta.env.VITE_APP_ENV === 'production' ? 'prod' : 'dev';
+  const env = String(import.meta.env.VITE_APP_ENV || '').trim().toLowerCase();
+  if (env === 'development') return 'dev';
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    const isDevHost =
+      host === 'dev-cantiques-eujc.lnk-studio.com' ||
+      host === 'cantiques-eujc-refonte.pages.dev' ||
+      host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
+      host.startsWith('cantiques-eujc-dev.') ||
+      host === 'localhost' ||
+      host.startsWith('127.') ||
+      host.endsWith('.run.app');
+    if (isDevHost) return 'dev';
+  }
+
+  return env === 'production' ? 'prod' : 'dev';
 }
 
 function isSafeHttpsUrl(value: unknown): value is string {
@@ -23,12 +42,13 @@ function getSupabaseManifestUrl(channel: 'prod' | 'dev'): string | null {
   const explicit = String(import.meta.env.VITE_ANDROID_APK_MANIFEST_URL || '').trim();
   if (isSafeHttpsUrl(explicit)) return explicit;
 
-  const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || '')
-    .trim()
-    .replace(/\/+$/, '');
+  const supabaseUrl = (
+    String(import.meta.env.VITE_SUPABASE_URL || '').trim() || DEFAULT_SUPABASE_URL
+  ).replace(/\/+$/, '');
   if (!isSafeHttpsUrl(supabaseUrl)) return null;
 
-  const bucket = String(import.meta.env.VITE_SUPABASE_OTA_BUCKET || 'cantiques-releases').trim();
+  const bucket =
+    String(import.meta.env.VITE_SUPABASE_OTA_BUCKET || '').trim() || DEFAULT_SUPABASE_BUCKET;
   return `${supabaseUrl}/storage/v1/object/public/${bucket}/${channel}/latest.json`;
 }
 
