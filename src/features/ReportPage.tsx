@@ -3,9 +3,11 @@ import {
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
+  Plus,
   RotateCcw,
   Search,
   Send,
+  Trash2,
   X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -22,7 +24,12 @@ import type {
 } from '../core/types';
 import {useApp} from '../services/AppContext';
 import {loadCorpusByCategory} from '../services/catalogService';
-import {APP_VERSION, submitReport} from '../services/reportService';
+import {
+  APP_VERSION,
+  submitReport,
+  type MissingBlockProposal,
+  type TargetBlockRef,
+} from '../services/reportService';
 import {useRouter} from '../ui/router';
 import {TurnstileWidget, type TurnstileStatus} from '../ui/TurnstileWidget';
 
@@ -99,19 +106,19 @@ const TYPE_OPTIONS: TypeOption[] = [
   },
   {
     id: 'bloc_manquant',
-    label: 'Bloc manquant',
+    label: 'Blocs manquants',
     group: 'lyrics',
     scopes: ['cantique'],
-    hint: 'Un couplet, un refrain ou une note manque dans cette version.',
+    hint: 'Un ou plusieurs couplets, refrains ou notes manquent dans cette version.',
     supportsModeToggle: true,
     defaultMode: 'ajout',
   },
   {
     id: 'bloc_a_supprimer',
-    label: 'Bloc en trop',
+    label: 'Blocs en trop',
     group: 'lyrics',
     scopes: ['cantique'],
-    hint: 'Sélectionnez le bloc doublon ou parasite à retirer.',
+    hint: 'Sélectionnez un ou plusieurs blocs doublons ou parasites à retirer.',
     defaultMode: 'signaler',
   },
   {
@@ -351,9 +358,11 @@ export function ReportPage() {
 
   // Structured state
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<string>('');
+  const [selectedBlockIndices, setSelectedBlockIndices] = useState<number[]>([]);
   const [expectedBlockType, setExpectedBlockType] = useState<string>('');
-  const [missingBlockType, setMissingBlockType] = useState<string>('verse');
-  const [insertPosition, setInsertPosition] = useState<string>('end');
+  const [missingBlocks, setMissingBlocks] = useState<MissingBlockProposal[]>([
+    {expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''},
+  ]);
   const [splitFirstType, setSplitFirstType] = useState<string>('verse');
   const [splitSecondType, setSplitSecondType] = useState<string>('refrain');
 
@@ -489,9 +498,9 @@ export function ReportPage() {
     setSelectedType(nextType);
     setMode(opt?.defaultMode || 'signaler');
     setSelectedBlockIdx('');
+    setSelectedBlockIndices([]);
     setExpectedBlockType('');
-    setMissingBlockType('verse');
-    setInsertPosition('end');
+    setMissingBlocks([{expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''}]);
     setSplitFirstType('verse');
     setSplitSecondType('refrain');
     setTargetCategory(nextType === 'nouveau_cantique' && categoryId ? categoryId : '');
@@ -570,7 +579,6 @@ export function ReportPage() {
 
   const requiresBlockSelect =
     selectedType === 'bloc_texte' ||
-    selectedType === 'bloc_a_supprimer' ||
     selectedType === 'blocs_melanges' ||
     selectedType === 'bloc_type_incorrect';
 
@@ -584,11 +592,15 @@ export function ReportPage() {
           ? proposedText.trim().length >= 3
           : message.trim().length >= 5;
       case 'bloc_manquant':
-        return mode === 'signaler'
-          ? message.trim().length >= 5
-          : proposedText.trim().length >= 3;
+        return (
+          missingBlocks.length > 0 &&
+          missingBlocks.every((b) => Boolean(b.expectedBlockType && b.insertPosition)) &&
+          (mode === 'signaler'
+            ? message.trim().length >= 5
+            : missingBlocks.every((b) => (b.proposedText || '').trim().length >= 3))
+        );
       case 'bloc_a_supprimer':
-        return selectedBlockIdx !== '';
+        return selectedBlockIndices.length > 0;
       case 'blocs_melanges':
         return Boolean(selectedBlockIdx !== '' && splitFirstType && splitSecondType);
       case 'bloc_type_incorrect':
@@ -671,6 +683,8 @@ export function ReportPage() {
     submitting,
     requiresBlockSelect,
     selectedBlockIdx,
+    selectedBlockIndices.length,
+    missingBlocks,
     mode,
     proposedText,
     message,
@@ -701,6 +715,61 @@ export function ReportPage() {
     const resolvedTargetCategory =
       targetCategory === '__other__' ? customCategoryName.trim() : targetCategory || undefined;
 
+    const sortedRemovalIndices = [...selectedBlockIndices].sort((a, b) => a - b);
+    const removalTargets: TargetBlockRef[] | undefined =
+      selectedType === 'bloc_a_supprimer' && sortedRemovalIndices.length > 0
+        ? sortedRemovalIndices
+            .map((idx): TargetBlockRef | null => {
+              const blk = blocks[idx];
+              if (!blk) return null;
+              return {
+                index: idx,
+                blockId: blk.id,
+                blockType: blk.type,
+                currentText: blk.lines.join('\n'),
+              };
+            })
+            .filter((item): item is TargetBlockRef => item !== null)
+        : undefined;
+
+    const firstRemovalTarget = removalTargets?.[0];
+    const combinedRemovalText =
+      removalTargets && removalTargets.length > 1
+        ? removalTargets
+            .map((t) => {
+              const blk = blocks[t.index];
+              const label = blk ? blockDisplayLabel(blk, t.index) : `Bloc ${t.index + 1}`;
+              return `[${label}]\n${t.currentText || ''}`;
+            })
+            .join('\n\n---\n\n')
+        : firstRemovalTarget?.currentText;
+
+    const cleanedMissingBlocks: MissingBlockProposal[] | undefined =
+      selectedType === 'bloc_manquant'
+        ? missingBlocks.map((item) => ({
+            expectedBlockType: item.expectedBlockType,
+            insertPosition: item.insertPosition,
+            ...(effectiveMode !== 'signaler' && item.proposedText?.trim()
+              ? {proposedText: item.proposedText.trim()}
+              : {}),
+          }))
+        : undefined;
+
+    const firstMissingBlock = cleanedMissingBlocks?.[0];
+    const combinedMissingText =
+      cleanedMissingBlocks && effectiveMode !== 'signaler'
+        ? cleanedMissingBlocks.length === 1
+          ? firstMissingBlock?.proposedText
+          : cleanedMissingBlocks
+              .map((item, i) => {
+                const roleLabel =
+                  BLOCK_TYPE_CHOICES.find((c) => c.value === item.expectedBlockType)?.label ||
+                  item.expectedBlockType;
+                return `[Bloc manquant #${i + 1} · ${roleLabel}]\n${item.proposedText || ''}`;
+              })
+              .join('\n\n---\n\n')
+        : undefined;
+
     setSubmitting(true);
     try {
       const res = await submitReport({
@@ -719,19 +788,41 @@ export function ReportPage() {
         scopeContext: scope === 'liste-cantiques' && categoryId ? categoryId : undefined,
         languageCode: activeVersion?.language?.code,
         versionId: activeVersion?.id,
-        targetIndex: selectedBlockIdx !== '' ? Number(selectedBlockIdx) : undefined,
-        blockId: currentSelectedBlock?.id,
-        blockType: currentSelectedBlock?.type,
-        currentText: currentSelectedBlock ? currentSelectedBlock.lines.join('\n') : undefined,
-        proposedText: proposedText.trim() || undefined,
+        targetIndex:
+          selectedType === 'bloc_a_supprimer'
+            ? firstRemovalTarget?.index
+            : selectedBlockIdx !== ''
+              ? Number(selectedBlockIdx)
+              : undefined,
+        blockId:
+          selectedType === 'bloc_a_supprimer'
+            ? firstRemovalTarget?.blockId
+            : currentSelectedBlock?.id,
+        blockType:
+          selectedType === 'bloc_a_supprimer'
+            ? firstRemovalTarget?.blockType
+            : currentSelectedBlock?.type,
+        currentText:
+          selectedType === 'bloc_a_supprimer'
+            ? combinedRemovalText
+            : currentSelectedBlock
+              ? currentSelectedBlock.lines.join('\n')
+              : undefined,
+        targetBlocks: removalTargets,
+        proposedText:
+          selectedType === 'bloc_manquant'
+            ? combinedMissingText
+            : proposedText.trim() || undefined,
         proposedTitle: proposedTitle.trim() || undefined,
         proposedNumber: proposedNumber.trim() || undefined,
         expectedLanguage: expectedLanguage || undefined,
         expectedBlockType:
           selectedType === 'bloc_manquant'
-            ? missingBlockType
+            ? firstMissingBlock?.expectedBlockType
             : expectedBlockType || undefined,
-        insertPosition: selectedType === 'bloc_manquant' ? insertPosition : undefined,
+        insertPosition:
+          selectedType === 'bloc_manquant' ? firstMissingBlock?.insertPosition : undefined,
+        missingBlocks: cleanedMissingBlocks,
         splitConfig:
           selectedType === 'blocs_melanges'
             ? {firstType: splitFirstType, secondType: splitSecondType}
@@ -847,6 +938,20 @@ export function ReportPage() {
                   onClick={() => {
                     setSelectedVersionId(ver.id);
                     setSelectedBlockIdx('');
+                    setSelectedBlockIndices([]);
+                    setMissingBlocks((prev) =>
+                      prev.map((item, idx) => ({
+                        ...item,
+                        insertPosition:
+                          item.insertPosition === 'start' ||
+                          item.insertPosition === 'end' ||
+                          item.insertPosition.startsWith('after:new:')
+                            ? item.insertPosition
+                            : idx === 0
+                              ? 'end'
+                              : `after:new:${idx - 1}`,
+                      })),
+                    );
                   }}
                   className={`min-h-[36px] rounded-lg border px-3 text-xs font-semibold transition ${
                     active
@@ -934,7 +1039,11 @@ export function ReportPage() {
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    {selectedType === 'bloc_manquant' ? 'Proposer le texte' : 'Proposer la correction'}
+                    {selectedType === 'bloc_manquant'
+                      ? missingBlocks.length > 1
+                        ? 'Proposer les textes'
+                        : 'Proposer le texte'
+                      : 'Proposer la correction'}
                   </button>
                 </div>
               )}
@@ -1033,43 +1142,207 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Missing Block (bloc_manquant) */}
+            {/* Multi-block Selector (bloc_a_supprimer — Blocs en trop) */}
+            {selectedType === 'bloc_a_supprimer' && (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                    Blocs à supprimer * ({selectedBlockIndices.length}{' '}
+                    {selectedBlockIndices.length > 1 ? 'sélectionnés' : 'sélectionné'})
+                  </label>
+                  {selectedBlockIndices.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBlockIndices([])}
+                      className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      Tout désélectionner
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  {blocks.map((block, idx) => {
+                    const checked = selectedBlockIndices.includes(idx);
+                    return (
+                      <label
+                        key={block.id || idx}
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
+                          checked
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]/50'
+                            : 'border-[var(--border-soft)] bg-[var(--bg-page)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setSelectedBlockIndices((prev) =>
+                              prev.includes(idx)
+                                ? prev.filter((item) => item !== idx)
+                                : [...prev, idx].sort((a, b) => a - b),
+                            )
+                          }
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-xs font-bold text-[var(--accent-primary)]">
+                            {blockDisplayLabel(block, idx)}
+                          </p>
+                          <p className="whitespace-pre-line text-xs leading-relaxed text-[var(--text-secondary)]">
+                            {block.lines.join('\n')}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Missing Blocks (bloc_manquant — Blocs manquants) */}
             {selectedType === 'bloc_manquant' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    Type de bloc manquant *
-                  </label>
-                  <select
-                    value={missingBlockType}
-                    onChange={(e) => setMissingBlockType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+              <div className="space-y-3">
+                {missingBlocks.map((item, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    className="space-y-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5"
                   >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    Emplacement dans le cantique *
-                  </label>
-                  <select
-                    value={insertPosition}
-                    onChange={(e) => setInsertPosition(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                  >
-                    <option value="start">Au tout début</option>
-                    {blocks.map((b, idx) => (
-                      <option key={b.id || idx} value={`after:${b.id || idx}`}>
-                        Après {blockDisplayLabel(b, idx)}
-                      </option>
-                    ))}
-                    <option value="end">À la fin</option>
-                  </select>
-                </div>
+                    {missingBlocks.length > 1 && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--accent-primary)]">
+                          Bloc manquant #{itemIdx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMissingBlocks((prev) => {
+                              const next = prev.filter((_, idx) => idx !== itemIdx);
+                              return next.map((entry, idx) => {
+                                if (entry.insertPosition.startsWith('after:new:')) {
+                                  const refIdx = Number(
+                                    entry.insertPosition.slice('after:new:'.length),
+                                  );
+                                  if (!Number.isFinite(refIdx) || refIdx >= idx) {
+                                    return {
+                                      ...entry,
+                                      insertPosition: idx === 0 ? 'end' : `after:new:${idx - 1}`,
+                                    };
+                                  }
+                                }
+                                return entry;
+                              });
+                            })
+                          }
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                          aria-label={`Supprimer le bloc manquant #${itemIdx + 1}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Retirer</span>
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Type de bloc manquant *
+                        </label>
+                        <select
+                          value={item.expectedBlockType}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMissingBlocks((prev) =>
+                              prev.map((entry, idx) =>
+                                idx === itemIdx ? {...entry, expectedBlockType: val} : entry,
+                              ),
+                            );
+                          }}
+                          className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                        >
+                          {BLOCK_TYPE_CHOICES.map((c) => (
+                            <option key={c.value} value={c.value}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Emplacement dans le cantique *
+                        </label>
+                        <select
+                          value={item.insertPosition}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMissingBlocks((prev) =>
+                              prev.map((entry, idx) =>
+                                idx === itemIdx ? {...entry, insertPosition: val} : entry,
+                              ),
+                            );
+                          }}
+                          className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                        >
+                          <option value="start">Au tout début</option>
+                          {blocks.map((b, idx) => (
+                            <option key={b.id || idx} value={`after:${b.id || idx}`}>
+                              Après {blockDisplayLabel(b, idx)}
+                            </option>
+                          ))}
+                          {itemIdx > 0 &&
+                            Array.from({length: itemIdx}, (_, prevIdx) => (
+                              <option key={`new-${prevIdx}`} value={`after:new:${prevIdx}`}>
+                                Juste après le bloc manquant #{prevIdx + 1}
+                              </option>
+                            ))}
+                          <option value="end">À la fin</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {mode !== 'signaler' && (
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                          {missingBlocks.length > 1
+                            ? `Texte du bloc manquant #${itemIdx + 1} *`
+                            : 'Texte proposé *'}
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={item.proposedText || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMissingBlocks((prev) =>
+                              prev.map((entry, idx) =>
+                                idx === itemIdx ? {...entry, proposedText: val} : entry,
+                              ),
+                            );
+                          }}
+                          placeholder="Saisissez les paroles de ce bloc…"
+                          className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMissingBlocks((prev) => [
+                      ...prev,
+                      {
+                        expectedBlockType: prev[prev.length - 1]?.expectedBlockType || 'verse',
+                        insertPosition: `after:new:${prev.length - 1}`,
+                        proposedText: '',
+                      },
+                    ])
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--accent-primary)] transition hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary-soft)]/30"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Ajouter un autre bloc manquant</span>
+                </button>
               </div>
             )}
 
@@ -1534,7 +1807,6 @@ export function ReportPage() {
 
             {/* Main Textarea for Proposed / Corrected Text */}
             {((selectedType === 'bloc_texte' && mode === 'correction') ||
-              (selectedType === 'bloc_manquant' && mode !== 'signaler') ||
               (selectedType === 'titre' && mode === 'correction') ||
               (selectedType === 'nom_incorrect' && mode === 'correction') ||
               selectedType === 'blocs_melanges' ||

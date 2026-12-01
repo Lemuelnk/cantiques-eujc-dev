@@ -4,8 +4,10 @@ import {
   CheckCircle2,
   ExternalLink,
   GitPullRequest,
+  Plus,
   Search,
   Send,
+  Trash2,
   X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
@@ -19,11 +21,12 @@ import {
   type AdminApplyResponse,
 } from '../services/adminReportService';
 import {loadCorpusByCategory} from '../services/catalogService';
+import type {MissingBlockProposal, TargetBlockRef} from '../services/reportService';
 
 const DIRECT_TYPES = [
   {id: 'bloc_texte', label: 'Corriger un bloc (couplet / refrain / note)'},
-  {id: 'bloc_manquant', label: 'Ajouter un bloc manquant'},
-  {id: 'bloc_a_supprimer', label: 'Supprimer un bloc en trop'},
+  {id: 'bloc_manquant', label: 'Ajouter des blocs manquants'},
+  {id: 'bloc_a_supprimer', label: 'Supprimer des blocs en trop'},
   {id: 'blocs_melanges', label: 'Scinder deux blocs mélangés'},
   {id: 'bloc_type_incorrect', label: 'Changer le type d’un bloc'},
   {id: 'ordre', label: 'Réordonner les blocs'},
@@ -75,13 +78,16 @@ export function AdminDirectPatchPanel({
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [selectedVersionId, setSelectedVersionId] = useState('');
   const [selectedBlockIdx, setSelectedBlockIdx] = useState<string>('');
+  const [selectedBlockIndices, setSelectedBlockIndices] = useState<number[]>([]);
 
   const [proposedText, setProposedText] = useState('');
   const [proposedTitle, setProposedTitle] = useState('');
   const [proposedNumber, setProposedNumber] = useState('');
   const [expectedLanguage, setExpectedLanguage] = useState('lua');
   const [expectedBlockType, setExpectedBlockType] = useState('verse');
-  const [insertPosition, setInsertPosition] = useState('end');
+  const [missingBlocks, setMissingBlocks] = useState<MissingBlockProposal[]>([
+    {expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''},
+  ]);
   const [splitFirstType, setSplitFirstType] = useState('verse');
   const [splitSecondType, setSplitSecondType] = useState('refrain');
   const [orderIds, setOrderIds] = useState<string[]>([]);
@@ -143,6 +149,7 @@ export function AdminDirectPatchPanel({
   useEffect(() => {
     setOrderIds(blocks.map((b) => b.id));
     setSelectedBlockIdx('');
+    setSelectedBlockIndices([]);
   }, [blocks]);
 
   const selectedBlock = useMemo(() => {
@@ -192,9 +199,16 @@ export function AdminDirectPatchPanel({
       case 'bloc_texte':
         return selectedBlockIdx !== '' && proposedText.trim().length >= 2;
       case 'bloc_manquant':
-        return Boolean(expectedBlockType && insertPosition && proposedText.trim().length >= 2);
+        return (
+          missingBlocks.length > 0 &&
+          missingBlocks.every(
+            (b) =>
+              Boolean(b.expectedBlockType && b.insertPosition) &&
+              (b.proposedText || '').trim().length >= 2,
+          )
+        );
       case 'bloc_a_supprimer':
-        return selectedBlockIdx !== '';
+        return selectedBlockIndices.length > 0;
       case 'blocs_melanges':
         return selectedBlockIdx !== '' && proposedText.trim().length >= 3;
       case 'bloc_type_incorrect':
@@ -223,8 +237,9 @@ export function AdminDirectPatchPanel({
     activeVersion,
     selectedItem,
     selectedBlockIdx,
+    selectedBlockIndices.length,
     expectedBlockType,
-    insertPosition,
+    missingBlocks,
     selectedBlock?.type,
     orderIds.length,
     proposedTitle,
@@ -263,19 +278,65 @@ export function AdminDirectPatchPanel({
       payload.languageCode = activeVersion.language?.code;
       payload.versionId = activeVersion.id;
 
-      if (selectedBlock && selectedBlockIdx !== '') {
+      if (directType === 'bloc_a_supprimer') {
+        const sortedIndices = [...selectedBlockIndices].sort((a, b) => a - b);
+        const targets: TargetBlockRef[] = sortedIndices
+          .map((idx): TargetBlockRef | null => {
+            const blk = blocks[idx];
+            if (!blk) return null;
+            return {
+              index: idx,
+              blockId: blk.id,
+              blockType: blk.type,
+              currentText: blk.lines.join('\n'),
+            };
+          })
+          .filter((entry): entry is TargetBlockRef => entry !== null);
+        if (targets[0]) {
+          payload.targetIndex = targets[0].index;
+          payload.blockId = targets[0].blockId;
+          payload.blockType = targets[0].blockType;
+          payload.currentText =
+            targets.length > 1
+              ? targets
+                  .map((t) => {
+                    const blk = blocks[t.index];
+                    return `[${blk ? blockLabel(blk, t.index) : `Bloc ${t.index + 1}`}]\n${t.currentText || ''}`;
+                  })
+                  .join('\n\n---\n\n')
+              : targets[0].currentText;
+        }
+        payload.targetBlocks = targets;
+      } else if (selectedBlock && selectedBlockIdx !== '') {
         payload.targetIndex = Number(selectedBlockIdx);
         payload.blockId = selectedBlock.id;
         payload.blockType = selectedBlock.type;
         payload.currentText = selectedBlock.lines.join('\n');
       }
 
-      if (directType === 'bloc_texte' || directType === 'bloc_manquant') {
+      if (directType === 'bloc_texte') {
         payload.proposedText = proposedText.trim();
       }
       if (directType === 'bloc_manquant') {
-        payload.expectedBlockType = expectedBlockType;
-        payload.insertPosition = insertPosition;
+        const cleaned = missingBlocks.map((b) => ({
+          expectedBlockType: b.expectedBlockType,
+          insertPosition: b.insertPosition,
+          proposedText: (b.proposedText || '').trim(),
+        }));
+        payload.missingBlocks = cleaned;
+        payload.expectedBlockType = cleaned[0]?.expectedBlockType;
+        payload.insertPosition = cleaned[0]?.insertPosition;
+        payload.proposedText =
+          cleaned.length === 1
+            ? cleaned[0]?.proposedText
+            : cleaned
+                .map((b, i) => {
+                  const roleLabel =
+                    BLOCK_TYPE_CHOICES.find((c) => c.value === b.expectedBlockType)?.label ||
+                    b.expectedBlockType;
+                  return `[Bloc manquant #${i + 1} · ${roleLabel}]\n${b.proposedText}`;
+                })
+                .join('\n\n---\n\n');
       }
       if (directType === 'blocs_melanges') {
         payload.proposedText = proposedText.trim();
@@ -498,7 +559,6 @@ export function AdminDirectPatchPanel({
             )}
 
             {(directType === 'bloc_texte' ||
-              directType === 'bloc_a_supprimer' ||
               directType === 'blocs_melanges' ||
               directType === 'bloc_type_incorrect') && (
               <div>
@@ -520,42 +580,201 @@ export function AdminDirectPatchPanel({
               </div>
             )}
 
+            {directType === 'bloc_a_supprimer' && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                    Blocs à supprimer * ({selectedBlockIndices.length}{' '}
+                    {selectedBlockIndices.length > 1 ? 'sélectionnés' : 'sélectionné'})
+                  </label>
+                  {selectedBlockIndices.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBlockIndices([])}
+                      className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      Tout désélectionner
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  {blocks.map((blk, i) => {
+                    const checked = selectedBlockIndices.includes(i);
+                    return (
+                      <label
+                        key={blk.id}
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
+                          checked
+                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]/50'
+                            : 'border-[var(--border-soft)] bg-[var(--bg-page)]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setSelectedBlockIndices((prev) =>
+                              prev.includes(i)
+                                ? prev.filter((item) => item !== i)
+                                : [...prev, i].sort((a, b) => a - b),
+                            )
+                          }
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-xs font-bold text-[var(--accent-primary)]">
+                            {blockLabel(blk, i)}
+                          </p>
+                          <p className="whitespace-pre-line text-xs text-[var(--text-secondary)]">
+                            {blk.lines.join('\n')}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {directType === 'bloc_manquant' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    Type de bloc à insérer *
-                  </label>
-                  <select
-                    value={expectedBlockType}
-                    onChange={(e) => setExpectedBlockType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+              <div className="space-y-3">
+                {missingBlocks.map((item, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    className="space-y-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5"
                   >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    Emplacement *
-                  </label>
-                  <select
-                    value={insertPosition}
-                    onChange={(e) => setInsertPosition(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                  >
-                    <option value="start">Au tout début</option>
-                    {blocks.map((blk, i) => (
-                      <option key={blk.id} value={`after:${blk.id}`}>
-                        Après : {blockLabel(blk, i)}
-                      </option>
-                    ))}
-                    <option value="end">À la fin</option>
-                  </select>
-                </div>
+                    {missingBlocks.length > 1 && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--accent-primary)]">
+                          Bloc manquant #{itemIdx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMissingBlocks((prev) => {
+                              const next = prev.filter((_, idx) => idx !== itemIdx);
+                              return next.map((entry, idx) => {
+                                if (entry.insertPosition.startsWith('after:new:')) {
+                                  const refIdx = Number(
+                                    entry.insertPosition.slice('after:new:'.length),
+                                  );
+                                  if (!Number.isFinite(refIdx) || refIdx >= idx) {
+                                    return {
+                                      ...entry,
+                                      insertPosition: idx === 0 ? 'end' : `after:new:${idx - 1}`,
+                                    };
+                                  }
+                                }
+                                return entry;
+                              });
+                            })
+                          }
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Retirer</span>
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Type de bloc à insérer *
+                        </label>
+                        <select
+                          value={item.expectedBlockType}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMissingBlocks((prev) =>
+                              prev.map((entry, idx) =>
+                                idx === itemIdx ? {...entry, expectedBlockType: val} : entry,
+                              ),
+                            );
+                          }}
+                          className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                        >
+                          {BLOCK_TYPE_CHOICES.map((c) => (
+                            <option key={c.value} value={c.value}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                          Emplacement *
+                        </label>
+                        <select
+                          value={item.insertPosition}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setMissingBlocks((prev) =>
+                              prev.map((entry, idx) =>
+                                idx === itemIdx ? {...entry, insertPosition: val} : entry,
+                              ),
+                            );
+                          }}
+                          className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                        >
+                          <option value="start">Au tout début</option>
+                          {blocks.map((blk, i) => (
+                            <option key={blk.id} value={`after:${blk.id}`}>
+                              Après : {blockLabel(blk, i)}
+                            </option>
+                          ))}
+                          {itemIdx > 0 &&
+                            Array.from({length: itemIdx}, (_, prevIdx) => (
+                              <option key={`new-${prevIdx}`} value={`after:new:${prevIdx}`}>
+                                Juste après le bloc manquant #{prevIdx + 1}
+                              </option>
+                            ))}
+                          <option value="end">À la fin</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        {missingBlocks.length > 1
+                          ? `Texte du bloc manquant #${itemIdx + 1} (1 ligne par vers) *`
+                          : 'Texte exact (1 ligne par vers) *'}
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={item.proposedText || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setMissingBlocks((prev) =>
+                            prev.map((entry, idx) =>
+                              idx === itemIdx ? {...entry, proposedText: val} : entry,
+                            ),
+                          );
+                        }}
+                        placeholder="Saisissez le texte exact…"
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMissingBlocks((prev) => [
+                      ...prev,
+                      {
+                        expectedBlockType: prev[prev.length - 1]?.expectedBlockType || 'verse',
+                        insertPosition: `after:new:${prev.length - 1}`,
+                        proposedText: '',
+                      },
+                    ])
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Ajouter un autre bloc manquant</span>
+                </button>
               </div>
             )}
 
@@ -714,7 +933,6 @@ export function AdminDirectPatchPanel({
         )}
 
         {(directType === 'bloc_texte' ||
-          directType === 'bloc_manquant' ||
           directType === 'blocs_melanges' ||
           directType === 'nom_incorrect') && (
           <div>

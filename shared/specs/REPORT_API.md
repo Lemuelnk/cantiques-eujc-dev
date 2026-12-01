@@ -22,8 +22,8 @@
 
 ### Paroles & Blocs (`cantique`)
 - `bloc_texte` — Texte ou orthographe incorrecte sur un couplet, refrain ou note.
-- `bloc_manquant` — Couplet, refrain ou note manquant.
-- `bloc_a_supprimer` — Bloc en trop ou doublon.
+- `bloc_manquant` — Un ou plusieurs couplets, refrains ou notes manquants (`missingBlocks[]` ou champs unitaires).
+- `bloc_a_supprimer` — Un ou plusieurs blocs en trop ou doublons (`targetBlocks[]` ou bloc unitaire).
 - `blocs_melanges` — Deux blocs collés dans un même bloc (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc.).
 - `bloc_type_incorrect` — Mauvais type attribué au bloc (`verse`, `refrain` ou `comment`).
 - `ordre` — Mauvais ordre des blocs (couplets, refrains et notes inclus).
@@ -57,8 +57,8 @@
 
 ## 4. Champs structurés (optionnels selon `type`)
 - **Contexte** : `cantiqueId`, `cantiqueTitle`, `cantiqueNumber`, `categoryId`, `categoryLabel`, `domainId`, `scopeContext`, `languageCode`, `versionId`.
-- **Bloc ciblé** : `targetIndex`, `blockId`, `blockType`, `currentText`.
-- **Propositions** : `proposedText`, `proposedTitle`, `proposedNumber`, `expectedLanguage`, `expectedBlockType`, `insertPosition`, `splitConfig`, `targetCategory`, `targetDomain`, `targetHymnId`, `targetHymnTitle`, `duplicateReason`, `newOrder`.
+- **Bloc(s) ciblé(s)** : `targetIndex`, `blockId`, `blockType`, `currentText`, `targetBlocks[]` (`{ index, blockId?, blockType?, currentText? }`).
+- **Propositions** : `proposedText`, `proposedTitle`, `proposedNumber`, `expectedLanguage`, `expectedBlockType`, `insertPosition` (`start` | `after:<blockId>` | `after:new:<idx>` | `end`), `missingBlocks[]` (`{ expectedBlockType, insertPosition, proposedText? }`), `splitConfig`, `targetCategory`, `targetDomain`, `targetHymnId`, `targetHymnTitle`, `duplicateReason`, `newOrder`.
 - **Auteur** : `message`, `reporterName`, `reporterContact`.
 
 ## 5. Schémas JSON & Documentation détaillée
