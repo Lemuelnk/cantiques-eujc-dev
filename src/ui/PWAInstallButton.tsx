@@ -1,7 +1,7 @@
 import {Download, Share, X} from 'lucide-react';
 import {useCallback, useState} from 'react';
 import {useApp} from '../services/AppContext';
-import {isIOSDevice, usePWAInstall} from '../services/pwaHooks';
+import {isAndroidDevice, usePWAInstall} from '../services/pwaHooks';
 import {useModalAccessibility} from './useModalAccessibility';
 import {useSheetDragDismiss} from './useSheetDragDismiss';
 
@@ -23,7 +23,7 @@ export function PWAInstallButton({
     sheetRef: dialogRef,
   });
 
-  if (!isIOSDevice() || isInstalled) return null;
+  if (isAndroidDevice() || isInstalled) return null;
   if (!canInstallNatively && !isIOSInstallable) return null;
 
   const handleClick = async () => {

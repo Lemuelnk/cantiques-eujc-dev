@@ -194,7 +194,7 @@ export function AboutPage() {
           <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)]">
             <AndroidDownloadButton variant="row" />
             <a
-              href="https://dev-cantiques-eujc.lnk-studio.com"
+              href="https://cantiques-eujc.lnk-studio.com"
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
