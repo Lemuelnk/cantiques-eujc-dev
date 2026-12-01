@@ -8,6 +8,7 @@ import {
   GitPullRequest,
   Lock,
   LogOut,
+  Plus,
   RefreshCw,
   Save,
   Search,
@@ -35,7 +36,11 @@ import {
   type AdminReportStatus,
 } from '../services/adminReportService';
 import {loadCorpusByCategory} from '../services/catalogService';
-import {resolveReportApiEndpoint} from '../services/reportService';
+import {
+  resolveReportApiEndpoint,
+  type MissingBlockProposal,
+  type TargetBlockRef,
+} from '../services/reportService';
 import {Link, useRouter} from '../ui/router';
 import {AdminDirectPatchPanel} from './AdminDirectPatchPanel';
 import {isStandaloneAdminPwa, useAdminPwa} from './admin/useAdminPwa';
@@ -83,6 +88,82 @@ function stringifyJsonField(val: unknown): string {
   } catch {
     return '';
   }
+}
+
+const BLOCK_TYPE_CHOICES = [
+  {value: 'verse', label: 'Couplet'},
+  {value: 'refrain', label: 'Refrain'},
+  {value: 'comment', label: 'Note'},
+];
+
+function blockLabel(block: {type: string; number?: string | number | null}, index: number) {
+  if (block.type === 'refrain') return 'Refrain';
+  if (block.type === 'comment') return `Note${block.number ? ` ${block.number}` : ''}`;
+  return `Couplet ${block.number || index + 1}`;
+}
+
+function parseTargetBlocks(val: unknown): TargetBlockRef[] {
+  let raw = val;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      raw = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      index: typeof item.index === 'number' ? item.index : Number(item.index ?? 0),
+      blockId: typeof item.blockId === 'string' ? item.blockId : undefined,
+      blockType: typeof item.blockType === 'string' ? item.blockType : undefined,
+      currentText: typeof item.currentText === 'string' ? item.currentText : undefined,
+    }))
+    .filter((item) => Number.isFinite(item.index) && item.index >= 0)
+    .sort((a, b) => a.index - b.index);
+}
+
+function parseMissingBlocks(val: unknown): MissingBlockProposal[] {
+  let raw = val;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      raw = JSON.parse(trimmed);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      expectedBlockType:
+        typeof item.expectedBlockType === 'string' && item.expectedBlockType
+          ? item.expectedBlockType
+          : 'verse',
+      insertPosition:
+        typeof item.insertPosition === 'string' && item.insertPosition
+          ? item.insertPosition
+          : 'end',
+      proposedText: typeof item.proposedText === 'string' ? item.proposedText : '',
+    }));
+}
+
+function formatMissingBlocksSummary(blocks: MissingBlockProposal[]): string {
+  if (blocks.length === 0) return '';
+  if (blocks.length === 1) return (blocks[0].proposedText || '').trim();
+  return blocks
+    .map((b, i) => {
+      const roleLabel =
+        BLOCK_TYPE_CHOICES.find((c) => c.value === b.expectedBlockType)?.label ||
+        b.expectedBlockType;
+      return `[Bloc manquant #${i + 1} · ${roleLabel}]\n${(b.proposedText || '').trim()}`;
+    })
+    .join('\n\n---\n\n');
 }
 
 function formatDate(iso?: string | null): string {
@@ -157,6 +238,8 @@ export function AdminPage() {
   const [draftSplitConfig, setDraftSplitConfig] = useState('');
   const [draftBlockId, setDraftBlockId] = useState('');
   const [draftVersionId, setDraftVersionId] = useState('');
+  const [draftTargetBlocks, setDraftTargetBlocks] = useState<TargetBlockRef[]>([]);
+  const [draftMissingBlocks, setDraftMissingBlocks] = useState<MissingBlockProposal[]>([]);
   const [draftReviewNote, setDraftReviewNote] = useState('');
 
   // Live canonical lookup for selected report
@@ -344,6 +427,8 @@ export function AdminPage() {
   useEffect(() => {
     if (!selectedReport) {
       setLiveCorpus(null);
+      setDraftTargetBlocks([]);
+      setDraftMissingBlocks([]);
       return;
     }
     setDraftStatus(selectedReport.status || 'new');
@@ -359,6 +444,23 @@ export function AdminPage() {
     setDraftSplitConfig(stringifyJsonField(selectedReport.splitConfig));
     setDraftBlockId(selectedReport.blockId || '');
     setDraftVersionId(selectedReport.versionId || '');
+    const parsedTargets = parseTargetBlocks(selectedReport.targetBlocks);
+    if (
+      parsedTargets.length === 0 &&
+      selectedReport.type === 'bloc_a_supprimer' &&
+      (selectedReport.targetIndex != null || selectedReport.blockId)
+    ) {
+      setDraftTargetBlocks([
+        {
+          index: selectedReport.targetIndex ?? 0,
+          blockId: selectedReport.blockId || undefined,
+          currentText: selectedReport.currentText || undefined,
+        },
+      ]);
+    } else {
+      setDraftTargetBlocks(parsedTargets);
+    }
+    setDraftMissingBlocks(parseMissingBlocks(selectedReport.missingBlocks));
     setDraftReviewNote(selectedReport.reviewNote || '');
     setApplyResult(null);
     setConfirmDeleteId(null);
@@ -380,16 +482,19 @@ export function AdminPage() {
         hymnTitle: null,
         number: null,
         blockLines: null,
+        versionBlocks: [],
       };
     }
     const hymn = liveCorpus.hymns.find((h) => h.id === selectedReport.cantiqueId);
     if (!hymn) return null;
     const version =
-      hymn.versions.find((v) => v.id === selectedReport.versionId) || hymn.versions[0];
+      hymn.versions.find((v) => v.id === (draftVersionId || selectedReport.versionId)) ||
+      hymn.versions[0];
+    const versionBlocks = version?.content || [];
     const block =
-      version?.content.find((b) => b.id === selectedReport.blockId) ||
+      versionBlocks.find((b) => b.id === selectedReport.blockId) ||
       (selectedReport.targetIndex != null
-        ? version?.content[selectedReport.targetIndex]
+        ? versionBlocks[selectedReport.targetIndex]
         : undefined);
     return {
       categoryLabel: liveCorpus.taxonomy?.category_label,
@@ -397,8 +502,9 @@ export function AdminPage() {
       number: version?.source?.number != null ? String(version.source.number) : null,
       language: version?.language?.label || version?.language?.code,
       blockLines: block ? block.lines.join('\n') : null,
+      versionBlocks,
     };
-  }, [liveCorpus, selectedReport]);
+  }, [liveCorpus, selectedReport, draftVersionId]);
 
   const availableTypes = useMemo(() => {
     const set = new Set<string>();
@@ -423,6 +529,22 @@ export function AdminPage() {
       versionId: draftVersionId,
       reviewNote: draftReviewNote,
     };
+    if (selectedReport?.type === 'bloc_a_supprimer' && draftTargetBlocks.length > 0) {
+      body.targetBlocks = draftTargetBlocks;
+      body.targetIndex = draftTargetBlocks[0]?.index;
+      body.blockId = draftTargetBlocks[0]?.blockId || draftBlockId;
+    }
+    if (selectedReport?.type === 'bloc_manquant' && draftMissingBlocks.length > 0) {
+      const cleaned = draftMissingBlocks.map((b) => ({
+        expectedBlockType: b.expectedBlockType || 'verse',
+        insertPosition: b.insertPosition || 'end',
+        proposedText: (b.proposedText || '').trim(),
+      }));
+      body.missingBlocks = cleaned;
+      body.expectedBlockType = cleaned[0]?.expectedBlockType || draftExpectedBlockType;
+      body.insertPosition = cleaned[0]?.insertPosition || draftInsertPosition;
+      body.proposedText = formatMissingBlocksSummary(cleaned) || draftProposedText;
+    }
     if (draftNewOrder.trim()) {
       body.newOrder = draftNewOrder.trim();
     }
@@ -474,6 +596,31 @@ export function AdminPage() {
       if (draftVersionId.trim()) overrides.versionId = draftVersionId.trim();
       if (draftNewOrder.trim()) overrides.newOrder = draftNewOrder.trim();
       if (draftSplitConfig.trim()) overrides.splitConfig = draftSplitConfig.trim();
+      if (selectedReport.type === 'bloc_a_supprimer' && draftTargetBlocks.length > 0) {
+        overrides.targetBlocks = draftTargetBlocks;
+        overrides.targetIndex = draftTargetBlocks[0]?.index;
+        if (draftTargetBlocks[0]?.blockId) {
+          overrides.blockId = draftTargetBlocks[0].blockId;
+        }
+      }
+      if (selectedReport.type === 'bloc_manquant' && draftMissingBlocks.length > 0) {
+        const cleaned = draftMissingBlocks.map((b) => ({
+          expectedBlockType: b.expectedBlockType || 'verse',
+          insertPosition: b.insertPosition || 'end',
+          proposedText: (b.proposedText || '').trim(),
+        }));
+        overrides.missingBlocks = cleaned;
+        if (cleaned[0]?.expectedBlockType) {
+          overrides.expectedBlockType = cleaned[0].expectedBlockType;
+        }
+        if (cleaned[0]?.insertPosition) {
+          overrides.insertPosition = cleaned[0].insertPosition;
+        }
+        const summary = formatMissingBlocksSummary(cleaned);
+        if (summary) {
+          overrides.proposedText = summary;
+        }
+      }
 
       const res = await applyAdminReport(token, selectedReport.id, overrides);
       setApplyResult(res);
@@ -1050,9 +1197,24 @@ export function AdminPage() {
                         </p>
                       )}
                       <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[var(--text-secondary)]">
-                        {liveContext?.blockLines ||
-                          selectedReport.currentText ||
-                          'Aucun texte source enregistré.'}
+                        {selectedReport.type === 'bloc_a_supprimer' && draftTargetBlocks.length > 1
+                          ? draftTargetBlocks
+                              .map((t) => {
+                                const matched =
+                                  liveContext?.versionBlocks?.find((b) => b.id === t.blockId) ||
+                                  liveContext?.versionBlocks?.[t.index];
+                                const label = matched
+                                  ? blockLabel(matched, t.index)
+                                  : `Bloc #${t.index + 1}`;
+                                const body = matched
+                                  ? matched.lines.join('\n')
+                                  : t.currentText || '';
+                                return `[${label}]\n${body}`;
+                              })
+                              .join('\n\n---\n\n')
+                          : liveContext?.blockLines ||
+                            selectedReport.currentText ||
+                            'Aucun texte source enregistré.'}
                       </pre>
                     </div>
 
@@ -1142,56 +1304,400 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                          Langue attendue
-                        </label>
-                        <input
-                          type="text"
-                          value={draftExpectedLanguage}
-                          onChange={(e) => setDraftExpectedLanguage(e.target.value)}
-                          placeholder="lua | sw | ln | fr | autres"
-                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                          Type de bloc attendu
-                        </label>
-                        <input
-                          type="text"
-                          value={draftExpectedBlockType}
-                          onChange={(e) => setDraftExpectedBlockType(e.target.value)}
-                          placeholder="verse | refrain | comment"
-                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                          Position d’insertion
-                        </label>
-                        <input
-                          type="text"
-                          value={draftInsertPosition}
-                          onChange={(e) => setDraftInsertPosition(e.target.value)}
-                          placeholder="start | end | after:blk-..."
-                          className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
-                        />
-                      </div>
-                    </div>
+                    {selectedReport.type === 'bloc_a_supprimer' && (
+                      <div className="space-y-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                            Blocs en trop à supprimer ({draftTargetBlocks.length}{' '}
+                            {draftTargetBlocks.length > 1 ? 'sélectionnés' : 'sélectionné'})
+                          </label>
+                          {draftTargetBlocks.length > 0 && (
+                            <span className="text-[11px] text-[var(--text-tertiary)]">
+                              PR supprimera tous les blocs cochés
+                            </span>
+                          )}
+                        </div>
 
-                    <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
-                        Texte proposé (`proposedText`)
-                      </label>
-                      <textarea
-                        rows={4}
-                        value={draftProposedText}
-                        onChange={(e) => setDraftProposedText(e.target.value)}
-                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-xs leading-relaxed text-[var(--text-primary)]"
-                      />
-                    </div>
+                        {liveContext?.versionBlocks && liveContext.versionBlocks.length > 0 ? (
+                          <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                            {liveContext.versionBlocks.map((blk, i) => {
+                              const checked = draftTargetBlocks.some(
+                                (t) => (t.blockId && t.blockId === blk.id) || t.index === i,
+                              );
+                              return (
+                                <label
+                                  key={blk.id}
+                                  className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 transition ${
+                                    checked
+                                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]/50'
+                                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)]'
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => {
+                                      setDraftTargetBlocks((prev) => {
+                                        const exists = prev.some(
+                                          (t) =>
+                                            (t.blockId && t.blockId === blk.id) || t.index === i,
+                                        );
+                                        if (exists && prev.length <= 1) {
+                                          return prev;
+                                        }
+                                        const next = exists
+                                          ? prev.filter(
+                                              (t) =>
+                                                !(
+                                                  (t.blockId && t.blockId === blk.id) ||
+                                                  t.index === i
+                                                ),
+                                            )
+                                          : [
+                                              ...prev,
+                                              {
+                                                index: i,
+                                                blockId: blk.id,
+                                                blockType: blk.type,
+                                                currentText: blk.lines.join('\n'),
+                                              },
+                                            ].sort((a, b) => a.index - b.index);
+                                        setDraftBlockId(next[0]?.blockId || '');
+                                        return next;
+                                      });
+                                    }}
+                                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-[11px] font-bold text-[var(--accent-primary)]">
+                                      {blockLabel(blk, i)}{' '}
+                                      <span className="font-mono font-normal text-[var(--text-tertiary)]">
+                                        ({blk.id})
+                                      </span>
+                                    </p>
+                                    <p className="line-clamp-2 whitespace-pre-line text-xs text-[var(--text-secondary)]">
+                                      {blk.lines.join('\n')}
+                                    </p>
+                                  </div>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        ) : draftTargetBlocks.length > 0 ? (
+                          <div className="space-y-1.5">
+                            {draftTargetBlocks.map((t, idx) => (
+                              <div
+                                key={`${t.blockId || 'idx'}-${t.index}-${idx}`}
+                                className="flex items-start justify-between gap-2 rounded-lg border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-2.5"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-[11px] font-bold text-[var(--accent-primary)]">
+                                    Bloc #{t.index + 1}
+                                    {t.blockType ? ` (${t.blockType})` : ''}
+                                    {t.blockId ? ` · ${t.blockId}` : ''}
+                                  </p>
+                                  {t.currentText && (
+                                    <p className="mt-0.5 whitespace-pre-line text-xs text-[var(--text-secondary)]">
+                                      {t.currentText}
+                                    </p>
+                                  )}
+                                </div>
+                                {draftTargetBlocks.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDraftTargetBlocks((prev) => {
+                                        const next = prev.filter((_, i) => i !== idx);
+                                        setDraftBlockId(next[0]?.blockId || '');
+                                        return next;
+                                      })
+                                    }
+                                    className="inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                    <span>Retirer</span>
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-[var(--text-tertiary)]">
+                            Aucun bloc cible structuré enregistré.
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {selectedReport.type === 'bloc_manquant' && draftMissingBlocks.length > 0 ? (
+                      <div className="space-y-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                            Blocs manquants à insérer ({draftMissingBlocks.length})
+                          </label>
+                          <div>
+                            <label className="mr-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                              Langue attendue :
+                            </label>
+                            <input
+                              type="text"
+                              value={draftExpectedLanguage}
+                              onChange={(e) => setDraftExpectedLanguage(e.target.value)}
+                              placeholder="lua | sw | ln | fr | autres"
+                              className="min-h-[32px] w-36 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 text-xs text-[var(--text-primary)]"
+                            />
+                          </div>
+                        </div>
+
+                        {draftMissingBlocks.map((item, itemIdx) => (
+                          <div
+                            key={itemIdx}
+                            className="space-y-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[var(--accent-primary)]">
+                                Bloc manquant #{itemIdx + 1}
+                              </span>
+                              {draftMissingBlocks.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDraftMissingBlocks((prev) => {
+                                      const next = prev.filter((_, idx) => idx !== itemIdx);
+                                      return next.map((entry, idx) => {
+                                        if (entry.insertPosition.startsWith('after:new:')) {
+                                          const refIdx = Number(
+                                            entry.insertPosition.slice('after:new:'.length),
+                                          );
+                                          if (!Number.isFinite(refIdx) || refIdx >= idx) {
+                                            return {
+                                              ...entry,
+                                              insertPosition:
+                                                idx === 0 ? 'end' : `after:new:${idx - 1}`,
+                                            };
+                                          }
+                                        }
+                                        return entry;
+                                      });
+                                    })
+                                  }
+                                  className="inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  <span>Retirer</span>
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <div>
+                                <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                  Type de bloc
+                                </label>
+                                <select
+                                  value={item.expectedBlockType}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setDraftMissingBlocks((prev) =>
+                                      prev.map((entry, idx) =>
+                                        idx === itemIdx
+                                          ? {...entry, expectedBlockType: val}
+                                          : entry,
+                                      ),
+                                    );
+                                  }}
+                                  className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                                >
+                                  {BLOCK_TYPE_CHOICES.map((c) => (
+                                    <option key={c.value} value={c.value}>
+                                      {c.label} ({c.value})
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div>
+                                <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                  Position d’insertion
+                                </label>
+                                {liveContext?.versionBlocks &&
+                                liveContext.versionBlocks.length > 0 ? (
+                                  <select
+                                    value={item.insertPosition}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setDraftMissingBlocks((prev) =>
+                                        prev.map((entry, idx) =>
+                                          idx === itemIdx
+                                            ? {...entry, insertPosition: val}
+                                            : entry,
+                                        ),
+                                      );
+                                    }}
+                                    className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                                  >
+                                    <option value="start">Au tout début (start)</option>
+                                    {liveContext.versionBlocks.map((blk, i) => (
+                                      <option key={blk.id} value={`after:${blk.id}`}>
+                                        Après : {blockLabel(blk, i)} ({blk.id})
+                                      </option>
+                                    ))}
+                                    {itemIdx > 0 &&
+                                      Array.from({length: itemIdx}, (_, prevIdx) => (
+                                        <option
+                                          key={`new-${prevIdx}`}
+                                          value={`after:new:${prevIdx}`}
+                                        >
+                                          Juste après le bloc manquant #{prevIdx + 1}
+                                        </option>
+                                      ))}
+                                    <option value="end">À la fin (end)</option>
+                                    {item.insertPosition !== 'start' &&
+                                      item.insertPosition !== 'end' &&
+                                      !item.insertPosition.startsWith('after:new:') &&
+                                      !liveContext.versionBlocks.some(
+                                        (b) => `after:${b.id}` === item.insertPosition,
+                                      ) && (
+                                        <option value={item.insertPosition}>
+                                          {item.insertPosition}
+                                        </option>
+                                      )}
+                                  </select>
+                                ) : (
+                                  <input
+                                    type="text"
+                                    value={item.insertPosition}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setDraftMissingBlocks((prev) =>
+                                        prev.map((entry, idx) =>
+                                          idx === itemIdx
+                                            ? {...entry, insertPosition: val}
+                                            : entry,
+                                        ),
+                                      );
+                                    }}
+                                    placeholder="start | end | after:blk-... | after:new:0"
+                                    className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                                  />
+                                )}
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                Texte du bloc manquant #{itemIdx + 1}
+                              </label>
+                              <textarea
+                                rows={3}
+                                value={item.proposedText || ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setDraftMissingBlocks((prev) =>
+                                    prev.map((entry, idx) =>
+                                      idx === itemIdx ? {...entry, proposedText: val} : entry,
+                                    ),
+                                  );
+                                }}
+                                placeholder="Saisissez le texte exact (1 ligne par vers)…"
+                                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-2.5 text-xs leading-relaxed text-[var(--text-primary)]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftMissingBlocks((prev) => [
+                              ...prev,
+                              {
+                                expectedBlockType:
+                                  prev[prev.length - 1]?.expectedBlockType || 'verse',
+                                insertPosition: `after:new:${prev.length - 1}`,
+                                proposedText: '',
+                              },
+                            ])
+                          }
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Ajouter un autre bloc manquant</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                              Langue attendue
+                            </label>
+                            <input
+                              type="text"
+                              value={draftExpectedLanguage}
+                              onChange={(e) => setDraftExpectedLanguage(e.target.value)}
+                              placeholder="lua | sw | ln | fr | autres"
+                              className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                              Type de bloc attendu
+                            </label>
+                            <input
+                              type="text"
+                              value={draftExpectedBlockType}
+                              onChange={(e) => setDraftExpectedBlockType(e.target.value)}
+                              placeholder="verse | refrain | comment"
+                              className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                              Position d’insertion
+                            </label>
+                            <input
+                              type="text"
+                              value={draftInsertPosition}
+                              onChange={(e) => setDraftInsertPosition(e.target.value)}
+                              placeholder="start | end | after:blk-..."
+                              className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                            <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                              Texte proposé (`proposedText`)
+                            </label>
+                            {selectedReport.type === 'bloc_manquant' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDraftMissingBlocks([
+                                    {
+                                      expectedBlockType: draftExpectedBlockType || 'verse',
+                                      insertPosition: draftInsertPosition || 'end',
+                                      proposedText: draftProposedText,
+                                    },
+                                  ])
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>Passer en mode multi-blocs</span>
+                              </button>
+                            )}
+                          </div>
+                          <textarea
+                            rows={4}
+                            value={draftProposedText}
+                            onChange={(e) => setDraftProposedText(e.target.value)}
+                            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-xs leading-relaxed text-[var(--text-primary)]"
+                          />
+                        </div>
+                      </>
+                    )}
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>

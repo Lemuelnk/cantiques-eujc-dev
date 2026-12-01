@@ -26,8 +26,8 @@ Ce document de référence définit l’extension du schéma canonique, le modè
 ### C. Cantique précis (`cantique`)
 1. **Paroles & Blocs** *(sur la version sélectionnée)* :
    - `bloc_texte` — Texte ou orthographe incorrecte sur un couplet, refrain ou note (`verse`, `refrain`, `comment`, `source_block`).
-   - `bloc_manquant` — Couplet, refrain ou note manquant avec emplacement précis (`start`, `after:<blockId>`, `end`).
-   - `bloc_a_supprimer` — Bloc en trop ou doublon.
+   - `bloc_manquant` — Un ou plusieurs couplets, refrains ou notes manquants avec emplacement précis (`start`, `after:<blockId>`, `after:new:<idx>`, `end`).
+   - `bloc_a_supprimer` — Un ou plusieurs blocs en trop ou doublons.
    - `blocs_melanges` — Deux blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc.).
    - `bloc_type_incorrect` — Mauvais type attribué au bloc (`verse` ↔ `refrain` ↔ `comment`).
    - `ordre` — Mauvais ordre des blocs (couplets, refrains et notes inclus).
@@ -222,6 +222,19 @@ export type BlockRole = 'verse' | 'refrain' | 'comment' | 'source_block';
 export type CanonicalLanguage = 'fr' | 'sw' | 'lua' | 'ln' | 'autres';
 export type DuplicateReason = 'duplicate' | 'nonexistent' | 'wrong_category' | 'standalone';
 
+export interface TargetBlockRef {
+  index: number;
+  blockId?: string;
+  blockType?: BlockRole;
+  currentText?: string;
+}
+
+export interface MissingBlockProposal {
+  expectedBlockType: BlockRole;
+  insertPosition: string; // 'start' | 'end' | 'after:<blockId>' | 'after:new:<idx>'
+  proposedText?: string;
+}
+
 export interface BlockSplitConfig {
   firstType: BlockRole;
   secondType: BlockRole;
@@ -251,11 +264,12 @@ export interface ReportSubmissionInput {
   languageCode?: string;
   versionId?: string;
 
-  // Bloc ciblé
+  // Bloc(s) ciblé(s)
   targetIndex?: number;
   blockId?: string;
   blockType?: BlockRole;
   currentText?: string;
+  targetBlocks?: TargetBlockRef[];
 
   // Propositions structurées
   proposedText?: string;
@@ -263,7 +277,8 @@ export interface ReportSubmissionInput {
   proposedNumber?: string;
   expectedLanguage?: CanonicalLanguage;
   expectedBlockType?: BlockRole;
-  insertPosition?: string;         // 'start' | 'end' | 'after:<blockId>'
+  insertPosition?: string;         // 'start' | 'end' | 'after:<blockId>' | 'after:new:<idx>'
+  missingBlocks?: MissingBlockProposal[];
   splitConfig?: BlockSplitConfig;
   targetCategory?: string;
   targetDomain?: 'lessons' | 'sunday' | 'prayer' | 'a-classer';
@@ -287,8 +302,8 @@ export interface ReportSubmissionInput {
 | `type` | Champs requis / contrôles backend |
 | --- | --- |
 | `bloc_texte` | `cantiqueId`, `versionId`, `targetIndex >= 0` ; en `correction` : `proposedText` (≥ 3 car.), en `signaler` : `message` (≥ 5 car.) |
-| `bloc_manquant` | `cantiqueId`, `versionId`, `expectedBlockType`, `insertPosition` ; en `ajout` : `proposedText` (≥ 3 car.), en `signaler` : `message` (≥ 5 car.) |
-| `bloc_a_supprimer` | `cantiqueId`, `versionId`, `targetIndex >= 0` |
+| `bloc_manquant` | `cantiqueId`, `versionId`, et soit `missingBlocks[]` (≥ 1 élément avec `expectedBlockType`, `insertPosition`, et si `ajout` : `proposedText` ≥ 3 car. sur chaque élément ; si `signaler` : `message` ≥ 5 car.), soit champs unitaires `expectedBlockType`, `insertPosition` + `proposedText` (≥ 3 car.) / `message` (≥ 5 car.) |
+| `bloc_a_supprimer` | `cantiqueId`, `versionId`, et soit `targetBlocks[]` (≥ 1 élément avec `index >= 0` ou `blockId`), soit `targetIndex >= 0` |
 | `blocs_melanges` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `splitConfig.firstType`, `splitConfig.secondType` |
 | `bloc_type_incorrect` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `expectedBlockType` ≠ `blockType` |
 | `ordre` | `cantiqueId`, `versionId`, `newOrder` (tableau JSON valide d’au moins 2 IDs) |

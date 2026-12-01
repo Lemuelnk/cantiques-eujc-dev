@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dev-cantiques-eujc.lnk-studio.com/schemas/report-submission.schema.json",
+  "$id": "https://cantiques-eujc.lnk-studio.com/schemas/report-submission.schema.json",
   "title": "Cantiques EUJC Report & Merge API Schema",
   "description": "Schéma de validation API et de stockage backend pour les signalements, corrections, soumissions et demandes de fusion.",
   "type": "object",
@@ -22,12 +22,24 @@
     "blockId": { "type": "string", "maxLength": 120 },
     "blockType": { "$ref": "#/$defs/BlockRole" },
     "currentText": { "type": "string", "maxLength": 8000 },
+    "targetBlocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": { "$ref": "#/$defs/TargetBlockRef" }
+    },
     "proposedText": { "type": "string", "maxLength": 16000 },
     "proposedTitle": { "type": "string", "maxLength": 240 },
     "proposedNumber": { "type": "string", "maxLength": 40 },
     "expectedLanguage": { "$ref": "#/$defs/LanguageCode" },
     "expectedBlockType": { "$ref": "#/$defs/BlockRole" },
     "insertPosition": { "type": "string", "maxLength": 120 },
+    "missingBlocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": { "$ref": "#/$defs/MissingBlockProposal" }
+    },
     "splitConfig": { "$ref": "#/$defs/BlockSplitConfig" },
     "targetCategory": { "type": "string", "maxLength": 200 },
     "targetDomain": { "type": "string", "enum": ["lessons", "sunday", "prayer", "a-classer"] },
@@ -99,6 +111,25 @@
     "LanguageCode": {
       "type": "string",
       "enum": ["fr", "sw", "lua", "ln", "autres"]
+    },
+    "TargetBlockRef": {
+      "type": "object",
+      "required": ["index"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "blockId": { "type": "string", "maxLength": 120 },
+        "blockType": { "$ref": "#/$defs/BlockRole" },
+        "currentText": { "type": "string", "maxLength": 8000 }
+      }
+    },
+    "MissingBlockProposal": {
+      "type": "object",
+      "required": ["expectedBlockType", "insertPosition"],
+      "properties": {
+        "expectedBlockType": { "$ref": "#/$defs/BlockRole" },
+        "insertPosition": { "type": "string", "maxLength": 120 },
+        "proposedText": { "type": "string", "maxLength": 16000 }
+      }
     },
     "BlockSplitConfig": {
       "type": "object",

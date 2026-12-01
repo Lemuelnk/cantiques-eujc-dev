@@ -31,6 +31,19 @@ export const TURNSTILE_SITE_KEY =
   (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() ||
   '';
 
+export interface TargetBlockRef {
+  index: number;
+  blockId?: string;
+  blockType?: string;
+  currentText?: string;
+}
+
+export interface MissingBlockProposal {
+  expectedBlockType: string;
+  insertPosition: string;
+  proposedText?: string;
+}
+
 export interface ReportPayload {
   scope: ReportScope;
   mode: ReportMode;
@@ -48,12 +61,14 @@ export interface ReportPayload {
   blockId?: string;
   blockType?: string;
   currentText?: string;
+  targetBlocks?: TargetBlockRef[];
   proposedText?: string;
   proposedTitle?: string;
   proposedNumber?: string;
   expectedLanguage?: string;
   expectedBlockType?: string;
   insertPosition?: string;
+  missingBlocks?: MissingBlockProposal[];
   splitConfig?: {
     firstType: string;
     secondType: string;

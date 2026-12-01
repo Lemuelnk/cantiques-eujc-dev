@@ -1,4 +1,8 @@
-import {resolveReportApiEndpoint} from './reportService';
+import {
+  resolveReportApiEndpoint,
+  type MissingBlockProposal,
+  type TargetBlockRef,
+} from './reportService';
 
 export type AdminReportStatus = 'new' | 'read' | 'in_progress' | 'resolved' | 'rejected';
 
@@ -29,12 +33,14 @@ export interface AdminReport {
   source?: string | null;
   autoApplyable?: boolean;
   currentText?: string | null;
+  targetBlocks?: string | TargetBlockRef[] | null;
   proposedText?: string | null;
   proposedTitle?: string | null;
   proposedNumber?: string | null;
   expectedLanguage?: string | null;
   expectedBlockType?: string | null;
   insertPosition?: string | null;
+  missingBlocks?: string | MissingBlockProposal[] | null;
   splitConfig?: string | {firstType: string; secondType: string} | null;
   targetCategory?: string | null;
   targetDomain?: string | null;
