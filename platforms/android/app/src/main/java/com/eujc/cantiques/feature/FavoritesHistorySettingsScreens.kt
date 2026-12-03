@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
@@ -39,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.BuildConfig
 import com.eujc.cantiques.CantiquesAppViewModel
+import com.eujc.cantiques.core.audio.formatStorageSize
 import com.eujc.cantiques.core.data.OtaCheckResult
 import com.eujc.cantiques.core.design.AdaptiveCenteredBox
 import com.eujc.cantiques.core.design.LocalCantiquesColors
@@ -275,6 +278,7 @@ fun FavoritesScreen(
                             subtitle = "$catLabel · $langLabel",
                             modifier = Modifier.weight(1f),
                             isFavorite = true,
+                            hasAudio = item.hasAudio,
                             onToggleFavorite = {
                                 vm.toggleFavorite(item.id, targetCat)
                                 Toast.makeText(
@@ -304,6 +308,7 @@ fun FavoritesScreen(
                         title = item.title,
                         subtitle = "$catLabel · $langLabel",
                         isFavorite = true,
+                        hasAudio = item.hasAudio,
                         onToggleFavorite = {
                             vm.toggleFavorite(item.id, targetCat)
                             Toast.makeText(
@@ -513,6 +518,7 @@ fun HistoryScreen(
                             subtitle = "$catLabel · $langLabel",
                             modifier = Modifier.weight(1f),
                             isFavorite = favoriteIds.contains(item.id),
+                            hasAudio = item.hasAudio,
                             onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
                             onClick = { onNavigateHymn(targetCat, item.routeKey) },
                         )
@@ -535,6 +541,7 @@ fun HistoryScreen(
                         title = item.title,
                         subtitle = "$catLabel · $langLabel",
                         isFavorite = favoriteIds.contains(item.id),
+                        hasAudio = item.hasAudio,
                         onToggleFavorite = { vm.toggleFavorite(item.id, targetCat) },
                         onClick = { onNavigateHymn(targetCat, item.routeKey) },
                     )
@@ -558,6 +565,11 @@ fun SettingsScreen(
     val preferences by vm.preferences.collectAsState()
     val stats by vm.stats.collectAsState()
     val otaState by vm.otaState.collectAsState()
+    val audioState by vm.audioState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        vm.audioController.refreshStorageStats()
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -936,6 +948,93 @@ fun SettingsScreen(
         }
     }
 
+    val audioStorageCard: @Composable () -> Unit = {
+        val storage = audioState.storageStats
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.bgElevated,
+            shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, colors.borderSoft),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(if (adaptive.isUltraCompact) 14.dp else 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Headphones,
+                        contentDescription = null,
+                        tint = colors.accentTeal,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = vm.tr("audio.settingsTitle"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary,
+                    )
+                }
+                Text(
+                    text = vm.tr(
+                        "audio.settingsDesc",
+                        mapOf(
+                            "offlineCount" to storage.offlineCount,
+                            "offlineSize" to formatStorageSize(storage.offlineBytes),
+                            "cacheSize" to formatStorageSize(storage.streamCacheBytes),
+                        ),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp),
+                    enabled = storage.streamCacheBytes > 0L,
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = {
+                        vm.audioController.clearStreamCache {
+                            Toast.makeText(
+                                context,
+                                vm.t("audio.cacheClearedToast"),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                ) {
+                    Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(vm.tr("audio.clearStreamCache"))
+                }
+                if (storage.offlineCount > 0 || storage.streamCacheBytes > 0L) {
+                    OutlinedButton(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        onClick = {
+                            vm.audioController.clearAllAudioStorage {
+                                Toast.makeText(
+                                    context,
+                                    vm.t("audio.allClearedToast"),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                    ) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(vm.tr("audio.clearAllAudio"))
+                    }
+                }
+            }
+        }
+    }
+
     val otaAboutCard: @Composable () -> Unit = {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -1060,6 +1159,7 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(18.dp),
                         ) {
                             backupCard()
+                            audioStorageCard()
                             otaAboutCard()
                         }
                     }
@@ -1068,6 +1168,7 @@ fun SettingsScreen(
                 item(key = "language_card") { languageCard() }
                 item(key = "display_comfort_card") { displayComfortCard() }
                 item(key = "backup_card") { backupCard() }
+                item(key = "audio_storage_card") { audioStorageCard() }
                 item(key = "ota_about_card") { otaAboutCard() }
             }
         }

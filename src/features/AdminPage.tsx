@@ -8,6 +8,7 @@ import {
   GitPullRequest,
   Lock,
   LogOut,
+  Music,
   Plus,
   RefreshCw,
   Save,
@@ -43,6 +44,7 @@ import {
   type TargetBlockRef,
 } from '../services/reportService';
 import {Link, useRouter} from '../ui/router';
+import {AdminAudioPanel, type AdminAudioInitialTarget} from './AdminAudioPanel';
 import {AdminDirectPatchPanel} from './AdminDirectPatchPanel';
 import {isStandaloneAdminPwa, useAdminPwa} from './admin/useAdminPwa';
 
@@ -252,7 +254,8 @@ export function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'queue' | 'direct'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'direct' | 'audio'>('queue');
+  const [audioTarget, setAudioTarget] = useState<AdminAudioInitialTarget | null>(null);
   const [showPushPanel, setShowPushPanel] = useState(false);
 
   const adminPwa = useAdminPwa(token);
@@ -1030,11 +1033,30 @@ export function AdminPage() {
           <Wrench className="h-4 w-4" />
           <span>Correction directe</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('audio')}
+          className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${
+            activeTab === 'audio'
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--text-inverse)]'
+              : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+          }`}
+        >
+          <Music className="h-4 w-4" />
+          <span>Audio (R2)</span>
+        </button>
       </div>
 
       {activeTab === 'direct' ? (
         <AdminDirectPatchPanel
           token={token}
+          onUnauthorized={handleUnauthorized}
+          onSuccess={() => loadReports(token)}
+        />
+      ) : activeTab === 'audio' ? (
+        <AdminAudioPanel
+          token={token}
+          initialTarget={audioTarget}
           onUnauthorized={handleUnauthorized}
           onSuccess={() => loadReports(token)}
         />
@@ -1231,6 +1253,24 @@ export function AdminPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2">
+                      {selectedReport.type === 'audio_melodie' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAudioTarget({
+                              categoryId: selectedReport.categoryId,
+                              hymnId: selectedReport.cantiqueId,
+                              versionId: draftVersionId || selectedReport.versionId,
+                              reportId: selectedReport.id,
+                            });
+                            setActiveTab('audio');
+                          }}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 text-xs font-semibold text-[var(--text-inverse)]"
+                        >
+                          <Music className="h-3.5 w-3.5" />
+                          <span>Associer un audio (R2)</span>
+                        </button>
+                      )}
                       {selectedReport.categoryId && selectedReport.cantiqueId && (
                         standalonePwa ? (
                           <a

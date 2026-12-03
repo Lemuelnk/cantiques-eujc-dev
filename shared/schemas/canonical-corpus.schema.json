@@ -130,7 +130,18 @@
         },
         "language_code": { "type": "string" },
         "duration_sec": { "type": "integer", "minimum": 1 },
-        "attribution": { "type": "string" }
+        "attribution": { "type": "string" },
+        "variant": {
+          "type": "string",
+          "enum": ["vocal", "instrumental", "choir", "accompaniment", "other"]
+        },
+        "mime_type": { "type": "string" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "bitrate_kbps": { "type": "integer", "minimum": 1 },
+        "license": { "type": "string" },
+        "rights_verified": { "type": "boolean" },
+        "uploaded_at": { "type": "string", "format": "date-time" },
+        "r2_key": { "type": "string" }
       }
     },
     "MergeProvenance": {

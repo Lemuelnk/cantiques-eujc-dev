@@ -69,6 +69,7 @@ import com.eujc.cantiques.ui.GroupedCardItem
 import com.eujc.cantiques.ui.PwaHymnCard
 import com.eujc.cantiques.ui.PwaHymnRow
 import com.eujc.cantiques.ui.PwaSubScreenHeader
+import com.eujc.cantiques.ui.isPlayableAudioTrack
 
 @Composable
 fun LibraryScreen(
@@ -705,6 +706,8 @@ fun CategoryScreen(
                                     baseSub
                                 }
                                 val targetLang = matchedVer?.language?.code?.let(::canonicalLanguageCode)
+                                val hymnHasAudio = hymn.audio.any(::isPlayableAudioTrack) ||
+                                    hymn.versions.any { v -> v.audio.any(::isPlayableAudioTrack) }
 
                                 PwaHymnCard(
                                     number = num,
@@ -715,6 +718,7 @@ fun CategoryScreen(
                                     query = filterQuery,
                                     showNumberBadge = true,
                                     isFavorite = favoriteIds.contains(hymn.id),
+                                    hasAudio = hymnHasAudio,
                                     onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
                                     onClick = { onNavigateHymn(categoryId, routeKey, targetLang) },
                                 )
@@ -764,6 +768,8 @@ fun CategoryScreen(
                             baseSub
                         }
                         val targetLang = matchedVer?.language?.code?.let(::canonicalLanguageCode)
+                        val hymnHasAudio = hymn.audio.any(::isPlayableAudioTrack) ||
+                            hymn.versions.any { v -> v.audio.any(::isPlayableAudioTrack) }
 
                         GroupedCardItem(index = idx, count = sortedAndFiltered.size) {
                             PwaHymnRow(
@@ -774,6 +780,7 @@ fun CategoryScreen(
                                 query = filterQuery,
                                 showNumberBadge = true,
                                 isFavorite = favoriteIds.contains(hymn.id),
+                                hasAudio = hymnHasAudio,
                                 onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
                                 onClick = { onNavigateHymn(categoryId, routeKey, targetLang) },
                             )

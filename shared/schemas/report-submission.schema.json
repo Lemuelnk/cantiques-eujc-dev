@@ -185,7 +185,9 @@
             "rename_category",
             "create_category",
             "delete_category",
-            "reorder_categories"
+            "reorder_categories",
+            "add_audio_track",
+            "remove_audio_track"
           ]
         },
         "categoryId": { "type": "string" },

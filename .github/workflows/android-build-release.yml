@@ -142,6 +142,7 @@ jobs:
           PROD_KEY_PASS: ${{ secrets.ANDROID_PROD_KEY_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_BUCKET: ${{ secrets.SUPABASE_OTA_BUCKET }}
+          OTA_FALLBACK_BASE_URL: ${{ secrets.OTA_FALLBACK_BASE_URL }}
         run: |
           mkdir -p platforms/android/keystore release-out
           KS_FILE="$(pwd)/platforms/android/keystore/release.jks"
@@ -157,6 +158,11 @@ jobs:
             BASE="${SUPABASE_URL%/}/storage/v1/object/public/${BUCKET}"
             GRADLE_ARGS+=("-POTA_MANIFEST_URL_DEV=${BASE}/dev/latest.json")
             GRADLE_ARGS+=("-POTA_MANIFEST_URL_PROD=${BASE}/prod/latest.json")
+          fi
+          if [ -n "$OTA_FALLBACK_BASE_URL" ]; then
+            FB_BASE="${OTA_FALLBACK_BASE_URL%/}"
+            GRADLE_ARGS+=("-POTA_FALLBACK_MANIFEST_URL_DEV=${FB_BASE}/dev/latest.json")
+            GRADLE_ARGS+=("-POTA_FALLBACK_MANIFEST_URL_PROD=${FB_BASE}/prod/latest.json")
           fi
 
           if [ "$FLAVOR" = "prod" ]; then

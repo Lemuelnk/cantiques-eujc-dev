@@ -171,7 +171,9 @@ export type CorpusPatchOpType =
   | 'rename_category'
   | 'create_category'
   | 'delete_category'
-  | 'reorder_categories';
+  | 'reorder_categories'
+  | 'add_audio_track'
+  | 'remove_audio_track';
 
 export interface CorpusPatchOperation {
   op: CorpusPatchOpType;

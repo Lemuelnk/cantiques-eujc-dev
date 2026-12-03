@@ -206,6 +206,13 @@ function main() {
       let previewLine = '';
       let verseCount = 0;
 
+      const hymnAudioIds = new Set();
+      (Array.isArray(hymn.audio) ? hymn.audio : []).forEach((trk) => {
+        if (trk && trk.url && trk.source_type !== 'youtube_ref') {
+          hymnAudioIds.add(trk.id || trk.url);
+        }
+      });
+
       versions.forEach((ver) => {
         const rawCode = String(ver?.language?.code ?? 'unknown').trim() || 'unknown';
         const code = canonicalLanguageCode(rawCode);
@@ -244,6 +251,15 @@ function main() {
           });
         });
 
+        const verAudioIds = new Set();
+        (Array.isArray(ver?.audio) ? ver.audio : []).forEach((trk) => {
+          if (trk && trk.url && trk.source_type !== 'youtube_ref') {
+            const key = trk.id || trk.url;
+            verAudioIds.add(key);
+            hymnAudioIds.add(key);
+          }
+        });
+
         versionEntries.push({
           languageCode: code,
           languageLabel: langLabel,
@@ -251,6 +267,9 @@ function main() {
           normalizedTitle: normalizeText(verTitle || hymn.title || hymn.id),
           number: verNumber,
           previewLine: verPreview,
+          ...(verAudioIds.size > 0
+            ? { hasAudio: true, audioCount: verAudioIds.size }
+            : {}),
         });
       });
 
@@ -274,6 +293,10 @@ function main() {
         if (!existing.categories.includes(categoryId)) {
           existing.categories.push(categoryId);
         }
+        if (hymnAudioIds.size > 0) {
+          existing.hasAudio = true;
+          existing.audioCount = Math.max(existing.audioCount || 0, hymnAudioIds.size);
+        }
       } else {
         searchMap.set(hymn.id, {
           id: hymn.id,
@@ -291,6 +314,9 @@ function main() {
           verseCount,
           previewLine,
           normalizedLyrics: normalizeText(lyricsParts.join(' ')),
+          ...(hymnAudioIds.size > 0
+            ? { hasAudio: true, audioCount: hymnAudioIds.size }
+            : {}),
         });
       }
     });

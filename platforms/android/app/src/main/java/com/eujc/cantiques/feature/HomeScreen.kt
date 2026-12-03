@@ -364,6 +364,7 @@ fun HomeScreen(
                                                 subtitle = subtitleText,
                                                 query = quickQuery,
                                                 isFavorite = favoriteIds.contains(item.id),
+                                                hasAudio = item.hasAudio,
                                                 onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                             )
                                             if (idx < topMatches.lastIndex) {
@@ -597,6 +598,7 @@ fun HomeScreen(
                                             subtitle = catLabel,
                                             modifier = Modifier.weight(1f),
                                             isFavorite = favoriteIds.contains(item.id),
+                                            hasAudio = item.hasAudio,
                                             onClick = { onNavigateHymn(targetCat, item.routeKey, null) },
                                         )
                                     }
@@ -624,6 +626,7 @@ fun HomeScreen(
                                         title = item.title,
                                         subtitle = catLabel,
                                         isFavorite = favoriteIds.contains(item.id),
+                                        hasAudio = item.hasAudio,
                                         onClick = { onNavigateHymn(targetCat, item.routeKey, null) },
                                     )
                                     if (idx < recentItems.lastIndex) {
