@@ -491,6 +491,7 @@ fun SearchScreen(
                                         previewLine = displayPreview,
                                         query = query,
                                         isFavorite = favoriteIds.contains(item.id),
+                                        hasAudio = item.hasAudio,
                                         onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
                                         onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                     )
@@ -528,6 +529,7 @@ fun SearchScreen(
                                     previewLine = displayPreview,
                                     query = query,
                                     isFavorite = favoriteIds.contains(item.id),
+                                    hasAudio = item.hasAudio,
                                     onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
                                     onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                 )

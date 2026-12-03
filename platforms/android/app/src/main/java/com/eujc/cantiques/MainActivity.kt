@@ -73,6 +73,7 @@ import com.eujc.cantiques.feature.MoreScreen
 import com.eujc.cantiques.feature.SearchScreen
 import com.eujc.cantiques.feature.SettingsScreen
 import com.eujc.cantiques.ui.EujcBrandEmblem
+import com.eujc.cantiques.ui.MiniAudioPlayerBar
 import com.eujc.cantiques.ui.PwaTopAppBar
 
 private data class PwaNavTab(
@@ -96,6 +97,7 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
     val context = LocalContext.current
     val preferences by vm.preferences.collectAsState()
     val otaState by vm.otaState.collectAsState()
+    val audioState by vm.audioState.collectAsState()
     val effectiveLocale = vm.i18n.resolveEffectiveLocale(preferences.uiLanguage)
 
     LaunchedEffect(otaState.pendingInstallIntent, otaState.pendingPermissionIntent) {
@@ -257,52 +259,73 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                     }
                 },
                 bottomBar = {
-                    if (!isHymnScreen && !adaptive.useNavigationRail) {
-                        Surface(
-                            color = colors.bgPageTranslucent,
-                            shadowElevation = 0.dp,
-                        ) {
-                            Column(modifier = Modifier.navigationBarsPadding()) {
-                                HorizontalDivider(color = colors.borderSoft)
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(if (adaptive.isUltraCompact) 58.dp else 62.dp)
-                                        .padding(horizontal = if (adaptive.isUltraCompact) 2.dp else 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    tabs.forEach { tab ->
-                                        val selected = isTabSelected(tab)
-                                        val tint = if (selected) colors.accentPrimary else colors.textTertiary
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .clickable { navigateTab(tab.route) }
-                                                .padding(
-                                                    vertical = if (adaptive.isUltraCompact) 6.dp else 7.dp,
-                                                    horizontal = 2.dp,
-                                                ),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = tab.icon,
-                                                contentDescription = tab.label,
-                                                tint = tint,
-                                                modifier = Modifier.size(if (adaptive.isUltraCompact) 19.dp else 21.dp),
-                                            )
-                                            Text(
-                                                text = tab.label,
-                                                fontSize = if (adaptive.isUltraCompact) 10.sp else 11.sp,
-                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                                color = tint,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
+                    if (!isHymnScreen) {
+                        if (!adaptive.useNavigationRail) {
+                            Surface(
+                                color = colors.bgPageTranslucent,
+                                shadowElevation = 0.dp,
+                            ) {
+                                Column(modifier = Modifier.navigationBarsPadding()) {
+                                    if (audioState.currentTrack != null) {
+                                        MiniAudioPlayerBar(
+                                            vm = vm,
+                                            audioState = audioState,
+                                            onOpenHymn = { catId, rKey, lang ->
+                                                navigateHymn(catId, rKey, lang)
+                                            },
+                                        )
+                                    }
+                                    HorizontalDivider(color = colors.borderSoft)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(if (adaptive.isUltraCompact) 58.dp else 62.dp)
+                                            .padding(horizontal = if (adaptive.isUltraCompact) 2.dp else 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        tabs.forEach { tab ->
+                                            val selected = isTabSelected(tab)
+                                            val tint = if (selected) colors.accentPrimary else colors.textTertiary
+                                            Column(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .clickable { navigateTab(tab.route) }
+                                                    .padding(
+                                                        vertical = if (adaptive.isUltraCompact) 6.dp else 7.dp,
+                                                        horizontal = 2.dp,
+                                                    ),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = tab.icon,
+                                                    contentDescription = tab.label,
+                                                    tint = tint,
+                                                    modifier = Modifier.size(if (adaptive.isUltraCompact) 19.dp else 21.dp),
+                                                )
+                                                Text(
+                                                    text = tab.label,
+                                                    fontSize = if (adaptive.isUltraCompact) 10.sp else 11.sp,
+                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                                    color = tint,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
                                         }
                                     }
                                 }
+                            }
+                        } else if (audioState.currentTrack != null) {
+                            Box(modifier = Modifier.navigationBarsPadding()) {
+                                MiniAudioPlayerBar(
+                                    vm = vm,
+                                    audioState = audioState,
+                                    onOpenHymn = { catId, rKey, lang ->
+                                        navigateHymn(catId, rKey, lang)
+                                    },
+                                )
                             }
                         }
                     }

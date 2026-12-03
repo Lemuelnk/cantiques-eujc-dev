@@ -252,6 +252,15 @@ export function applyAdminReport(
   });
 }
 
+export interface AudioUploadResponse {
+  ok: boolean;
+  url: string;
+  r2Key: string;
+  mimeType: string;
+  sizeBytes: number;
+  trackId: string;
+}
+
 export function applyDirectAdminPatch(
   token: string,
   payload: Record<string, unknown>,
@@ -264,6 +273,42 @@ export function applyDirectAdminPatch(
       ...payload,
     }),
   });
+}
+
+export async function uploadAdminAudioFile(
+  token: string,
+  file: File,
+  meta: {
+    categoryId: string;
+    hymnId: string;
+    versionId: string;
+    languageCode?: string;
+    trackId?: string;
+  },
+): Promise<AudioUploadResponse> {
+  const base = resolveReportApiEndpoint();
+  const form = new FormData();
+  form.append('file', file);
+  form.append('categoryId', meta.categoryId);
+  form.append('hymnId', meta.hymnId);
+  form.append('versionId', meta.versionId);
+  if (meta.languageCode) form.append('languageCode', meta.languageCode);
+  if (meta.trackId) form.append('trackId', meta.trackId);
+
+  const res = await fetch(`${base}?action=audio_upload`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token.trim()}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const msg = await parseErrorMessage(res);
+    throw new AdminApiError(msg, res.status);
+  }
+
+  return (await res.json()) as AudioUploadResponse;
 }
 
 export async function registerAdminPushSubscription(

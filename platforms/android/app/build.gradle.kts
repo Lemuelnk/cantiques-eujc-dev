@@ -27,6 +27,12 @@ val otaManifestUrlDev = (project.findProperty("OTA_MANIFEST_URL_DEV")?.toString(
 val otaManifestUrlProd = (project.findProperty("OTA_MANIFEST_URL_PROD")?.toString()
     ?: System.getenv("OTA_MANIFEST_URL_PROD")
     ?: "").trim()
+val otaFallbackUrlDev = (project.findProperty("OTA_FALLBACK_MANIFEST_URL_DEV")?.toString()
+    ?: System.getenv("OTA_FALLBACK_MANIFEST_URL_DEV")
+    ?: "").trim()
+val otaFallbackUrlProd = (project.findProperty("OTA_FALLBACK_MANIFEST_URL_PROD")?.toString()
+    ?: System.getenv("OTA_FALLBACK_MANIFEST_URL_PROD")
+    ?: "").trim()
 val disableSelfUpdate = (project.findProperty("DISABLE_SELF_UPDATE")?.toString() == "true")
 
 android {
@@ -78,6 +84,7 @@ android {
             buildConfigField("String", "REPORT_API_URL", "\"https://dev.lnk-studio.com/api/cantiques-reports\"")
             buildConfigField("Boolean", "ENABLE_SELF_UPDATE", "${!disableSelfUpdate}")
             buildConfigField("String", "OTA_MANIFEST_URL", "\"$otaManifestUrlDev\"")
+            buildConfigField("String", "OTA_FALLBACK_MANIFEST_URL", "\"$otaFallbackUrlDev\"")
         }
         create("prod") {
             dimension = "env"
@@ -87,6 +94,7 @@ android {
             buildConfigField("String", "REPORT_API_URL", "\"https://lnk-studio.com/api/cantiques-reports\"")
             buildConfigField("Boolean", "ENABLE_SELF_UPDATE", "${!disableSelfUpdate}")
             buildConfigField("String", "OTA_MANIFEST_URL", "\"$otaManifestUrlProd\"")
+            buildConfigField("String", "OTA_FALLBACK_MANIFEST_URL", "\"$otaFallbackUrlProd\"")
         }
     }
 
@@ -153,6 +161,11 @@ dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.datasource)
+    implementation(libs.androidx.media3.database)
+    implementation(libs.squareup.okhttp)
 
     debugImplementation(libs.androidx.ui.tooling)
 }

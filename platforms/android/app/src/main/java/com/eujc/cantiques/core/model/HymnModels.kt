@@ -99,6 +99,23 @@ data class HymnTaxonomy(
 )
 
 @Serializable
+data class AudioTrack(
+    val id: String = "",
+    val title: String? = null,
+    val url: String = "",
+    @SerialName("source_type") val sourceType: String = "hosted_audio",
+    @SerialName("language_code") val languageCode: String? = null,
+    @SerialName("duration_sec") val durationSec: Int? = null,
+    val attribution: String? = null,
+    val variant: String? = null,
+    @SerialName("mime_type") val mimeType: String? = null,
+    @SerialName("size_bytes") val sizeBytes: Long? = null,
+    @SerialName("bitrate_kbps") val bitrateKbps: Int? = null,
+    val license: String? = null,
+    @SerialName("rights_verified") val rightsVerified: Boolean? = null,
+)
+
+@Serializable
 data class HymnVersion(
     val id: String = "",
     val language: LanguageInfo = LanguageInfo(),
@@ -106,6 +123,7 @@ data class HymnVersion(
     val source: HymnSource? = null,
     val taxonomy: HymnTaxonomy? = null,
     val content: List<ContentBlock> = emptyList(),
+    val audio: List<AudioTrack> = emptyList(),
 )
 
 @Serializable
@@ -125,6 +143,7 @@ data class Hymn(
     val status: String? = null,
     val aliases: List<String> = emptyList(),
     val versions: List<HymnVersion> = emptyList(),
+    val audio: List<AudioTrack> = emptyList(),
 )
 
 @Serializable
@@ -159,6 +178,8 @@ data class SearchVersionEntry(
     val normalizedTitle: String = "",
     val number: String = "",
     val previewLine: String = "",
+    val hasAudio: Boolean = false,
+    val audioCount: Int = 0,
 )
 
 @Serializable
@@ -178,6 +199,8 @@ data class SearchIndexItem(
     val verseCount: Int = 0,
     val previewLine: String = "",
     val normalizedLyrics: String = "",
+    val hasAudio: Boolean = false,
+    val audioCount: Int = 0,
 )
 
 @Serializable

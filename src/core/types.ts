@@ -77,6 +77,7 @@ export interface HymnSource {
 }
 
 export type AudioSourceType = 'local_ref' | 'hosted_audio' | 'youtube_ref';
+export type AudioVariant = 'vocal' | 'instrumental' | 'choir' | 'accompaniment' | 'other';
 
 export interface AudioTrack {
   id: string;
@@ -86,6 +87,14 @@ export interface AudioTrack {
   language_code?: string;
   duration_sec?: number;
   attribution?: string;
+  variant?: AudioVariant;
+  mime_type?: string;
+  size_bytes?: number;
+  bitrate_kbps?: number;
+  license?: string;
+  rights_verified?: boolean;
+  uploaded_at?: string;
+  r2_key?: string;
 }
 
 export interface HymnVersion {
@@ -148,6 +157,8 @@ export interface SearchVersionEntry {
   normalizedTitle: string;
   number: string;
   previewLine: string;
+  hasAudio?: boolean;
+  audioCount?: number;
 }
 
 export interface SearchIndexItem {
@@ -166,6 +177,8 @@ export interface SearchIndexItem {
   verseCount: number;
   previewLine: string;
   normalizedLyrics: string;
+  hasAudio?: boolean;
+  audioCount?: number;
 }
 
 export interface SearchIndexData {

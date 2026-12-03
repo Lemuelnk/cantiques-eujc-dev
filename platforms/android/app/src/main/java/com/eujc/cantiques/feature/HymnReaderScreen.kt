@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Smartphone
@@ -73,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eujc.cantiques.CantiquesAppViewModel
+import com.eujc.cantiques.core.audio.AudioTrackContext
 import com.eujc.cantiques.core.design.AdaptiveCenteredBox
 import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.LocalCantiquesFonts
@@ -86,9 +88,11 @@ import com.eujc.cantiques.core.text.canonicalLanguageCode
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
 import com.eujc.cantiques.core.text.computeAllRouteKeys
 import com.eujc.cantiques.core.text.findHymnInCorpus
+import com.eujc.cantiques.ui.HymnAudioPlayerCard
 import com.eujc.cantiques.ui.PwaReaderComfortPanel
 import com.eujc.cantiques.ui.ReaderComfortBottomSheet
 import com.eujc.cantiques.ui.ShareHymnBottomSheet
+import com.eujc.cantiques.ui.isPlayableAudioTrack
 
 @Composable
 fun HymnReaderScreen(
@@ -108,6 +112,7 @@ fun HymnReaderScreen(
     val preferences by vm.preferences.collectAsState()
     val favorites by vm.favorites.collectAsState()
     val preferredLang by vm.preferredHymnLang.collectAsState()
+    val audioState by vm.audioState.collectAsState()
 
     var corpus by remember(categoryId) { mutableStateOf<CanonicalCorpus?>(null) }
     var loading by remember(categoryId) { mutableStateOf(true) }
@@ -189,6 +194,45 @@ fun HymnReaderScreen(
     }
 
     val version = hymn?.versions?.getOrNull(selectedVersionIdx) ?: hymn?.versions?.firstOrNull()
+    val versionAudioTracks = remember(hymn?.id, version?.id) {
+        if (hymn == null || version == null) emptyList()
+        else {
+            val verLang = canonicalLanguageCode(version.language.code)
+            val fromVer = version.audio.filter(::isPlayableAudioTrack)
+            val fromHymn = hymn.audio.filter { track ->
+                isPlayableAudioTrack(track) &&
+                    (track.languageCode.isNullOrBlank() || canonicalLanguageCode(track.languageCode) == verLang)
+            }
+            (fromVer + fromHymn).distinctBy { it.id.ifBlank { it.url } }
+        }
+    }
+    val allPlayableHymnTracks = remember(hymn?.id) {
+        if (hymn == null) emptyList()
+        else (hymn.audio + hymn.versions.flatMap { it.audio })
+            .filter(::isPlayableAudioTrack)
+            .distinctBy { it.id.ifBlank { it.url } }
+    }
+    val otherAudioVersions = remember(hymn?.id, version?.id) {
+        if (hymn == null || version == null) emptyList()
+        else hymn.versions.mapIndexedNotNull { idx, v ->
+            if (v.id == version.id) return@mapIndexedNotNull null
+            val vLang = canonicalLanguageCode(v.language.code)
+            val hasOwn = v.audio.any(::isPlayableAudioTrack) ||
+                hymn.audio.any {
+                    isPlayableAudioTrack(it) &&
+                        !it.languageCode.isNullOrBlank() &&
+                        canonicalLanguageCode(it.languageCode) == vLang
+                }
+            if (hasOwn) idx to v else null
+        }
+    }
+
+    LaunchedEffect(allPlayableHymnTracks) {
+        if (allPlayableHymnTracks.isNotEmpty()) {
+            vm.audioController.syncDownloadedStateForTracks(allPlayableHymnTracks)
+        }
+    }
+
     val readerFontFamily = readerFontFamilyFor(preferences.font)
     val lyricSizeSp = (ThemeTokens.Typography.LYRICS_BASE_SIZE_SP * preferences.textScale).sp
     val lyricLineHeightSp =
@@ -559,6 +603,73 @@ fun HymnReaderScreen(
                                     modifier = Modifier.padding(top = 10.dp),
                                     color = colors.borderSoft,
                                 )
+                            }
+
+                            if (versionAudioTracks.isNotEmpty()) {
+                                val resolvedRouteKey = routeKeyById[hymn.id] ?: routeKey
+                                val trackContext = AudioTrackContext(
+                                    hymnId = hymn.id,
+                                    hymnTitle = version.title?.takeIf { it.isNotBlank() } ?: hymn.title,
+                                    hymnNumber = version.source?.number.asCleanString(),
+                                    categoryId = categoryId,
+                                    routeKey = resolvedRouteKey,
+                                    versionId = version.id,
+                                    languageCode = canonicalLanguageCode(version.language.code),
+                                    languageLabel = canonicalLanguageLabel(version.language.code, version.language.label),
+                                )
+                                HymnAudioPlayerCard(
+                                    vm = vm,
+                                    tracks = versionAudioTracks,
+                                    trackContext = trackContext,
+                                    audioState = audioState,
+                                )
+                            } else if (otherAudioVersions.isNotEmpty()) {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = colors.bgPageAlt,
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, colors.borderSoft),
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState())
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Headphones,
+                                            contentDescription = null,
+                                            tint = colors.accentTeal,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Text(
+                                            text = vm.tr("audio.otherVersionHint"),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.textSecondary,
+                                        )
+                                        otherAudioVersions.forEach { (idx, v) ->
+                                            Surface(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .clickable {
+                                                        selectedVersionIdx = idx
+                                                        vm.setPreferredHymnLang(canonicalLanguageCode(v.language.code))
+                                                    },
+                                                color = colors.accentTealSoft,
+                                                shape = RoundedCornerShape(10.dp),
+                                            ) {
+                                                Text(
+                                                    text = canonicalLanguageLabel(v.language.code, v.language.label),
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = colors.accentTeal,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             // Lyrics Blocks in canonical order

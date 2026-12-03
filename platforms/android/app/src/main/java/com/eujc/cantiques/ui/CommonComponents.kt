@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Monitor
@@ -460,6 +461,7 @@ fun PwaHymnRow(
     query: String = "",
     showNumberBadge: Boolean = false,
     isFavorite: Boolean = false,
+    hasAudio: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -559,6 +561,16 @@ fun PwaHymnRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            if (hasAudio) {
+                Icon(
+                    imageVector = Icons.Outlined.Headphones,
+                    contentDescription = "Audio",
+                    tint = colors.accentTeal,
+                    modifier = Modifier
+                        .padding(end = if (onToggleFavorite != null) 0.dp else 4.dp)
+                        .size(16.dp),
+                )
+            }
             if (onToggleFavorite != null) {
                 IconButton(
                     onClick = onToggleFavorite,
@@ -592,6 +604,7 @@ fun PwaHymnCard(
     query: String = "",
     showNumberBadge: Boolean = false,
     isFavorite: Boolean = false,
+    hasAudio: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -610,6 +623,7 @@ fun PwaHymnCard(
             query = query,
             showNumberBadge = showNumberBadge,
             isFavorite = isFavorite,
+            hasAudio = hasAudio,
             onToggleFavorite = onToggleFavorite,
             onClick = onClick,
         )

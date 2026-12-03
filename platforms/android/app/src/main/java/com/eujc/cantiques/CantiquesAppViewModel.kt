@@ -8,6 +8,8 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.eujc.cantiques.core.audio.AudioPlaybackController
+import com.eujc.cantiques.core.audio.AudioPlayerUiState
 import com.eujc.cantiques.core.data.HymnRepository
 import com.eujc.cantiques.core.data.I18nManager
 import com.eujc.cantiques.core.data.OtaCheckResult
@@ -44,6 +46,8 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
     val hymnRepo = HymnRepository(application)
     val storageRepo = UserStorageRepository(application)
     val i18n = I18nManager(application)
+    val audioController = AudioPlaybackController(application, viewModelScope)
+    val audioState: StateFlow<AudioPlayerUiState> = audioController.uiState
     private val otaManager = OtaUpdateManager(application)
 
     private val _catalog = MutableStateFlow<CatalogData?>(null)
@@ -140,6 +144,7 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
 
     fun checkForUpdates(silent: Boolean = false) {
         if (!BuildConfig.ENABLE_SELF_UPDATE) return
+        if (_otaState.value.checking) return
         viewModelScope.launch {
             _otaState.value = _otaState.value.copy(
                 checking = true,
@@ -222,5 +227,10 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
             val fallback = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(fallback)
         }
+    }
+
+    override fun onCleared() {
+        audioController.release()
+        super.onCleared()
     }
 }
