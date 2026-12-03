@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
-import {filterSearchItems} from '../core/search';
+import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageLabel} from '../core/text';
 import type {CanonicalCorpus, Hymn, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
@@ -21,13 +21,17 @@ import {
   type AdminApplyResponse,
 } from '../services/adminReportService';
 import {loadCorpusByCategory} from '../services/catalogService';
-import type {MissingBlockProposal, TargetBlockRef} from '../services/reportService';
+import type {
+  MissingBlockProposal,
+  SplitBlockPart,
+  TargetBlockRef,
+} from '../services/reportService';
 
 const DIRECT_TYPES = [
   {id: 'bloc_texte', label: 'Corriger un bloc (couplet / refrain / note)'},
   {id: 'bloc_manquant', label: 'Ajouter des blocs manquants'},
   {id: 'bloc_a_supprimer', label: 'Supprimer des blocs en trop'},
-  {id: 'blocs_melanges', label: 'Scinder deux blocs mélangés'},
+  {id: 'blocs_melanges', label: 'Scinder des blocs mélangés'},
   {id: 'bloc_type_incorrect', label: 'Changer le type d’un bloc'},
   {id: 'ordre', label: 'Réordonner les blocs'},
   {id: 'titre', label: 'Corriger le titre du cantique'},
@@ -88,8 +92,10 @@ export function AdminDirectPatchPanel({
   const [missingBlocks, setMissingBlocks] = useState<MissingBlockProposal[]>([
     {expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''},
   ]);
-  const [splitFirstType, setSplitFirstType] = useState('verse');
-  const [splitSecondType, setSplitSecondType] = useState('refrain');
+  const [splitParts, setSplitParts] = useState<SplitBlockPart[]>([
+    {blockType: 'verse', text: ''},
+    {blockType: 'refrain', text: ''},
+  ]);
   const [orderIds, setOrderIds] = useState<string[]>([]);
   const [reviewNote, setReviewNote] = useState('');
 
@@ -162,7 +168,13 @@ export function AdminDirectPatchPanel({
     if (directType === 'bloc_texte') {
       setProposedText(selectedBlock.lines.join('\n'));
     } else if (directType === 'blocs_melanges') {
-      setProposedText(selectedBlock.lines.join('\n'));
+      setSplitParts([
+        {
+          blockType: selectedBlock.type === 'refrain' ? 'refrain' : 'verse',
+          text: selectedBlock.lines.join('\n'),
+        },
+        {blockType: 'refrain', text: ''},
+      ]);
     }
   }, [selectedBlock, directType]);
 
@@ -210,7 +222,11 @@ export function AdminDirectPatchPanel({
       case 'bloc_a_supprimer':
         return selectedBlockIndices.length > 0;
       case 'blocs_melanges':
-        return selectedBlockIdx !== '' && proposedText.trim().length >= 3;
+        return (
+          selectedBlockIdx !== '' &&
+          splitParts.length >= 2 &&
+          splitParts.every((p) => Boolean(p.blockType) && (p.text || '').trim().length >= 2)
+        );
       case 'bloc_type_incorrect':
         return (
           selectedBlockIdx !== '' &&
@@ -240,6 +256,7 @@ export function AdminDirectPatchPanel({
     selectedBlockIndices.length,
     expectedBlockType,
     missingBlocks,
+    splitParts,
     selectedBlock?.type,
     orderIds.length,
     proposedTitle,
@@ -339,8 +356,16 @@ export function AdminDirectPatchPanel({
                 .join('\n\n---\n\n');
       }
       if (directType === 'blocs_melanges') {
-        payload.proposedText = proposedText.trim();
-        payload.splitConfig = {firstType: splitFirstType, secondType: splitSecondType};
+        const cleaned = splitParts.map((p) => ({
+          blockType: p.blockType,
+          text: (p.text || '').trim(),
+        }));
+        payload.proposedText = cleaned.map((p) => p.text).join('\n---\n');
+        payload.splitConfig = {
+          firstType: cleaned[0]?.blockType || 'verse',
+          secondType: cleaned[1]?.blockType || 'refrain',
+          parts: cleaned,
+        };
       }
       if (directType === 'bloc_type_incorrect') {
         payload.expectedBlockType = expectedBlockType;
@@ -505,22 +530,30 @@ export function AdminDirectPatchPanel({
                 </div>
                 {searchSuggestions.length > 0 && (
                   <div className="max-h-56 divide-y divide-[var(--border-soft)] overflow-y-auto rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
-                    {searchSuggestions.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setSelectedItem(item)}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[var(--bg-page-alt)]"
-                      >
-                        <span className="truncate font-semibold text-[var(--text-primary)]">
-                          {item.number ? `N° ${item.number} · ` : ''}
-                          {item.title}
-                        </span>
-                        <span className="shrink-0 text-[11px] text-[var(--text-tertiary)]">
-                          {item.primaryCategory}
-                        </span>
-                      </button>
-                    ))}
+                    {searchSuggestions.map((item) => {
+                      const matchedVersion = resolveSearchMatchVersion(item, searchQuery);
+                      const displayTitle = matchedVersion?.title || item.title;
+                      const displayNumber = matchedVersion?.number || item.number;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setSelectedItem(item)}
+                          className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[var(--bg-page-alt)]"
+                        >
+                          <span className="truncate font-semibold text-[var(--text-primary)]">
+                            {displayNumber ? `N° ${displayNumber} · ` : ''}
+                            {displayTitle}
+                            {matchedVersion && matchedVersion.title !== item.title
+                              ? ` (${item.title})`
+                              : ''}
+                          </span>
+                          <span className="shrink-0 text-[11px] text-[var(--text-tertiary)]">
+                            {item.primaryCategory}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </>
@@ -779,39 +812,90 @@ export function AdminDirectPatchPanel({
             )}
 
             {directType === 'blocs_melanges' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    1re partie *
-                  </label>
-                  <select
-                    value={splitFirstType}
-                    onChange={(e) => setSplitFirstType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+              <div className="space-y-3">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                  Découper en {splitParts.length} blocs *
+                </label>
+
+                {splitParts.map((part, partIdx) => (
+                  <div
+                    key={partIdx}
+                    className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5"
                   >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    2e partie *
-                  </label>
-                  <select
-                    value={splitSecondType}
-                    onChange={(e) => setSplitSecondType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                  >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--accent-primary)]">
+                        Partie #{partIdx + 1}
+                      </span>
+                      {splitParts.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplitParts((prev) => prev.filter((_, idx) => idx !== partIdx))
+                          }
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Retirer</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Type de la partie #{partIdx + 1} *
+                      </label>
+                      <select
+                        value={part.blockType}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSplitParts((prev) =>
+                            prev.map((entry, idx) =>
+                              idx === partIdx ? {...entry, blockType: val} : entry,
+                            ),
+                          );
+                        }}
+                        className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      >
+                        {BLOCK_TYPE_CHOICES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Texte exact de la partie #{partIdx + 1} (1 ligne par vers) *
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={part.text || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSplitParts((prev) =>
+                            prev.map((entry, idx) =>
+                              idx === partIdx ? {...entry, text: val} : entry,
+                            ),
+                          );
+                        }}
+                        placeholder={`Texte de la partie #${partIdx + 1}…`}
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSplitParts((prev) => [...prev, {blockType: 'verse', text: ''}])
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Ajouter une autre partie</span>
+                </button>
               </div>
             )}
 
@@ -932,26 +1016,18 @@ export function AdminDirectPatchPanel({
           </div>
         )}
 
-        {(directType === 'bloc_texte' ||
-          directType === 'blocs_melanges' ||
-          directType === 'nom_incorrect') && (
+        {(directType === 'bloc_texte' || directType === 'nom_incorrect') && (
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-              {directType === 'blocs_melanges'
-                ? 'Texte séparé en deux blocs (séparez par ---) *'
-                : directType === 'nom_incorrect'
-                  ? 'Nouveau nom de la catégorie *'
-                  : 'Texte exact (1 ligne par vers) *'}
+              {directType === 'nom_incorrect'
+                ? 'Nouveau nom de la catégorie *'
+                : 'Texte exact (1 ligne par vers) *'}
             </label>
             <textarea
               rows={directType === 'nom_incorrect' ? 2 : 5}
               value={proposedText}
               onChange={(e) => setProposedText(e.target.value)}
-              placeholder={
-                directType === 'blocs_melanges'
-                  ? 'Bloc 1...\n---\nBloc 2...'
-                  : 'Saisissez le texte exact…'
-              }
+              placeholder="Saisissez le texte exact…"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
             />
           </div>

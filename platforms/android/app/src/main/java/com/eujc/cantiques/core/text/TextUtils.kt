@@ -208,6 +208,55 @@ private fun matchesFacetFilters(
     return true
 }
 
+private fun itemMatchesTitle(
+    item: SearchIndexItem,
+    normQuery: String,
+    rawTrimmed: String,
+    isNumeric: Boolean,
+): Boolean {
+    if (item.normalizedTitle.contains(normQuery)) return true
+    if (isNumeric && item.number.startsWith(rawTrimmed)) return true
+    return item.versions.any { v ->
+        v.normalizedTitle.contains(normQuery) || (isNumeric && v.number.startsWith(rawTrimmed))
+    }
+}
+
+private fun titleMatchRank(item: SearchIndexItem, normQuery: String): Int {
+    if (item.normalizedTitle.startsWith(normQuery) ||
+        item.versions.any { it.normalizedTitle.startsWith(normQuery) }
+    ) {
+        return 2
+    }
+    if (item.normalizedTitle.contains(normQuery) ||
+        item.versions.any { it.normalizedTitle.contains(normQuery) }
+    ) {
+        return 1
+    }
+    return 0
+}
+
+fun resolveSearchMatchVersion(
+    item: SearchIndexItem,
+    query: String,
+    language: String = "",
+): com.eujc.cantiques.core.model.SearchVersionEntry? {
+    val versions = item.versions
+    if (versions.isEmpty()) return null
+    if (language.isNotEmpty()) {
+        versions.firstOrNull { it.languageCode == language }?.let { return it }
+    }
+    val rawTrimmed = query.trim()
+    val normQ = normalizeText(rawTrimmed)
+    if (normQ.isEmpty()) return null
+    val isNumeric = DIGITS_ONLY_REGEX.matches(rawTrimmed)
+    val primaryMatches = normalizeText(item.title).contains(normQ) ||
+        (isNumeric && item.number.startsWith(rawTrimmed))
+    if (primaryMatches) return null
+    return versions.firstOrNull { v ->
+        v.normalizedTitle.contains(normQ) || (isNumeric && v.number.startsWith(rawTrimmed))
+    }
+}
+
 private fun matchesQueryByMode(
     item: SearchIndexItem,
     normQuery: String,
@@ -216,8 +265,7 @@ private fun matchesQueryByMode(
     mode: SearchMode,
 ): Boolean {
     if (normQuery.isEmpty()) return true
-    val titleMatch = item.normalizedTitle.contains(normQuery) ||
-        (isNumeric && item.number.startsWith(rawTrimmed))
+    val titleMatch = itemMatchesTitle(item, normQuery, rawTrimmed, isNumeric)
     val contentMatch = item.normalizedLyrics.contains(normQuery)
     return when (mode) {
         SearchMode.TITLE -> titleMatch
@@ -246,27 +294,17 @@ fun filterSearchItems(
     if (normQuery.isEmpty()) return matched
 
     return matched.sortedWith { a, b ->
-        val aExactNum = if (isNumeric && a.number == rawTrimmed) 3 else 0
-        val bExactNum = if (isNumeric && b.number == rawTrimmed) 3 else 0
+        val aExactNum = if (isNumeric && (a.number == rawTrimmed || a.versions.any { it.number == rawTrimmed })) 3 else 0
+        val bExactNum = if (isNumeric && (b.number == rawTrimmed || b.versions.any { it.number == rawTrimmed })) 3 else 0
         if (aExactNum != bExactNum) return@sortedWith bExactNum - aExactNum
 
-        val aTitleRank = when {
-            a.normalizedTitle.startsWith(normQuery) -> 2
-            a.normalizedTitle.includes(normQuery) -> 1
-            else -> 0
-        }
-        val bTitleRank = when {
-            b.normalizedTitle.startsWith(normQuery) -> 2
-            b.normalizedTitle.includes(normQuery) -> 1
-            else -> 0
-        }
+        val aTitleRank = titleMatchRank(a, normQuery)
+        val bTitleRank = titleMatchRank(b, normQuery)
         if (aTitleRank != bTitleRank) return@sortedWith bTitleRank - aTitleRank
 
         (a.position ?: 9999) - (b.position ?: 9999)
     }
 }
-
-private fun String.includes(sub: String): Boolean = this.contains(sub)
 
 fun computeSearchCounts(
     items: List<SearchIndexItem>,
@@ -291,8 +329,7 @@ fun computeSearchCounts(
             content++
             continue
         }
-        val titleMatch = item.normalizedTitle.contains(normQuery) ||
-            (isNumeric && item.number.startsWith(rawTrimmed))
+        val titleMatch = itemMatchesTitle(item, normQuery, rawTrimmed, isNumeric)
         val contentMatch = item.normalizedLyrics.contains(normQuery)
         if (titleMatch) title++
         if (contentMatch) content++

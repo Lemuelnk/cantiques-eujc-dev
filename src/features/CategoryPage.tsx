@@ -2,7 +2,12 @@ import {ArrowLeft, ArrowRight, Flag, Heart, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {formatCount} from '../core/i18n';
 import {type CategorySortMode, sortCategoryHymns} from '../core/search';
-import {canonicalLanguageLabel, computeRouteKey, normalizeText} from '../core/text';
+import {
+  canonicalLanguageCode,
+  canonicalLanguageLabel,
+  computeRouteKey,
+  normalizeText,
+} from '../core/text';
 import type {CanonicalCorpus} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {loadCorpusByCategory} from '../services/catalogService';
@@ -68,11 +73,14 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
       const num = primary?.source?.number != null ? String(primary.source.number) : '';
       if (normalizeText(title).includes(norm)) return true;
       if (isNum && num.startsWith(trimmed)) return true;
-      return (h.versions || []).some((v) =>
-        (v.content || []).some((b) =>
+      return (h.versions || []).some((v) => {
+        if (normalizeText(v.title || '').includes(norm)) return true;
+        const vNum = v.source?.number != null ? String(v.source.number) : '';
+        if (isNum && vNum.startsWith(trimmed)) return true;
+        return (v.content || []).some((b) =>
           (b.lines || []).some((line) => normalizeText(line).includes(norm)),
-        ),
-      );
+        );
+      });
     });
   }, [hymns, sortBy, favoriteIds, filter]);
 
@@ -188,10 +196,50 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
         <div className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] shadow-[var(--shadow-soft)] lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none">
           {filteredHymns.map((h) => {
             const primary = h.versions?.[0];
-            const hymnTitle = primary?.title || h.title;
-            const num = primary?.source?.number != null ? String(primary.source.number) : '';
-            const firstLine = primary?.content?.find((b) => b.lines?.length)?.lines?.[0] || '';
+            const baseTitle = primary?.title || h.title;
+            const baseNum = primary?.source?.number != null ? String(primary.source.number) : '';
+            const normFilter = normalizeText(filter.trim());
+            const trimmedFilter = filter.trim();
+            const isNumFilter = /^\d+$/.test(trimmedFilter);
+            const primaryMatchesFilter =
+              normFilter &&
+              (normalizeText(baseTitle).includes(normFilter) ||
+                (isNumFilter && baseNum.startsWith(trimmedFilter)));
+            const matchedOtherVersion =
+              normFilter && !primaryMatchesFilter
+                ? (h.versions || []).find((v) => {
+                    const vTitle = v.title || '';
+                    const vNum = v.source?.number != null ? String(v.source.number) : '';
+                    return (
+                      normalizeText(vTitle).includes(normFilter) ||
+                      (isNumFilter && vNum.startsWith(trimmedFilter))
+                    );
+                  })
+                : undefined;
+
+            const activeCardVersion = matchedOtherVersion || primary;
+            const hymnTitle = activeCardVersion?.title || baseTitle;
+            const num =
+              activeCardVersion?.source?.number != null
+                ? String(activeCardVersion.source.number)
+                : baseNum;
+            const firstLine =
+              activeCardVersion?.content?.find((b) => b.lines?.length)?.lines?.[0] || '';
+            const normShownTitle = normalizeText(hymnTitle);
+            const otherTitles = (h.versions || [])
+              .map((v) => (v.title || '').trim())
+              .filter(
+                (tVal, idx, arr) =>
+                  Boolean(tVal) &&
+                  normalizeText(tVal) !== normShownTitle &&
+                  arr.findIndex((x) => normalizeText(x) === normalizeText(tVal)) === idx,
+              );
             const rk = routeKeys.get(h.id) || h.id;
+            const targetUrl = `/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}${
+              matchedOtherVersion?.language?.code
+                ? `?lang=${encodeURIComponent(canonicalLanguageCode(matchedOtherVersion.language.code))}`
+                : ''
+            }`;
             const fav = favoriteIds.has(h.id);
             const langs = (h.versions || [])
               .map((v) => canonicalLanguageLabel(v.language?.code, v.language?.label))
@@ -203,7 +251,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
                 className="flex min-h-[68px] items-center gap-1 pr-1.5 transition hover:bg-[var(--bg-page-alt)] sm:gap-2 sm:pr-2 lg:rounded-2xl lg:border lg:border-[var(--border-soft)] lg:bg-[var(--bg-elevated)] lg:shadow-[var(--shadow-soft)] lg:hover:border-[var(--border-strong)]"
               >
                 <Link
-                  to={`/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(rk)}`}
+                  to={targetUrl}
                   className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3.5 sm:gap-3.5 sm:px-5"
                 >
                   <div className="flex h-10 min-w-[3rem] shrink-0 items-center justify-center rounded-xl bg-[var(--bg-page-alt)] px-2 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
@@ -214,6 +262,11 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
                     <h2 className="truncate text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                       <HighlightText text={hymnTitle} query={filter} />
                     </h2>
+                    {otherTitles.length > 0 && (
+                      <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-secondary)]">
+                        Aussi : <HighlightText text={otherTitles.join(' · ')} query={filter} />
+                      </p>
+                    )}
                     {firstLine && (
                       <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
                         {firstLine}

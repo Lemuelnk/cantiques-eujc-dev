@@ -95,6 +95,7 @@ fun HymnReaderScreen(
     vm: CantiquesAppViewModel,
     categoryId: String,
     routeKey: String,
+    initialLang: String? = null,
     onBack: () -> Unit,
     onRedirectHymn: (String, String) -> Unit,
     onOpenCategory: (String) -> Unit,
@@ -132,9 +133,10 @@ fun HymnReaderScreen(
         }
     }
 
-    LaunchedEffect(hymn?.id) {
+    LaunchedEffect(hymn?.id, initialLang) {
         val current = hymn ?: return@LaunchedEffect
-        val prefIdx = preferredLang?.let { pref ->
+        val targetLang = initialLang?.takeIf { it.isNotBlank() }?.let(::canonicalLanguageCode) ?: preferredLang
+        val prefIdx = targetLang?.let { pref ->
             current.versions.indexOfFirst { canonicalLanguageCode(it.language.code) == pref }
         } ?: -1
         selectedVersionIdx = if (prefIdx >= 0) prefIdx else 0

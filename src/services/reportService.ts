@@ -44,6 +44,11 @@ export interface MissingBlockProposal {
   proposedText?: string;
 }
 
+export interface SplitBlockPart {
+  blockType: string;
+  text?: string;
+}
+
 export interface ReportPayload {
   scope: ReportScope;
   mode: ReportMode;
@@ -72,6 +77,7 @@ export interface ReportPayload {
   splitConfig?: {
     firstType: string;
     secondType: string;
+    parts?: SplitBlockPart[];
   };
   targetCategory?: string;
   targetDomain?: string;

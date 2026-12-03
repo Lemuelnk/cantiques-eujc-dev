@@ -1,5 +1,12 @@
 import {normalizeText} from './text';
-import type {CanonicalLanguageCode, DomainId, Hymn, SearchIndexItem, SearchMode} from './types';
+import type {
+  CanonicalLanguageCode,
+  DomainId,
+  Hymn,
+  SearchIndexItem,
+  SearchMode,
+  SearchVersionEntry,
+} from './types';
 
 export interface SearchFilterOptions {
   query: string;
@@ -27,6 +34,68 @@ function matchesFacetFilters(
   return true;
 }
 
+function itemMatchesTitle(
+  item: SearchIndexItem,
+  normQuery: string,
+  rawTrimmed: string,
+  isNumeric: boolean,
+): boolean {
+  if (item.normalizedTitle.includes(normQuery)) return true;
+  if (isNumeric && item.number.startsWith(rawTrimmed)) return true;
+  return (
+    item.versions?.some(
+      (v) =>
+        v.normalizedTitle.includes(normQuery) || (isNumeric && v.number.startsWith(rawTrimmed)),
+    ) ?? false
+  );
+}
+
+function titleMatchRank(item: SearchIndexItem, normQuery: string): number {
+  if (
+    item.normalizedTitle.startsWith(normQuery) ||
+    item.versions?.some((v) => v.normalizedTitle.startsWith(normQuery))
+  ) {
+    return 2;
+  }
+  if (
+    item.normalizedTitle.includes(normQuery) ||
+    item.versions?.some((v) => v.normalizedTitle.includes(normQuery))
+  ) {
+    return 1;
+  }
+  return 0;
+}
+
+export function resolveSearchMatchVersion(
+  item: SearchIndexItem,
+  query: string,
+  language?: CanonicalLanguageCode | '',
+): SearchVersionEntry | null {
+  const versions = item.versions;
+  if (!versions || versions.length === 0) return null;
+
+  if (language) {
+    const byLang = versions.find((v) => v.languageCode === language);
+    if (byLang) return byLang;
+  }
+
+  const rawTrimmed = query.trim();
+  const normQ = normalizeText(rawTrimmed);
+  if (!normQ) return null;
+  const isNumeric = /^\d+$/.test(rawTrimmed);
+
+  const primaryTitleNorm = normalizeText(item.title);
+  const primaryMatches =
+    primaryTitleNorm.includes(normQ) || (isNumeric && item.number.startsWith(rawTrimmed));
+  if (primaryMatches) return null;
+
+  return (
+    versions.find(
+      (v) => v.normalizedTitle.includes(normQ) || (isNumeric && v.number.startsWith(rawTrimmed)),
+    ) || null
+  );
+}
+
 function matchesQueryByMode(
   item: SearchIndexItem,
   normQuery: string,
@@ -36,9 +105,7 @@ function matchesQueryByMode(
 ): boolean {
   if (!normQuery) return true;
 
-  const titleMatch =
-    item.normalizedTitle.includes(normQuery) ||
-    (isNumeric && item.number.startsWith(rawTrimmed));
+  const titleMatch = itemMatchesTitle(item, normQuery, rawTrimmed, isNumeric);
   const contentMatch = item.normalizedLyrics.includes(normQuery);
 
   if (mode === 'title') return titleMatch;
@@ -65,12 +132,18 @@ export function filterSearchItems(
   }
 
   return matched.sort((a, b) => {
-    const aExactNum = isNumeric && a.number === rawTrimmed ? 3 : 0;
-    const bExactNum = isNumeric && b.number === rawTrimmed ? 3 : 0;
+    const aExactNum =
+      isNumeric && (a.number === rawTrimmed || a.versions?.some((v) => v.number === rawTrimmed))
+        ? 3
+        : 0;
+    const bExactNum =
+      isNumeric && (b.number === rawTrimmed || b.versions?.some((v) => v.number === rawTrimmed))
+        ? 3
+        : 0;
     if (aExactNum !== bExactNum) return bExactNum - aExactNum;
 
-    const aTitleStart = a.normalizedTitle.startsWith(normQuery) ? 2 : a.normalizedTitle.includes(normQuery) ? 1 : 0;
-    const bTitleStart = b.normalizedTitle.startsWith(normQuery) ? 2 : b.normalizedTitle.includes(normQuery) ? 1 : 0;
+    const aTitleStart = titleMatchRank(a, normQuery);
+    const bTitleStart = titleMatchRank(b, normQuery);
     if (aTitleStart !== bTitleStart) return bTitleStart - aTitleStart;
 
     return (a.position ?? 9999) - (b.position ?? 9999);
@@ -99,9 +172,7 @@ export function computeSearchCounts(
       content++;
       continue;
     }
-    const titleMatch =
-      item.normalizedTitle.includes(normQuery) ||
-      (isNumeric && item.number.startsWith(rawTrimmed));
+    const titleMatch = itemMatchesTitle(item, normQuery, rawTrimmed, isNumeric);
     const contentMatch = item.normalizedLyrics.includes(normQuery);
 
     if (titleMatch) title++;

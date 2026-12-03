@@ -131,12 +131,26 @@
         "proposedText": { "type": "string", "maxLength": 16000 }
       }
     },
+    "SplitBlockPart": {
+      "type": "object",
+      "required": ["blockType"],
+      "properties": {
+        "blockType": { "$ref": "#/$defs/BlockRole" },
+        "text": { "type": "string", "maxLength": 16000 }
+      }
+    },
     "BlockSplitConfig": {
       "type": "object",
       "required": ["firstType", "secondType"],
       "properties": {
         "firstType": { "$ref": "#/$defs/BlockRole" },
         "secondType": { "$ref": "#/$defs/BlockRole" },
+        "parts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/SplitBlockPart" }
+        },
         "splitAtLine": { "type": "integer", "minimum": 1 }
       }
     },

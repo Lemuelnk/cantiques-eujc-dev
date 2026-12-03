@@ -1,6 +1,7 @@
 import {
   resolveReportApiEndpoint,
   type MissingBlockProposal,
+  type SplitBlockPart,
   type TargetBlockRef,
 } from './reportService';
 
@@ -41,7 +42,10 @@ export interface AdminReport {
   expectedBlockType?: string | null;
   insertPosition?: string | null;
   missingBlocks?: string | MissingBlockProposal[] | null;
-  splitConfig?: string | {firstType: string; secondType: string} | null;
+  splitConfig?:
+    | string
+    | {firstType: string; secondType: string; parts?: SplitBlockPart[]}
+    | null;
   targetCategory?: string | null;
   targetDomain?: string | null;
   targetHymnId?: string | null;
