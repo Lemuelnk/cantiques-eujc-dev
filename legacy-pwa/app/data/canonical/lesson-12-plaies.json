@@ -1356,6 +1356,23 @@
                 "-Baba Kyungu baba wa imani \""
               ]
             }
+          ],
+          "audio": [
+            {
+              "id": "aud-mx85dk7j-mu83",
+              "title": "Musa mulimani",
+              "url": "https://audio.lnk-studio.com/cantiques/lesson-12/e1d0dff4-540b-5cc3-9cf8-06d165e2fd86/fbcdb076-85c5-54ed-99f8-4cba2eaaef00/aud-mx85dk7j-mu83.mp3",
+              "source_type": "hosted_audio",
+              "language_code": "sw",
+              "attribution": "Maman Marcelline KAPINGA",
+              "variant": "other",
+              "mime_type": "audio/mpeg",
+              "size_bytes": 10123579,
+              "license": "Usage cultuel EUJC",
+              "rights_verified": true,
+              "uploaded_at": "2026-12-03T22:50:09.711Z",
+              "r2_key": "cantiques/lesson-12/e1d0dff4-540b-5cc3-9cf8-06d165e2fd86/fbcdb076-85c5-54ed-99f8-4cba2eaaef00/aud-mx85dk7j-mu83.mp3"
+            }
           ]
         }
       ]
