@@ -39,6 +39,7 @@ import {loadCorpusByCategory} from '../services/catalogService';
 import {
   resolveReportApiEndpoint,
   type MissingBlockProposal,
+  type SplitBlockPart,
   type TargetBlockRef,
 } from '../services/reportService';
 import {Link, useRouter} from '../ui/router';
@@ -166,6 +167,53 @@ function formatMissingBlocksSummary(blocks: MissingBlockProposal[]): string {
     .join('\n\n---\n\n');
 }
 
+function parseSplitParts(
+  splitConfigVal: unknown,
+  proposedTextVal?: string | null,
+): SplitBlockPart[] {
+  let raw = splitConfigVal;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (trimmed) {
+      try {
+        raw = JSON.parse(trimmed);
+      } catch {
+        raw = null;
+      }
+    } else {
+      raw = null;
+    }
+  }
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  const textSegs = String(proposedTextVal || '')
+    .split(/\r?\n?---\r?\n?/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  if (obj && Array.isArray(obj.parts) && obj.parts.length >= 2) {
+    return obj.parts.map((entry, idx) => {
+      const rec = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {};
+      const blockType =
+        typeof rec.blockType === 'string' && rec.blockType ? rec.blockType : 'verse';
+      const ownText = typeof rec.text === 'string' ? rec.text : '';
+      return {
+        blockType,
+        text: ownText || textSegs[idx] || '',
+      };
+    });
+  }
+
+  const firstType =
+    obj && typeof obj.firstType === 'string' && obj.firstType ? obj.firstType : 'verse';
+  const secondType =
+    obj && typeof obj.secondType === 'string' && obj.secondType ? obj.secondType : 'refrain';
+  const count = Math.max(2, textSegs.length);
+  return Array.from({length: count}, (_, idx) => ({
+    blockType: idx === 0 ? firstType : idx === 1 ? secondType : 'verse',
+    text: textSegs[idx] || '',
+  }));
+}
+
 function formatDate(iso?: string | null): string {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -240,6 +288,7 @@ export function AdminPage() {
   const [draftVersionId, setDraftVersionId] = useState('');
   const [draftTargetBlocks, setDraftTargetBlocks] = useState<TargetBlockRef[]>([]);
   const [draftMissingBlocks, setDraftMissingBlocks] = useState<MissingBlockProposal[]>([]);
+  const [draftSplitParts, setDraftSplitParts] = useState<SplitBlockPart[]>([]);
   const [draftReviewNote, setDraftReviewNote] = useState('');
 
   // Live canonical lookup for selected report
@@ -429,6 +478,7 @@ export function AdminPage() {
       setLiveCorpus(null);
       setDraftTargetBlocks([]);
       setDraftMissingBlocks([]);
+      setDraftSplitParts([]);
       return;
     }
     setDraftStatus(selectedReport.status || 'new');
@@ -461,6 +511,11 @@ export function AdminPage() {
       setDraftTargetBlocks(parsedTargets);
     }
     setDraftMissingBlocks(parseMissingBlocks(selectedReport.missingBlocks));
+    setDraftSplitParts(
+      selectedReport.type === 'blocs_melanges'
+        ? parseSplitParts(selectedReport.splitConfig, selectedReport.proposedText)
+        : [],
+    );
     setDraftReviewNote(selectedReport.reviewNote || '');
     setApplyResult(null);
     setConfirmDeleteId(null);
@@ -548,7 +603,20 @@ export function AdminPage() {
     if (draftNewOrder.trim()) {
       body.newOrder = draftNewOrder.trim();
     }
-    if (draftSplitConfig.trim()) {
+    if (selectedReport?.type === 'blocs_melanges' && draftSplitParts.length >= 2) {
+      const cleanedParts = draftSplitParts.map((p) => ({
+        blockType: p.blockType || 'verse',
+        ...(p.text?.trim() ? {text: p.text.trim()} : {}),
+      }));
+      body.splitConfig = {
+        firstType: cleanedParts[0]?.blockType || 'verse',
+        secondType: cleanedParts[1]?.blockType || 'refrain',
+        parts: cleanedParts,
+      };
+      if (cleanedParts.some((p) => Boolean(p.text))) {
+        body.proposedText = cleanedParts.map((p) => p.text || '').join('\n---\n');
+      }
+    } else if (draftSplitConfig.trim()) {
       body.splitConfig = draftSplitConfig.trim();
     }
     return body;
@@ -595,7 +663,22 @@ export function AdminPage() {
       if (draftBlockId.trim()) overrides.blockId = draftBlockId.trim();
       if (draftVersionId.trim()) overrides.versionId = draftVersionId.trim();
       if (draftNewOrder.trim()) overrides.newOrder = draftNewOrder.trim();
-      if (draftSplitConfig.trim()) overrides.splitConfig = draftSplitConfig.trim();
+      if (selectedReport.type === 'blocs_melanges' && draftSplitParts.length >= 2) {
+        const cleanedParts = draftSplitParts.map((p) => ({
+          blockType: p.blockType || 'verse',
+          ...(p.text?.trim() ? {text: p.text.trim()} : {}),
+        }));
+        overrides.splitConfig = {
+          firstType: cleanedParts[0]?.blockType || 'verse',
+          secondType: cleanedParts[1]?.blockType || 'refrain',
+          parts: cleanedParts,
+        };
+        if (cleanedParts.some((p) => Boolean(p.text))) {
+          overrides.proposedText = cleanedParts.map((p) => p.text || '').join('\n---\n');
+        }
+      } else if (draftSplitConfig.trim()) {
+        overrides.splitConfig = draftSplitConfig.trim();
+      }
       if (selectedReport.type === 'bloc_a_supprimer' && draftTargetBlocks.length > 0) {
         overrides.targetBlocks = draftTargetBlocks;
         overrides.targetIndex = draftTargetBlocks[0]?.index;
@@ -1744,7 +1827,125 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    {(draftNewOrder || draftSplitConfig) && (
+                    {selectedReport.type === 'blocs_melanges' && draftSplitParts.length >= 2 && (
+                      <div className="space-y-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                            Blocs mélangés à scinder ({draftSplitParts.length} parties)
+                          </label>
+                          {(liveContext?.blockLines || selectedReport.currentText) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDraftSplitParts((prev) =>
+                                  prev.map((part, idx) =>
+                                    idx === 0 && !part.text?.trim()
+                                      ? {
+                                          ...part,
+                                          text:
+                                            liveContext?.blockLines ||
+                                            selectedReport.currentText ||
+                                            '',
+                                        }
+                                      : part,
+                                  ),
+                                )
+                              }
+                              className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                            >
+                              Pré-remplir partie #1 depuis le bloc
+                            </button>
+                          )}
+                        </div>
+
+                        {draftSplitParts.map((part, partIdx) => (
+                          <div
+                            key={partIdx}
+                            className="space-y-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-3"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[var(--accent-primary)]">
+                                Partie #{partIdx + 1}
+                              </span>
+                              {draftSplitParts.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDraftSplitParts((prev) =>
+                                      prev.filter((_, idx) => idx !== partIdx),
+                                    )
+                                  }
+                                  className="inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  <span>Retirer</span>
+                                </button>
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                Type de la partie #{partIdx + 1}
+                              </label>
+                              <select
+                                value={part.blockType}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setDraftSplitParts((prev) =>
+                                    prev.map((entry, idx) =>
+                                      idx === partIdx ? {...entry, blockType: val} : entry,
+                                    ),
+                                  );
+                                }}
+                                className="min-h-[38px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
+                              >
+                                {BLOCK_TYPE_CHOICES.map((c) => (
+                                  <option key={c.value} value={c.value}>
+                                    {c.label} ({c.value})
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                Texte de la partie #{partIdx + 1}
+                              </label>
+                              <textarea
+                                rows={3}
+                                value={part.text || ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setDraftSplitParts((prev) =>
+                                    prev.map((entry, idx) =>
+                                      idx === partIdx ? {...entry, text: val} : entry,
+                                    ),
+                                  );
+                                }}
+                                placeholder="Saisissez le texte de cette partie…"
+                                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-2.5 text-xs leading-relaxed text-[var(--text-primary)]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftSplitParts((prev) => [
+                              ...prev,
+                              {blockType: 'verse', text: ''},
+                            ])
+                          }
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Ajouter une autre partie</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {(draftNewOrder || (draftSplitConfig && selectedReport.type !== 'blocs_melanges')) && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                           <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">

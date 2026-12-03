@@ -1,7 +1,7 @@
 import {ArrowRight, Filter, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {formatCount} from '../core/i18n';
-import {computeSearchCounts, filterSearchItems} from '../core/search';
+import {computeSearchCounts, filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {normalizeText} from '../core/text';
 import type {CanonicalLanguageCode, DomainId, SearchMode} from '../core/types';
 import {useApp} from '../services/AppContext';
@@ -404,37 +404,59 @@ export function SearchPage() {
                       : item.primaryCategory;
                   const catLabel = categoryLabels.get(targetCat) || targetCat;
                   const langs = item.languages.map((l) => l.label).join(', ');
+                  const matchedVersion = resolveSearchMatchVersion(item, query, language);
+                  const displayTitle = matchedVersion?.title || item.title;
+                  const displayNumber = matchedVersion?.number || item.number;
+                  const displayPreview = matchedVersion?.previewLine || item.previewLine;
+                  const normDisplayTitle = normalizeText(displayTitle);
+                  const otherTitles = (item.versions || [])
+                    .filter((v) => v.normalizedTitle && v.normalizedTitle !== normDisplayTitle)
+                    .map((v) => v.title)
+                    .filter((titleVal, idx, arr) => arr.indexOf(titleVal) === idx);
                   const normQ = normalizeText(query.trim());
-                  const previewHasQuery = normQ && normalizeText(item.previewLine).includes(normQ);
+                  const previewHasQuery = normQ && normalizeText(displayPreview).includes(normQ);
+                  const titleHasQuery = normQ && normDisplayTitle.includes(normQ);
                   const lyricSnippet =
-                    normQ && !previewHasQuery ? extractLyricSnippet(item.normalizedLyrics, query) : null;
+                    normQ && !previewHasQuery && !titleHasQuery
+                      ? extractLyricSnippet(item.normalizedLyrics, query)
+                      : null;
+                  const linkTarget = `/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}${
+                    matchedVersion ? `?lang=${encodeURIComponent(matchedVersion.languageCode)}` : ''
+                  }`;
 
                   return (
                     <Link
                       key={item.id}
-                      to={`/cantique/${encodeURIComponent(targetCat)}/${encodeURIComponent(item.routeKey)}`}
+                      to={linkTarget}
                       className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[var(--bg-page-alt)] sm:px-5 xl:rounded-2xl xl:border xl:border-[var(--border-soft)] xl:bg-[var(--bg-elevated)] xl:shadow-[var(--shadow-soft)] xl:hover:border-[var(--border-strong)]"
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-baseline gap-2">
-                          {item.number && (
+                          {displayNumber && (
                             <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
-                              N° <HighlightText text={item.number} query={query} />
+                              N° <HighlightText text={displayNumber} query={query} />
                             </span>
                           )}
                           <h2 className="text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                            <HighlightText text={item.title} query={query} />
+                            <HighlightText text={displayTitle} query={query} />
                           </h2>
                         </div>
+
+                        {otherTitles.length > 0 && (
+                          <p className="truncate text-xs font-medium text-[var(--text-secondary)]">
+                            {matchedVersion ? `Version ${matchedVersion.languageLabel} de : ` : 'Aussi : '}
+                            <HighlightText text={otherTitles.join(' · ')} query={query} />
+                          </p>
+                        )}
 
                         {lyricSnippet ? (
                           <p className="truncate text-xs italic text-[var(--text-secondary)]">
                             <HighlightText text={lyricSnippet} query={query} />
                           </p>
                         ) : (
-                          item.previewLine && (
+                          displayPreview && (
                             <p className="truncate text-xs text-[var(--text-secondary)]">
-                              <HighlightText text={item.previewLine} query={query} />
+                              <HighlightText text={displayPreview} query={query} />
                             </p>
                           )
                         )}

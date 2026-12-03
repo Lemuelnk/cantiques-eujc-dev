@@ -60,6 +60,7 @@ import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.asCleanString
 import com.eujc.cantiques.core.text.CategorySortMode
+import com.eujc.cantiques.core.text.canonicalLanguageCode
 import com.eujc.cantiques.core.text.canonicalLanguageLabel
 import com.eujc.cantiques.core.text.computeAllRouteKeys
 import com.eujc.cantiques.core.text.normalizeText
@@ -448,7 +449,7 @@ fun CategoryScreen(
     vm: CantiquesAppViewModel,
     categoryId: String,
     onBack: () -> Unit,
-    onNavigateHymn: (String, String) -> Unit,
+    onNavigateHymn: (String, String, String?) -> Unit,
 ) {
     val context = LocalContext.current
     val colors = LocalCantiquesColors.current
@@ -479,14 +480,14 @@ fun CategoryScreen(
         val normQ = normalizeText(filterQuery).trim()
         if (normQ.isEmpty()) sorted
         else sorted.filter { hymn ->
-            val v0 = hymn.versions.firstOrNull()
-            val title = v0?.title ?: hymn.title
-            val num = v0?.source?.number.asCleanString().orEmpty()
-            normalizeText(title).contains(normQ) ||
-                num.contains(normQ) ||
-                hymn.versions.any { v ->
+            if (normalizeText(hymn.title).contains(normQ)) return@filter true
+            hymn.versions.any { v ->
+                val vTitle = v.title.orEmpty()
+                val vNum = v.source?.number.asCleanString().orEmpty()
+                normalizeText(vTitle).contains(normQ) ||
+                    vNum.contains(normQ) ||
                     v.content.any { blk -> blk.lines.any { line -> normalizeText(line).contains(normQ) } }
-                }
+            }
         }
     }
 
@@ -665,29 +666,57 @@ fun CategoryScreen(
                         ) {
                             pair.forEach { hymn ->
                                 val v0 = hymn.versions.firstOrNull()
-                                val num = v0?.source?.number.asCleanString()
-                                val title = v0?.title ?: hymn.title
+                                val normFilterQ = normalizeText(filterQuery).trim()
+                                val primaryTitle = v0?.title ?: hymn.title
+                                val primaryMatches = normFilterQ.isNotEmpty() && (
+                                    normalizeText(primaryTitle).contains(normFilterQ) ||
+                                        v0?.source?.number.asCleanString().orEmpty().contains(normFilterQ)
+                                    )
+                                val matchedVer = if (normFilterQ.isNotEmpty() && !primaryMatches) {
+                                    hymn.versions.firstOrNull { v ->
+                                        normalizeText(v.title.orEmpty()).contains(normFilterQ) ||
+                                            v.source?.number.asCleanString().orEmpty().contains(normFilterQ) ||
+                                            v.content.any { blk -> blk.lines.any { line -> normalizeText(line).contains(normFilterQ) } }
+                                    }
+                                } else {
+                                    null
+                                }
+                                val activeVer = matchedVer ?: v0
+                                val num = activeVer?.source?.number.asCleanString()
+                                val title = activeVer?.title?.ifBlank { null } ?: hymn.title
+                                val normShown = normalizeText(title)
+                                val altTitles = hymn.versions
+                                    .mapNotNull { it.title?.trim() }
+                                    .filter { it.isNotEmpty() && normalizeText(it) != normShown }
+                                    .distinct()
                                 val langs = hymn.versions.joinToString(", ") {
                                     canonicalLanguageLabel(it.language.code, it.language.label)
                                 }
-                                val preview = v0?.content?.firstOrNull()?.lines?.firstOrNull()
+                                val preview = activeVer?.content?.firstOrNull()?.lines?.firstOrNull()
                                 val routeKey = routeKeyById[hymn.id] ?: hymn.id
+                                val baseSub = if (hymn.versions.size > 1) {
+                                    "$langs · ${vm.tr("category.versionsCount", mapOf("count" to hymn.versions.size))}"
+                                } else {
+                                    langs
+                                }
+                                val subtitleText = if (altTitles.isNotEmpty()) {
+                                    "Aussi : ${altTitles.joinToString(" · ")} · $baseSub"
+                                } else {
+                                    baseSub
+                                }
+                                val targetLang = matchedVer?.language?.code?.let(::canonicalLanguageCode)
 
                                 PwaHymnCard(
                                     number = num,
                                     title = title,
-                                    subtitle = if (hymn.versions.size > 1) {
-                                        "$langs · ${vm.tr("category.versionsCount", mapOf("count" to hymn.versions.size))}"
-                                    } else {
-                                        langs
-                                    },
+                                    subtitle = subtitleText,
                                     modifier = Modifier.weight(1f),
                                     previewLine = preview,
                                     query = filterQuery,
                                     showNumberBadge = true,
                                     isFavorite = favoriteIds.contains(hymn.id),
                                     onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
-                                    onClick = { onNavigateHymn(categoryId, routeKey) },
+                                    onClick = { onNavigateHymn(categoryId, routeKey, targetLang) },
                                 )
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
@@ -696,29 +725,57 @@ fun CategoryScreen(
                 } else {
                     itemsIndexed(sortedAndFiltered, key = { _, h -> h.id }) { idx, hymn ->
                         val v0 = hymn.versions.firstOrNull()
-                        val num = v0?.source?.number.asCleanString()
-                        val title = v0?.title ?: hymn.title
+                        val normFilterQ = normalizeText(filterQuery).trim()
+                        val primaryTitle = v0?.title ?: hymn.title
+                        val primaryMatches = normFilterQ.isNotEmpty() && (
+                            normalizeText(primaryTitle).contains(normFilterQ) ||
+                                v0?.source?.number.asCleanString().orEmpty().contains(normFilterQ)
+                            )
+                        val matchedVer = if (normFilterQ.isNotEmpty() && !primaryMatches) {
+                            hymn.versions.firstOrNull { v ->
+                                normalizeText(v.title.orEmpty()).contains(normFilterQ) ||
+                                    v.source?.number.asCleanString().orEmpty().contains(normFilterQ) ||
+                                    v.content.any { blk -> blk.lines.any { line -> normalizeText(line).contains(normFilterQ) } }
+                            }
+                        } else {
+                            null
+                        }
+                        val activeVer = matchedVer ?: v0
+                        val num = activeVer?.source?.number.asCleanString()
+                        val title = activeVer?.title?.ifBlank { null } ?: hymn.title
+                        val normShown = normalizeText(title)
+                        val altTitles = hymn.versions
+                            .mapNotNull { it.title?.trim() }
+                            .filter { it.isNotEmpty() && normalizeText(it) != normShown }
+                            .distinct()
                         val langs = hymn.versions.joinToString(", ") {
                             canonicalLanguageLabel(it.language.code, it.language.label)
                         }
-                        val preview = v0?.content?.firstOrNull()?.lines?.firstOrNull()
+                        val preview = activeVer?.content?.firstOrNull()?.lines?.firstOrNull()
                         val routeKey = routeKeyById[hymn.id] ?: hymn.id
+                        val baseSub = if (hymn.versions.size > 1) {
+                            "$langs · ${vm.tr("category.versionsCount", mapOf("count" to hymn.versions.size))}"
+                        } else {
+                            langs
+                        }
+                        val subtitleText = if (altTitles.isNotEmpty()) {
+                            "Aussi : ${altTitles.joinToString(" · ")} · $baseSub"
+                        } else {
+                            baseSub
+                        }
+                        val targetLang = matchedVer?.language?.code?.let(::canonicalLanguageCode)
 
                         GroupedCardItem(index = idx, count = sortedAndFiltered.size) {
                             PwaHymnRow(
                                 number = num,
                                 title = title,
-                                subtitle = if (hymn.versions.size > 1) {
-                                    "$langs · ${vm.tr("category.versionsCount", mapOf("count" to hymn.versions.size))}"
-                                } else {
-                                    langs
-                                },
+                                subtitle = subtitleText,
                                 previewLine = preview,
                                 query = filterQuery,
                                 showNumberBadge = true,
                                 isFavorite = favoriteIds.contains(hymn.id),
                                 onToggleFavorite = { vm.toggleFavorite(hymn.id, categoryId) },
-                                onClick = { onNavigateHymn(categoryId, routeKey) },
+                                onClick = { onNavigateHymn(categoryId, routeKey, targetLang) },
                             )
                         }
                     }

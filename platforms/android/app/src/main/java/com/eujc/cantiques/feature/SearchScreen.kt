@@ -65,6 +65,8 @@ import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.core.text.SearchMode
 import com.eujc.cantiques.core.text.computeSearchCounts
 import com.eujc.cantiques.core.text.filterSearchItems
+import com.eujc.cantiques.core.text.normalizeText
+import com.eujc.cantiques.core.text.resolveSearchMatchVersion
 import com.eujc.cantiques.ui.GroupedCardItem
 import com.eujc.cantiques.ui.PwaHymnCard
 import com.eujc.cantiques.ui.PwaHymnRow
@@ -73,7 +75,7 @@ import com.eujc.cantiques.ui.PwaHymnRow
 fun SearchScreen(
     vm: CantiquesAppViewModel,
     initialQuery: String = "",
-    onNavigateHymn: (String, String) -> Unit,
+    onNavigateHymn: (String, String, String?) -> Unit,
 ) {
     val colors = LocalCantiquesColors.current
     val adaptive = rememberAdaptiveLayoutSpec()
@@ -467,16 +469,30 @@ fun SearchScreen(
                                         ?: categoryMap[item.primaryCategory]?.label
                                         ?: item.primaryCategory
                                     val langLabel = item.languages.joinToString(", ") { it.label }
+                                    val matchedVer = resolveSearchMatchVersion(item, query, languageFilter)
+                                    val displayTitle = matchedVer?.title?.ifBlank { null } ?: item.title
+                                    val displayNumber = matchedVer?.number?.ifBlank { null } ?: item.number.ifBlank { null }
+                                    val displayPreview = matchedVer?.previewLine?.ifBlank { null } ?: item.previewLine
+                                    val normShown = normalizeText(displayTitle)
+                                    val altTitles = item.versions
+                                        .map { it.title }
+                                        .filter { it.isNotBlank() && normalizeText(it) != normShown }
+                                        .distinct()
+                                    val subtitleText = if (altTitles.isNotEmpty()) {
+                                        "Aussi : ${altTitles.joinToString(" · ")} · $catLabel · $langLabel"
+                                    } else {
+                                        "$catLabel · $langLabel"
+                                    }
                                     PwaHymnCard(
-                                        number = item.number.ifBlank { null },
-                                        title = item.title,
-                                        subtitle = "$catLabel · $langLabel",
+                                        number = displayNumber,
+                                        title = displayTitle,
+                                        subtitle = subtitleText,
                                         modifier = Modifier.weight(1f),
-                                        previewLine = item.previewLine,
+                                        previewLine = displayPreview,
                                         query = query,
                                         isFavorite = favoriteIds.contains(item.id),
                                         onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
-                                        onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
+                                        onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                     )
                                 }
                                 if (pair.size == 1) {
@@ -490,16 +506,30 @@ fun SearchScreen(
                                 ?: categoryMap[item.primaryCategory]?.label
                                 ?: item.primaryCategory
                             val langLabel = item.languages.joinToString(", ") { it.label }
+                            val matchedVer = resolveSearchMatchVersion(item, query, languageFilter)
+                            val displayTitle = matchedVer?.title?.ifBlank { null } ?: item.title
+                            val displayNumber = matchedVer?.number?.ifBlank { null } ?: item.number.ifBlank { null }
+                            val displayPreview = matchedVer?.previewLine?.ifBlank { null } ?: item.previewLine
+                            val normShown = normalizeText(displayTitle)
+                            val altTitles = item.versions
+                                .map { it.title }
+                                .filter { it.isNotBlank() && normalizeText(it) != normShown }
+                                .distinct()
+                            val subtitleText = if (altTitles.isNotEmpty()) {
+                                "Aussi : ${altTitles.joinToString(" · ")} · $catLabel · $langLabel"
+                            } else {
+                                "$catLabel · $langLabel"
+                            }
                             GroupedCardItem(index = idx, count = slice.size) {
                                 PwaHymnRow(
-                                    number = item.number.ifBlank { null },
-                                    title = item.title,
-                                    subtitle = "$catLabel · $langLabel",
-                                    previewLine = item.previewLine,
+                                    number = displayNumber,
+                                    title = displayTitle,
+                                    subtitle = subtitleText,
+                                    previewLine = displayPreview,
                                     query = query,
                                     isFavorite = favoriteIds.contains(item.id),
                                     onToggleFavorite = { vm.toggleFavorite(item.id, item.primaryCategory) },
-                                    onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
+                                    onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                 )
                             }
                         }

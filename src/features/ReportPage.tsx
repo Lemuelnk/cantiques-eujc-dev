@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
-import {filterSearchItems} from '../core/search';
+import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageCode, canonicalLanguageLabel} from '../core/text';
 import type {
   CanonicalCorpus,
@@ -28,6 +28,7 @@ import {
   APP_VERSION,
   submitReport,
   type MissingBlockProposal,
+  type SplitBlockPart,
   type TargetBlockRef,
 } from '../services/reportService';
 import {useRouter} from '../ui/router';
@@ -126,7 +127,7 @@ const TYPE_OPTIONS: TypeOption[] = [
     label: 'Blocs mélangés',
     group: 'lyrics',
     scopes: ['cantique'],
-    hint: 'Deux blocs ont été collés ensemble (ex. couplet + refrain ou couplet + couplet).',
+    hint: 'Deux ou plusieurs blocs ont été collés ensemble dans un même bloc (ex. couplet + refrain, couplet + couplet + refrain…).',
     defaultMode: 'correction',
   },
   {
@@ -363,8 +364,10 @@ export function ReportPage() {
   const [missingBlocks, setMissingBlocks] = useState<MissingBlockProposal[]>([
     {expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''},
   ]);
-  const [splitFirstType, setSplitFirstType] = useState<string>('verse');
-  const [splitSecondType, setSplitSecondType] = useState<string>('refrain');
+  const [splitParts, setSplitParts] = useState<SplitBlockPart[]>([
+    {blockType: 'verse', text: ''},
+    {blockType: 'refrain', text: ''},
+  ]);
 
   const [targetCategory, setTargetCategory] = useState<string>('');
   const [customCategoryName, setCustomCategoryName] = useState<string>('');
@@ -501,8 +504,10 @@ export function ReportPage() {
     setSelectedBlockIndices([]);
     setExpectedBlockType('');
     setMissingBlocks([{expectedBlockType: 'verse', insertPosition: 'end', proposedText: ''}]);
-    setSplitFirstType('verse');
-    setSplitSecondType('refrain');
+    setSplitParts([
+      {blockType: 'verse', text: ''},
+      {blockType: 'refrain', text: ''},
+    ]);
     setTargetCategory(nextType === 'nouveau_cantique' && categoryId ? categoryId : '');
     setCustomCategoryName('');
     setTargetDomain(nextType === 'categorie_manquante' ? SCOPE_TO_DOMAIN[scope] || '' : '');
@@ -601,8 +606,12 @@ export function ReportPage() {
         );
       case 'bloc_a_supprimer':
         return selectedBlockIndices.length > 0;
-      case 'blocs_melanges':
-        return Boolean(selectedBlockIdx !== '' && splitFirstType && splitSecondType);
+      case 'blocs_melanges': {
+        if (selectedBlockIdx === '' || splitParts.length < 2) return false;
+        if (!splitParts.every((p) => Boolean(p.blockType))) return false;
+        const anyTextFilled = splitParts.some((p) => (p.text || '').trim().length > 0);
+        return !anyTextFilled || splitParts.every((p) => (p.text || '').trim().length >= 2);
+      }
       case 'bloc_type_incorrect':
         return Boolean(
           selectedBlockIdx !== '' &&
@@ -688,8 +697,7 @@ export function ReportPage() {
     mode,
     proposedText,
     message,
-    splitFirstType,
-    splitSecondType,
+    splitParts,
     expectedBlockType,
     currentSelectedBlock?.type,
     orderIds.length,
@@ -770,6 +778,19 @@ export function ReportPage() {
               .join('\n\n---\n\n')
         : undefined;
 
+    const cleanedSplitParts: SplitBlockPart[] | undefined =
+      selectedType === 'blocs_melanges'
+        ? splitParts.map((part) => ({
+            blockType: part.blockType,
+            ...(part.text?.trim() ? {text: part.text.trim()} : {}),
+          }))
+        : undefined;
+
+    const combinedSplitText =
+      cleanedSplitParts && cleanedSplitParts.every((p) => Boolean(p.text))
+        ? cleanedSplitParts.map((p) => p.text || '').join('\n---\n')
+        : undefined;
+
     setSubmitting(true);
     try {
       const res = await submitReport({
@@ -812,7 +833,9 @@ export function ReportPage() {
         proposedText:
           selectedType === 'bloc_manquant'
             ? combinedMissingText
-            : proposedText.trim() || undefined,
+            : selectedType === 'blocs_melanges'
+              ? combinedSplitText
+              : proposedText.trim() || undefined,
         proposedTitle: proposedTitle.trim() || undefined,
         proposedNumber: proposedNumber.trim() || undefined,
         expectedLanguage: expectedLanguage || undefined,
@@ -824,8 +847,12 @@ export function ReportPage() {
           selectedType === 'bloc_manquant' ? firstMissingBlock?.insertPosition : undefined,
         missingBlocks: cleanedMissingBlocks,
         splitConfig:
-          selectedType === 'blocs_melanges'
-            ? {firstType: splitFirstType, secondType: splitSecondType}
+          selectedType === 'blocs_melanges' && cleanedSplitParts
+            ? {
+                firstType: cleanedSplitParts[0]?.blockType || 'verse',
+                secondType: cleanedSplitParts[1]?.blockType || 'refrain',
+                parts: cleanedSplitParts,
+              }
             : undefined,
         targetCategory: resolvedTargetCategory,
         targetDomain: targetDomain || undefined,
@@ -1081,41 +1108,112 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Split Configuration (blocs_melanges) */}
+            {/* Split Configuration (blocs_melanges — 2 or more parts) */}
             {selectedType === 'blocs_melanges' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    1er bloc contenu *
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                    Blocs à séparer ({splitParts.length} parties) *
                   </label>
-                  <select
-                    value={splitFirstType}
-                    onChange={(e) => setSplitFirstType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-                  >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                  {currentSelectedBlock && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSplitParts((prev) =>
+                          prev.map((part, idx) =>
+                            idx === 0
+                              ? {...part, text: currentSelectedBlock.lines.join('\n')}
+                              : part,
+                          ),
+                        )
+                      }
+                      className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      Copier le bloc dans la 1re partie pour découper
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                    2e bloc contenu *
-                  </label>
-                  <select
-                    value={splitSecondType}
-                    onChange={(e) => setSplitSecondType(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+
+                {splitParts.map((part, partIdx) => (
+                  <div
+                    key={partIdx}
+                    className="space-y-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5"
                   >
-                    {BLOCK_TYPE_CHOICES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[var(--accent-primary)]">
+                        Partie #{partIdx + 1}
+                      </span>
+                      {splitParts.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSplitParts((prev) => prev.filter((_, idx) => idx !== partIdx))
+                          }
+                          className="inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Retirer</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Type de cette partie *
+                      </label>
+                      <select
+                        value={part.blockType}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSplitParts((prev) =>
+                            prev.map((entry, idx) =>
+                              idx === partIdx ? {...entry, blockType: val} : entry,
+                            ),
+                          );
+                        }}
+                        className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      >
+                        {BLOCK_TYPE_CHOICES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        Texte de la partie #{partIdx + 1} (optionnel — si rempli, remplir toutes les
+                        parties)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={part.text || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSplitParts((prev) =>
+                            prev.map((entry, idx) =>
+                              idx === partIdx ? {...entry, text: val} : entry,
+                            ),
+                          );
+                        }}
+                        placeholder={`Texte exact de la partie #${partIdx + 1}…`}
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSplitParts((prev) => [...prev, {blockType: 'verse', text: ''}])
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 text-xs font-semibold text-[var(--accent-primary)] hover:border-[var(--accent-primary)]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Ajouter une autre partie</span>
+                </button>
               </div>
             )}
 
@@ -1496,29 +1594,39 @@ export function ReportPage() {
                     </div>
                     {searchedHymns.length > 0 && (
                       <div className="max-h-56 divide-y divide-[var(--border-soft)] overflow-y-auto rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
-                        {searchedHymns.map((item) => (
-                          <button
-                            key={`${item.primaryCategory}-${item.id}`}
-                            type="button"
-                            onClick={() => {
-                              setTargetHymnId(item.id);
-                              setTargetHymnTitle(
-                                `${item.number ? `N° ${item.number} · ` : ''}${item.title}`,
-                              );
-                            }}
-                            className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition hover:bg-[var(--bg-page-alt)]"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold text-[var(--text-primary)]">
-                                {item.number ? `N° ${item.number} · ` : ''}
-                                {item.title}
-                              </p>
-                              <p className="truncate text-[11px] text-[var(--text-tertiary)]">
-                                {item.languages.map((l) => l.label).join(', ')}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
+                        {searchedHymns.map((item) => {
+                          const matchedVersion = resolveSearchMatchVersion(item, targetHymnQuery);
+                          const displayTitle = matchedVersion?.title || item.title;
+                          const displayNumber = matchedVersion?.number || item.number;
+                          const altTitle =
+                            matchedVersion && matchedVersion.title !== item.title
+                              ? ` · Version de : ${item.title}`
+                              : '';
+                          return (
+                            <button
+                              key={`${item.primaryCategory}-${item.id}`}
+                              type="button"
+                              onClick={() => {
+                                setTargetHymnId(item.id);
+                                setTargetHymnTitle(
+                                  `${displayNumber ? `N° ${displayNumber} · ` : ''}${displayTitle}`,
+                                );
+                              }}
+                              className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition hover:bg-[var(--bg-page-alt)]"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-[var(--text-primary)]">
+                                  {displayNumber ? `N° ${displayNumber} · ` : ''}
+                                  {displayTitle}
+                                </p>
+                                <p className="truncate text-[11px] text-[var(--text-tertiary)]">
+                                  {item.languages.map((l) => l.label).join(', ')}
+                                  {altTitle}
+                                </p>
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -1809,7 +1917,6 @@ export function ReportPage() {
             {((selectedType === 'bloc_texte' && mode === 'correction') ||
               (selectedType === 'titre' && mode === 'correction') ||
               (selectedType === 'nom_incorrect' && mode === 'correction') ||
-              selectedType === 'blocs_melanges' ||
               selectedType === 'categorie_manquante' ||
               selectedType === 'nouvelle_version' ||
               selectedType === 'nouveau_cantique' ||
@@ -1820,13 +1927,11 @@ export function ReportPage() {
                     ? 'Nom exact de la catégorie *'
                     : selectedType === 'titre'
                       ? 'Titre corrigé *'
-                      : selectedType === 'blocs_melanges'
-                        ? 'Texte séparé en deux blocs (optionnel — séparez par ---)'
-                        : selectedType === 'audio_melodie'
-                          ? 'Lien audio ou référence (optionnel)'
-                          : selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
-                            ? 'Paroles complètes (séparez les couplets par une ligne vide, précisez "Refrain :" si besoin) *'
-                            : 'Texte corrigé / proposé *'}
+                      : selectedType === 'audio_melodie'
+                        ? 'Lien audio ou référence (optionnel)'
+                        : selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
+                          ? 'Paroles complètes (séparez les couplets par une ligne vide, précisez "Refrain :" si besoin) *'
+                          : 'Texte corrigé / proposé *'}
                 </label>
                 <textarea
                   rows={
@@ -1842,11 +1947,9 @@ export function ReportPage() {
                   value={proposedText}
                   onChange={(e) => setProposedText(e.target.value)}
                   placeholder={
-                    selectedType === 'blocs_melanges'
-                      ? 'Bloc 1...\n---\nBloc 2...'
-                      : selectedType === 'audio_melodie'
-                        ? 'https://...'
-                        : 'Saisissez le texte exact…'
+                    selectedType === 'audio_melodie'
+                      ? 'https://...'
+                      : 'Saisissez le texte exact…'
                   }
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
                 />

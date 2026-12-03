@@ -27,7 +27,7 @@ export function HymnPage({
   categoryId: string;
   routeKey: string;
 }) {
-  const {navigate} = useRouter();
+  const {params, navigate} = useRouter();
   const {
     catalog,
     preferences,
@@ -43,10 +43,20 @@ export function HymnPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [versionIndex, setVersionIndex] = useState(0);
-  const [preferredLangCode, setPreferredLangCode] = useState<CanonicalLanguageCode | null>(null);
+  const [preferredLangCode, setPreferredLangCode] = useState<CanonicalLanguageCode | null>(() => {
+    const langParam = params.get('lang');
+    return langParam ? canonicalLanguageCode(langParam) : null;
+  });
   const [showSettings, setShowSettings] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [railComfortOpen, setRailComfortOpen] = useState(true);
+
+  useEffect(() => {
+    const langParam = params.get('lang');
+    if (langParam) {
+      setPreferredLangCode(canonicalLanguageCode(langParam));
+    }
+  }, [params]);
 
   const wakeLock = useWakeLock(preferences.keepScreenOn);
 

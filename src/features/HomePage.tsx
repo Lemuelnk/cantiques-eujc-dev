@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
 import {formatCount} from '../core/i18n';
-import {filterSearchItems} from '../core/search';
+import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import type {DomainId, SearchIndexItem} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {isAndroidDevice, isIOSDevice} from '../services/pwaHooks';
@@ -207,31 +207,55 @@ export function HomePage() {
                   ) : (
                     <>
                       <div className="divide-y divide-[var(--border-soft)] lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-[var(--border-soft)]">
-                        {instantMatches.slice(0, 6).map((item) => (
-                          <Link
-                            key={item.id}
-                            to={`/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}`}
-                            className="flex min-h-[54px] items-center justify-between gap-3 bg-[var(--bg-page)] px-4 py-2.5 transition hover:bg-[var(--bg-page-alt)]"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-baseline gap-2">
-                                {item.number && (
-                                  <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
-                                    N° <HighlightText text={item.number} query={query} />
+                        {instantMatches.slice(0, 6).map((item) => {
+                          const matchedVersion = resolveSearchMatchVersion(item, query);
+                          const displayTitle = matchedVersion?.title || item.title;
+                          const displayNumber = matchedVersion?.number || item.number;
+                          const altTitles = Array.from(
+                            new Set(
+                              (item.versions || [])
+                                .map((v) => v.title.trim())
+                                .filter(
+                                  (t) =>
+                                    t.length > 0 &&
+                                    t.toLowerCase() !== displayTitle.trim().toLowerCase(),
+                                ),
+                            ),
+                          );
+                          const href = matchedVersion
+                            ? `/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}?lang=${encodeURIComponent(matchedVersion.languageCode)}`
+                            : `/cantique/${encodeURIComponent(item.primaryCategory)}/${encodeURIComponent(item.routeKey)}`;
+                          return (
+                            <Link
+                              key={item.id}
+                              to={href}
+                              className="flex min-h-[54px] items-center justify-between gap-3 bg-[var(--bg-page)] px-4 py-2.5 transition hover:bg-[var(--bg-page-alt)]"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-baseline gap-2">
+                                  {displayNumber && (
+                                    <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
+                                      N° <HighlightText text={displayNumber} query={query} />
+                                    </span>
+                                  )}
+                                  <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                                    <HighlightText text={displayTitle} query={query} />
                                   </span>
-                                )}
-                                <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                                  <HighlightText text={item.title} query={query} />
-                                </span>
+                                </div>
+                                <p className="truncate text-xs text-[var(--text-tertiary)]">
+                                  {altTitles.length > 0 && (
+                                    <span className="text-[var(--text-secondary)]">
+                                      {altTitles.slice(0, 2).join(' · ')} ·{' '}
+                                    </span>
+                                  )}
+                                  {categoryLabels.get(item.primaryCategory) || item.primaryCategory} ·{' '}
+                                  {item.languages.map((l) => l.label).join(', ')}
+                                </p>
                               </div>
-                              <p className="truncate text-xs text-[var(--text-tertiary)]">
-                                {categoryLabels.get(item.primaryCategory) || item.primaryCategory} ·{' '}
-                                {item.languages.map((l) => l.label).join(', ')}
-                              </p>
-                            </div>
-                            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
-                          </Link>
-                        ))}
+                              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                            </Link>
+                          );
+                        })}
                       </div>
                       {instantMatches.length > 6 && (
                         <Link

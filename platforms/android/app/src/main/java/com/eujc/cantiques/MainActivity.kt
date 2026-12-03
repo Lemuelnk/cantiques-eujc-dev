@@ -166,6 +166,12 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
             }
         }
 
+        val navigateHymn: (String, String, String?) -> Unit = { catId, routeKey, lang ->
+            val base = "hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}"
+            val target = if (!lang.isNullOrBlank()) "$base?lang=${Uri.encode(lang)}" else base
+            navigateForward(target)
+        }
+
         val popBackSafe: () -> Unit = {
             if (navController.currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true) {
                 navController.popBackStack()
@@ -323,8 +329,8 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             onNavigateCategory = { catId ->
                                 navigateForward("category/${Uri.encode(catId)}")
                             },
-                            onNavigateHymn = { catId, routeKey ->
-                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                            onNavigateHymn = { catId, routeKey, lang ->
+                                navigateHymn(catId, routeKey, lang)
                             },
                             onNavigateFavorites = {
                                 navigateForward("favorites")
@@ -343,8 +349,8 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                         SearchScreen(
                             vm = vm,
                             initialQuery = initialQ,
-                            onNavigateHymn = { catId, routeKey ->
-                                navigateForward("hymn/${Uri.encode(catId)}/${Uri.encode(routeKey)}")
+                            onNavigateHymn = { catId, routeKey, lang ->
+                                navigateHymn(catId, routeKey, lang)
                             },
                         )
                     }
@@ -372,29 +378,32 @@ fun CantiquesApp(vm: CantiquesAppViewModel = viewModel()) {
                             vm = vm,
                             categoryId = catId,
                             onBack = popBackSafe,
-                            onNavigateHymn = { cId, rKey ->
-                                navigateForward("hymn/${Uri.encode(cId)}/${Uri.encode(rKey)}")
+                            onNavigateHymn = { cId, rKey, lang ->
+                                navigateHymn(cId, rKey, lang)
                             },
                         )
                     }
 
                     composable(
-                        route = "hymn/{categoryId}/{routeKey}",
+                        route = "hymn/{categoryId}/{routeKey}?lang={lang}",
                         arguments = listOf(
                             navArgument("categoryId") { type = NavType.StringType },
                             navArgument("routeKey") { type = NavType.StringType },
+                            navArgument("lang") { type = NavType.StringType; defaultValue = "" },
                         ),
                     ) { entry ->
                         val catId = entry.arguments?.getString("categoryId").orEmpty()
                         val rKey = entry.arguments?.getString("routeKey").orEmpty()
+                        val initialLang = entry.arguments?.getString("lang").orEmpty().ifBlank { null }
                         HymnReaderScreen(
                             vm = vm,
                             categoryId = catId,
                             routeKey = rKey,
+                            initialLang = initialLang,
                             onBack = popBackSafe,
                             onRedirectHymn = { targetCat, targetKey ->
                                 navController.navigate("hymn/${Uri.encode(targetCat)}/${Uri.encode(targetKey)}") {
-                                    popUpTo("hymn/{categoryId}/{routeKey}") { inclusive = true }
+                                    popUpTo("hymn/{categoryId}/{routeKey}?lang={lang}") { inclusive = true }
                                     launchSingleTop = true
                                 }
                             },

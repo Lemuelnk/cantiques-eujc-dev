@@ -28,7 +28,7 @@ Ce document de référence définit l’extension du schéma canonique, le modè
    - `bloc_texte` — Texte ou orthographe incorrecte sur un couplet, refrain ou note (`verse`, `refrain`, `comment`, `source_block`).
    - `bloc_manquant` — Un ou plusieurs couplets, refrains ou notes manquants avec emplacement précis (`start`, `after:<blockId>`, `after:new:<idx>`, `end`).
    - `bloc_a_supprimer` — Un ou plusieurs blocs en trop ou doublons.
-   - `blocs_melanges` — Deux blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc.).
+   - `blocs_melanges` — Deux ou plusieurs blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc., découpables en `N >= 2` parties).
    - `bloc_type_incorrect` — Mauvais type attribué au bloc (`verse` ↔ `refrain` ↔ `comment`).
    - `ordre` — Mauvais ordre des blocs (couplets, refrains et notes inclus).
 2. **Langue & Versions** :
@@ -235,9 +235,15 @@ export interface MissingBlockProposal {
   proposedText?: string;
 }
 
+export interface SplitBlockPart {
+  blockType: BlockRole;
+  text?: string;
+}
+
 export interface BlockSplitConfig {
   firstType: BlockRole;
   secondType: BlockRole;
+  parts?: SplitBlockPart[]; // >= 2 parties (rétrocompatible avec firstType/secondType)
   splitAtLine?: number;
 }
 
@@ -304,7 +310,7 @@ export interface ReportSubmissionInput {
 | `bloc_texte` | `cantiqueId`, `versionId`, `targetIndex >= 0` ; en `correction` : `proposedText` (≥ 3 car.), en `signaler` : `message` (≥ 5 car.) |
 | `bloc_manquant` | `cantiqueId`, `versionId`, et soit `missingBlocks[]` (≥ 1 élément avec `expectedBlockType`, `insertPosition`, et si `ajout` : `proposedText` ≥ 3 car. sur chaque élément ; si `signaler` : `message` ≥ 5 car.), soit champs unitaires `expectedBlockType`, `insertPosition` + `proposedText` (≥ 3 car.) / `message` (≥ 5 car.) |
 | `bloc_a_supprimer` | `cantiqueId`, `versionId`, et soit `targetBlocks[]` (≥ 1 élément avec `index >= 0` ou `blockId`), soit `targetIndex >= 0` |
-| `blocs_melanges` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `splitConfig.firstType`, `splitConfig.secondType` |
+| `blocs_melanges` | `cantiqueId`, `versionId`, `targetIndex >= 0`, (`splitConfig.parts[]` avec `>= 2` éléments `{ blockType, text? }` ou `splitConfig.firstType` + `splitConfig.secondType` ; et si textes fournis, `parts[i].text` ou `proposedText` séparé par `---` avec `>= 2` parties non vides) |
 | `bloc_type_incorrect` | `cantiqueId`, `versionId`, `targetIndex >= 0`, `expectedBlockType` ≠ `blockType` |
 | `ordre` | `cantiqueId`, `versionId`, `newOrder` (tableau JSON valide d’au moins 2 IDs) |
 | `mauvaise_langue` | `cantiqueId`, `versionId`, `expectedLanguage` ≠ `languageCode` |

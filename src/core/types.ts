@@ -141,6 +141,15 @@ export interface CanonicalCorpus {
   redirects?: HymnRedirect[];
 }
 
+export interface SearchVersionEntry {
+  languageCode: CanonicalLanguageCode;
+  languageLabel: string;
+  title: string;
+  normalizedTitle: string;
+  number: string;
+  previewLine: string;
+}
+
 export interface SearchIndexItem {
   id: string;
   primaryCategory: string;
@@ -153,6 +162,7 @@ export interface SearchIndexItem {
   normalizedTitle: string;
   languages: Array<{code: CanonicalLanguageCode; label: string}>;
   versionCount: number;
+  versions?: SearchVersionEntry[];
   verseCount: number;
   previewLine: string;
   normalizedLyrics: string;

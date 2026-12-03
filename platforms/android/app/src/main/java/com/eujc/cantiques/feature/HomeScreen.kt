@@ -61,6 +61,8 @@ import com.eujc.cantiques.core.design.LocalCantiquesColors
 import com.eujc.cantiques.core.design.rememberAdaptiveLayoutSpec
 import com.eujc.cantiques.core.text.SearchMode
 import com.eujc.cantiques.core.text.filterSearchItems
+import com.eujc.cantiques.core.text.normalizeText
+import com.eujc.cantiques.core.text.resolveSearchMatchVersion
 import com.eujc.cantiques.ui.OtaUpdateBanner
 import com.eujc.cantiques.ui.PwaHymnCard
 import com.eujc.cantiques.ui.PwaHymnRow
@@ -73,7 +75,7 @@ fun HomeScreen(
     onNavigateSearch: (String) -> Unit,
     onNavigateLibrary: (String?) -> Unit,
     onNavigateCategory: (String) -> Unit,
-    onNavigateHymn: (String, String) -> Unit,
+    onNavigateHymn: (String, String, String?) -> Unit,
     onNavigateFavorites: () -> Unit,
     onNavigateHistory: () -> Unit,
 ) {
@@ -343,13 +345,26 @@ fun HomeScreen(
                                                 ?: categoryMap[item.primaryCategory]?.label
                                                 ?: item.primaryCategory
                                             val langLabel = item.languages.joinToString(", ") { it.label }
+                                            val matchedVer = resolveSearchMatchVersion(item, quickQuery)
+                                            val displayTitle = matchedVer?.title?.ifBlank { null } ?: item.title
+                                            val displayNumber = matchedVer?.number?.ifBlank { null } ?: item.number.ifBlank { null }
+                                            val normShown = normalizeText(displayTitle)
+                                            val altTitles = item.versions
+                                                .map { it.title }
+                                                .filter { it.isNotBlank() && normalizeText(it) != normShown }
+                                                .distinct()
+                                            val subtitleText = if (altTitles.isNotEmpty()) {
+                                                "Aussi : ${altTitles.joinToString(" · ")} · $catLabel · $langLabel"
+                                            } else {
+                                                "$catLabel · $langLabel"
+                                            }
                                             PwaHymnRow(
-                                                number = item.number.ifBlank { null },
-                                                title = item.title,
-                                                subtitle = "$catLabel · $langLabel",
+                                                number = displayNumber,
+                                                title = displayTitle,
+                                                subtitle = subtitleText,
                                                 query = quickQuery,
                                                 isFavorite = favoriteIds.contains(item.id),
-                                                onClick = { onNavigateHymn(item.primaryCategory, item.routeKey) },
+                                                onClick = { onNavigateHymn(item.primaryCategory, item.routeKey, matchedVer?.languageCode) },
                                             )
                                             if (idx < topMatches.lastIndex) {
                                                 HorizontalDivider(color = colors.borderSoft)
@@ -582,7 +597,7 @@ fun HomeScreen(
                                             subtitle = catLabel,
                                             modifier = Modifier.weight(1f),
                                             isFavorite = favoriteIds.contains(item.id),
-                                            onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                                            onClick = { onNavigateHymn(targetCat, item.routeKey, null) },
                                         )
                                     }
                                     if (pair.size == 1) {
@@ -609,7 +624,7 @@ fun HomeScreen(
                                         title = item.title,
                                         subtitle = catLabel,
                                         isFavorite = favoriteIds.contains(item.id),
-                                        onClick = { onNavigateHymn(targetCat, item.routeKey) },
+                                        onClick = { onNavigateHymn(targetCat, item.routeKey, null) },
                                     )
                                     if (idx < recentItems.lastIndex) {
                                         HorizontalDivider(color = colors.borderSoft)

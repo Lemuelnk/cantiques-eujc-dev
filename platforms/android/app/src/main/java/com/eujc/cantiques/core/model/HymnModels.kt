@@ -152,6 +152,16 @@ data class SearchLanguageBadge(
 )
 
 @Serializable
+data class SearchVersionEntry(
+    val languageCode: String = "",
+    val languageLabel: String = "",
+    val title: String = "",
+    val normalizedTitle: String = "",
+    val number: String = "",
+    val previewLine: String = "",
+)
+
+@Serializable
 data class SearchIndexItem(
     val id: String,
     val primaryCategory: String,
@@ -164,6 +174,7 @@ data class SearchIndexItem(
     val normalizedTitle: String = "",
     val languages: List<SearchLanguageBadge> = emptyList(),
     val versionCount: Int = 1,
+    val versions: List<SearchVersionEntry> = emptyList(),
     val verseCount: Int = 0,
     val previewLine: String = "",
     val normalizedLyrics: String = "",

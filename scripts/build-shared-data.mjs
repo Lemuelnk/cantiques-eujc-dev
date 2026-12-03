@@ -201,20 +201,23 @@ function main() {
 
       const langsForHymn = [];
       const lyricsParts = [];
+      const versionEntries = [];
+      const titleCandidates = [];
       let previewLine = '';
       let verseCount = 0;
 
       versions.forEach((ver) => {
         const rawCode = String(ver?.language?.code ?? 'unknown').trim() || 'unknown';
         const code = canonicalLanguageCode(rawCode);
+        const langLabel = canonicalLanguageLabel(code);
         catLangs.add(code);
         if (!langsForHymn.some((l) => l.code === code)) {
-          langsForHymn.push({ code, label: canonicalLanguageLabel(code) });
+          langsForHymn.push({ code, label: langLabel });
         }
 
         const bucket = rawLangMap.get(code) || {
           code,
-          label: canonicalLanguageLabel(code),
+          label: langLabel,
           rawCodes: new Set(),
           count: 0,
         };
@@ -222,15 +225,32 @@ function main() {
         bucket.count += 1;
         rawLangMap.set(code, bucket);
 
-        if (ver?.title) lyricsParts.push(ver.title);
+        const verTitle = String(ver?.title || hymn.title || '').trim();
+        const verNumber = ver?.source?.number != null ? String(ver.source.number).trim() : '';
+        let verPreview = '';
+
+        if (verTitle) {
+          lyricsParts.push(verTitle);
+          titleCandidates.push(verTitle);
+        }
         (ver?.content || []).forEach((blk) => {
           if (blk?.type === 'verse' || blk?.type === 'source_block') verseCount += 1;
           (blk?.lines || []).forEach((line) => {
             const trimmed = String(line ?? '').trim();
             if (!trimmed) return;
             if (!previewLine) previewLine = trimmed;
+            if (!verPreview) verPreview = trimmed;
             lyricsParts.push(trimmed);
           });
+        });
+
+        versionEntries.push({
+          languageCode: code,
+          languageLabel: langLabel,
+          title: verTitle || hymn.title || hymn.id,
+          normalizedTitle: normalizeText(verTitle || hymn.title || hymn.id),
+          number: verNumber,
+          previewLine: verPreview,
         });
       });
 
@@ -239,6 +259,15 @@ function main() {
       const number = primary?.source?.number != null ? String(primary.source.number).trim() : '';
       const position = primary?.source?.position ?? null;
       const routeKey = computeRouteKey(hymn, hymns);
+
+      const normTitleSet = [];
+      for (const candidate of [title, hymn.title, ...titleCandidates]) {
+        const norm = normalizeText(candidate).trim();
+        if (norm && !normTitleSet.includes(norm)) {
+          normTitleSet.push(norm);
+        }
+      }
+      const normalizedAllTitles = normTitleSet.join(' · ') || normalizeText(title);
 
       const existing = searchMap.get(hymn.id);
       if (existing) {
@@ -255,9 +284,10 @@ function main() {
           number,
           position: typeof position === 'number' ? position : null,
           title,
-          normalizedTitle: normalizeText(title),
+          normalizedTitle: normalizedAllTitles,
           languages: langsForHymn,
           versionCount: versions.length,
+          versions: versionEntries,
           verseCount,
           previewLine,
           normalizedLyrics: normalizeText(lyricsParts.join(' ')),
