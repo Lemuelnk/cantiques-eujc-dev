@@ -1,7 +1,7 @@
 import {X} from 'lucide-react';
 import {useApp} from '../services/AppContext';
 import {ReaderPreferencesPanel} from './ReaderPreferencesPanel';
-import {useModalAccessibility} from './useModalAccessibility';
+import {ModalPortal, useModalAccessibility} from './useModalAccessibility';
 import {useSheetDragDismiss} from './useSheetDragDismiss';
 
 export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: () => void}) {
@@ -16,25 +16,27 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="reader-settings-title"
-    >
+    <ModalPortal>
       <div
-        aria-hidden="true"
-        style={backdropStyle}
-        className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
-      />
-      <div
-        ref={dialogRef}
-        style={sheetStyle}
-        className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
+        className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reader-settings-title"
       >
+        <div
+          aria-hidden="true"
+          style={backdropStyle}
+          className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
+        />
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={sheetStyle}
+          className="relative z-10 flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl outline-none sm:rounded-3xl"
+        >
         <div
           {...dragZoneProps}
           className="flex min-h-[36px] shrink-0 cursor-grab touch-none select-none items-center justify-center px-4 pt-3 pb-1 active:cursor-grabbing sm:hidden"
@@ -76,7 +78,8 @@ export function ReaderSettingsSheet({open, onClose}: {open: boolean; onClose: ()
         <div className="flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
           <ReaderPreferencesPanel wakeLockSwitchId="sheet-wake-lock-switch" />
         </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

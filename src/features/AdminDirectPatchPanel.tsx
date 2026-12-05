@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useId, useMemo, useState} from 'react';
 import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageLabel} from '../core/text';
 import type {CanonicalCorpus, Hymn, SearchIndexItem} from '../core/types';
@@ -72,6 +72,7 @@ export function AdminDirectPatchPanel({
   onSuccess: () => void;
 }) {
   const {catalog, searchItems, ensureSearchIndexLoaded, showToast} = useApp();
+  const baseId = useId();
 
   const [directType, setDirectType] = useState<DirectType>('bloc_texte');
   const [searchQuery, setSearchQuery] = useState('');
@@ -447,10 +448,14 @@ export function AdminDirectPatchPanel({
 
       <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-5 space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+          <label
+            htmlFor={`${baseId}-direct-type`}
+            className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+          >
             1. Type de correction directe
           </label>
           <select
+            id={`${baseId}-direct-type`}
             value={directType}
             onChange={(e) => {
               setDirectType(e.target.value as DirectType);
@@ -469,10 +474,14 @@ export function AdminDirectPatchPanel({
 
         {directType === 'nom_incorrect' ? (
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+            <label
+              htmlFor={`${baseId}-category`}
+              className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+            >
               2. Catégorie à renommer
             </label>
             <select
+              id={`${baseId}-category`}
               value={selectedCategoryId}
               onChange={(e) => setSelectedCategoryId(e.target.value)}
               className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -489,9 +498,18 @@ export function AdminDirectPatchPanel({
           </div>
         ) : (
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-              2. Cantique cible
-            </label>
+            {selectedItem ? (
+              <p className="block text-xs font-semibold text-[var(--text-secondary)]">
+                2. Cantique cible
+              </p>
+            ) : (
+              <label
+                htmlFor={`${baseId}-hymn-search`}
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
+              >
+                2. Cantique cible
+              </label>
+            )}
             {selectedItem ? (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-soft)] px-3 py-2.5 text-sm">
                 <div className="min-w-0">
@@ -521,6 +539,7 @@ export function AdminDirectPatchPanel({
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" />
                   <input
+                    id={`${baseId}-hymn-search`}
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -569,10 +588,14 @@ export function AdminDirectPatchPanel({
           <div className="space-y-4 border-t border-[var(--border-soft)] pt-4">
             {hymn.versions.length > 1 && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <p className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
                   Version linguistique ({hymn.versions.length})
-                </label>
-                <div className="flex flex-wrap gap-2">
+                </p>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label="Version linguistique"
+                >
                   {hymn.versions.map((v) => (
                     <button
                       key={v.id}
@@ -595,10 +618,14 @@ export function AdminDirectPatchPanel({
               directType === 'blocs_melanges' ||
               directType === 'bloc_type_incorrect') && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-block-select`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Bloc concerné *
                 </label>
                 <select
+                  id={`${baseId}-block-select`}
                   value={selectedBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -616,10 +643,10 @@ export function AdminDirectPatchPanel({
             {directType === 'bloc_a_supprimer' && (
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     Blocs à supprimer * ({selectedBlockIndices.length}{' '}
                     {selectedBlockIndices.length > 1 ? 'sélectionnés' : 'sélectionné'})
-                  </label>
+                  </p>
                   {selectedBlockIndices.length > 0 && (
                     <button
                       type="button"
@@ -712,10 +739,14 @@ export function AdminDirectPatchPanel({
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-missing-type-${itemIdx}`}
+                          className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Type de bloc à insérer *
                         </label>
                         <select
+                          id={`${baseId}-missing-type-${itemIdx}`}
                           value={item.expectedBlockType}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -735,10 +766,14 @@ export function AdminDirectPatchPanel({
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-missing-pos-${itemIdx}`}
+                          className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Emplacement *
                         </label>
                         <select
+                          id={`${baseId}-missing-pos-${itemIdx}`}
                           value={item.insertPosition}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -768,12 +803,16 @@ export function AdminDirectPatchPanel({
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-missing-text-${itemIdx}`}
+                        className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         {missingBlocks.length > 1
                           ? `Texte du bloc manquant #${itemIdx + 1} (1 ligne par vers) *`
                           : 'Texte exact (1 ligne par vers) *'}
                       </label>
                       <textarea
+                        id={`${baseId}-missing-text-${itemIdx}`}
                         rows={4}
                         value={item.proposedText || ''}
                         onChange={(e) => {
@@ -813,9 +852,9 @@ export function AdminDirectPatchPanel({
 
             {directType === 'blocs_melanges' && (
               <div className="space-y-3">
-                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                <p className="block text-xs font-semibold text-[var(--text-secondary)]">
                   Découper en {splitParts.length} blocs *
-                </label>
+                </p>
 
                 {splitParts.map((part, partIdx) => (
                   <div
@@ -841,10 +880,14 @@ export function AdminDirectPatchPanel({
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-split-type-${partIdx}`}
+                        className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Type de la partie #{partIdx + 1} *
                       </label>
                       <select
+                        id={`${baseId}-split-type-${partIdx}`}
                         value={part.blockType}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -865,10 +908,14 @@ export function AdminDirectPatchPanel({
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-split-text-${partIdx}`}
+                        className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Texte exact de la partie #{partIdx + 1} (1 ligne par vers) *
                       </label>
                       <textarea
+                        id={`${baseId}-split-text-${partIdx}`}
                         rows={4}
                         value={part.text || ''}
                         onChange={(e) => {
@@ -901,10 +948,14 @@ export function AdminDirectPatchPanel({
 
             {directType === 'bloc_type_incorrect' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-expected-block-type`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Nouveau type de bloc *
                 </label>
                 <select
+                  id={`${baseId}-expected-block-type`}
                   value={expectedBlockType}
                   onChange={(e) => setExpectedBlockType(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -920,9 +971,9 @@ export function AdminDirectPatchPanel({
 
             {directType === 'ordre' && orderIds.length > 0 && (
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                <p className="block text-xs font-semibold text-[var(--text-secondary)]">
                   Ordre des blocs *
-                </label>
+                </p>
                 <div className="divide-y divide-[var(--border-soft)] rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
                   {orderIds.map((id, i) => {
                     const blk = blocks.find((b) => b.id === id);
@@ -942,6 +993,7 @@ export function AdminDirectPatchPanel({
                             type="button"
                             onClick={() => moveOrderItem(i, -1)}
                             disabled={i === 0}
+                            aria-label={`Monter ${blockLabel(blk, i)}`}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-30"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
@@ -950,6 +1002,7 @@ export function AdminDirectPatchPanel({
                             type="button"
                             onClick={() => moveOrderItem(i, 1)}
                             disabled={i === orderIds.length - 1}
+                            aria-label={`Descendre ${blockLabel(blk, i)}`}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-soft)] disabled:opacity-30"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
@@ -964,10 +1017,14 @@ export function AdminDirectPatchPanel({
 
             {directType === 'titre' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-proposed-title`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Nouveau titre *
                 </label>
                 <input
+                  id={`${baseId}-proposed-title`}
                   type="text"
                   value={proposedTitle}
                   onChange={(e) => setProposedTitle(e.target.value)}
@@ -978,10 +1035,14 @@ export function AdminDirectPatchPanel({
 
             {directType === 'numero' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-proposed-number`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Nouveau numéro *
                 </label>
                 <input
+                  id={`${baseId}-proposed-number`}
                   type="text"
                   value={proposedNumber}
                   onChange={(e) => setProposedNumber(e.target.value)}
@@ -992,7 +1053,10 @@ export function AdminDirectPatchPanel({
 
             {directType === 'mauvaise_langue' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-expected-language`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Langue exacte de cette version * (actuelle :{' '}
                   {canonicalLanguageLabel(
                     activeVersion.language?.code,
@@ -1001,6 +1065,7 @@ export function AdminDirectPatchPanel({
                   )
                 </label>
                 <select
+                  id={`${baseId}-expected-language`}
                   value={expectedLanguage}
                   onChange={(e) => setExpectedLanguage(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1018,12 +1083,16 @@ export function AdminDirectPatchPanel({
 
         {(directType === 'bloc_texte' || directType === 'nom_incorrect') && (
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+            <label
+              htmlFor={`${baseId}-proposed-text`}
+              className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+            >
               {directType === 'nom_incorrect'
                 ? 'Nouveau nom de la catégorie *'
                 : 'Texte exact (1 ligne par vers) *'}
             </label>
             <textarea
+              id={`${baseId}-proposed-text`}
               rows={directType === 'nom_incorrect' ? 2 : 5}
               value={proposedText}
               onChange={(e) => setProposedText(e.target.value)}
@@ -1034,10 +1103,14 @@ export function AdminDirectPatchPanel({
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+          <label
+            htmlFor={`${baseId}-review-note`}
+            className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+          >
             Note de modération (optionnel)
           </label>
           <input
+            id={`${baseId}-review-note`}
             type="text"
             value={reviewNote}
             onChange={(e) => setReviewNote(e.target.value)}

@@ -21,7 +21,7 @@ import {
 import {formatHymnPlainText, getShareFilename} from '../core/shareFormat';
 import type {Hymn, HymnVersion, ShareFormatId, ShareThemeId} from '../core/types';
 import {useApp} from '../services/AppContext';
-import {useModalAccessibility} from './useModalAccessibility';
+import {ModalPortal, useModalAccessibility} from './useModalAccessibility';
 import {useSheetDragDismiss} from './useSheetDragDismiss';
 
 const THEME_ICON_MAP: Record<ShareThemeId, typeof Sun> = {
@@ -166,25 +166,27 @@ export function ShareSheetModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-sheet-title"
-    >
+    <ModalPortal>
       <div
-        aria-hidden="true"
-        style={backdropStyle}
-        className="pointer-events-none absolute inset-0 bg-black/55 backdrop-blur-sm"
-      />
-      <div
-        ref={dialogRef}
-        style={sheetStyle}
-        className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl sm:rounded-3xl"
+        className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="share-sheet-title"
       >
+        <div
+          aria-hidden="true"
+          style={backdropStyle}
+          className="pointer-events-none absolute inset-0 bg-black/55 backdrop-blur-sm"
+        />
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          style={sheetStyle}
+          className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] shadow-2xl outline-none sm:rounded-3xl"
+        >
         <div
           {...dragZoneProps}
           className="flex min-h-[32px] cursor-grab touch-none select-none items-center justify-center pt-2.5 pb-1 active:cursor-grabbing sm:hidden"
@@ -369,7 +371,8 @@ export function ShareSheetModal({
             <span>{t('share.shareButton')}</span>
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

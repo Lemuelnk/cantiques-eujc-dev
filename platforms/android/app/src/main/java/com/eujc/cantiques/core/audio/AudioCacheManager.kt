@@ -10,13 +10,17 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import com.eujc.cantiques.BuildConfig
+import com.eujc.cantiques.core.data.CantiquesHttpClient
 import com.eujc.cantiques.core.model.AudioTrack
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
-import java.net.HttpURLConnection
+import java.io.IOException
 import java.net.URL
 import java.security.MessageDigest
 
@@ -31,6 +35,7 @@ object AudioCacheManager {
     private const val STREAM_CACHE_DIR = "media3_audio_cache"
     private const val OFFLINE_AUDIO_DIR = "offline_audio"
     private const val MAX_STREAM_CACHE_BYTES = 150L * 1024L * 1024L // 150 MB
+    private const val MAX_AUDIO_DOWNLOAD_BYTES = 50L * 1024L * 1024L // 50 MB
 
     private val lock = Any()
 
@@ -52,7 +57,9 @@ object AudioCacheManager {
 
     fun createDataSourceFactory(context: Context): DataSource.Factory {
         val appContext = context.applicationContext
-        val upstreamFactory = DefaultDataSource.Factory(appContext)
+        val httpFactory = OkHttpDataSource.Factory(CantiquesHttpClient.media3Client)
+            .setUserAgent("CantiquesEUJC-Android/${BuildConfig.VERSION_NAME}")
+        val upstreamFactory = DefaultDataSource.Factory(appContext, httpFactory)
         return CacheDataSource.Factory()
             .setCache(getSimpleCache(appContext))
             .setUpstreamDataSourceFactory(upstreamFactory)
@@ -101,63 +108,96 @@ object AudioCacheManager {
             if (urlStr.isEmpty()) {
                 error("URL audio manquante")
             }
-            if (!urlStr.startsWith("https://", ignoreCase = true) && !BuildConfig.DEBUG) {
+            val parsedUrl = URL(urlStr)
+            val protocol = parsedUrl.protocol.lowercase()
+            if (protocol != "https" && !(BuildConfig.DEBUG && protocol == "http")) {
                 error("URL audio invalide (HTTPS requis)")
             }
             val keyId = track.id.ifBlank { urlStr }
             val targetFile = offlineFileFor(context, keyId)
             val partFile = File(targetFile.parentFile, "${targetFile.name}.part")
-            if (partFile.exists()) partFile.delete()
 
-            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 15_000
-                readTimeout = 60_000
-                instanceFollowRedirects = true
-            }
+            var lastError: Throwable? = null
+            for (attempt in 0 until 2) {
+                if (partFile.exists()) partFile.delete()
+                try {
+                    val req = Request.Builder()
+                        .url(urlStr)
+                        .get()
+                        .build()
 
-            try {
-                val code = conn.responseCode
-                if (code !in 200..299) {
-                    error("HTTP $code")
-                }
-                val totalBytes = conn.contentLengthLong
-                var downloaded = 0L
-                val buffer = ByteArray(16 * 1024)
+                    val client = CantiquesHttpClient.clientForAttempt(
+                        attempt = attempt,
+                        connectTimeoutSec = 15L,
+                        readTimeoutSec = 60L,
+                        callTimeoutSec = 0L,
+                    )
 
-                if (totalBytes <= 0L) {
-                    onProgress(-1f)
-                }
+                    client.newCall(req).execute().use { response ->
+                        if (!response.isSuccessful) {
+                            throw IllegalStateException("HTTP ${response.code}")
+                        }
+                        val body = response.body
+                            ?: throw IllegalStateException("Réponse audio vide")
+                        val contentType = (body.contentType()?.toString() ?: response.header("Content-Type") ?: "")
+                            .lowercase()
+                        if (contentType.startsWith("text/html") || contentType.startsWith("application/json")) {
+                            throw IllegalStateException("Réponse serveur invalide ($contentType)")
+                        }
+                        val totalBytes = body.contentLength()
+                        if (totalBytes > MAX_AUDIO_DOWNLOAD_BYTES) {
+                            throw IllegalStateException("Fichier audio trop volumineux (> 50 Mo)")
+                        }
 
-                conn.inputStream.use { input ->
-                    FileOutputStream(partFile).use { output ->
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read <= 0) break
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            if (totalBytes > 0L) {
-                                onProgress((downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f))
+                        var downloaded = 0L
+                        val buffer = ByteArray(16 * 1024)
+                        if (totalBytes <= 0L) {
+                            onProgress(-1f)
+                        }
+
+                        body.byteStream().use { input ->
+                            FileOutputStream(partFile).use { output ->
+                                while (true) {
+                                    val read = input.read(buffer)
+                                    if (read <= 0) break
+                                    downloaded += read
+                                    if (downloaded > MAX_AUDIO_DOWNLOAD_BYTES) {
+                                        throw IllegalStateException("Fichier audio trop volumineux (> 50 Mo)")
+                                    }
+                                    output.write(buffer, 0, read)
+                                    if (totalBytes > 0L) {
+                                        onProgress((downloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f))
+                                    }
+                                }
                             }
                         }
+
+                        if (downloaded <= 0L || !partFile.exists() || partFile.length() <= 0L) {
+                            partFile.delete()
+                            throw IOException("Fichier audio vide ou incomplet")
+                        }
+
+                        if (targetFile.exists()) targetFile.delete()
+                        if (!partFile.renameTo(targetFile)) {
+                            partFile.copyTo(targetFile, overwrite = true)
+                            partFile.delete()
+                        }
+                        onProgress(1f)
+                        return@runCatching targetFile
                     }
+                } catch (err: Throwable) {
+                    if (partFile.exists()) {
+                        runCatching { partFile.delete() }
+                    }
+                    lastError = err
+                    if (err is IllegalStateException || attempt == 1) {
+                        throw err
+                    }
+                    delay(600)
                 }
-
-                if (downloaded <= 0L || !partFile.exists() || partFile.length() <= 0L) {
-                    partFile.delete()
-                    error("Fichier audio vide ou incomplet")
-                }
-
-                if (targetFile.exists()) targetFile.delete()
-                if (!partFile.renameTo(targetFile)) {
-                    partFile.copyTo(targetFile, overwrite = true)
-                    partFile.delete()
-                }
-                onProgress(1f)
-                targetFile
-            } finally {
-                conn.disconnect()
             }
+
+            throw lastError ?: IOException("Téléchargement audio échoué")
         }
     }
 

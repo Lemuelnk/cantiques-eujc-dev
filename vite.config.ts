@@ -1,9 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+const ROOT_DIR = import.meta.dirname;
 
 export default defineConfig(() => {
   return {
@@ -13,6 +16,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
+          'theme-init.js',
           'favicon.svg',
           'favicon-16x16.png',
           'favicon-32x32.png',
@@ -67,6 +71,7 @@ export default defineConfig(() => {
             /^\/admin-manifest\.webmanifest$/,
           ],
           globIgnores: [
+            '**/assets/aistudio/**',
             '**/assets/share/sources/**',
             '**/assets/share/themes/**',
             '**/assets/cantiques-eujc/**',
@@ -143,13 +148,30 @@ export default defineConfig(() => {
         },
         closeBundle(error?: Error): void {
           if (error) return;
-          const adminHtmlPath = path.resolve(__dirname, 'dist/admin/index.html');
+          const adminHtmlPath = path.resolve(ROOT_DIR, 'dist/admin/index.html');
+          let adminHtml = '';
           if (fs.existsSync(adminHtmlPath)) {
             const raw = fs.readFileSync(adminHtmlPath, 'utf8');
             const cleaned = raw.replace(/<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/gi, '');
             if (cleaned !== raw) {
               fs.writeFileSync(adminHtmlPath, cleaned, 'utf8');
             }
+            adminHtml = cleaned;
+          }
+
+          const adminSwPath = path.resolve(ROOT_DIR, 'dist/admin-sw.js');
+          if (fs.existsSync(adminSwPath)) {
+            const swRaw = fs.readFileSync(adminSwPath, 'utf8');
+            const themeInitPath = path.resolve(ROOT_DIR, 'dist/theme-init.js');
+            const themeInit = fs.existsSync(themeInitPath) ? fs.readFileSync(themeInitPath, 'utf8') : '';
+            const buildHash = crypto
+              .createHash('sha256')
+              .update(adminHtml)
+              .update(themeInit)
+              .update(swRaw)
+              .digest('hex')
+              .slice(0, 10);
+            fs.writeFileSync(adminSwPath, swRaw.replace('__ADMIN_SW_VERSION__', buildHash), 'utf8');
           }
         },
       },
@@ -160,11 +182,45 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(ROOT_DIR, 'dist');
+          const srcAssets = path.resolve(ROOT_DIR, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      {
+        name: 'seo-staging-noindex',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const cfBranch = process.env.CF_PAGES_BRANCH?.trim();
+          const isStagingOrDev =
+            process.env.VITE_APP_ENV === 'development' ||
+            (Boolean(cfBranch) && cfBranch !== 'main');
+          if (!isStagingOrDev) return;
+
+          const distDir = path.resolve(ROOT_DIR, 'dist');
+          if (!fs.existsSync(distDir)) return;
+
+          fs.writeFileSync(
+            path.join(distDir, 'robots.txt'),
+            'User-agent: *\nDisallow: /\n',
+            'utf8',
+          );
+          fs.rmSync(path.join(distDir, 'sitemap.xml'), {force: true});
+
+          const headersPath = path.join(distDir, '_headers');
+          if (fs.existsSync(headersPath)) {
+            const raw = fs.readFileSync(headersPath, 'utf8');
+            const updated = raw.replace(
+              /^(\/\*\r?\n)(  X-Content-Type-Options:)/m,
+              '$1  X-Robots-Tag: noindex, nofollow\n$2',
+            );
+            if (updated !== raw) {
+              fs.writeFileSync(headersPath, updated, 'utf8');
+            }
           }
         },
       },
@@ -236,14 +292,14 @@ export class ErrorOverlay extends HTMLElement {}
     build: {
       rollupOptions: {
         input: {
-          main: path.resolve(__dirname, 'index.html'),
-          admin: path.resolve(__dirname, 'admin/index.html'),
+          main: path.resolve(ROOT_DIR, 'index.html'),
+          admin: path.resolve(ROOT_DIR, 'admin/index.html'),
         },
       },
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': ROOT_DIR,
       },
     },
     server: {

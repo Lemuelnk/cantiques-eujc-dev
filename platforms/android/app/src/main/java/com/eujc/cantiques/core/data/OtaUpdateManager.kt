@@ -12,16 +12,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
-import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
 sealed interface OtaCheckResult {
@@ -38,45 +35,23 @@ sealed interface OtaInstallOutcome {
     data class Error(val message: String) : OtaInstallOutcome
 }
 
-private class RotatingDns(private val shiftOffset: Int) : Dns {
-    override fun lookup(hostname: String): List<InetAddress> {
-        val all = Dns.SYSTEM.lookup(hostname)
-        if (all.size <= 1 || shiftOffset == 0) return all
-        val shift = ((shiftOffset % all.size) + all.size) % all.size
-        return all.drop(shift) + all.take(shift)
-    }
-}
-
 class OtaUpdateManager(private val context: Context) {
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
     }
 
-    private val baseClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
-            .callTimeout(45, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .followRedirects(true)
-            .followSslRedirects(true)
-            .build()
-    }
-
     private fun clientForAttempt(attempt: Int, forDownload: Boolean = false): OkHttpClient {
-        val builder = baseClient.newBuilder()
-        if (attempt > 0) {
-            builder.dns(RotatingDns(attempt))
+        return if (forDownload) {
+            CantiquesHttpClient.clientForAttempt(
+                attempt = attempt,
+                connectTimeoutSec = 20L,
+                readTimeoutSec = 90L,
+                callTimeoutSec = 0L,
+            )
+        } else {
+            CantiquesHttpClient.clientForAttempt(attempt = attempt)
         }
-        if (forDownload) {
-            builder
-                .connectTimeout(20, TimeUnit.SECONDS)
-                .readTimeout(90, TimeUnit.SECONDS)
-                .callTimeout(0, TimeUnit.SECONDS)
-        }
-        return builder.build()
     }
 
     private fun candidateManifestUrls(): List<String> {

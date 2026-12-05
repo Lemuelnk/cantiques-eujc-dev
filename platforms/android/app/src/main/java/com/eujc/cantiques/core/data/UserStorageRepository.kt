@@ -132,15 +132,37 @@ class UserStorageRepository(private val context: Context) {
         return json.encodeToString(payload)
     }
 
+    companion object {
+        private const val MAX_IMPORT_BYTES = 512 * 1024
+        private const val MAX_FAVORITES = 2000
+        private const val MAX_RECENTS = 20
+        private const val MAX_ID_LENGTH = 128
+        private const val MAX_CATEGORY_LENGTH = 64
+    }
+
     suspend fun importBackupJson(rawJson: String): Result<UserDataExport> = runCatching {
+        require(rawJson.isNotBlank() && rawJson.length <= MAX_IMPORT_BYTES) {
+            "Sauvegarde invalide ou trop volumineuse"
+        }
         val obj = json.parseToJsonElement(rawJson).jsonObject
         require("preferences" in obj || "favorites" in obj || "recents" in obj) {
             "Sauvegarde invalide"
         }
         val parsed = json.decodeFromString<UserDataExport>(rawJson)
+        require(parsed.schemaVersion.length <= 32) {
+            "Version de sauvegarde invalide"
+        }
         val normalizedPrefs = normalizePreferences(parsed.preferences)
-        val cleanFavs = parsed.favorites.filter { it.id.isNotBlank() }.distinctBy { it.id }
-        val cleanRecents = parsed.recents.filter { it.id.isNotBlank() }.distinctBy { it.id }.take(20)
+        val cleanFavs = parsed.favorites
+            .map { StoredHymnRef(id = it.id.trim(), category = it.category.trim(), ts = it.ts) }
+            .filter { it.id.isNotBlank() && it.id.length <= MAX_ID_LENGTH && it.category.length <= MAX_CATEGORY_LENGTH }
+            .distinctBy { it.id }
+            .take(MAX_FAVORITES)
+        val cleanRecents = parsed.recents
+            .map { StoredHymnRef(id = it.id.trim(), category = it.category.trim(), ts = it.ts) }
+            .filter { it.id.isNotBlank() && it.id.length <= MAX_ID_LENGTH && it.category.length <= MAX_CATEGORY_LENGTH }
+            .distinctBy { it.id }
+            .take(MAX_RECENTS)
         context.cantiquesDataStore.edit { store ->
             store[Keys.PREFERENCES] = json.encodeToString(normalizedPrefs)
             store[Keys.FAVORITES] = json.encodeToString(cleanFavs)

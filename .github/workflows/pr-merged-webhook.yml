@@ -1,0 +1,50 @@
+name: Notify Backend on Merged PR
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  notify-pr-merged:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call pr_merged_webhook on cantiques-reports API
+        env:
+          WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET }}
+          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT || 'https://lnk-studio.com/api/cantiques-reports' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+          MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ -z "$WEBHOOK_SECRET" ]; then
+            echo "::notice::ADMIN_WEBHOOK_SECRET non configuré ; notification pr_merged_webhook ignorée."
+            exit 0
+          fi
+
+          PAYLOAD=$(node -e '
+            console.log(JSON.stringify({
+              action: "pr_merged_webhook",
+              environment: process.env.REPORT_API_ENDPOINT.includes("dev.lnk-studio.com") ? "dev" : "prod",
+              prNumber: Number(process.env.PR_NUMBER),
+              prUrl: process.env.PR_URL,
+              prTitle: process.env.PR_TITLE,
+              mergedAt: process.env.MERGED_AT,
+              mergeCommitSha: process.env.MERGE_COMMIT_SHA,
+              baseRef: process.env.BASE_REF,
+            }));
+          ')
+
+          ENDPOINT="${REPORT_API_ENDPOINT%\?*}?action=pr_merged_webhook"
+          curl -fsS -X POST "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "X-Webhook-Secret: ${WEBHOOK_SECRET}" \
+            -d "$PAYLOAD"

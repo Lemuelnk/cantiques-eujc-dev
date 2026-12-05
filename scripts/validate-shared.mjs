@@ -70,6 +70,16 @@ function main() {
     }
   }
 
+  const sitemapPath = path.join(ROOT, 'public', 'sitemap.xml');
+  assert(fs.existsSync(sitemapPath), 'Fichier manquant : public/sitemap.xml');
+  const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
+  assert(sitemapXml.startsWith('<?xml'), 'public/sitemap.xml: en-tête XML manquant');
+  assert(sitemapXml.includes('<urlset'), 'public/sitemap.xml: balise <urlset> manquante');
+  assert(
+    sitemapXml.includes('https://cantiques-eujc.lnk-studio.com/cantique/'),
+    'public/sitemap.xml: URLs de cantiques manquantes',
+  );
+
   console.log(
     `[validate-shared] OK (${catalog.categories.length} catégories, ${searchIdx.items.length} cantiques indexés, ${i18nMeta.locales.length} langues UI, public/data/canonical: ${
       fs.existsSync(publicCanonicalDir) ? fs.readdirSync(publicCanonicalDir).length : 0

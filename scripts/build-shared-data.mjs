@@ -383,6 +383,69 @@ function main() {
     items: Array.from(searchMap.values()),
   };
 
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildSitemapXml(categories, hymns, lastmodDate) {
+  const BASE_URL = 'https://cantiques-eujc.lnk-studio.com';
+  const urls = [
+    {loc: `${BASE_URL}/`, changefreq: 'weekly', priority: '1.0'},
+    {loc: `${BASE_URL}/recherche`, changefreq: 'weekly', priority: '0.8'},
+    {loc: `${BASE_URL}/bibliotheque`, changefreq: 'weekly', priority: '0.8'},
+    {loc: `${BASE_URL}/apropos`, changefreq: 'monthly', priority: '0.5'},
+    {loc: `${BASE_URL}/contribuer`, changefreq: 'monthly', priority: '0.5'},
+    {loc: `${BASE_URL}/signaler`, changefreq: 'monthly', priority: '0.4'},
+  ];
+
+  for (const cat of categories) {
+    if (cat.status !== 'active') continue;
+    urls.push({
+      loc: `${BASE_URL}/categorie/${encodeURIComponent(cat.id)}`,
+      changefreq: 'weekly',
+      priority: '0.7',
+    });
+  }
+
+  const sortedHymns = [...hymns].sort((a, b) => {
+    const catCmp = a.primaryCategory.localeCompare(b.primaryCategory, 'fr');
+    if (catCmp !== 0) return catCmp;
+    return a.routeKey.localeCompare(b.routeKey, 'fr', {numeric: true});
+  });
+
+  for (const hymn of sortedHymns) {
+    urls.push({
+      loc: `${BASE_URL}/cantique/${encodeURIComponent(hymn.primaryCategory)}/${encodeURIComponent(hymn.routeKey)}`,
+      changefreq: 'monthly',
+      priority: '0.6',
+    });
+  }
+
+  const entries = urls
+    .map(
+      (entry) =>
+        `  <url>\n` +
+        `    <loc>${escapeXml(entry.loc)}</loc>\n` +
+        `    <lastmod>${escapeXml(lastmodDate)}</lastmod>\n` +
+        `    <changefreq>${entry.changefreq}</changefreq>\n` +
+        `    <priority>${entry.priority}</priority>\n` +
+        `  </url>`,
+    )
+    .join('\n');
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `${entries}\n` +
+    `</urlset>\n`
+  );
+}
+
   writeJson(path.join(SHARED_DATA_DIR, 'catalog.json'), catalogData);
   writeJson(path.join(PUBLIC_DATA_DIR, 'catalog.json'), catalogData);
 
@@ -391,6 +454,13 @@ function main() {
 
   writeJson(path.join(SHARED_DATA_DIR, 'search-index.json'), searchIndexData);
   writeJson(path.join(PUBLIC_DATA_DIR, 'search-index.json'), searchIndexData);
+
+  const sitemapXml = buildSitemapXml(
+    categories,
+    Array.from(searchMap.values()),
+    now.slice(0, 10),
+  );
+  fs.writeFileSync(path.join(ROOT, 'public', 'sitemap.xml'), sitemapXml, 'utf8');
 
   // Sync share card backgrounds and optional logos if present in legacy-pwa/app/assets
   copyDirectoryIfExists(

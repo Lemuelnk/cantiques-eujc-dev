@@ -16,6 +16,10 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const MAX_RECENTS = 20;
+export const MAX_FAVORITES = 2000;
+export const MAX_IMPORT_BYTES = 512 * 1024;
+const MAX_REF_ID_LENGTH = 128;
+const MAX_CATEGORY_LENGTH = 64;
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'system',
@@ -38,7 +42,7 @@ function normalizeScale(raw: unknown): TextScaleOption {
 }
 
 export function normalizePreferences(raw: unknown): UserPreferences {
-  if (!raw || typeof raw !== 'object') return {...DEFAULT_PREFERENCES};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {...DEFAULT_PREFERENCES};
   const obj = raw as Record<string, unknown>;
   const theme = VALID_THEMES.has(obj.theme as ThemePreference)
     ? (obj.theme as ThemePreference)
@@ -70,14 +74,16 @@ export function normalizeHymnRefs(raw: unknown, maxItems?: number): StoredHymnRe
 
     if (typeof entry === 'string') {
       id = entry.trim();
-    } else if (entry && typeof entry === 'object') {
+    } else if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
       const obj = entry as Record<string, unknown>;
       id = typeof obj.id === 'string' ? obj.id.trim() : '';
       category = typeof obj.category === 'string' ? obj.category.trim() : '';
       ts = typeof obj.ts === 'number' && Number.isFinite(obj.ts) ? obj.ts : ts;
     }
 
-    if (!id || seen.has(id)) continue;
+    if (!id || id.length > MAX_REF_ID_LENGTH || category.length > MAX_CATEGORY_LENGTH || seen.has(id)) {
+      continue;
+    }
     seen.add(id);
     out.push({id, category, ts});
   }
@@ -108,7 +114,7 @@ export function loadFavorites(): StoredHymnRef[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.favorites);
     if (!raw) return [];
-    const normalized = normalizeHymnRefs(JSON.parse(raw));
+    const normalized = normalizeHymnRefs(JSON.parse(raw), MAX_FAVORITES);
     localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(normalized));
     return normalized;
   } catch {
@@ -118,7 +124,7 @@ export function loadFavorites(): StoredHymnRef[] {
 
 export function saveFavorites(items: StoredHymnRef[]): void {
   try {
-    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(items));
+    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(items.slice(0, MAX_FAVORITES)));
   } catch {
     // Ignore storage quota errors
   }
@@ -163,13 +169,29 @@ export function parseUserDataImport(jsonText: string): {
   favorites: StoredHymnRef[];
   recents: StoredHymnRef[];
 } {
+  if (typeof jsonText !== 'string' || jsonText.length === 0 || jsonText.length > MAX_IMPORT_BYTES) {
+    throw new Error('Fichier de sauvegarde trop volumineux ou vide.');
+  }
   const parsed = JSON.parse(jsonText) as Record<string, unknown>;
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('Fichier de sauvegarde invalide.');
+  }
+  if (
+    !('preferences' in parsed) &&
+    !('favorites' in parsed) &&
+    !('recents' in parsed)
+  ) {
+    throw new Error('Fichier de sauvegarde invalide.');
+  }
+  if (
+    parsed.schemaVersion !== undefined &&
+    (typeof parsed.schemaVersion !== 'string' || parsed.schemaVersion.length > 32)
+  ) {
+    throw new Error('Version de sauvegarde invalide.');
   }
   return {
     preferences: normalizePreferences(parsed.preferences),
-    favorites: normalizeHymnRefs(parsed.favorites),
+    favorites: normalizeHymnRefs(parsed.favorites, MAX_FAVORITES),
     recents: normalizeHymnRefs(parsed.recents, MAX_RECENTS),
   };
 }

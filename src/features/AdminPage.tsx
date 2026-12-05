@@ -19,7 +19,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useId, useMemo, useRef, useState} from 'react';
 import type {CanonicalCorpus} from '../core/types';
 import {useApp} from '../services/AppContext';
 import {
@@ -229,6 +229,7 @@ function formatDate(iso?: string | null): string {
 export function AdminPage() {
   const {showToast} = useApp();
   const {params} = useRouter();
+  const baseId = useId();
   const apiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
   const apiEnvironment = useMemo(() => {
     try {
@@ -786,10 +787,14 @@ export function AdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                Jeton Admin (`REVIEW_ADMIN_TOKEN`)
+              <label
+                htmlFor="admin-token-input"
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
+                Jeton d’accès administrateur
               </label>
               <input
+                id="admin-token-input"
                 type="password"
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
@@ -1098,12 +1103,14 @@ export function AdminPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filtrer par titre, ID, texte, auteur…"
+                aria-label="Filtrer les signalements par titre, ID, texte ou auteur"
                 className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] pl-9 pr-3 text-sm text-[var(--text-primary)]"
               />
             </div>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
+              aria-label="Filtrer par type de signalement"
               className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--text-primary)]"
             >
               <option value="all">Tous les types</option>
@@ -1117,6 +1124,7 @@ export function AdminPage() {
               <select
                 value={scopeFilter}
                 onChange={(e) => setScopeFilter(e.target.value)}
+                aria-label="Filtrer par portée"
                 className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
               >
                 <option value="all">Scope : tous</option>
@@ -1127,6 +1135,7 @@ export function AdminPage() {
               <select
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value)}
+                aria-label="Filtrer par source"
                 className="min-h-[42px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--text-primary)]"
               >
                 <option value="all">Source : toutes</option>
@@ -1388,10 +1397,14 @@ export function AdminPage() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-draft-status`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Statut
                         </label>
                         <select
+                          id={`${baseId}-draft-status`}
                           value={draftStatus}
                           onChange={(e) => setDraftStatus(e.target.value as AdminReportStatus)}
                           className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
@@ -1404,10 +1417,14 @@ export function AdminPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-draft-title`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Titre proposé
                         </label>
                         <input
+                          id={`${baseId}-draft-title`}
                           type="text"
                           value={draftProposedTitle}
                           onChange={(e) => setDraftProposedTitle(e.target.value)}
@@ -1415,10 +1432,14 @@ export function AdminPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-draft-number`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Numéro proposé
                         </label>
                         <input
+                          id={`${baseId}-draft-number`}
                           type="text"
                           value={draftProposedNumber}
                           onChange={(e) => setDraftProposedNumber(e.target.value)}
@@ -1430,10 +1451,10 @@ export function AdminPage() {
                     {selectedReport.type === 'bloc_a_supprimer' && (
                       <div className="space-y-2 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
                             Blocs en trop à supprimer ({draftTargetBlocks.length}{' '}
                             {draftTargetBlocks.length > 1 ? 'sélectionnés' : 'sélectionné'})
-                          </label>
+                          </p>
                           {draftTargetBlocks.length > 0 && (
                             <span className="text-[11px] text-[var(--text-tertiary)]">
                               PR supprimera tous les blocs cochés
@@ -1555,14 +1576,18 @@ export function AdminPage() {
                     {selectedReport.type === 'bloc_manquant' && draftMissingBlocks.length > 0 ? (
                       <div className="space-y-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
                             Blocs manquants à insérer ({draftMissingBlocks.length})
-                          </label>
+                          </p>
                           <div>
-                            <label className="mr-2 text-[11px] font-semibold text-[var(--text-secondary)]">
+                            <label
+                              htmlFor={`${baseId}-draft-missing-lang`}
+                              className="mr-2 text-[11px] font-semibold text-[var(--text-secondary)]"
+                            >
                               Langue attendue :
                             </label>
                             <input
+                              id={`${baseId}-draft-missing-lang`}
                               type="text"
                               value={draftExpectedLanguage}
                               onChange={(e) => setDraftExpectedLanguage(e.target.value)}
@@ -1614,10 +1639,14 @@ export function AdminPage() {
 
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                               <div>
-                                <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                <label
+                                  htmlFor={`${baseId}-missing-type-${itemIdx}`}
+                                  className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                                >
                                   Type de bloc
                                 </label>
                                 <select
+                                  id={`${baseId}-missing-type-${itemIdx}`}
                                   value={item.expectedBlockType}
                                   onChange={(e) => {
                                     const val = e.target.value;
@@ -1639,12 +1668,16 @@ export function AdminPage() {
                                 </select>
                               </div>
                               <div>
-                                <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                                <label
+                                  htmlFor={`${baseId}-missing-pos-${itemIdx}`}
+                                  className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                                >
                                   Position d’insertion
                                 </label>
                                 {liveContext?.versionBlocks &&
                                 liveContext.versionBlocks.length > 0 ? (
                                   <select
+                                    id={`${baseId}-missing-pos-${itemIdx}`}
                                     value={item.insertPosition}
                                     onChange={(e) => {
                                       const val = e.target.value;
@@ -1687,6 +1720,7 @@ export function AdminPage() {
                                   </select>
                                 ) : (
                                   <input
+                                    id={`${baseId}-missing-pos-${itemIdx}`}
                                     type="text"
                                     value={item.insertPosition}
                                     onChange={(e) => {
@@ -1707,10 +1741,14 @@ export function AdminPage() {
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                              <label
+                                htmlFor={`${baseId}-missing-text-${itemIdx}`}
+                                className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                              >
                                 Texte du bloc manquant #{itemIdx + 1}
                               </label>
                               <textarea
+                                id={`${baseId}-missing-text-${itemIdx}`}
                                 rows={3}
                                 value={item.proposedText || ''}
                                 onChange={(e) => {
@@ -1751,10 +1789,14 @@ export function AdminPage() {
                       <>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div>
-                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                            <label
+                              htmlFor={`${baseId}-draft-lang`}
+                              className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                            >
                               Langue attendue
                             </label>
                             <input
+                              id={`${baseId}-draft-lang`}
                               type="text"
                               value={draftExpectedLanguage}
                               onChange={(e) => setDraftExpectedLanguage(e.target.value)}
@@ -1763,10 +1805,14 @@ export function AdminPage() {
                             />
                           </div>
                           <div>
-                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                            <label
+                              htmlFor={`${baseId}-draft-btype`}
+                              className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                            >
                               Type de bloc attendu
                             </label>
                             <input
+                              id={`${baseId}-draft-btype`}
                               type="text"
                               value={draftExpectedBlockType}
                               onChange={(e) => setDraftExpectedBlockType(e.target.value)}
@@ -1775,10 +1821,14 @@ export function AdminPage() {
                             />
                           </div>
                           <div>
-                            <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                            <label
+                              htmlFor={`${baseId}-draft-inspos`}
+                              className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                            >
                               Position d’insertion
                             </label>
                             <input
+                              id={`${baseId}-draft-inspos`}
                               type="text"
                               value={draftInsertPosition}
                               onChange={(e) => setDraftInsertPosition(e.target.value)}
@@ -1790,7 +1840,10 @@ export function AdminPage() {
 
                         <div>
                           <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                            <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                            <label
+                              htmlFor={`${baseId}-draft-proposed-text`}
+                              className="block text-xs font-semibold text-[var(--text-secondary)]"
+                            >
                               Texte proposé (`proposedText`)
                             </label>
                             {selectedReport.type === 'bloc_manquant' && (
@@ -1813,6 +1866,7 @@ export function AdminPage() {
                             )}
                           </div>
                           <textarea
+                            id={`${baseId}-draft-proposed-text`}
                             rows={4}
                             value={draftProposedText}
                             onChange={(e) => setDraftProposedText(e.target.value)}
@@ -1824,15 +1878,20 @@ export function AdminPage() {
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <p className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
                           Version ID / Block ID
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        </p>
+                        <div
+                          className="grid grid-cols-2 gap-2"
+                          role="group"
+                          aria-label="Identifiants version et bloc"
+                        >
                           <input
                             type="text"
                             value={draftVersionId}
                             onChange={(e) => setDraftVersionId(e.target.value)}
                             placeholder="versionId"
+                            aria-label="Version ID"
                             className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                           />
                           <input
@@ -1840,20 +1899,26 @@ export function AdminPage() {
                             value={draftBlockId}
                             onChange={(e) => setDraftBlockId(e.target.value)}
                             placeholder="blockId"
+                            aria-label="Block ID"
                             className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <p className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
                           Catégorie / Cantique cible (fusion/déplacement)
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        </p>
+                        <div
+                          className="grid grid-cols-2 gap-2"
+                          role="group"
+                          aria-label="Catégorie et cantique cible"
+                        >
                           <input
                             type="text"
                             value={draftTargetCategory}
                             onChange={(e) => setDraftTargetCategory(e.target.value)}
                             placeholder="targetCategory"
+                            aria-label="Catégorie cible"
                             className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                           />
                           <input
@@ -1861,6 +1926,7 @@ export function AdminPage() {
                             value={draftTargetHymnId}
                             onChange={(e) => setDraftTargetHymnId(e.target.value)}
                             placeholder="targetHymnId"
+                            aria-label="Identifiant du cantique cible"
                             className="min-h-[38px] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                           />
                         </div>
@@ -1870,9 +1936,9 @@ export function AdminPage() {
                     {selectedReport.type === 'blocs_melanges' && draftSplitParts.length >= 2 && (
                       <div className="space-y-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="text-xs font-bold text-[var(--text-primary)]">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
                             Blocs mélangés à scinder ({draftSplitParts.length} parties)
-                          </label>
+                          </p>
                           {(liveContext?.blockLines || selectedReport.currentText) && (
                             <button
                               type="button"
@@ -1924,10 +1990,14 @@ export function AdminPage() {
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                              <label
+                                htmlFor={`${baseId}-split-type-${partIdx}`}
+                                className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                              >
                                 Type de la partie #{partIdx + 1}
                               </label>
                               <select
+                                id={`${baseId}-split-type-${partIdx}`}
                                 value={part.blockType}
                                 onChange={(e) => {
                                   const val = e.target.value;
@@ -1948,10 +2018,14 @@ export function AdminPage() {
                             </div>
 
                             <div>
-                              <label className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                              <label
+                                htmlFor={`${baseId}-split-text-${partIdx}`}
+                                className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                              >
                                 Texte de la partie #{partIdx + 1}
                               </label>
                               <textarea
+                                id={`${baseId}-split-text-${partIdx}`}
                                 rows={3}
                                 value={part.text || ''}
                                 onChange={(e) => {
@@ -1988,10 +2062,14 @@ export function AdminPage() {
                     {(draftNewOrder || (draftSplitConfig && selectedReport.type !== 'blocs_melanges')) && (
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          <label
+                            htmlFor={`${baseId}-draft-new-order`}
+                            className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                          >
                             Ordre (`newOrder` JSON)
                           </label>
                           <input
+                            id={`${baseId}-draft-new-order`}
                             type="text"
                             value={draftNewOrder}
                             onChange={(e) => setDraftNewOrder(e.target.value)}
@@ -1999,10 +2077,14 @@ export function AdminPage() {
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                          <label
+                            htmlFor={`${baseId}-draft-split-config`}
+                            className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                          >
                             Split config (`splitConfig` JSON)
                           </label>
                           <input
+                            id={`${baseId}-draft-split-config`}
                             type="text"
                             value={draftSplitConfig}
                             onChange={(e) => setDraftSplitConfig(e.target.value)}
@@ -2013,10 +2095,14 @@ export function AdminPage() {
                     )}
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-draft-review-note`}
+                        className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Note Admin (`reviewNote`)
                       </label>
                       <input
+                        id={`${baseId}-draft-review-note`}
                         type="text"
                         value={draftReviewNote}
                         onChange={(e) => setDraftReviewNote(e.target.value)}

@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useId, useMemo, useState} from 'react';
 import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageCode, canonicalLanguageLabel} from '../core/text';
 import type {
@@ -338,6 +338,7 @@ function blockDisplayLabel(block: {type: string; number?: string | number | null
 export function ReportPage() {
   const {params, goBack} = useRouter();
   const {catalog, effectiveTheme, searchItems, ensureSearchIndexLoaded, showToast} = useApp();
+  const baseId = useId();
 
   const rawScope = params.get('scope') as ReportScope | null;
   const hymnId = params.get('hymn') || '';
@@ -1083,12 +1084,16 @@ export function ReportPage() {
             {/* Block Selector (bloc_texte, bloc_a_supprimer, blocs_melanges, bloc_type_incorrect, cantiques_melanges) */}
             {(requiresBlockSelect || selectedType === 'cantiques_melanges') && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-block-select`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   {selectedType === 'cantiques_melanges'
                     ? 'Bloc où commence le second cantique (optionnel)'
                     : 'Bloc concerné *'}
                 </label>
                 <select
+                  id={`${baseId}-block-select`}
                   value={selectedBlockIdx}
                   onChange={(e) => setSelectedBlockIdx(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1112,9 +1117,9 @@ export function ReportPage() {
             {selectedType === 'blocs_melanges' && (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     Blocs à séparer ({splitParts.length} parties) *
-                  </label>
+                  </p>
                   {currentSelectedBlock && (
                     <button
                       type="button"
@@ -1158,10 +1163,14 @@ export function ReportPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-split-type-${partIdx}`}
+                        className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Type de cette partie *
                       </label>
                       <select
+                        id={`${baseId}-split-type-${partIdx}`}
                         value={part.blockType}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -1182,11 +1191,15 @@ export function ReportPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-split-text-${partIdx}`}
+                        className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Texte de la partie #{partIdx + 1} (optionnel — si rempli, remplir toutes les
                         parties)
                       </label>
                       <textarea
+                        id={`${baseId}-split-text-${partIdx}`}
                         rows={3}
                         value={part.text || ''}
                         onChange={(e) => {
@@ -1220,10 +1233,14 @@ export function ReportPage() {
             {/* Expected Block Type (bloc_type_incorrect) */}
             {selectedType === 'bloc_type_incorrect' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-expected-block-type`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Type attendu pour ce bloc *
                 </label>
                 <select
+                  id={`${baseId}-expected-block-type`}
                   value={expectedBlockType}
                   onChange={(e) => setExpectedBlockType(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1244,10 +1261,10 @@ export function ReportPage() {
             {selectedType === 'bloc_a_supprimer' && (
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
                     Blocs à supprimer * ({selectedBlockIndices.length}{' '}
                     {selectedBlockIndices.length > 1 ? 'sélectionnés' : 'sélectionné'})
-                  </label>
+                  </p>
                   {selectedBlockIndices.length > 0 && (
                     <button
                       type="button"
@@ -1343,10 +1360,14 @@ export function ReportPage() {
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-missing-type-${itemIdx}`}
+                          className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Type de bloc manquant *
                         </label>
                         <select
+                          id={`${baseId}-missing-type-${itemIdx}`}
                           value={item.expectedBlockType}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -1366,10 +1387,14 @@ export function ReportPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-missing-pos-${itemIdx}`}
+                          className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           Emplacement dans le cantique *
                         </label>
                         <select
+                          id={`${baseId}-missing-pos-${itemIdx}`}
                           value={item.insertPosition}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -1400,12 +1425,16 @@ export function ReportPage() {
 
                     {mode !== 'signaler' && (
                       <div>
-                        <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                        <label
+                          htmlFor={`${baseId}-missing-text-${itemIdx}`}
+                          className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
                           {missingBlocks.length > 1
                             ? `Texte du bloc manquant #${itemIdx + 1} *`
                             : 'Texte proposé *'}
                         </label>
                         <textarea
+                          id={`${baseId}-missing-text-${itemIdx}`}
                           rows={4}
                           value={item.proposedText || ''}
                           onChange={(e) => {
@@ -1495,7 +1524,10 @@ export function ReportPage() {
               selectedType === 'nouvelle_version' ||
               selectedType === 'nouveau_cantique') && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-expected-language`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   {selectedType === 'mauvaise_langue'
                     ? `Langue réelle du texte (actuellement : ${currentLangLabel}) *`
                     : selectedType === 'fusion_cantique'
@@ -1503,6 +1535,7 @@ export function ReportPage() {
                       : 'Langue de la version proposée *'}
                 </label>
                 <select
+                  id={`${baseId}-expected-language`}
                   value={expectedLanguage}
                   onChange={(e) => setExpectedLanguage(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1522,10 +1555,14 @@ export function ReportPage() {
             {/* Duplicate Reason (cantique_doublon, cantique_en_trop, version_mal_rattachee, categorie_en_trop) */}
             {selectedType === 'cantique_doublon' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-dup-reason`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Nature du problème *
                 </label>
                 <select
+                  id={`${baseId}-dup-reason`}
                   value={duplicateReason}
                   onChange={(e) => setDuplicateReason(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1557,13 +1594,26 @@ export function ReportPage() {
             {/* Global Hymn Picker (fusion_cantique, version_mal_rattachee, cantique_doublon) */}
             {needsGlobalHymnSearch && duplicateReason !== 'standalone' && (
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                  {selectedType === 'fusion_cantique'
-                    ? 'Cantique cible avec lequel fusionner'
-                    : selectedType === 'version_mal_rattachee'
-                      ? 'Cantique auquel rattacher cette version'
-                      : 'Cantique original conservé'}
-                </label>
+                {targetHymnId ? (
+                  <p className="block text-xs font-semibold text-[var(--text-secondary)]">
+                    {selectedType === 'fusion_cantique'
+                      ? 'Cantique cible avec lequel fusionner'
+                      : selectedType === 'version_mal_rattachee'
+                        ? 'Cantique auquel rattacher cette version'
+                        : 'Cantique original conservé'}
+                  </p>
+                ) : (
+                  <label
+                    htmlFor={`${baseId}-target-hymn-search`}
+                    className="block text-xs font-semibold text-[var(--text-secondary)]"
+                  >
+                    {selectedType === 'fusion_cantique'
+                      ? 'Cantique cible avec lequel fusionner'
+                      : selectedType === 'version_mal_rattachee'
+                        ? 'Cantique auquel rattacher cette version'
+                        : 'Cantique original conservé'}
+                  </label>
+                )}
 
                 {targetHymnId ? (
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--accent-primary)]">
@@ -1585,6 +1635,7 @@ export function ReportPage() {
                     <div className="flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3">
                       <Search className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                       <input
+                        id={`${baseId}-target-hymn-search`}
                         type="search"
                         value={targetHymnQuery}
                         onChange={(e) => setTargetHymnQuery(e.target.value)}
@@ -1639,10 +1690,14 @@ export function ReportPage() {
               corpus && (
                 <div className="space-y-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    <label
+                      htmlFor={`${baseId}-cat-hymn`}
+                      className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
                       Cantique concerné {selectedType === 'cantique_en_trop' ? '*' : '(optionnel)'}
                     </label>
                     <select
+                      id={`${baseId}-cat-hymn`}
                       value={targetHymnId}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -1670,10 +1725,14 @@ export function ReportPage() {
 
                   {selectedType === 'cantique_en_trop' && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                      <label
+                        htmlFor={`${baseId}-cat-hymn-reason`}
+                        className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
                         Raison
                       </label>
                       <select
+                        id={`${baseId}-cat-hymn-reason`}
                         value={duplicateReason}
                         onChange={(e) => setDuplicateReason(e.target.value)}
                         className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1695,7 +1754,10 @@ export function ReportPage() {
                 scope !== 'liste-cantiques')) && (
               <div className="space-y-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  <label
+                    htmlFor={`${baseId}-target-cat`}
+                    className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                  >
                     {selectedType === 'categorie' || duplicateReason === 'wrong_category'
                       ? 'Catégorie de destination suggérée *'
                       : selectedType === 'nouveau_cantique'
@@ -1703,6 +1765,7 @@ export function ReportPage() {
                         : 'Catégorie concernée *'}
                   </label>
                   <select
+                    id={`${baseId}-target-cat`}
                     value={targetCategory}
                     onChange={(e) => setTargetCategory(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1731,10 +1794,14 @@ export function ReportPage() {
 
                 {targetCategory === '__other__' && (
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    <label
+                      htmlFor={`${baseId}-custom-cat`}
+                      className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
                       Nom de la catégorie souhaitée *
                     </label>
                     <input
+                      id={`${baseId}-custom-cat`}
                       type="text"
                       value={customCategoryName}
                       onChange={(e) => setCustomCategoryName(e.target.value)}
@@ -1746,10 +1813,14 @@ export function ReportPage() {
 
                 {selectedType === 'categorie_en_trop' && (
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                    <label
+                      htmlFor={`${baseId}-cat-dup-reason`}
+                      className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
                       Raison
                     </label>
                     <select
+                      id={`${baseId}-cat-dup-reason`}
                       value={duplicateReason}
                       onChange={(e) => setDuplicateReason(e.target.value)}
                       className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1765,10 +1836,14 @@ export function ReportPage() {
             {/* Domain Picker (categorie_manquante) */}
             {selectedType === 'categorie_manquante' && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-target-domain`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Domaine concerné *
                 </label>
                 <select
+                  id={`${baseId}-target-domain`}
                   value={targetDomain}
                   onChange={(e) => setTargetDomain(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
@@ -1828,10 +1903,14 @@ export function ReportPage() {
 
                 <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                    <label
+                      htmlFor={`${baseId}-move-cat`}
+                      className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
                       Déplacer une rubrique ? (optionnel)
                     </label>
                     <select
+                      id={`${baseId}-move-cat`}
                       value={targetCategory}
                       onChange={(e) => setTargetCategory(e.target.value)}
                       className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
@@ -1845,10 +1924,14 @@ export function ReportPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">
+                    <label
+                      htmlFor={`${baseId}-move-domain`}
+                      className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
                       Vers quel domaine ?
                     </label>
                     <select
+                      id={`${baseId}-move-domain`}
                       value={targetDomain}
                       onChange={(e) => setTargetDomain(e.target.value)}
                       className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
@@ -1871,10 +1954,14 @@ export function ReportPage() {
             {(selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version') && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  <label
+                    htmlFor={`${baseId}-proposed-title`}
+                    className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                  >
                     Titre {selectedType === 'nouveau_cantique' ? '*' : '(si différent)'}
                   </label>
                   <input
+                    id={`${baseId}-proposed-title`}
                     type="text"
                     value={proposedTitle}
                     onChange={(e) => setProposedTitle(e.target.value)}
@@ -1883,10 +1970,14 @@ export function ReportPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                  <label
+                    htmlFor={`${baseId}-proposed-number-opt`}
+                    className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                  >
                     Numéro (optionnel)
                   </label>
                   <input
+                    id={`${baseId}-proposed-number-opt`}
                     type="text"
                     value={proposedNumber}
                     onChange={(e) => setProposedNumber(e.target.value)}
@@ -1900,10 +1991,14 @@ export function ReportPage() {
             {((selectedType === 'numero' && mode === 'correction') ||
               selectedType === 'cantique_ordre') && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-proposed-number`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Numéro ou position exacte {selectedType === 'numero' ? '*' : '(optionnel)'}
                 </label>
                 <input
+                  id={`${baseId}-proposed-number`}
                   type="text"
                   value={proposedNumber}
                   onChange={(e) => setProposedNumber(e.target.value)}
@@ -1922,7 +2017,10 @@ export function ReportPage() {
               selectedType === 'nouveau_cantique' ||
               selectedType === 'audio_melodie') && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-proposed-text`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   {selectedType === 'nom_incorrect' || selectedType === 'categorie_manquante'
                     ? 'Nom exact de la catégorie *'
                     : selectedType === 'titre'
@@ -1934,6 +2032,7 @@ export function ReportPage() {
                           : 'Texte corrigé / proposé *'}
                 </label>
                 <textarea
+                  id={`${baseId}-proposed-text`}
                   rows={
                     selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
                       ? 7
@@ -1958,7 +2057,10 @@ export function ReportPage() {
 
             {/* Description / Comment */}
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-message`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Description / Précisions{' '}
                 {(selectedTypeObj.supportsModeToggle && mode === 'signaler') ||
                 selectedType === 'cantiques_melanges' ||
@@ -1969,6 +2071,7 @@ export function ReportPage() {
                   : '(optionnel)'}
               </label>
               <textarea
+                id={`${baseId}-message`}
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -1980,10 +2083,14 @@ export function ReportPage() {
             {/* Reporter Contact */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-reporter-name`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Votre nom (optionnel)
                 </label>
                 <input
+                  id={`${baseId}-reporter-name`}
                   type="text"
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
@@ -1991,10 +2098,14 @@ export function ReportPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                <label
+                  htmlFor={`${baseId}-reporter-contact`}
+                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                >
                   Email ou téléphone (optionnel)
                 </label>
                 <input
+                  id={`${baseId}-reporter-contact`}
                   type="text"
                   value={reporterContact}
                   onChange={(e) => setReporterContact(e.target.value)}

@@ -11,6 +11,7 @@
   "app.notFoundTitle": "Page introuvable",
   "app.notFoundDesc": "L’adresse demandée ne correspond à aucun cantique ou rubrique.",
   "app.backHome": "Retour à l’accueil",
+  "app.loading": "Chargement…",
 
   "nav.home": "Accueil",
   "nav.search": "Recherche",
