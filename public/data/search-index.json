@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-05T23:16:07.520Z",
+  "generatedAt": "2026-12-05T23:33:51.409Z",
   "totalUniqueHymns": 1131,
   "items": [
     {
@@ -34260,12 +34260,16 @@
           "title": "MUSA MULMANI MUNGU AKAMWAMBIA",
           "normalizedTitle": "musa mulmani mungu akamwambia",
           "number": "114",
-          "previewLine": "Musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi Mungu ni roho."
+          "previewLine": "Musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi Mungu ni roho.",
+          "hasAudio": true,
+          "audioCount": 1
         }
       ],
       "verseCount": 3,
       "previewLine": "Musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi Mungu ni roho.",
-      "normalizedLyrics": "musa mulmani mungu akamwambia musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi mungu ni roho. musa mutumishi akumusikia mungu – eh musa akandika bibilia mwilini, com : -ndio mwanzo wa zambi duniani akandika bibilia mwilini -ubatizo asema ku maji -na sadaka asema makuta yesu aliitwa mwana alimusikia mungu (eh yesu ndio maana aliitwa mukombozi, mukombozi wa zambi duniani. com : -aliitwa simba la wayuda ndio maana aliitwa mukombozi -aliitwa mukate wa mbinguni mungu ni roho tumwabudu rohoni (eh baba ) ndio wale wafanyao uduma. com : -na kadima baba wa imani ndio wale wafanyao uduma -na mutume baba wa imani \" \" \" \" \" \" -baba kyungu baba wa imani \""
+      "normalizedLyrics": "musa mulmani mungu akamwambia musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi mungu ni roho. musa mutumishi akumusikia mungu – eh musa akandika bibilia mwilini, com : -ndio mwanzo wa zambi duniani akandika bibilia mwilini -ubatizo asema ku maji -na sadaka asema makuta yesu aliitwa mwana alimusikia mungu (eh yesu ndio maana aliitwa mukombozi, mukombozi wa zambi duniani. com : -aliitwa simba la wayuda ndio maana aliitwa mukombozi -aliitwa mukate wa mbinguni mungu ni roho tumwabudu rohoni (eh baba ) ndio wale wafanyao uduma. com : -na kadima baba wa imani ndio wale wafanyao uduma -na mutume baba wa imani \" \" \" \" \" \" -baba kyungu baba wa imani \"",
+      "hasAudio": true,
+      "audioCount": 1
     },
     {
       "id": "112f5e0a-4870-57b0-bc43-12beda1f6c8e",
