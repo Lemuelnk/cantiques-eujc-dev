@@ -2,7 +2,7 @@ import {Download, ExternalLink, Moon, Share, ShieldCheck, Sun, WifiOff, X} from 
 import React, {useCallback, useState} from 'react';
 import {useApp} from '../../services/AppContext';
 import {useOnlineStatus, usePWAInstall} from '../../services/pwaHooks';
-import {useModalAccessibility} from '../../ui/useModalAccessibility';
+import {ModalPortal, useModalAccessibility} from '../../ui/useModalAccessibility';
 import {useSheetDragDismiss} from '../../ui/useSheetDragDismiss';
 
 function AdminPWAInstallButton({compact = false}: {compact?: boolean}) {
@@ -45,25 +45,27 @@ function AdminPWAInstallButton({compact = false}: {compact?: boolean}) {
       </button>
 
       {showIOSGuide && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeIOSGuide();
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="admin-ios-install-title"
-        >
+        <ModalPortal>
           <div
-            aria-hidden="true"
-            style={backdropStyle}
-            className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
-          />
-          <div
-            ref={dialogRef}
-            style={sheetStyle}
-            className="relative z-10 w-full max-w-md rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-5 shadow-xl sm:rounded-2xl sm:p-6"
+            className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeIOSGuide();
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-ios-install-title"
           >
+            <div
+              aria-hidden="true"
+              style={backdropStyle}
+              className="pointer-events-none absolute inset-0 bg-black/50 backdrop-blur-sm"
+            />
+            <div
+              ref={dialogRef}
+              tabIndex={-1}
+              style={sheetStyle}
+              className="relative z-10 w-full max-w-md rounded-t-3xl border border-[var(--border-soft)] bg-[var(--bg-sheet)] p-5 shadow-xl outline-none sm:rounded-2xl sm:p-6"
+            >
             <div
               {...dragZoneProps}
               className="-mx-5 -mt-5 mb-1 flex min-h-[36px] cursor-grab touch-none select-none items-center justify-center px-5 pt-3 pb-1.5 active:cursor-grabbing sm:hidden"
@@ -123,6 +125,7 @@ function AdminPWAInstallButton({compact = false}: {compact?: boolean}) {
             </ol>
           </div>
         </div>
+        </ModalPortal>
       )}
     </>
   );

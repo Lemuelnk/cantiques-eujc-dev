@@ -1,7 +1,9 @@
-const ADMIN_CACHE_NAME = 'cantiques-eujc-admin-v1';
+const ADMIN_CACHE_VERSION = '__ADMIN_SW_VERSION__';
+const ADMIN_CACHE_NAME = `cantiques-eujc-admin-${ADMIN_CACHE_VERSION}`;
 const ADMIN_PRECACHE_URLS = [
   '/admin/',
   '/admin/index.html',
+  '/theme-init.js',
   '/admin-manifest.webmanifest',
   '/admin-favicon.svg',
   '/admin-pwa-192x192.png',
@@ -62,29 +64,57 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets used by Admin shell
-  if (
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/admin-') ||
-    /\.(?:js|css|png|svg|ico|woff2)$/i.test(url.pathname)
-  ) {
+  // Content-hashed Vite assets under /assets/: immutable cache-first
+  if (url.pathname.startsWith('/assets/') && /\.(?:js|css|woff2)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && response.ok) {
-              const copy = response.clone();
-              caches.open(ADMIN_CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(ADMIN_CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        });
       }),
+    );
+    return;
+  }
+
+  // Unhashed Admin icons, manifest, and /theme-init.js: network-first with cache fallback
+  if (
+    url.pathname === '/theme-init.js' ||
+    url.pathname.startsWith('/admin-') ||
+    /\.(?:js|css|png|svg|ico|woff2|webmanifest)$/i.test(url.pathname)
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(ADMIN_CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error()),
     );
   }
 });
+
+function sanitizeAdminNotificationUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '/admin/'), self.location.origin);
+    if (
+      parsed.origin === self.location.origin &&
+      (parsed.pathname === '/admin' || parsed.pathname.startsWith('/admin/'))
+    ) {
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+  } catch {
+    // Fallback below
+  }
+  return '/admin/';
+}
 
 self.addEventListener('push', (event) => {
   let payload = {};
@@ -109,9 +139,10 @@ self.addEventListener('push', (event) => {
   else if (payload.message) bodyParts.push(payload.message);
   else bodyParts.push('Un nouveau signalement attend votre modération.');
 
-  const targetUrl =
+  const targetUrl = sanitizeAdminNotificationUrl(
     payload.url ||
-    (reportId ? `/admin/?report=${encodeURIComponent(String(reportId))}` : '/admin/');
+      (reportId ? `/admin/?report=${encodeURIComponent(String(reportId))}` : '/admin/'),
+  );
 
   const options = {
     body: bodyParts.join(' ').slice(0, 220),
@@ -132,23 +163,31 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetUrl = data.url || '/admin/';
-  const reportId = data.reportId || null;
+  const targetUrl = sanitizeAdminNotificationUrl(data.url);
+  const reportId = data.reportId ? String(data.reportId) : null;
 
   event.waitUntil(
     self.clients
       .matchAll({type: 'window', includeUncontrolled: true})
       .then(async (windowClients) => {
         for (const client of windowClients) {
-          if (client.url.includes('/admin')) {
-            client.postMessage({
-              type: 'ADMIN_OPEN_REPORT',
-              reportId,
-              url: targetUrl,
-            });
-            if ('focus' in client) {
-              return client.focus();
+          try {
+            const clientParsed = new URL(client.url);
+            if (
+              clientParsed.origin === self.location.origin &&
+              (clientParsed.pathname === '/admin' || clientParsed.pathname.startsWith('/admin/'))
+            ) {
+              client.postMessage({
+                type: 'ADMIN_OPEN_REPORT',
+                reportId,
+                url: targetUrl,
+              });
+              if ('focus' in client) {
+                return client.focus();
+              }
             }
+          } catch {
+            // Ignore malformed client URL
           }
         }
         if (self.clients.openWindow) {

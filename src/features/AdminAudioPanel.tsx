@@ -9,7 +9,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useId, useMemo, useState} from 'react';
 import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageLabel} from '../core/text';
 import type {
@@ -72,6 +72,7 @@ export function AdminAudioPanel({
   onSuccess: () => void;
 }) {
   const {searchItems, ensureSearchIndexLoaded, showToast} = useApp();
+  const baseId = useId();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedItem, setSelectedItem] = useState<SearchIndexItem | null>(null);
@@ -429,6 +430,7 @@ export function AdminAudioPanel({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher par numéro, titre ou paroles…"
+                aria-label="Rechercher un cantique cible par numéro, titre ou paroles"
                 className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] pl-9 pr-3 text-sm text-[var(--text-primary)]"
               />
             </div>
@@ -470,10 +472,10 @@ export function AdminAudioPanel({
 
         {hymn && (
           <div className="space-y-3 border-t border-[var(--border-soft)] pt-4">
-            <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+            <p className="block text-xs font-semibold text-[var(--text-secondary)]">
               Version associée
-            </label>
-            <div className="flex flex-wrap gap-2">
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Version associée">
               {hymn.versions.map((v) => {
                 const active = targetScope === v.id;
                 const count = v.audio?.length || 0;
@@ -621,10 +623,14 @@ export function AdminAudioPanel({
 
           {sourceMode === 'r2_file' ? (
             <div className="space-y-2.5">
-              <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-r2-file`}
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Fichier audio (MP3 / M4A / AAC / OGG / OPUS — max 25 Mo recommandé) *
               </label>
               <input
+                id={`${baseId}-r2-file`}
                 type="file"
                 accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav"
                 onChange={handleFileChange}
@@ -642,10 +648,14 @@ export function AdminAudioPanel({
             </div>
           ) : (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-external-url`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 URL publique HTTPS du fichier audio *
               </label>
               <input
+                id={`${baseId}-external-url`}
                 type="url"
                 value={externalUrl}
                 onChange={(e) => setExternalUrl(e.target.value)}
@@ -657,10 +667,14 @@ export function AdminAudioPanel({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-track-title`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Titre de la piste
               </label>
               <input
+                id={`${baseId}-track-title`}
                 type="text"
                 value={trackTitle}
                 onChange={(e) => setTrackTitle(e.target.value)}
@@ -669,10 +683,14 @@ export function AdminAudioPanel({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-variant`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Variante
               </label>
               <select
+                id={`${baseId}-variant`}
                 value={variant}
                 onChange={(e) => setVariant(e.target.value as AudioVariant)}
                 className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
@@ -685,10 +703,14 @@ export function AdminAudioPanel({
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-duration`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Durée (secondes)
               </label>
               <input
+                id={`${baseId}-duration`}
                 type="number"
                 min={1}
                 value={durationSec}
@@ -701,10 +723,14 @@ export function AdminAudioPanel({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-attribution`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Interprète / Chorale (attribution)
               </label>
               <input
+                id={`${baseId}-attribution`}
                 type="text"
                 value={attribution}
                 onChange={(e) => setAttribution(e.target.value)}
@@ -713,10 +739,14 @@ export function AdminAudioPanel({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+              <label
+                htmlFor={`${baseId}-license`}
+                className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+              >
                 Licence / Droits
               </label>
               <input
+                id={`${baseId}-license`}
                 type="text"
                 value={license}
                 onChange={(e) => setLicense(e.target.value)}
@@ -737,10 +767,14 @@ export function AdminAudioPanel({
           </label>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+            <label
+              htmlFor={`${baseId}-review-note`}
+              className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+            >
               Note de modération (optionnel)
             </label>
             <input
+              id={`${baseId}-review-note`}
               type="text"
               value={reviewNote}
               onChange={(e) => setReviewNote(e.target.value)}

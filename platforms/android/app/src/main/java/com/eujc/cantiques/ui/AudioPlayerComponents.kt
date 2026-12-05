@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -57,6 +58,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -243,21 +247,26 @@ fun HymnAudioPlayerCard(
                     }
 
                     if (isThisTrackLoaded) {
-                        Surface(
+                        Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { vm.audioController.cyclePlaybackSpeed() },
-                            color = colors.bgElevated,
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, colors.borderSoft),
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(role = Role.Button) { vm.audioController.cyclePlaybackSpeed() },
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                text = formatSpeedLabel(audioState.playbackSpeed),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.textSecondary,
-                            )
+                            Surface(
+                                color = colors.bgElevated,
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, colors.borderSoft),
+                            ) {
+                                Text(
+                                    text = formatSpeedLabel(audioState.playbackSpeed),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textSecondary,
+                                )
+                            }
                         }
                     } else if (tracks.size > 1) {
                         Text(
@@ -294,9 +303,10 @@ fun HymnAudioPlayerCard(
 
                         Surface(
                             modifier = Modifier
-                                .heightIn(min = 34.dp)
+                                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .semantics { selected = active }
+                                .clickable(role = Role.Button) {
                                     selectedTrackIdx = idx
                                     if (audioState.context?.hymnId == trackContext.hymnId && audioState.isPlaying) {
                                         requestNotifSoftIfNeeded()
@@ -345,9 +355,9 @@ fun HymnAudioPlayerCard(
             ) {
                 Surface(
                     modifier = Modifier
-                        .size(46.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             if (isThisTrackLoaded) {
                                 vm.audioController.togglePlayPause()
                             } else {
@@ -465,7 +475,7 @@ fun HymnAudioPlayerCard(
                 ) {
                     if (downloadProgress != null) {
                         Box(
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (downloadProgress < 0f) {
@@ -504,7 +514,7 @@ fun HymnAudioPlayerCard(
                                     }
                                 }
                             },
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Icon(
                                 imageVector = if (isDownloaded) Icons.Outlined.CloudDone else Icons.Outlined.Download,
@@ -525,9 +535,10 @@ fun HymnAudioPlayerCard(
                 ) {
                     Row(
                         modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { vm.audioController.skipToPrevious() }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                            .clickable(role = Role.Button) { vm.audioController.skipToPrevious() }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
@@ -546,9 +557,10 @@ fun HymnAudioPlayerCard(
 
                     Row(
                         modifier = Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { vm.audioController.skipToNext() }
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                            .clickable(role = Role.Button) { vm.audioController.skipToNext() }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
@@ -633,10 +645,10 @@ fun MiniAudioPlayerBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(colors.accentTealSoft)
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             onOpenHymn(ctx.categoryId, ctx.routeKey, ctx.languageCode)
                         },
                     contentAlignment = Alignment.Center,
@@ -652,11 +664,12 @@ fun MiniAudioPlayerBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             onOpenHymn(ctx.categoryId, ctx.routeKey, ctx.languageCode)
                         }
-                        .padding(vertical = 2.dp),
+                        .padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
                     val primaryTitle = track.title?.takeIf { it.isNotBlank() } ?: ctx.hymnTitle
@@ -693,7 +706,7 @@ fun MiniAudioPlayerBar(
 
                 IconButton(
                     onClick = { vm.audioController.togglePlayPause() },
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     if (audioState.isBuffering && !audioState.isPlaying) {
                         CircularProgressIndicator(
@@ -713,7 +726,7 @@ fun MiniAudioPlayerBar(
 
                 IconButton(
                     onClick = { vm.audioController.stopPlayback() },
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,

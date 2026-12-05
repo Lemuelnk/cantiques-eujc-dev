@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Smartphone,
 } from 'lucide-react';
-import {useEffect, useMemo, useState} from 'react';
+import {lazy, Suspense, useEffect, useMemo, useState} from 'react';
 import {canonicalLanguageCode, canonicalLanguageLabel, computeRouteKey} from '../core/text';
 import type {CanonicalCorpus, CanonicalLanguageCode, Hymn} from '../core/types';
 import {useApp} from '../services/AppContext';
@@ -18,7 +18,10 @@ import {useWakeLock} from '../services/pwaHooks';
 import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 import {ReaderSettingsSheet} from '../ui/ReaderSettingsSheet';
 import {Link, useRouter} from '../ui/router';
-import {ShareSheetModal} from '../ui/ShareSheetModal';
+
+const ShareSheetModal = lazy(() =>
+  import('../ui/ShareSheetModal').then((mod) => ({default: mod.ShareSheetModal})),
+);
 
 export function HymnPage({
   categoryId,
@@ -642,13 +645,17 @@ export function HymnPage({
       </nav>
 
       <ReaderSettingsSheet open={showSettings} onClose={() => setShowSettings(false)} />
-      <ShareSheetModal
-        open={showShare}
-        onClose={() => setShowShare(false)}
-        hymn={hymn}
-        version={activeVersion}
-        categoryLabel={categoryLabel}
-      />
+      {showShare && (
+        <Suspense fallback={null}>
+          <ShareSheetModal
+            open={showShare}
+            onClose={() => setShowShare(false)}
+            hymn={hymn}
+            version={activeVersion}
+            categoryLabel={categoryLabel}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

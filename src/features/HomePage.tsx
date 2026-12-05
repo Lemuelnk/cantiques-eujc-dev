@@ -201,11 +201,20 @@ export function HomePage() {
               {query.trim().length > 0 && (
                 <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
                   {instantMatches.length === 0 ? (
-                    <p className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="px-4 py-3 text-xs text-[var(--text-secondary)]"
+                    >
                       {searchItems.length === 0 ? t('home.indexLoading') : t('home.noInstantMatch')}
                     </p>
                   ) : (
                     <>
+                      <p role="status" aria-live="polite" className="sr-only">
+                        {t(instantMatches.length > 1 ? 'search.resultPlural' : 'search.resultSingular', {
+                          count: formatCount(uiLanguage, instantMatches.length),
+                        })}
+                      </p>
                       <div className="divide-y divide-[var(--border-soft)] lg:grid lg:grid-cols-2 lg:gap-px lg:divide-y-0 lg:bg-[var(--border-soft)]">
                         {instantMatches.slice(0, 6).map((item) => {
                           const matchedVersion = resolveSearchMatchVersion(item, query);

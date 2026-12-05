@@ -107,8 +107,11 @@ android {
                 "proguard-rules.pro",
             )
             val releaseSigning = signingConfigs.getByName("release")
+            val isCi = System.getenv("CI") == "true"
             signingConfig = if (releaseSigning.storeFile?.exists() == true) {
                 releaseSigning
+            } else if (isCi) {
+                error("Release signing keystore missing in CI. Configure ANDROID_KEYSTORE_PATH/PASSWORD/ALIAS.")
             } else {
                 signingConfigs.getByName("debug")
             }
@@ -164,6 +167,7 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.datasource)
+    implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.media3.database)
     implementation(libs.squareup.okhttp)
 

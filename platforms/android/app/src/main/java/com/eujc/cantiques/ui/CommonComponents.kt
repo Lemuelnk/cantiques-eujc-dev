@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -91,6 +92,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -192,7 +196,7 @@ fun PwaTopAppBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 1120.dp)
-                        .height(58.dp)
+                        .heightIn(min = 58.dp)
                         .padding(horizontal = adaptive.horizontalPadding),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -200,8 +204,9 @@ fun PwaTopAppBar(
                     Row(
                         modifier = Modifier
                             .weight(1f, fill = false)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable(onClick = onLogoClick)
+                            .clickable(role = Role.Button, onClick = onLogoClick)
                             .padding(vertical = 4.dp, horizontal = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -222,48 +227,58 @@ fun PwaTopAppBar(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         if (showSearchAction) {
-                            Surface(
+                            Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(48.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .clickable(onClick = onSearchClick),
+                                    .clickable(role = Role.Button, onClick = onSearchClick),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(40.dp),
+                                    color = colors.bgPageAlt,
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, colors.borderSoft),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Search,
+                                            contentDescription = vm.tr("nav.search"),
+                                            tint = colors.textSecondary,
+                                            modifier = Modifier.size(19.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(role = Role.Button) {
+                                    val next = if (colors.isDark) "light" else "dark"
+                                    vm.updatePreferences { it.copy(theme = next) }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(40.dp),
                                 color = colors.bgPageAlt,
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, colors.borderSoft),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Outlined.Search,
-                                        contentDescription = vm.tr("nav.search"),
-                                        tint = colors.textSecondary,
+                                        imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                        contentDescription = vm.tr(if (colors.isDark) "theme.toLight" else "theme.toDark"),
+                                        tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
                                         modifier = Modifier.size(19.dp),
                                     )
                                 }
-                            }
-                        }
-
-                        Surface(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    val next = if (colors.isDark) "light" else "dark"
-                                    vm.updatePreferences { it.copy(theme = next) }
-                                },
-                            color = colors.bgPageAlt,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, colors.borderSoft),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (colors.isDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                    contentDescription = vm.tr(if (colors.isDark) "theme.toLight" else "theme.toDark"),
-                                    tint = if (colors.isDark) colors.accentBrass else colors.textSecondary,
-                                    modifier = Modifier.size(19.dp),
-                                )
                             }
                         }
                     }
@@ -359,22 +374,27 @@ fun PwaSubScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (adaptive.isUltraCompact) 10.dp else 12.dp),
     ) {
-        Surface(
+        Box(
             modifier = Modifier
-                .size(if (adaptive.isUltraCompact) 38.dp else 42.dp)
+                .size(48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onBack),
-            color = colors.bgElevated,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, colors.borderSoft),
+                .clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = backContentDescription,
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(19.dp),
-                )
+            Surface(
+                modifier = Modifier.size(if (adaptive.isUltraCompact) 40.dp else 42.dp),
+                color = colors.bgElevated,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, colors.borderSoft),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = backContentDescription,
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
 
@@ -476,7 +496,8 @@ fun PwaHymnRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(
                 start = startPad,
                 end = endPad,
@@ -574,7 +595,7 @@ fun PwaHymnRow(
             if (onToggleFavorite != null) {
                 IconButton(
                     onClick = onToggleFavorite,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
@@ -684,7 +705,7 @@ fun OtaUpdateBanner(
                     }
                 }
                 if (allowDismiss && !otaState.downloading && !result.manifest.mandatory) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = "Ignorer",
@@ -807,7 +828,8 @@ fun PwaReaderComfortPanel(
                             .weight(1f)
                             .heightIn(min = if (adaptive.isUltraCompact) 54.dp else 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { vm.updatePreferences { it.copy(theme = id) } },
+                            .semantics { selected = active }
+                            .clickable(role = Role.Button) { vm.updatePreferences { it.copy(theme = id) } },
                         color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
                         border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
                         shape = RoundedCornerShape(12.dp),
@@ -898,7 +920,8 @@ fun PwaReaderComfortPanel(
                             .weight(1f)
                             .heightIn(min = 56.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable {
+                            .semantics { selected = active }
+                            .clickable(role = Role.Button) {
                                 vm.updatePreferences { it.copy(textScale = scale.multiplier) }
                             },
                         color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
@@ -956,7 +979,8 @@ fun PwaReaderComfortPanel(
                                     .weight(1f)
                                     .heightIn(min = 58.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .clickable { vm.updatePreferences { it.copy(font = id) } },
+                                    .semantics { selected = active }
+                                    .clickable(role = Role.Button) { vm.updatePreferences { it.copy(font = id) } },
                                 color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
                                 border = BorderStroke(1.dp, if (active) colors.accentPrimary else colors.borderSoft),
                                 shape = RoundedCornerShape(12.dp),
@@ -992,8 +1016,9 @@ fun PwaReaderComfortPanel(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 56.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .clickable { vm.updatePreferences { it.copy(keepScreenOn = !it.keepScreenOn) } },
+                .clickable(role = Role.Button) { vm.updatePreferences { it.copy(keepScreenOn = !it.keepScreenOn) } },
             color = colors.bgPageAlt,
             shape = RoundedCornerShape(14.dp),
             border = BorderStroke(1.dp, colors.borderSoft),
@@ -1255,9 +1280,10 @@ fun ShareHymnBottomSheet(
                     val active = themeId == th.id
                     Surface(
                         modifier = Modifier
-                            .heightIn(min = 44.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { themeId = th.id },
+                            .semantics { selected = active }
+                            .clickable(role = Role.Button) { themeId = th.id },
                         color = if (active) colors.accentPrimarySoft else colors.bgPageAlt,
                         border = BorderStroke(
                             1.dp,
@@ -1314,9 +1340,10 @@ fun ShareHymnBottomSheet(
                     val active = formatId == fmt.id
                     Surface(
                         modifier = Modifier
-                            .heightIn(min = 42.dp)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { formatId = fmt.id },
+                            .semantics { selected = active }
+                            .clickable(role = Role.Button) { formatId = fmt.id },
                         color = if (active) colors.accentPrimary else colors.bgPageAlt,
                         shape = RoundedCornerShape(10.dp),
                     ) {

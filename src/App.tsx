@@ -4,22 +4,61 @@
  */
 
 import {lazy, Suspense, useEffect} from 'react';
-import {CategoryPage} from './features/CategoryPage';
-import {FavoritesPage, HistoryPage} from './features/FavoritesHistoryPages';
 import {HomePage} from './features/HomePage';
-import {HymnPage} from './features/HymnPage';
-import {LibraryPage} from './features/LibraryPage';
-import {AboutPage, ContributePage, MorePage} from './features/MoreAboutContributePages';
-import {ReportPage} from './features/ReportPage';
-import {SearchPage} from './features/SearchPage';
-import {SettingsPage} from './features/SettingsPage';
 import {AppProvider, useApp} from './services/AppContext';
 import {AppShell} from './ui/AppShell';
+import {ErrorBoundary} from './ui/ErrorBoundary';
 import {Link, RouterProvider, useRouter} from './ui/router';
 
+const CategoryPage = lazy(() =>
+  import('./features/CategoryPage').then((mod) => ({default: mod.CategoryPage})),
+);
+const HymnPage = lazy(() =>
+  import('./features/HymnPage').then((mod) => ({default: mod.HymnPage})),
+);
+const SearchPage = lazy(() =>
+  import('./features/SearchPage').then((mod) => ({default: mod.SearchPage})),
+);
+const LibraryPage = lazy(() =>
+  import('./features/LibraryPage').then((mod) => ({default: mod.LibraryPage})),
+);
+const FavoritesPage = lazy(() =>
+  import('./features/FavoritesHistoryPages').then((mod) => ({default: mod.FavoritesPage})),
+);
+const HistoryPage = lazy(() =>
+  import('./features/FavoritesHistoryPages').then((mod) => ({default: mod.HistoryPage})),
+);
+const SettingsPage = lazy(() =>
+  import('./features/SettingsPage').then((mod) => ({default: mod.SettingsPage})),
+);
+const MorePage = lazy(() =>
+  import('./features/MoreAboutContributePages').then((mod) => ({default: mod.MorePage})),
+);
+const AboutPage = lazy(() =>
+  import('./features/MoreAboutContributePages').then((mod) => ({default: mod.AboutPage})),
+);
+const ContributePage = lazy(() =>
+  import('./features/MoreAboutContributePages').then((mod) => ({default: mod.ContributePage})),
+);
+const ReportPage = lazy(() =>
+  import('./features/ReportPage').then((mod) => ({default: mod.ReportPage})),
+);
 const AdminPage = lazy(() =>
   import('./features/AdminPage').then((mod) => ({default: mod.AdminPage})),
 );
+
+function RouteLoadingFallback() {
+  const {t} = useApp();
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[var(--text-secondary)]"
+    >
+      {t('app.loading')}
+    </div>
+  );
+}
 
 function AppRoutes() {
   const {pathname} = useRouter();
@@ -51,60 +90,47 @@ function AppRoutes() {
   if (pathname === '/') {
     return <HomePage />;
   }
+
+  let routeElement: React.ReactNode = null;
   if (pathname === '/recherche') {
-    return <SearchPage />;
-  }
-  if (pathname === '/bibliotheque') {
-    return <LibraryPage />;
-  }
-  if (pathname === '/favoris') {
-    return <FavoritesPage />;
-  }
-  if (pathname === '/historique') {
-    return <HistoryPage />;
-  }
-  if (pathname === '/parametres') {
-    return <SettingsPage />;
-  }
-  if (pathname === '/plus') {
-    return <MorePage />;
-  }
-  if (pathname === '/apropos') {
-    return <AboutPage />;
-  }
-  if (pathname === '/contribuer') {
-    return <ContributePage />;
-  }
-  if (pathname === '/signaler') {
-    return <ReportPage />;
-  }
-  if (pathname === '/admin') {
-    return (
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-[var(--text-secondary)]">
-            Chargement de l’espace Admin…
-          </div>
-        }
-      >
-        <AdminPage />
-      </Suspense>
-    );
+    routeElement = <SearchPage />;
+  } else if (pathname === '/bibliotheque') {
+    routeElement = <LibraryPage />;
+  } else if (pathname === '/favoris') {
+    routeElement = <FavoritesPage />;
+  } else if (pathname === '/historique') {
+    routeElement = <HistoryPage />;
+  } else if (pathname === '/parametres') {
+    routeElement = <SettingsPage />;
+  } else if (pathname === '/plus') {
+    routeElement = <MorePage />;
+  } else if (pathname === '/apropos') {
+    routeElement = <AboutPage />;
+  } else if (pathname === '/contribuer') {
+    routeElement = <ContributePage />;
+  } else if (pathname === '/signaler') {
+    routeElement = <ReportPage />;
+  } else if (pathname === '/admin') {
+    routeElement = <AdminPage />;
+  } else {
+    const catMatch = pathname.match(/^\/categorie\/([^/]+)$/);
+    if (catMatch) {
+      routeElement = <CategoryPage categoryId={decodeURIComponent(catMatch[1])} />;
+    } else {
+      const hymnMatch = pathname.match(/^\/cantique\/([^/]+)\/([^/]+)$/);
+      if (hymnMatch) {
+        routeElement = (
+          <HymnPage
+            categoryId={decodeURIComponent(hymnMatch[1])}
+            routeKey={decodeURIComponent(hymnMatch[2])}
+          />
+        );
+      }
+    }
   }
 
-  const catMatch = pathname.match(/^\/categorie\/([^/]+)$/);
-  if (catMatch) {
-    return <CategoryPage categoryId={decodeURIComponent(catMatch[1])} />;
-  }
-
-  const hymnMatch = pathname.match(/^\/cantique\/([^/]+)\/([^/]+)$/);
-  if (hymnMatch) {
-    return (
-      <HymnPage
-        categoryId={decodeURIComponent(hymnMatch[1])}
-        routeKey={decodeURIComponent(hymnMatch[2])}
-      />
-    );
+  if (routeElement) {
+    return <Suspense fallback={<RouteLoadingFallback />}>{routeElement}</Suspense>;
   }
 
   return (
@@ -127,12 +153,16 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <RouterProvider>
-      <AppProvider>
-        <AppShell>
-          <AppRoutes />
-        </AppShell>
-      </AppProvider>
-    </RouterProvider>
+    <ErrorBoundary scope="app">
+      <RouterProvider>
+        <AppProvider>
+          <AppShell>
+            <ErrorBoundary scope="app">
+              <AppRoutes />
+            </ErrorBoundary>
+          </AppShell>
+        </AppProvider>
+      </RouterProvider>
+    </ErrorBoundary>
   );
 }
