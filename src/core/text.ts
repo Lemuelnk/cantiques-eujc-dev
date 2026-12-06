@@ -80,6 +80,30 @@ export function computeRouteKey(hymn: Hymn, hymns: Hymn[]): string {
   return base + '-' + ident + (index > 1 ? '-' + index : '');
 }
 
+export function computeAllRouteKeys(hymns: Hymn[]): Map<string, string> {
+  const result = new Map<string, string>();
+  if (hymns.length === 0) return result;
+  const slugCounts = new Map<string, number>();
+
+  for (const hymn of hymns) {
+    const num = hymn?.versions?.[0]?.source?.number;
+    const base = num != null && String(num).trim() !== '' ? hymnNumberSlug(num) : '';
+    if (!base) {
+      result.set(hymn.id, hymn.id);
+      continue;
+    }
+    const idx = slugCounts.get(base) ?? 0;
+    slugCounts.set(base, idx + 1);
+    if (idx === 0) {
+      result.set(hymn.id, base);
+    } else {
+      const ident = hymnNumberSlug(hymn.id) || 'doublon';
+      result.set(hymn.id, idx > 1 ? `${base}-${ident}-${idx}` : `${base}-${ident}`);
+    }
+  }
+  return result;
+}
+
 export interface TextRange {
   start: number;
   end: number;

@@ -54,6 +54,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -150,10 +155,13 @@ fun SearchScreen(
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = {
-                        query = ""
-                        visibleLimit = 50
-                    }) {
+                    IconButton(
+                        onClick = {
+                            query = ""
+                            visibleLimit = 50
+                        },
+                        modifier = Modifier.size(48.dp),
+                    ) {
                         Icon(Icons.Outlined.Close, contentDescription = vm.tr("search.clear"))
                     }
                 }
@@ -190,9 +198,10 @@ fun SearchScreen(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 38.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable {
+                            .semantics { selected = active }
+                            .clickable(role = Role.Tab) {
                                 mode = m
                                 visibleLimit = 50
                             },
@@ -256,6 +265,7 @@ fun SearchScreen(
                                 languageFilter = ""
                                 visibleLimit = 50
                             },
+                            modifier = Modifier.heightIn(min = 48.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         ) {
                             Text(vm.tr("search.resetFilters"), fontSize = 12.sp)
@@ -272,9 +282,10 @@ fun SearchScreen(
                     val allDomainsActive = domainFilter.isEmpty()
                     Surface(
                         modifier = Modifier
-                            .heightIn(min = 36.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable {
+                            .semantics { selected = allDomainsActive }
+                            .clickable(role = Role.Tab) {
                                 domainFilter = ""
                                 categoryFilter = ""
                                 visibleLimit = 50
@@ -296,9 +307,10 @@ fun SearchScreen(
                         val active = domainFilter == d.id
                         Surface(
                             modifier = Modifier
-                                .heightIn(min = 36.dp)
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .semantics { selected = active }
+                                .clickable(role = Role.Tab) {
                                     domainFilter = d.id
                                     categoryFilter = ""
                                     visibleLimit = 50
@@ -333,9 +345,10 @@ fun SearchScreen(
                         val allCatsActive = categoryFilter.isEmpty()
                         Surface(
                             modifier = Modifier
-                                .heightIn(min = 36.dp)
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .semantics { selected = allCatsActive }
+                                .clickable(role = Role.Tab) {
                                     categoryFilter = ""
                                     visibleLimit = 50
                                 },
@@ -356,9 +369,10 @@ fun SearchScreen(
                             val active = categoryFilter == cat.id
                             Surface(
                                 modifier = Modifier
-                                    .heightIn(min = 36.dp)
+                                    .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
+                                    .semantics { selected = active }
+                                    .clickable(role = Role.Tab) {
                                         categoryFilter = cat.id
                                         visibleLimit = 50
                                     },
@@ -454,7 +468,9 @@ fun SearchScreen(
                             text = countText,
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.textTertiary,
-                            modifier = Modifier.padding(bottom = if (gridResults) 2.dp else 12.dp),
+                            modifier = Modifier
+                                .padding(bottom = if (gridResults) 2.dp else 12.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
 
@@ -600,9 +616,10 @@ fun SearchScreen(
                                     Surface(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .heightIn(min = 38.dp)
+                                            .heightIn(min = 48.dp)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .clickable {
+                                            .semantics { selected = active }
+                                            .clickable(role = Role.Tab) {
                                                 languageFilter = code
                                                 visibleLimit = 50
                                             },
@@ -663,9 +680,10 @@ fun SearchScreen(
 
                 Surface(
                     modifier = Modifier
-                        .heightIn(min = 42.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { filtersOpen = !filtersOpen },
+                        .semantics { selected = filtersOpen }
+                        .clickable(role = Role.Button) { filtersOpen = !filtersOpen },
                     color = if (filtersOpen || activeCollectionFiltersCount > 0) {
                         colors.accentPrimarySoft
                     } else {
@@ -735,9 +753,10 @@ fun SearchScreen(
                     val active = languageFilter == code
                     Surface(
                         modifier = Modifier
-                            .heightIn(min = 38.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable {
+                            .semantics { selected = active }
+                            .clickable(role = Role.Tab) {
                                 languageFilter = code
                                 visibleLimit = 50
                             },

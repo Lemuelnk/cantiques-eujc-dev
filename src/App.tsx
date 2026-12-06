@@ -4,8 +4,10 @@
  */
 
 import {lazy, Suspense, useEffect} from 'react';
+import {DEFAULT_SEO_DESCRIPTION, syncRouteSeoMetadata} from './core/seo';
 import {HomePage} from './features/HomePage';
 import {AppProvider, useApp} from './services/AppContext';
+import {AudioProvider} from './services/AudioContext';
 import {AppShell} from './ui/AppShell';
 import {ErrorBoundary} from './ui/ErrorBoundary';
 import {Link, RouterProvider, useRouter} from './ui/router';
@@ -81,9 +83,17 @@ function AppRoutes() {
     };
 
     if (pathname in titleMap) {
-      document.title = titleMap[pathname];
+      syncRouteSeoMetadata({
+        title: titleMap[pathname],
+        description: DEFAULT_SEO_DESCRIPTION,
+        canonicalPath: pathname,
+      });
     } else if (!pathname.startsWith('/categorie/') && !pathname.startsWith('/cantique/')) {
-      document.title = `${t('app.notFoundTitle')} — ${appName}`;
+      syncRouteSeoMetadata({
+        title: `${t('app.notFoundTitle')} — ${appName}`,
+        description: t('app.notFoundDesc'),
+        canonicalPath: pathname,
+      });
     }
   }, [pathname, t]);
 
@@ -156,11 +166,13 @@ export default function App() {
     <ErrorBoundary scope="app">
       <RouterProvider>
         <AppProvider>
-          <AppShell>
-            <ErrorBoundary scope="app">
-              <AppRoutes />
-            </ErrorBoundary>
-          </AppShell>
+          <AudioProvider>
+            <AppShell>
+              <ErrorBoundary scope="app">
+                <AppRoutes />
+              </ErrorBoundary>
+            </AppShell>
+          </AudioProvider>
         </AppProvider>
       </RouterProvider>
     </ErrorBoundary>

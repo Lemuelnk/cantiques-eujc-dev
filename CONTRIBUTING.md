@@ -13,10 +13,10 @@ Merci de votre intérêt pour **Cantiques EUJC** ! Ce projet communautaire open 
 2. **Traductions multilingues** :
    - Enrichir les versions en **Tshiluba (`lua`)**, **Swahili (`sw`)**, **Lingala (`ln`)**, **Français (`fr`)** et autres langues.
 3. **Développement logiciel** :
-   - **Web / PWA** : `src/` (React 19, TypeScript, Tailwind CSS v4, VitePWA).
-   - **Android** : `platforms/android/` (Kotlin / Jetpack Compose, Phase 3).
-   - **iOS** : `platforms/ios/` (Swift / SwiftUI, Phase 4).
-   - **Outillage partagé** : `scripts/` et `shared/`.
+   - **Web / PWA** : `src/` (React 19, TypeScript, Tailwind CSS v4, VitePWA) et `admin/` (interface Admin isolée).
+   - **Android** : `platforms/android/` (Kotlin / Jetpack Compose + Media3 — Phase 3 implémentée).
+   - **iOS** : `platforms/ios/` (Swift / SwiftUI — Phase 4 préparatoire).
+   - **Outillage partagé & tests** : `scripts/`, `shared/` et `tests/`.
 4. **Accessibilité & Ergonomie** :
    - Contraste, navigation clavier, lecteurs d’écran, affichage sur petits écrans.
 
@@ -70,6 +70,8 @@ Assurez-vous que toutes ces commandes réussissent sans erreur :
 ```bash
 npm run data:validate
 npm run platforms:sync
+npm run android:sync
+npm test
 npm run lint
 npm run build
 ```

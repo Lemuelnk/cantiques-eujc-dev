@@ -1,3 +1,5 @@
+import {isDevHostname} from './reportService';
+
 export interface AndroidReleaseInfo {
   downloadUrl: string | null;
   manifestUrl: string | null;
@@ -18,17 +20,8 @@ function getChannel(): 'prod' | 'dev' {
   const env = String(import.meta.env.VITE_APP_ENV || '').trim().toLowerCase();
   if (env === 'development') return 'dev';
 
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    const isDevHost =
-      host === 'dev-cantiques-eujc.lnk-studio.com' ||
-      host === 'cantiques-eujc-refonte.pages.dev' ||
-      host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
-      host.startsWith('cantiques-eujc-dev.') ||
-      host === 'localhost' ||
-      host.startsWith('127.') ||
-      host.endsWith('.run.app');
-    if (isDevHost) return 'dev';
+  if (typeof window !== 'undefined' && isDevHostname(window.location.hostname)) {
+    return 'dev';
   }
 
   return env === 'production' ? 'prod' : 'dev';
@@ -168,9 +161,14 @@ async function resolveLatestAndroidRelease(): Promise<AndroidReleaseInfo> {
   };
 }
 
-export function getLatestAndroidRelease(): Promise<AndroidReleaseInfo> {
-  if (!cachedPromise) {
-    cachedPromise = resolveLatestAndroidRelease();
+export function getLatestAndroidRelease(forceRefresh = false): Promise<AndroidReleaseInfo> {
+  if (!cachedPromise || forceRefresh) {
+    cachedPromise = resolveLatestAndroidRelease().then((info) => {
+      if (!info.isAvailable) {
+        cachedPromise = null;
+      }
+      return info;
+    });
   }
   return cachedPromise;
 }

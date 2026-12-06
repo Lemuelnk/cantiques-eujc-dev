@@ -36,5 +36,59 @@ jobs:
       - name: TypeScript lint
         run: npm run lint
 
+      - name: Web unit tests
+        run: npm test
+
       - name: Production Vite build
         run: npm run build
+
+  android-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Android or shared changes
+        id: changes
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}"...HEAD | grep -qE '^(platforms/android/|shared/|legacy-pwa/app/data/canonical/|\.github/workflows/ci-pr-verify\.yml)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js 22
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync shared data & Android assets
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          npm run data:build
+          npm run android:sync
+
+      - name: Setup Java 17
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        if: steps.changes.outputs.run == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Run Android unit tests
+        if: steps.changes.outputs.run == 'true'
+        run: gradle -p platforms/android testDevDebugUnitTest

@@ -137,7 +137,7 @@ Vérifier dans **Cloudflare → `lnk-studio.com` → DNS → Records** :
 ---
 
 ### 3.4 Configuration Cloudflare Turnstile (Anti-spam)
-La clé actuellement visible dans le code est `0x4AAAAAAEQr5WmuslOhzvrn`.
+La Site Key publique n’est jamais codée en dur dans le dépôt : elle est injectée au build via `VITE_TURNSTILE_SITE_KEY` (voir § 3.1 et le journal opérationnel ci-dessous).
 
 Dans **Cloudflare Dashboard → Turnstile** :
 1. **Option recommandée (clé dédiée DEV)** :
@@ -685,3 +685,22 @@ Conformément au choix d’architecture validé entre `cantiques-eujc-dev` et `l
   - `POST /api/cantiques-reports` (`action: "apply"` et `action: "apply_direct"`) : ouverture de PR automatique sur `Lemuelnk/cantiques-eujc-dev@main` (résolution via `shared/data/catalog.json` → `legacy-pwa/app/data/canonical/...`).
 - **Turnstile PWA** : le widget Turnstile de `ReportPage` attend le secret serveur **`CANTIQUES_TURNSTILE_SECRET`** (avec fallback `TURNSTILE_SECRET`) côté `lnk-studio-dev` et **`VITE_TURNSTILE_SITE_KEY`** côté Cloudflare Pages `cantiques-eujc-dev`.
 
+---
+
+## 10. Évolutions intégrées (Lots P0 à P3 & Stockage Audio R2)
+
+En complément du journal initial du 25 novembre 2026 ci-dessus, les jalons suivants sont désormais intégrés :
+
+- **Durcissement sécurité backend (Lot P0 côté `lnk-studio-dev`)** :
+  - Validation stricte du `hostname` Turnstile contre les domaines autorisés de l’environnement (rejet HTTP `403`, domaines locaux limités à `DEV`).
+  - Prise en charge de la vérification JWT Cloudflare Access (`REQUIRE_CF_ACCESS` activable) tout en conservant le Bearer token pendant la transition, et propagation de l’identité `reviewed_by`.
+  - Action `pr_merged_webhook` sécurisée par secret temps constant (`ADMIN_WEBHOOK_SECRET`) et garde-fou d’environnement pour clôturer automatiquement les signalements liés aux PR fusionnées.
+  - En-têtes HTTP de sécurité (`X-Content-Type-Options: nosniff`, `Vary: Origin`, `Cache-Control: no-store`) et masquage des erreurs internes D1/GitHub/R2.
+- **Audio Cloudflare R2 & domaine dédié** :
+  - Stockage des pistes MP3 sur Cloudflare R2 servi via le sous-domaine `https://audio.lnk-studio.com` (CORS autorisé pour la PWA).
+  - Référencement dans `Hymn.audio[]` / `HymnVersion.audio[]` (schéma canonique `1.1`) avec comptage automatique `hasAudio` / `audioCount` généré par `scripts/build-shared-data.mjs`.
+- **Lecteurs audio & synchronisation (Lots P2–P3)** :
+  - **Admin PWA (`/admin/`)** : modération des signalements + gestion d’upload audio vers R2 et patch direct des fichiers canoniques.
+  - **Web PWA (`src/`)** : lecteur persistant (`AudioContext`, `audioService`, `HymnAudioPlayerCard`, `GlobalMiniPlayer`), Media Session API, streaming `Range` (`cantiques-audio-stream-v1`) et téléchargement hors ligne contrôlé (`cantiques-audio-offline-v1`).
+  - **Android (`platforms/android/`)** : service Media3 (`CantiquesAudioService`), cache hors ligne (`AudioCacheManager`), et synchronisation des assets via `npm run android:sync`.
+  - **iOS (`platforms/ios/`)** : reste en Phase 4 préparatoire.

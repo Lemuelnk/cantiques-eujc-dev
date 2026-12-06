@@ -117,6 +117,7 @@
   "hymn.notFound": "Ce cantique est introuvable dans cette catégorie.",
   "hymn.viewCategory": "Voir la catégorie",
   "hymn.categoryFallback": "Catégorie",
+  "hymn.openCategoryAria": "Ouvrir la catégorie {category}",
   "hymn.versionsAria": "Versions linguistiques",
   "hymn.keepScreenOn": "Garder l’écran allumé",
   "hymn.screenActive": "Écran actif",

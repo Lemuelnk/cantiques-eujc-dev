@@ -1,7 +1,7 @@
 # Report API Specification
 
-- **Endpoint**: `POST https://lnk-studio.com/api/cantiques-reports`
-- **Bot Protection**: Cloudflare Turnstile (`0x4AAAAAAEQr5WmuslOhzvrn`) passed via `'cf-turnstile-response'` when widget token is present.
+- **Endpoint**: `POST https://lnk-studio.com/api/cantiques-reports` (ou `https://dev.lnk-studio.com/api/cantiques-reports` en environnement DEV, configurable via `VITE_REPORT_API_ENDPOINT`)
+- **Bot Protection**: Cloudflare Turnstile configuré via variable d’environnement (`VITE_TURNSTILE_SITE_KEY`), jeton transmis dans `'cf-turnstile-response'`
 - **Client Metadata**: `appVersion`, `platform` (`"pwa"` | `"android"` | `"ios"`).
 
 ## 1. Scopes (`scope`)

@@ -171,5 +171,6 @@ dependencies {
     implementation(libs.androidx.media3.database)
     implementation(libs.squareup.okhttp)
 
+    testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
 }

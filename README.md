@@ -23,12 +23,12 @@
 
 **Cantiques EUJC** est une initiative communautaire développée pour préserver et rendre facilement accessibles les cantiques de l’Église Universelle de Jésus-Christ sur tous les écrans :
 
-- **Web / PWA (développement)** : [dev-cantiques-eujc.lnk-studio.com](https://dev-cantiques-eujc.lnk-studio.com) — refonte active de la version en production ([cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)), installable sur Android, iOS et ordinateur, avec fonctionnement hors ligne complet.
-- **Android (Kotlin / Jetpack Compose)** : socle prêt dans `platforms/android/` à partir de `shared/`.
-- **iOS (Swift / SwiftUI)** : socle prêt dans `platforms/ios/` à partir de `shared/`.
+- **Web / PWA (développement)** : [dev-cantiques-eujc.lnk-studio.com](https://dev-cantiques-eujc.lnk-studio.com) — refonte active de la version en production ([cantiques-eujc.lnk-studio.com](https://cantiques-eujc.lnk-studio.com)), installable sur Android, iOS et ordinateur, avec fonctionnement hors ligne complet et lecteur audio intégré.
+- **Android (Kotlin / Jetpack Compose)** : application native complète dans `platforms/android/` à partir de `shared/` (lecteur Media3, cache audio hors ligne et mises à jour OTA).
+- **iOS (Swift / SwiftUI)** : socle préparatoire dans `platforms/ios/` à partir de `shared/`.
 
 ### Chiffres du recueil
-- **1 746** cantiques uniques organisés en **37** recueils actifs (*Leçons du Chemin*, *Cantiques du Dimanche*, *Cantiques de prière*, *Autres recueils*).
+- **1 131** cantiques uniques (**1 260** versions) organisés en **37** recueils actifs (*Leçons du Chemin*, *Cantiques du Dimanche*, *Cantiques de prière*, *Autres recueils*).
 - **4** langues principales (**Tshiluba**, **Swahili**, **Lingala**, **Français**) + variantes linguistiques en cours de classement.
 
 ---
@@ -42,11 +42,15 @@
   - Choix de typographie (`Open Sans`, `Lora`, `Atkinson Hyperlegible`, `Système`) et taille du texte (`0.85×` à `1.3×`).
   - Option **Garder l’écran allumé** (Wake Lock) pendant la lecture.
   - Navigation fluide *Cantique précédent / suivant* au sein du recueil.
+- **Lecteur audio hybride (Android natif & Web PWA)** :
+  - Hébergement audio centralisé sur Cloudflare R2 (`https://audio.lnk-studio.com`) sans embarquer les fichiers dans l’APK ni le bundle PWA.
+  - Lecture native en arrière-plan et contrôles sur écran verrouillé (`Media3` sur Android, `Media Session API` + mini-lecteur persistant sur Web PWA), contrôle de vitesse (`0.85× / 1× / 1.25×`) et choix de variante audio.
+  - Téléchargement explicite et mise en cache automatique pour l’écoute hors ligne ; les cantiques sans enregistrement affichent normalement leurs paroles.
 - **Studio de partage illustré (PNG & texte)** :
   - Génération locale d’images haute définition dans **8 formats** (`1:1` à `9:19`) et **4 thèmes** (*Albâtre & Or*, *Sanctuaire*, *Cèdre*, *Lin & Laiton*).
   - Copie formatée des paroles et partage natif.
 - **100 % Hors ligne & données portables** :
-  - Mise en cache complète du recueil en un clic depuis *Paramètres*.
+  - Mise en cache complète du recueil en un clic depuis *Paramètres* et gestion du stockage audio local.
   - Sauvegarde / restauration des favoris, de l’historique et des préférences en JSON (`schemaVersion: "2.0.0"`), sans compte ni pistage.
 
 ---
@@ -69,6 +73,8 @@ npm install
 | `npm run data:build` | Génère `shared/data/*` et synchronise `public/data/` + `assets/share/` |
 | `npm run data:validate` | Vérifie l’intégrité des tokens, index et 37 corpus canoniques |
 | `npm run platforms:sync` | Génère `ThemeTokens.kt` (Android) et `ThemeTokens.swift` (iOS) |
+| `npm run android:sync` | Copie données, traductions i18n et visuels vers `platforms/android/app/src/main/assets/` |
+| `npm test` | Exécute la suite de tests unitaires TypeScript (`tests/*.test.ts`) |
 | `npm run lint` | Vérifie le typage TypeScript (`tsc --noEmit`) |
 | `npm run build` | Compile la PWA de production + Service Worker dans `dist/` |
 
@@ -89,9 +95,9 @@ npm install
 ## Feuille de route multiplateforme
 
 - [x] **Phase 1 — Socle partagé** : tokens (`shared/tokens/`), schémas (`shared/schemas/`), spécifications (`shared/specs/`) et scripts de synchronisation (`scripts/`).
-- [x] **Phase 2 — Web / PWA** : application React + TypeScript + VitePWA hors ligne optimisée mobile, desktop et iOS.
-- [ ] **Phase 3 — Android (Kotlin / Jetpack Compose)** dans `platforms/android/`.
-- [ ] **Phase 4 — iOS (Swift / SwiftUI)** dans `platforms/ios/`.
+- [x] **Phase 2 — Web / PWA** : application React + TypeScript + VitePWA hors ligne (incluant lecteur audio persistant, Media Session, cache hors ligne et espace Admin isolé `/admin/`).
+- [x] **Phase 3 — Android (Kotlin / Jetpack Compose)** : application native hors ligne dans `platforms/android/` (lecteur Media3, cache audio, partage PNG et mises à jour OTA).
+- [ ] **Phase 4 — iOS (Swift / SwiftUI)** dans `platforms/ios/` (socle préparatoire).
 
 ---
 

@@ -117,6 +117,7 @@
   "hymn.notFound": "This hymn could not be found in this category.",
   "hymn.viewCategory": "View category",
   "hymn.categoryFallback": "Category",
+  "hymn.openCategoryAria": "Open category {category}",
   "hymn.versionsAria": "Language versions",
   "hymn.keepScreenOn": "Keep screen awake",
   "hymn.screenActive": "Screen awake",
