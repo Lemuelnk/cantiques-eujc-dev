@@ -2,25 +2,49 @@ import type {ReportMode, ReportScope, ReportType} from '../core/types';
 
 export const APP_VERSION = '2.0.0';
 
+export function isDevHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase();
+  return (
+    host === 'dev-cantiques-eujc.lnk-studio.com' ||
+    host === 'cantiques-eujc-refonte.pages.dev' ||
+    host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
+    host.startsWith('cantiques-eujc-dev.') ||
+    host === 'localhost' ||
+    host.startsWith('127.') ||
+    host.endsWith('.run.app')
+  );
+}
+
+export async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = 12_000,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, {
+      ...init,
+      signal: init.signal ?? controller.signal,
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('Délai d’attente dépassé. Vérifiez votre connexion.');
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
 export function resolveReportApiEndpoint(): string {
   const configured = (import.meta.env.VITE_REPORT_API_ENDPOINT as string | undefined)?.trim();
   if (configured) {
     return configured;
   }
 
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    const isDevHost =
-      host === 'dev-cantiques-eujc.lnk-studio.com' ||
-      host === 'cantiques-eujc-refonte.pages.dev' ||
-      host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
-      host.startsWith('cantiques-eujc-dev.') ||
-      host === 'localhost' ||
-      host.startsWith('127.') ||
-      host.endsWith('.run.app');
-    if (isDevHost) {
-      return 'https://dev.lnk-studio.com/api/cantiques-reports';
-    }
+  if (typeof window !== 'undefined' && isDevHostname(window.location.hostname)) {
+    return 'https://dev.lnk-studio.com/api/cantiques-reports';
   }
 
   return 'https://lnk-studio.com/api/cantiques-reports';
@@ -102,11 +126,23 @@ export interface SubmitReportResult {
 
 export async function submitReport(payload: ReportPayload): Promise<SubmitReportResult> {
   const endpoint = resolveReportApiEndpoint();
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload),
-  });
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      },
+      12_000,
+    );
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Erreur réseau lors de l’envoi.',
+    };
+  }
 
   if (!res.ok) {
     let errorMsg = `Erreur serveur (${res.status})`;

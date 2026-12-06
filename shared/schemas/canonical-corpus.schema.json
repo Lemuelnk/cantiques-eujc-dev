@@ -112,7 +112,7 @@
         },
         "audio": {
           "type": "array",
-          "description": "Pistes audio optionnelles associées à cette version (réservé pour évolution future).",
+          "description": "Pistes audio optionnelles associées à cette version.",
           "items": { "$ref": "#/$defs/AudioTrack" }
         }
       }
@@ -207,7 +207,7 @@
         },
         "audio": {
           "type": "array",
-          "description": "Pistes audio optionnelles au niveau du cantique (réservé pour évolution future).",
+          "description": "Pistes audio optionnelles au niveau du cantique (lues par les lecteurs Web PWA et Android Media3).",
           "items": { "$ref": "#/$defs/AudioTrack" }
         }
       }

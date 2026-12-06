@@ -4,6 +4,7 @@ import {
   Clock,
   Flame,
   FolderOpen,
+  Headphones,
   Heart,
   Search,
   Sparkles,
@@ -261,7 +262,15 @@ export function HomePage() {
                                   {item.languages.map((l) => l.label).join(', ')}
                                 </p>
                               </div>
-                              <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                              <div className="flex shrink-0 items-center gap-2">
+                                {item.hasAudio && (
+                                  <Headphones
+                                    className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                                    aria-label={t('audio.badgeLabel')}
+                                  />
+                                )}
+                                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                              </div>
                             </Link>
                           );
                         })}
@@ -424,7 +433,15 @@ export function HomePage() {
                         {item.languages.map((l) => l.label).join(', ')} · {item.previewLine || t('home.open')}
                       </p>
                     </div>
-                    <Clock className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                    <div className="flex shrink-0 items-center gap-2">
+                      {item.hasAudio && (
+                        <Headphones
+                          className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                          aria-label={t('audio.badgeLabel')}
+                        />
+                      )}
+                      <Clock className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                    </div>
                   </Link>
                 );
               })}

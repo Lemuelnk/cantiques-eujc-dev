@@ -13,16 +13,25 @@ import {
 import React from 'react';
 import {formatCount} from '../core/i18n';
 import {useApp} from '../services/AppContext';
+import {useAudio} from '../services/AudioContext';
 import {useOnlineStatus, usePWAUpdate} from '../services/pwaHooks';
 import {AndroidDownloadButton} from './AndroidDownloadButton';
+import {MiniAudioPlayerBar} from './AudioPlayerComponents';
 import {Link, useRouter} from './router';
 
 export function AppShell({children}: {children: React.ReactNode}) {
   const {pathname} = useRouter();
   const {effectiveTheme, uiLanguage, t, updatePreferences, toasts, dismissToast, favorites} =
     useApp();
+  const {currentTrack, trackContext} = useAudio();
   const isOnline = useOnlineStatus();
   const {needRefresh, applyUpdate, dismissUpdate} = usePWAUpdate();
+  const hasMiniPlayer =
+    Boolean(currentTrack && trackContext) &&
+    pathname !==
+      `/cantique/${encodeURIComponent(trackContext!.categoryId)}/${encodeURIComponent(
+        trackContext!.routeKey,
+      )}`;
 
   const toggleTheme = () => {
     updatePreferences({theme: effectiveTheme === 'dark' ? 'light' : 'dark'});
@@ -165,7 +174,15 @@ export function AppShell({children}: {children: React.ReactNode}) {
       <main
         id="main-content"
         tabIndex={-1}
-        className={`flex-1 outline-none ${hideNav ? 'pb-24 lg:pb-10' : 'pb-22 lg:pb-10'}`}
+        className={`flex-1 outline-none ${
+          hasMiniPlayer
+            ? hideNav
+              ? 'pb-38 lg:pb-24'
+              : 'pb-36 lg:pb-24'
+            : hideNav
+              ? 'pb-24 lg:pb-10'
+              : 'pb-22 lg:pb-10'
+        }`}
       >
         {children}
       </main>
@@ -241,10 +258,16 @@ export function AppShell({children}: {children: React.ReactNode}) {
         </nav>
       )}
 
+      <MiniAudioPlayerBar />
+
       {/* Non-blocking Toasts */}
       {toasts.length > 0 && (
         <div
-          className="no-print pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6"
+          className={`no-print pointer-events-none fixed left-0 right-0 z-50 flex flex-col items-center gap-2 px-4 ${
+            hasMiniPlayer
+              ? 'bottom-[calc(8rem+env(safe-area-inset-bottom))] lg:bottom-20'
+              : 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6'
+          }`}
           aria-live="polite"
         >
           {toasts.map((toast) => (

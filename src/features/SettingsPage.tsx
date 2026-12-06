@@ -1,8 +1,10 @@
-import {CheckCircle2, Download, Globe, HardDriveDownload, Upload} from 'lucide-react';
-import React, {useRef, useState} from 'react';
+import {CheckCircle2, Download, Globe, HardDriveDownload, Headphones, Trash2, Upload} from 'lucide-react';
+import React, {useEffect, useRef, useState} from 'react';
 import {formatCount, isPartialLocale, UI_LANGUAGES} from '../core/i18n';
 import type {UiLanguagePreference} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {useAudio} from '../services/AudioContext';
+import {formatAudioStorageSize} from '../services/audioService';
 import {precacheAllOfflineData} from '../services/catalogService';
 import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {PWAInstallButton} from '../ui/PWAInstallButton';
@@ -19,12 +21,17 @@ export function SettingsPage() {
     importUserDataJson,
     showToast,
   } = useApp();
+  const {storageStats, refreshStorageStats, clearStreamCache, clearAllAudio} = useAudio();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [offlineSyncing, setOfflineSyncing] = useState(false);
   const [offlineProgress, setOfflineProgress] = useState<{done: number; total: number} | null>(
     null,
   );
+
+  useEffect(() => {
+    void refreshStorageStats();
+  }, [refreshStorageStats]);
 
   const selectedLangPref: UiLanguagePreference = preferences.uiLanguage ?? 'system';
 
@@ -231,6 +238,53 @@ export function SettingsPage() {
           />
         </div>
       </section>
+      {/* Audio & Offline Cache */}
+      {storageStats.supported && (
+        <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-soft)] space-y-4 sm:p-6">
+          <div className="flex items-center gap-2.5">
+            <Headphones className="h-5 w-5 shrink-0 text-[var(--accent-teal)]" />
+            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+              {t('audio.settingsTitle')}
+            </h2>
+          </div>
+          <p className="text-sm tabular-nums text-[var(--text-secondary)]">
+            {t('audio.settingsDesc', {
+              offlineCount: formatCount(uiLanguage, storageStats.offlineCount),
+              offlineSize: formatAudioStorageSize(storageStats.offlineBytes),
+              cacheSize: formatAudioStorageSize(storageStats.streamCacheBytes),
+            })}
+          </p>
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              disabled={storageStats.streamCacheBytes <= 0 && storageStats.streamCacheCount <= 0}
+              onClick={async () => {
+                await clearStreamCache();
+                showToast(t('audio.cacheClearedToast'), 'info');
+              }}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-page)] disabled:opacity-45"
+            >
+              <Trash2 className="h-4 w-4 shrink-0" />
+              <span>{t('audio.clearStreamCache')}</span>
+            </button>
+            {(storageStats.offlineCount > 0 ||
+              storageStats.streamCacheBytes > 0 ||
+              storageStats.streamCacheCount > 0) && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await clearAllAudio();
+                  showToast(t('audio.allClearedToast'), 'info');
+                }}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[#B4303A] transition hover:bg-[var(--bg-page)] dark:text-[#FF8A93]"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" />
+                <span>{t('audio.clearAllAudio')}</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
         </div>
       </div>
     </div>

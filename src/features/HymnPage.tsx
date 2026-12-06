@@ -4,17 +4,26 @@ import {
   ChevronDown,
   ChevronUp,
   Flag,
+  Headphones,
   Heart,
   Share2,
   SlidersHorizontal,
   Smartphone,
 } from 'lucide-react';
 import {lazy, Suspense, useEffect, useMemo, useState} from 'react';
+import {CANONICAL_SITE_ORIGIN, syncRouteSeoMetadata} from '../core/seo';
 import {canonicalLanguageCode, canonicalLanguageLabel, computeRouteKey} from '../core/text';
 import type {CanonicalCorpus, CanonicalLanguageCode, Hymn} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {useAudio} from '../services/AudioContext';
+import {
+  getAllPlayableTracksForHymn,
+  getOtherAudioVersions,
+  getTracksForHymnVersion,
+} from '../services/audioService';
 import {findHymnInCorpus, loadCorpusByCategory} from '../services/catalogService';
 import {useWakeLock} from '../services/pwaHooks';
+import {HymnAudioPlayerCard} from '../ui/AudioPlayerComponents';
 import {ReaderPreferencesPanel} from '../ui/ReaderPreferencesPanel';
 import {ReaderSettingsSheet} from '../ui/ReaderSettingsSheet';
 import {Link, useRouter} from '../ui/router';
@@ -41,6 +50,7 @@ export function HymnPage({
     recordRecent,
     showToast,
   } = useApp();
+  const {syncOfflineStateForTracks} = useAudio();
 
   const [corpus, setCorpus] = useState<CanonicalCorpus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,9 +117,14 @@ export function HymnPage({
   const prevHymn = currentIdx > 0 ? hymns[currentIdx - 1] : null;
   const nextHymn = currentIdx >= 0 && currentIdx < hymns.length - 1 ? hymns[currentIdx + 1] : null;
 
+  const hymnId = hymn?.id || null;
+  useEffect(() => {
+    if (!hymnId) return;
+    recordRecent(hymnId, categoryId);
+  }, [hymnId, categoryId, recordRecent]);
+
   useEffect(() => {
     if (!hymn) return;
-    recordRecent(hymn.id, categoryId);
     if (preferredLangCode) {
       const matchedIdx = (hymn.versions || []).findIndex(
         (v) => canonicalLanguageCode(v.language?.code) === preferredLangCode,
@@ -118,7 +133,7 @@ export function HymnPage({
     } else {
       setVersionIndex(0);
     }
-  }, [hymn, categoryId, preferredLangCode, recordRecent]);
+  }, [hymn, preferredLangCode]);
 
   const categoryMeta = useMemo(
     () => catalog?.categories.find((c) => c.id === categoryId),
@@ -131,14 +146,55 @@ export function HymnPage({
   const activeVersion =
     hymn?.versions?.[versionIndex] || hymn?.versions?.[0] || null;
 
+  const versionAudioTracks = useMemo(
+    () => getTracksForHymnVersion(hymn, activeVersion),
+    [hymn, activeVersion],
+  );
+  const allPlayableHymnTracks = useMemo(() => getAllPlayableTracksForHymn(hymn), [hymn]);
+  const otherAudioVersions = useMemo(
+    () => getOtherAudioVersions(hymn, activeVersion),
+    [hymn, activeVersion],
+  );
+
   useEffect(() => {
-    if (activeVersion && hymn) {
-      document.title = `${activeVersion.title || hymn.title} — Cantiques EUJC`;
+    if (allPlayableHymnTracks.length > 0) {
+      void syncOfflineStateForTracks(allPlayableHymnTracks);
     }
-    return () => {
-      document.title = 'Cantiques EUJC';
-    };
-  }, [activeVersion, hymn]);
+  }, [allPlayableHymnTracks, syncOfflineStateForTracks]);
+
+  const resolvedRouteKey = match?.routeKey || routeKey;
+  useEffect(() => {
+    if (!activeVersion || !hymn) return;
+    const title = activeVersion.title || hymn.title;
+    const num = activeVersion.source?.number;
+    const prefix = num != null && String(num).trim() !== '' ? `N° ${String(num).trim()} · ` : '';
+    const langLabel = canonicalLanguageLabel(
+      activeVersion.language?.code,
+      activeVersion.language?.label,
+    );
+    const firstLine =
+      activeVersion.content?.find((b) => Array.isArray(b.lines) && b.lines.length > 0)?.lines?.[0] ||
+      '';
+    const canonicalPath = `/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(resolvedRouteKey)}`;
+
+    syncRouteSeoMetadata({
+      title: `${title} — Cantiques EUJC`,
+      description: `${prefix}${title} (${langLabel} · ${categoryLabel})${firstLine ? ` — ${firstLine}` : ''}`,
+      canonicalPath,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'MusicComposition',
+        name: title,
+        inLanguage: canonicalLanguageCode(activeVersion.language?.code),
+        url: `${CANONICAL_SITE_ORIGIN}${canonicalPath}`,
+        isPartOf: {
+          '@type': 'CollectionPage',
+          name: categoryLabel,
+          url: `${CANONICAL_SITE_ORIGIN}/categorie/${encodeURIComponent(categoryId)}`,
+        },
+      },
+    });
+  }, [activeVersion, hymn, categoryId, categoryLabel, resolvedRouteKey]);
 
   // Desktop ArrowLeft / ArrowRight quick navigation when no sheet is open
   useEffect(() => {
@@ -213,7 +269,7 @@ export function HymnPage({
       <div className="no-print mb-4 flex items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-2.5 sm:mb-6 sm:pb-3">
         <Link
           to={`/categorie/${encodeURIComponent(categoryId)}`}
-          aria-label={`Ouvrir la catégorie ${categoryMeta?.title || categoryLabel}`}
+          aria-label={t('hymn.openCategoryAria', {category: categoryMeta?.title || categoryLabel})}
           className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)] sm:px-2.5"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" />
@@ -333,6 +389,46 @@ export function HymnPage({
             </div>
           )}
         </header>
+
+        {versionAudioTracks.length > 0 ? (
+          <HymnAudioPlayerCard
+            tracks={versionAudioTracks}
+            trackContext={{
+              hymnId: hymn.id,
+              hymnTitle: displayTitle,
+              hymnNumber: sourceNum != null ? String(sourceNum).trim() : null,
+              categoryId,
+              routeKey: resolvedRouteKey,
+              versionId: activeVersion.id,
+              languageCode: canonicalLanguageCode(activeVersion.language?.code),
+              languageLabel,
+            }}
+          />
+        ) : (
+          otherAudioVersions.length > 0 && (
+            <div className="my-5 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] px-3.5 py-2.5">
+              <Headphones className="h-4 w-4 shrink-0 text-[var(--accent-teal)]" />
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {t('audio.otherVersionHint')}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {otherAudioVersions.map(({index, version}) => (
+                  <button
+                    key={version.id}
+                    type="button"
+                    onClick={() => {
+                      setVersionIndex(index);
+                      setPreferredLangCode(canonicalLanguageCode(version.language?.code));
+                    }}
+                    className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent-teal-soft)] px-2.5 text-xs font-semibold text-[var(--accent-teal)] transition hover:opacity-85 whitespace-nowrap"
+                  >
+                    {canonicalLanguageLabel(version.language?.code, version.language?.label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        )}
 
         {/* Lyrics Blocks */}
         <div

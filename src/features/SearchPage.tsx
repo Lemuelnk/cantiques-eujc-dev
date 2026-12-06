@@ -1,4 +1,4 @@
-import {ArrowRight, Filter, Search, X} from 'lucide-react';
+import {ArrowRight, Filter, Headphones, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {formatCount} from '../core/i18n';
 import {computeSearchCounts, filterSearchItems, resolveSearchMatchVersion} from '../core/search';
@@ -466,6 +466,12 @@ export function SearchPage() {
                         </p>
                       </div>
 
+                      {item.hasAudio && (
+                        <Headphones
+                          className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                          aria-label={t('audio.badgeLabel')}
+                        />
+                      )}
                       <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                     </Link>
                   );

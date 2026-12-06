@@ -117,6 +117,19 @@ export default defineConfig(() => {
                 cacheableResponse: {statuses: [0, 200]},
               },
             },
+            {
+              urlPattern: /^https:\/\/audio\.lnk-studio\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'cantiques-audio-stream-v1',
+                rangeRequests: true,
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {statuses: [0, 200]},
+              },
+            },
           ],
         },
         devOptions: {

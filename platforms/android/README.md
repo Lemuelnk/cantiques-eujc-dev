@@ -1,6 +1,6 @@
 # Application Android — Cantiques EUJC
 
-Application native **Kotlin 2.1 + Jetpack Compose + Material 3**, 100 % hors ligne pour la lecture, la recherche, les favoris, l’historique, la sauvegarde JSON (`schemaVersion: "2.0.0"`) et le studio de partage PNG (`1:1` à `9:19`).
+Application native **Kotlin 2.1 + Jetpack Compose + Material 3**, 100 % hors ligne pour la lecture, la recherche, les favoris, l’historique, la sauvegarde JSON (`schemaVersion: "2.0.0"`), le studio de partage PNG (`1:1` à `9:19`), et équipée d’un **lecteur audio natif Media3** avec cache hors ligne.
 
 ## Architecture & Synchronisation
 - **Tokens partagés** : `platforms/android/shared-tokens/ThemeTokens.kt` (inclus directement dans `sourceSets.main.kotlin`, généré via `npm run platforms:sync`).
@@ -8,6 +8,9 @@ Application native **Kotlin 2.1 + Jetpack Compose + Material 3**, 100 % hors lig
   - `public/data/**` → `app/src/main/assets/data/`
   - `shared/i18n/*.json` → `app/src/main/assets/i18n/`
   - `public/assets/share/{themes,logo}/**` → `app/src/main/assets/share/`
+- **Audio natif (`core/audio/` & `ui/AudioPlayerComponents.kt`)** :
+  - `CantiquesAudioService` (`MediaSessionService` avec `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) : lecture persistante en arrière-plan et contrôles écran verrouillé.
+  - `AudioPlaybackController` + `AudioCacheManager` (ExoPlayer / OkHttp + SimpleCache) : streaming R2 (`audio.lnk-studio.com`), mise en cache automatique à l’écoute, téléchargement explicite hors ligne, vitesse (`0.85× / 1× / 1.25×`) et gestion du stockage dans *Paramètres*.
 - **Flavors** :
   - `dev` : `com.eujc.cantiques.dev` (*Cantiques EUJC DEV*) → pointe vers `https://dev-cantiques-eujc.lnk-studio.com`
   - `prod` : `com.eujc.cantiques` (*Cantiques EUJC*) → pointe vers `https://cantiques-eujc.lnk-studio.com`

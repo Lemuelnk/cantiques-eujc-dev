@@ -67,6 +67,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -266,9 +269,9 @@ fun HymnReaderScreen(
                         Row(
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 44.dp)
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = onBack)
+                                .clickable(role = Role.Button, onClick = onBack)
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -295,9 +298,10 @@ fun HymnReaderScreen(
                             // Wake Lock toggle pill (matching HymnPage.tsx)
                             Surface(
                                 modifier = Modifier
-                                    .heightIn(min = 38.dp)
+                                    .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .clickable {
+                                    .semantics { selected = preferences.keepScreenOn }
+                                    .clickable(role = Role.Button) {
                                         val next = !preferences.keepScreenOn
                                         vm.updatePreferences { it.copy(keepScreenOn = next) }
                                         Toast.makeText(
@@ -344,7 +348,7 @@ fun HymnReaderScreen(
 
                             IconButton(
                                 onClick = onOpenSearch,
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(48.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
@@ -365,7 +369,7 @@ fun HymnReaderScreen(
                                             versionId = version.id,
                                         )
                                     },
-                                    modifier = Modifier.size(40.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Flag,
@@ -571,9 +575,10 @@ fun HymnReaderScreen(
                                             val active = idx == selectedVersionIdx
                                             Surface(
                                                 modifier = Modifier
-                                                    .heightIn(min = 42.dp)
+                                                    .heightIn(min = 48.dp)
                                                     .clip(RoundedCornerShape(12.dp))
-                                                    .clickable {
+                                                    .semantics { selected = active }
+                                                    .clickable(role = Role.Tab) {
                                                         selectedVersionIdx = idx
                                                         vm.setPreferredHymnLang(canonicalLanguageCode(v.language.code))
                                                     },
@@ -652,20 +657,25 @@ fun HymnReaderScreen(
                                         otherAudioVersions.forEach { (idx, v) ->
                                             Surface(
                                                 modifier = Modifier
+                                                    .heightIn(min = 48.dp)
                                                     .clip(RoundedCornerShape(10.dp))
-                                                    .clickable {
+                                                    .clickable(role = Role.Button) {
                                                         selectedVersionIdx = idx
                                                         vm.setPreferredHymnLang(canonicalLanguageCode(v.language.code))
                                                     },
                                                 color = colors.accentTealSoft,
                                                 shape = RoundedCornerShape(10.dp),
                                             ) {
-                                                Text(
-                                                    text = canonicalLanguageLabel(v.language.code, v.language.label),
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = colors.accentTeal,
-                                                )
+                                                Box(
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Text(
+                                                        text = canonicalLanguageLabel(v.language.code, v.language.label),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = colors.accentTeal,
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -801,6 +811,7 @@ fun HymnReaderScreen(
                                             versionId = version.id,
                                         )
                                     },
+                                    modifier = Modifier.heightIn(min = 48.dp),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                 ) {
                                     Icon(
@@ -882,7 +893,7 @@ fun HymnReaderScreen(
                                         OutlinedButton(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(min = 42.dp),
+                                                .heightIn(min = 48.dp),
                                             shape = RoundedCornerShape(12.dp),
                                             enabled = prevHymn != null,
                                             contentPadding = PaddingValues(horizontal = 10.dp),
@@ -904,7 +915,7 @@ fun HymnReaderScreen(
                                         OutlinedButton(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(min = 42.dp),
+                                                .heightIn(min = 48.dp),
                                             shape = RoundedCornerShape(12.dp),
                                             enabled = nextHymn != null,
                                             contentPadding = PaddingValues(horizontal = 10.dp),
@@ -932,9 +943,10 @@ fun HymnReaderScreen(
                                         Surface(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(min = 42.dp)
+                                                .heightIn(min = 48.dp)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .clickable {
+                                                .semantics { selected = isFavorite }
+                                                .clickable(role = Role.Button) {
                                                     val nextFav = !isFavorite
                                                     vm.toggleFavorite(hymn.id, categoryId)
                                                     Toast.makeText(
@@ -974,7 +986,7 @@ fun HymnReaderScreen(
                                         OutlinedButton(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(min = 42.dp),
+                                                .heightIn(min = 48.dp),
                                             shape = RoundedCornerShape(12.dp),
                                             contentPadding = PaddingValues(horizontal = 10.dp),
                                             onClick = { showShareSheet = true },
@@ -1073,9 +1085,11 @@ private fun WorshipBarAction(
     val tint = if (active) colors.accentBrass else colors.textSecondary
     Column(
         modifier = modifier
+            .heightIn(min = 48.dp)
             .alpha(if (enabled) 1f else 0.32f)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { selected = active }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),

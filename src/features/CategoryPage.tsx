@@ -1,15 +1,17 @@
-import {ArrowLeft, ArrowRight, Flag, Heart, Search, X} from 'lucide-react';
+import {ArrowLeft, ArrowRight, Flag, Headphones, Heart, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {formatCount} from '../core/i18n';
 import {type CategorySortMode, sortCategoryHymns} from '../core/search';
+import {CANONICAL_SITE_ORIGIN, syncRouteSeoMetadata} from '../core/seo';
 import {
   canonicalLanguageCode,
   canonicalLanguageLabel,
-  computeRouteKey,
+  computeAllRouteKeys,
   normalizeText,
 } from '../core/text';
 import type {CanonicalCorpus} from '../core/types';
 import {useApp} from '../services/AppContext';
+import {hymnHasPlayableAudio} from '../services/audioService';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {HighlightText} from '../ui/HighlightText';
 import {Link} from '../ui/router';
@@ -51,13 +53,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
 
   const hymns = corpus?.hymns || [];
 
-  const routeKeys = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const h of hymns) {
-      map.set(h.id, computeRouteKey(h, hymns));
-    }
-    return map;
-  }, [hymns]);
+  const routeKeys = useMemo(() => computeAllRouteKeys(hymns), [hymns]);
 
   const filteredHymns = useMemo(() => {
     const sorted = sortCategoryHymns(hymns, sortBy, favoriteIds);
@@ -88,11 +84,25 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
   const displayTitle = categoryMeta?.title || corpus?.taxonomy?.category_label || title;
 
   useEffect(() => {
-    document.title = `${displayTitle} — Cantiques EUJC`;
-    return () => {
-      document.title = 'Cantiques EUJC';
-    };
-  }, [displayTitle]);
+    const canonicalPath = `/categorie/${encodeURIComponent(categoryId)}`;
+    const countLabel = hymns.length > 0 ? ` (${hymns.length} cantiques)` : '';
+    syncRouteSeoMetadata({
+      title: `${displayTitle} — Cantiques EUJC`,
+      description: `${displayTitle}${countLabel} — Recueil numérique multilingue des cantiques de l’Église Universelle de Jésus-Christ.`,
+      canonicalPath,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: displayTitle,
+        url: `${CANONICAL_SITE_ORIGIN}${canonicalPath}`,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: 'Cantiques EUJC',
+          url: `${CANONICAL_SITE_ORIGIN}/`,
+        },
+      },
+    });
+  }, [categoryId, displayTitle, hymns.length]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
@@ -241,6 +251,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
                 : ''
             }`;
             const fav = favoriteIds.has(h.id);
+            const hasAudio = hymnHasPlayableAudio(h);
             const langs = (h.versions || [])
               .map((v) => canonicalLanguageLabel(v.language?.code, v.language?.label))
               .join(' / ');
@@ -280,6 +291,12 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
                     </p>
                   </div>
 
+                  {hasAudio && (
+                    <Headphones
+                      className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                      aria-label={t('audio.badgeLabel')}
+                    />
+                  )}
                   <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                 </Link>
 

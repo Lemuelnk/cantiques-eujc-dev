@@ -24,6 +24,8 @@ import com.eujc.cantiques.core.model.SearchIndexData
 import com.eujc.cantiques.core.model.StatsData
 import com.eujc.cantiques.core.model.StoredHymnRef
 import com.eujc.cantiques.core.model.UserPreferences
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -85,9 +87,14 @@ class CantiquesAppViewModel(application: Application) : AndroidViewModel(applica
 
     init {
         viewModelScope.launch {
-            runCatching { _catalog.value = hymnRepo.loadCatalog() }
-            runCatching { _stats.value = hymnRepo.loadStats() }
-            runCatching { _searchIndex.value = hymnRepo.loadSearchIndex() }
+            coroutineScope {
+                val catalogDeferred = async { runCatching { hymnRepo.loadCatalog() }.getOrNull() }
+                val statsDeferred = async { runCatching { hymnRepo.loadStats() }.getOrNull() }
+                val searchDeferred = async { runCatching { hymnRepo.loadSearchIndex() }.getOrNull() }
+                catalogDeferred.await()?.let { _catalog.value = it }
+                statsDeferred.await()?.let { _stats.value = it }
+                searchDeferred.await()?.let { _searchIndex.value = it }
+            }
             checkForUpdates(silent = true)
         }
     }

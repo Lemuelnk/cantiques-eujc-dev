@@ -1,7 +1,7 @@
 # User Storage & Cross-Platform Backup Specification
 
 ## 1. Local Storage Keys (Web v1/v2 Compatibility)
-- `cantiques-eujc-preferences`: `{ theme: 'light'|'dark'|'system', textScale: 0.85|1|1.15|1.3, font: 'system'|'open-sans'|'lora'|'atkinson', keepScreenOn: boolean }`
+- `cantiques-eujc-preferences`: `{ theme: 'light'|'dark'|'system', textScale: 0.85|1|1.15|1.3, font: 'system'|'open-sans'|'lora'|'atkinson', keepScreenOn: boolean, uiLanguage?: 'system'|'fr'|'en'|'sw'|'ln'|'kg' }`
 - `cantiques-eujc-favoris`: `Array<{ id: string, category: string, ts: number }>` (also accepts legacy string IDs cleanly on read)
 - `cantiques-eujc-recents`: `Array<{ id: string, category: string, ts: number }>` (capped at 20 most recent unique hymn IDs)
 

@@ -6,11 +6,11 @@ Ce guide explique tranquillement, étape par étape, comment remettre vos donné
 
 ## 1. Où en est-on actuellement ?
 
-- **Le socle partagé (`shared/`)** et **toute la nouvelle application Web/PWA (`src/`)** sont prêts et compilent sans erreur.
-- **La palette graphique** a été revue autour de l’emblème EUJC :
+- **Le socle partagé (`shared/`)**, **la PWA Web (`src/`)** et **l’application Android (`platforms/android/`)** sont implémentés et synchronisés autour des **37 fichiers canoniques** (`1 131` cantiques uniques / `1 260` versions) déjà présents dans `legacy-pwa/app/data/canonical/`.
+- **La palette graphique** suit les tokens EUJC (`shared/tokens/design-tokens.json`) :
   - Jour : *Albâtre & Encre Lapis* (`#F7F8FB`, `#16428B`, laiton `#8E631F`).
   - Nuit : *Sanctuaire Nocturne* (`#0B111D`, `#75A4FF`, laiton `#E5BF73`).
-- **Ce qui manque uniquement** : vos fichiers de paroles (`canonical/*.json`) qui étaient dans `legacy-pwa/`. Par sécurité, aucune fausse parole ni aucun faux compteur n’a été inventé dans le code.
+- Utilisez la procédure ci-dessous à chaque ajout ou mise à jour en masse de fichiers dans `legacy-pwa/app/data/canonical/` ou `legacy-pwa/app/assets/share/`.
 
 ---
 
@@ -83,9 +83,9 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 ## 5. Étape 4 — Tester l’application Web / PWA
 
-1. Vérifiez le TypeScript et le build de production (avec Service Worker hors ligne) :
+1. Vérifiez le TypeScript, les tests unitaires et le build de production (avec Service Worker hors ligne) :
    ```bash
-   npm run lint && npm run build
+   npm run lint && npm test && npm run build
    ```
 2. Ou lancez en développement local :
    ```bash
@@ -99,10 +99,11 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 ---
 
-## 6. Étape 5 — Pour la suite (Android Kotlin & iOS Swift)
+## 6. Étape 5 — Synchronisation Android & suite iOS
 
-Une fois que la PWA est validée avec vos vraies données :
-1. Faites un **commit + push sur GitHub** (pour sauvegarder `shared/`, `src/`, `public/` et `docs/`).
-2. Vous pourrez ensuite demander :
-   - **Phase 3** : création de l’application **Android (Kotlin / Jetpack Compose)** dans `platforms/android/` qui consommera directement `shared/data/` et `shared/tokens/design-tokens.json`.
-   - **Phase 4** : création de l’application **iOS (Swift / SwiftUI)** dans `platforms/ios/` sur la même source de vérité.
+1. Pour mettre à jour les assets embarqués de l’application **Android (Phase 3 implémentée)** dans `platforms/android/app/src/main/assets/` après une régénération des données :
+   ```bash
+   npm run android:sync
+   ```
+2. Faites un **commit + push sur GitHub** (pour sauvegarder `legacy-pwa/`, `shared/`, `src/`, `public/`, `platforms/` et `docs/`).
+3. **Phase 4 (préparatoire)** : implémentation de l’application **iOS (Swift / SwiftUI)** dans `platforms/ios/` sur la même source de vérité `shared/`.

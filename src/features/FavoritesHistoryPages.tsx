@@ -1,4 +1,4 @@
-import {ArrowRight, Clock, Heart, Trash2} from 'lucide-react';
+import {ArrowRight, Clock, Headphones, Heart, Trash2} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {formatCount} from '../core/i18n';
 import type {SearchIndexItem} from '../core/types';
@@ -147,6 +147,12 @@ export function FavoritesPage() {
                       {item.languages.map((l) => l.label).join(', ')}
                     </p>
                   </div>
+                  {item.hasAudio && (
+                    <Headphones
+                      className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                      aria-label={t('audio.badgeLabel')}
+                    />
+                  )}
                   <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
                 </Link>
 
@@ -297,7 +303,15 @@ export function HistoryPage() {
                     {item.languages.map((l) => l.label).join(', ')}
                   </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                <div className="flex shrink-0 items-center gap-2">
+                  {item.hasAudio && (
+                    <Headphones
+                      className="h-4 w-4 shrink-0 text-[var(--accent-teal)]"
+                      aria-label={t('audio.badgeLabel')}
+                    />
+                  )}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                </div>
               </Link>
             );
           })}

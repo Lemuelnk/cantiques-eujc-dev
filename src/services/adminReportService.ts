@@ -1,4 +1,5 @@
 import {
+  fetchWithTimeout,
   resolveReportApiEndpoint,
   type MissingBlockProposal,
   type SplitBlockPart,
@@ -149,14 +150,18 @@ async function adminRequest<T>(
   url: string,
   init?: RequestInit,
 ): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token.trim()}`,
-      ...(init?.headers || {}),
+  const res = await fetchWithTimeout(
+    url,
+    {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.trim()}`,
+        ...(init?.headers || {}),
+      },
     },
-  });
+    12_000,
+  );
 
   if (!res.ok) {
     const msg = await parseErrorMessage(res);
@@ -295,13 +300,17 @@ export async function uploadAdminAudioFile(
   if (meta.languageCode) form.append('languageCode', meta.languageCode);
   if (meta.trackId) form.append('trackId', meta.trackId);
 
-  const res = await fetch(`${base}?action=audio_upload`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token.trim()}`,
+  const res = await fetchWithTimeout(
+    `${base}?action=audio_upload`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token.trim()}`,
+      },
+      body: form,
     },
-    body: form,
-  });
+    45_000,
+  );
 
   if (!res.ok) {
     const msg = await parseErrorMessage(res);
