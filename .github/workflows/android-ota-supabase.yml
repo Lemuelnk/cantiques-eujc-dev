@@ -82,14 +82,27 @@ jobs:
           for CH in $CHANNELS; do
             echo "=== Vérification du canal: $CH ==="
             PREFIX="android-$CH-v"
-            MATCH_TAG=$(jq -r --arg prefix "$PREFIX" '
-              [.[] | select(.draft == false and .prerelease == false and
-                (.tag_name | startswith($prefix)) and
-                (.assets | any(.name == "version.json")))]
-              | sort_by(.published_at // .created_at)
-              | last
-              | .tag_name // empty
-            ' <<< "$RELEASES_JSON")
+            if [[ "$CH" == "dev" ]]; then
+              # DEV Android releases are intentionally published as GitHub prereleases.
+              MATCH_TAG=$(jq -r --arg prefix "$PREFIX" '
+                [.[] | select(.draft == false and .prerelease == true and
+                  (.tag_name | startswith($prefix)) and
+                  (.assets | any(.name == "version.json")))]
+                | sort_by(.published_at // .created_at)
+                | last
+                | .tag_name // empty
+              ' <<< "$RELEASES_JSON")
+            else
+              # PROD Android releases must be stable (not prerelease).
+              MATCH_TAG=$(jq -r --arg prefix "$PREFIX" '
+                [.[] | select(.draft == false and .prerelease == false and
+                  (.tag_name | startswith($prefix)) and
+                  (.assets | any(.name == "version.json")))]
+                | sort_by(.published_at // .created_at)
+                | last
+                | .tag_name // empty
+              ' <<< "$RELEASES_JSON")
+            fi
 
             if [[ -z "$MATCH_TAG" ]]; then
               echo "Aucune GitHub Release stable avec version.json pour $CH."
