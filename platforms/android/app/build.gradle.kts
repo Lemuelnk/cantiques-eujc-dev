@@ -35,6 +35,12 @@ val otaFallbackUrlProd = (project.findProperty("OTA_FALLBACK_MANIFEST_URL_PROD")
     ?: "").trim()
 val disableSelfUpdate = (project.findProperty("DISABLE_SELF_UPDATE")?.toString() == "true")
 
+// Resolve release signing outside the android block so task-graph validation can access it.
+val releaseKeystorePath = (project.findProperty("ANDROID_KEYSTORE_PATH")?.toString()
+    ?: System.getenv("ANDROID_KEYSTORE_PATH"))
+val releaseKeystoreFile = releaseKeystorePath?.let { project.file(it) }
+val releaseKeystoreConfigured = releaseKeystoreFile?.exists() == true
+
 android {
     namespace = "com.eujc.cantiques"
     compileSdk = 35
@@ -51,11 +57,6 @@ android {
             useSupportLibrary = true
         }
     }
-
-    val releaseKeystorePath = (project.findProperty("ANDROID_KEYSTORE_PATH")?.toString()
-        ?: System.getenv("ANDROID_KEYSTORE_PATH"))
-    val releaseKeystoreFile = releaseKeystorePath?.let { file(it) }
-    val releaseKeystoreConfigured = releaseKeystoreFile?.exists() == true
 
     signingConfigs {
         create("release") {
