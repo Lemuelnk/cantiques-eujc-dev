@@ -25,11 +25,14 @@ jobs:
 
           node -e '
             const endpoint = new URL(process.env.REPORT_API_ENDPOINT);
+            const path = endpoint.pathname.endsWith("/")
+              ? endpoint.pathname.slice(0, -1)
+              : endpoint.pathname;
             if (endpoint.protocol !== "https:" || endpoint.hostname !== "dev.lnk-studio.com") {
               console.error("::error::REPORT_API_ENDPOINT must use https://dev.lnk-studio.com.");
               process.exit(1);
             }
-            if (endpoint.pathname.replace(/\\/$/, "") !== "/api/cantiques-reports") {
+            if (path !== "/api/cantiques-reports") {
               console.error("::error::REPORT_API_ENDPOINT has an unexpected path.");
               process.exit(1);
             }
