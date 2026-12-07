@@ -32,19 +32,17 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: bun install --frozen-lockfile
 
       - name: Build shared data & sync public assets
-        run: npm run data:build
+        run: bun run data:build
 
       - name: Validate shared data & i18n
-        run: npm run data:validate
+        run: bun run data:validate
 
       - name: Commit derived data if canonical files changed (push only)
         id: commit-derived
@@ -75,10 +73,10 @@ jobs:
           fi
 
       - name: TypeScript lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Production Vite build
-        run: npm run build
+        run: bun run build
 
       - name: Trigger Cloudflare Pages Deploy Hook (after auto-sync commit)
         if: steps.commit-derived.outputs.pushed == 'true'
