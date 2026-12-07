@@ -1,7 +1,6 @@
 name: Android Build, Version & Sign APK
 
 on:
-  # NOTE: Pour passer en mode 100% manuel plus tard, supprime simplement le bloc `push:` ci-dessous.
   push:
     branches:
       - main
@@ -33,7 +32,7 @@ on:
           - major
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-release-${{ github.event.inputs.flavor || 'dev' }}
@@ -41,7 +40,14 @@ concurrency:
 
 jobs:
   build-and-release:
+    # Les secrets de signature sont fournis par l'environnement sélectionné.
+    # Les lancements manuels depuis une autre branche sont refusés.
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: ${{ github.event.inputs.flavor == 'prod' && 'production' || 'development' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,9 +56,25 @@ jobs:
 
       - name: Determine flavor & bump version
         id: ver
+        env:
+          INPUT_FLAVOR: ${{ github.event.inputs.flavor || 'dev' }}
+          INPUT_BUMP: ${{ github.event.inputs.bump || 'patch' }}
         run: |
-          FLAVOR="${{ github.event.inputs.flavor || 'dev' }}"
-          BUMP="${{ github.event.inputs.bump || 'patch' }}"
+          FLAVOR="$INPUT_FLAVOR"
+          BUMP="$INPUT_BUMP"
+
+          if [ "$FLAVOR" != "dev" ] && [ "$FLAVOR" != "prod" ]; then
+            echo "::error::Flavor Android inconnu: $FLAVOR"
+            exit 1
+          fi
+
+          case "$BUMP" in
+            code-only|patch|minor|major) ;;
+            *)
+              echo "::error::Incrément de version inconnu: $BUMP"
+              exit 1
+              ;;
+          esac
 
           source platforms/android/version.properties
           NEW_CODE=$((VERSION_CODE + 1))
@@ -80,16 +102,16 @@ jobs:
           esac
 
           NEW_NAME="${MAJOR}.${MINOR}.${PATCH}"
-          printf "VERSION_CODE=%s\nVERSION_NAME=%s\n" "$NEW_CODE" "$NEW_NAME" > platforms/android/version.properties
+          printf "VERSION_CODE=%s\\nVERSION_NAME=%s\\n" "$NEW_CODE" "$NEW_NAME" > platforms/android/version.properties
 
-          FLAVOR_CAP="$(tr '[:lower:]' '[:upper:]' <<< ${FLAVOR:0:1})${FLAVOR:1}"
+          FLAVOR_CAP="$(tr '[:lower:]' '[:upper:]' <<< "${FLAVOR:0:1}")${FLAVOR:1}"
           TAG="android-${FLAVOR}-v${NEW_NAME}+${NEW_CODE}"
 
-          echo "flavor=${FLAVOR}" >> "$GITHUB_OUTPUT"
-          echo "flavor_cap=${FLAVOR_CAP}" >> "$GITHUB_OUTPUT"
-          echo "version_code=${NEW_CODE}" >> "$GITHUB_OUTPUT"
-          echo "version_name=${NEW_NAME}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "flavor=$FLAVOR" >> "$GITHUB_OUTPUT"
+          echo "flavor_cap=$FLAVOR_CAP" >> "$GITHUB_OUTPUT"
+          echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$NEW_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Commit bumped version.properties [skip ci]
         run: |
@@ -108,9 +130,10 @@ jobs:
       - name: Sync shared data & Android assets
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+            npm ci --no-audit --no-fund
           else
-            npm install --no-audit --no-fund
+            echo "::error::package-lock.json absent; dependency installation is not reproducible."
+            exit 1
           fi
           npm run data:build
           npm run android:sync
@@ -132,14 +155,10 @@ jobs:
           FLAVOR_CAP: ${{ steps.ver.outputs.flavor_cap }}
           VERSION_CODE: ${{ steps.ver.outputs.version_code }}
           VERSION_NAME: ${{ steps.ver.outputs.version_name }}
-          DEV_KS_B64: ${{ secrets.ANDROID_DEV_KEYSTORE_BASE64 }}
-          DEV_KS_PASS: ${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
-          DEV_KEY_ALIAS: ${{ secrets.ANDROID_DEV_KEY_ALIAS }}
-          DEV_KEY_PASS: ${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
-          PROD_KS_B64: ${{ secrets.ANDROID_PROD_KEYSTORE_BASE64 }}
-          PROD_KS_PASS: ${{ secrets.ANDROID_PROD_KEYSTORE_PASSWORD }}
-          PROD_KEY_ALIAS: ${{ secrets.ANDROID_PROD_KEY_ALIAS }}
-          PROD_KEY_PASS: ${{ secrets.ANDROID_PROD_KEY_PASSWORD }}
+          SIGNING_KS_B64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KS_PASS: ${{ secrets.ANDROID_SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASS: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_BUCKET: ${{ secrets.SUPABASE_OTA_BUCKET }}
           OTA_FALLBACK_BASE_URL: ${{ secrets.OTA_FALLBACK_BASE_URL }}
@@ -165,27 +184,12 @@ jobs:
             GRADLE_ARGS+=("-POTA_FALLBACK_MANIFEST_URL_PROD=${FB_BASE}/prod/latest.json")
           fi
 
-          if [ "$FLAVOR" = "prod" ]; then
-            KS_B64="$PROD_KS_B64"
-            KS_PASS="$PROD_KS_PASS"
-            KEY_ALIAS="$PROD_KEY_ALIAS"
-            KEY_PASS="$PROD_KEY_PASS"
-          elif [ "$FLAVOR" = "dev" ]; then
-            KS_B64="$DEV_KS_B64"
-            KS_PASS="$DEV_KS_PASS"
-            KEY_ALIAS="$DEV_KEY_ALIAS"
-            KEY_PASS="$DEV_KEY_PASS"
-          else
-            echo "::error::Flavor Android inconnu: $FLAVOR"
+          if [ -z "$SIGNING_KS_B64" ] || [ -z "$SIGNING_KS_PASS" ] || [ -z "$SIGNING_KEY_ALIAS" ] || [ -z "$SIGNING_KEY_PASS" ]; then
+            echo "::error::Secrets de signature absents pour l'environnement ${FLAVOR}. Build annulé."
             exit 1
           fi
 
-          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
-            echo "::error::Configuration du keystore ${FLAVOR} incomplète. Build release annulé."
-            exit 1
-          fi
-
-          if ! printf '%s' "$KS_B64" | base64 --decode > "$KS_FILE"; then
+          if ! printf '%s' "$SIGNING_KS_B64" | base64 --decode > "$KS_FILE"; then
             echo "::error::Décodage du keystore impossible."
             exit 1
           fi
@@ -194,13 +198,13 @@ jobs:
             echo "::error::Keystore vide."
             exit 1
           fi
-          keytool -list -keystore "$KS_FILE" -storepass "$KS_PASS" -alias "$KEY_ALIAS" >/dev/null
+          keytool -list -keystore "$KS_FILE" -storepass "$SIGNING_KS_PASS" -alias "$SIGNING_KEY_ALIAS" >/dev/null
 
           GRADLE_ARGS+=(
             "-PANDROID_KEYSTORE_PATH=${KS_FILE}"
-            "-PANDROID_KEYSTORE_PASSWORD=${KS_PASS}"
-            "-PANDROID_KEY_ALIAS=${KEY_ALIAS}"
-            "-PANDROID_KEY_PASSWORD=${KEY_PASS}"
+            "-PANDROID_KEYSTORE_PASSWORD=${SIGNING_KS_PASS}"
+            "-PANDROID_KEY_ALIAS=${SIGNING_KEY_ALIAS}"
+            "-PANDROID_KEY_PASSWORD=${SIGNING_KEY_PASS}"
           )
 
           gradle "${GRADLE_ARGS[@]}"
