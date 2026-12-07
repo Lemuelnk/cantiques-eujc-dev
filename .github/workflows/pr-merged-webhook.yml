@@ -14,10 +14,34 @@ jobs:
     if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
-      - name: Call pr_merged_webhook on cantiques-reports API
+      - name: Validate DEV endpoint
+        env:
+          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
+        run: |
+          if [ -z "$REPORT_API_ENDPOINT" ]; then
+            echo "::error::REPORT_API_ENDPOINT must be configured for the DEV repository."
+            exit 1
+          fi
+
+          node -e '
+            const endpoint = new URL(process.env.REPORT_API_ENDPOINT);
+            const path = endpoint.pathname.endsWith("/")
+              ? endpoint.pathname.slice(0, -1)
+              : endpoint.pathname;
+            if (endpoint.protocol !== "https:" || endpoint.hostname !== "dev.lnk-studio.com") {
+              console.error("::error::REPORT_API_ENDPOINT must use https://dev.lnk-studio.com.");
+              process.exit(1);
+            }
+            if (path !== "/api/cantiques-reports") {
+              console.error("::error::REPORT_API_ENDPOINT has an unexpected path.");
+              process.exit(1);
+            }
+          '
+
+      - name: Call DEV pr_merged_webhook
         env:
           WEBHOOK_SECRET: ${{ secrets.ADMIN_WEBHOOK_SECRET }}
-          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT || 'https://lnk-studio.com/api/cantiques-reports' }}
+          REPORT_API_ENDPOINT: ${{ vars.REPORT_API_ENDPOINT }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -26,14 +50,14 @@ jobs:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
           if [ -z "$WEBHOOK_SECRET" ]; then
-            echo "::notice::ADMIN_WEBHOOK_SECRET non configuré ; notification pr_merged_webhook ignorée."
-            exit 0
+            echo "::error::ADMIN_WEBHOOK_SECRET is not configured; refusing to skip the DEV merge notification."
+            exit 1
           fi
 
           PAYLOAD=$(node -e '
             console.log(JSON.stringify({
               action: "pr_merged_webhook",
-              environment: process.env.REPORT_API_ENDPOINT.includes("dev.lnk-studio.com") ? "dev" : "prod",
+              environment: "dev",
               prNumber: Number(process.env.PR_NUMBER),
               prUrl: process.env.PR_URL,
               prTitle: process.env.PR_TITLE,
@@ -43,8 +67,14 @@ jobs:
             }));
           ')
 
-          ENDPOINT="${REPORT_API_ENDPOINT%\?*}?action=pr_merged_webhook"
-          curl -fsS -X POST "$ENDPOINT" \
+          ENDPOINT=$(node -e '
+            const url = new URL(process.env.REPORT_API_ENDPOINT);
+            url.searchParams.set("action", "pr_merged_webhook");
+            process.stdout.write(url.toString());
+          ')
+
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "$ENDPOINT" \
             -H "Content-Type: application/json" \
             -H "X-Webhook-Secret: ${WEBHOOK_SECRET}" \
             -d "$PAYLOAD"
