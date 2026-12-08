@@ -73,6 +73,6 @@ Consultez également le [Code de conduite](./CODE_OF_CONDUCT.md) et la [politiqu
 
 ## Licence et contenus
 
-Le code logiciel est proposé sous licence MIT, selon les conditions du fichier [LICENSE](./LICENSE).
+Le code logiciel est proposé sous licence MIT, selon les conditions et le périmètre définis dans [LICENSE](./LICENSE). Consultez aussi la [note sur les droits des contenus](./docs/LICENCE-DU-CODE-ET-DROITS-DES-CONTENUS.md).
 
 **Attention :** la licence du code ne doit pas être interprétée comme une autorisation automatique de reproduire ou redistribuer les paroles, traductions, enregistrements audio, logos ou autres contenus tiers. Les droits et autorisations de ces ressources doivent être vérifiés séparément avant toute réutilisation.
