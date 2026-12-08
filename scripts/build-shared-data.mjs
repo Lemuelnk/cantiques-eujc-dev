@@ -158,12 +158,10 @@ function copyDirectoryIfExists(srcDir, destDir) {
 
 function main() {
   if (!fs.existsSync(LEGACY_CANONICAL_DIR)) {
-    console.warn(
-      '[build-shared-data] Dossier introuvable : legacy-pwa/app/data/canonical\n' +
-        'Placez vos fichiers canoniques JSON dans legacy-pwa/app/data/canonical/ puis relancez `npm run data:build`.',
+    throw new Error(
+      '[build-shared-data] Dossier source introuvable : legacy-pwa/app/data/canonical. ' +
+        'Build interrompu pour éviter de publier des données publiques obsolètes.',
     );
-    process.exitCode = 0;
-    return;
   }
 
   const files = fs
@@ -172,10 +170,13 @@ function main() {
     .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
 
   if (files.length === 0) {
-    console.warn('[build-shared-data] Aucun fichier JSON trouvé dans legacy-pwa/app/data/canonical.');
-    return;
+    throw new Error(
+      '[build-shared-data] Aucun fichier JSON canonique trouvé. Build interrompu pour éviter une publication vide.',
+    );
   }
 
+  // Keep the public corpus an exact mirror of the canonical source directory.
+  fs.rmSync(PUBLIC_CANONICAL_DIR, { recursive: true, force: true });
   ensureDir(PUBLIC_CANONICAL_DIR);
   const categories = [];
   const searchMap = new Map();
