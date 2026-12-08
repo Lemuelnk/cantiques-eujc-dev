@@ -21,4 +21,4 @@ Ce dossier regroupe les **bases communes** pour les déclinaisons natives de **C
 - **Sauvegarde portable inter-plateformes** :
   Web/PWA, Android et iOS utilisent exactement le même format JSON (`schemaVersion: "2.0.0"`) pour exporter/importer préférences, favoris et historique sans compte ni serveur.
 - **API de signalement** :
-  `POST https://lnk-studio.com/api/cantiques-reports` (ou `dev.lnk-studio.com` en DEV) avec `"platform": "android"` ou `"ios"`.
+  un endpoint de signalement fourni par la configuration de l’application avec `"platform": "android"` ou `"ios"`.
