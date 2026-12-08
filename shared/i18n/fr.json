@@ -27,6 +27,7 @@
   "nav.contribute": "Contribuer",
   "nav.about": "À propos",
   "nav.report": "Signaler",
+  "nav.sourceCode": "Code source",
 
   "theme.toLight": "Passer au thème clair",
   "theme.toDark": "Passer au thème sombre",
@@ -233,6 +234,7 @@
   "about.editionTitle": "Édition & Développement",
   "about.editionDesc": "Application communautaire open source pour l’Église Universelle de Jésus-Christ. Développé par LNK Studio.",
   "about.onlineApp": "Application en ligne (cantiques-eujc.lnk-studio.com)",
+  "about.sourceCode": "Code source open source (GitHub)",
   "about.developedBy": "Développé par LNK Studio (lnk-studio.com)",
   "about.contact": "Contact : contact@lnk-studio.com",
   "about.footer": "Développé par LNK Studio · Église Universelle de Jésus-Christ · Licence MIT",

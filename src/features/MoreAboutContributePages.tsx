@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import {formatCount} from '../core/i18n';
+import {SOURCE_REPO_URL} from '../core/seo';
 import {useApp} from '../services/AppContext';
 import {AndroidDownloadButton} from '../ui/AndroidDownloadButton';
 import {Link} from '../ui/router';
@@ -206,6 +207,18 @@ export function AboutPage() {
               <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
             </a>
             <a
+              href={SOURCE_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[56px] items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-page-alt)]"
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Code2 className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <span className="truncate">{t('about.sourceCode')}</span>
+              </span>
+              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+            </a>
+            <a
               href="https://lnk-studio.com"
               target="_blank"
               rel="noopener noreferrer"
@@ -335,7 +348,7 @@ export function ContributePage() {
             <span>{t('contribute.reportOrFix')}</span>
           </Link>
           <a
-            href="https://github.com/Lemuelnk/cantiques-eujc-dev"
+            href={SOURCE_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page-alt)] px-4 text-sm font-semibold text-[var(--text-primary)]"

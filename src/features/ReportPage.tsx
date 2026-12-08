@@ -1,19 +1,24 @@
 import {
+  AlertCircle,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
+  Link as LinkIcon,
+  Music,
   Plus,
   RotateCcw,
   Search,
   Send,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import React, {useEffect, useId, useMemo, useState} from 'react';
+import React, {useEffect, useId, useMemo, useRef, useState} from 'react';
 import {filterSearchItems, resolveSearchMatchVersion} from '../core/search';
 import {canonicalLanguageCode, canonicalLanguageLabel} from '../core/text';
 import type {
+  AudioVariant,
   CanonicalCorpus,
   DomainId,
   Hymn,
@@ -23,10 +28,14 @@ import type {
   SearchIndexItem,
 } from '../core/types';
 import {useApp} from '../services/AppContext';
+import {formatAudioStorageSize, formatDurationSec} from '../services/audioService';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {
   APP_VERSION,
+  isSafeHttpsUrl,
   submitReport,
+  validatePublicAudioFile,
+  type AudioSubmissionMeta,
   type MissingBlockProposal,
   type SplitBlockPart,
   type TargetBlockRef,
@@ -63,6 +72,14 @@ const BLOCK_TYPE_CHOICES = [
   {value: 'verse', label: 'Couplet'},
   {value: 'refrain', label: 'Refrain'},
   {value: 'comment', label: 'Note'},
+];
+
+const AUDIO_VARIANT_CHOICES: Array<{value: AudioVariant; label: string}> = [
+  {value: 'vocal', label: 'Chanté (vocal)'},
+  {value: 'choir', label: 'Chorale'},
+  {value: 'instrumental', label: 'Instrumental'},
+  {value: 'accompaniment', label: 'Accompagnement'},
+  {value: 'other', label: 'Autre'},
 ];
 
 type OptionGroupId =
@@ -300,7 +317,7 @@ const TYPE_OPTIONS: TypeOption[] = [
     label: 'Audio ou mélodie',
     group: 'contribute',
     scopes: ['global', 'cantique'],
-    hint: 'Proposez un lien audio de référence ou signalez une erreur de mélodie.',
+    hint: 'Envoyez directement un fichier audio (MP3, M4A, AAC, OGG, WAV), proposez un lien HTTPS ou signalez une erreur de mélodie.',
     defaultMode: 'ajout',
   },
   {
@@ -387,6 +404,19 @@ export function ReportPage() {
   // Reordering list (block IDs or category IDs)
   const [orderIds, setOrderIds] = useState<string[]>([]);
 
+  // Direct audio submission state (audio_melodie)
+  const audioFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [audioInputMode, setAudioInputMode] = useState<'file' | 'url' | 'issue'>('file');
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioFileError, setAudioFileError] = useState<string | null>(null);
+  const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
+  const [audioTrackTitle, setAudioTrackTitle] = useState('');
+  const [audioVariant, setAudioVariant] = useState<AudioVariant>('vocal');
+  const [audioDurationSec, setAudioDurationSec] = useState<number | undefined>(undefined);
+  const [audioAttribution, setAudioAttribution] = useState('');
+  const [audioRightsConfirmed, setAudioRightsConfirmed] = useState(false);
+  const [audioSelectedHymn, setAudioSelectedHymn] = useState<SearchIndexItem | null>(null);
+
   // Common metadata
   const [message, setMessage] = useState('');
   const [reporterName, setReporterName] = useState('');
@@ -396,6 +426,14 @@ export function ReportPage() {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('loading');
   const [turnstileResetCount, setTurnstileResetCount] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (audioPreviewUrl) {
+        URL.revokeObjectURL(audioPreviewUrl);
+      }
+    };
+  }, [audioPreviewUrl]);
 
   // Load corpus when categoryId is present
   useEffect(() => {
@@ -478,10 +516,12 @@ export function ReportPage() {
   }, [catalog, scope]);
 
   // Preload search index if needed for global hymn search picker
+  const needsAudioHymnSearch = selectedType === 'audio_melodie' && scope === 'global';
   const needsGlobalHymnSearch =
     selectedType === 'fusion_cantique' ||
     selectedType === 'version_mal_rattachee' ||
-    (selectedType === 'cantique_doublon' && duplicateReason === 'duplicate');
+    (selectedType === 'cantique_doublon' && duplicateReason === 'duplicate') ||
+    needsAudioHymnSearch;
 
   useEffect(() => {
     if (needsGlobalHymnSearch && searchItems.length === 0) {
@@ -495,6 +535,63 @@ export function ReportPage() {
       .filter((item) => item.id !== hymn?.id)
       .slice(0, 8);
   }, [needsGlobalHymnSearch, searchItems, targetHymnQuery, hymn?.id]);
+
+  const clearSelectedAudioFile = () => {
+    if (audioPreviewUrl) {
+      URL.revokeObjectURL(audioPreviewUrl);
+    }
+    setAudioPreviewUrl(null);
+    setAudioFile(null);
+    setAudioFileError(null);
+    setAudioDurationSec(undefined);
+    if (audioFileInputRef.current) {
+      audioFileInputRef.current.value = '';
+    }
+  };
+
+  const handleAudioFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    if (audioPreviewUrl) {
+      URL.revokeObjectURL(audioPreviewUrl);
+      setAudioPreviewUrl(null);
+    }
+    setAudioDurationSec(undefined);
+
+    if (!file) {
+      setAudioFile(null);
+      setAudioFileError(null);
+      return;
+    }
+
+    const validation = validatePublicAudioFile(file);
+    if (!validation.ok) {
+      setAudioFile(null);
+      setAudioFileError(validation.error);
+      if (audioFileInputRef.current) {
+        audioFileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    setAudioFileError(null);
+    setAudioFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    setAudioPreviewUrl(previewUrl);
+
+    if (!audioTrackTitle.trim()) {
+      const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      if (cleanName) setAudioTrackTitle(cleanName);
+    }
+
+    const probe = document.createElement('audio');
+    probe.preload = 'metadata';
+    probe.src = previewUrl;
+    probe.onloadedmetadata = () => {
+      if (Number.isFinite(probe.duration) && probe.duration > 0) {
+        setAudioDurationSec(Math.round(probe.duration));
+      }
+    };
+  };
 
   // Initialize dynamic lists/prefills when type changes
   const resetSubFields = (nextType: ReportType) => {
@@ -528,6 +625,13 @@ export function ReportPage() {
     setTargetHymnQuery('');
     setTargetHymnId('');
     setTargetHymnTitle('');
+    setAudioInputMode('file');
+    clearSelectedAudioFile();
+    setAudioTrackTitle('');
+    setAudioVariant('vocal');
+    setAudioAttribution('');
+    setAudioRightsConfirmed(false);
+    setAudioSelectedHymn(null);
     setMessage('');
 
     if (nextType === 'titre' && opt?.defaultMode === 'correction') {
@@ -682,7 +786,13 @@ export function ReportPage() {
             proposedText.trim().length >= 10,
         );
       case 'audio_melodie':
-        return proposedText.trim().length >= 5 || message.trim().length >= 5;
+        if (audioInputMode === 'file') {
+          return Boolean(audioFile && !audioFileError && audioRightsConfirmed);
+        }
+        if (audioInputMode === 'url') {
+          return isSafeHttpsUrl(proposedText);
+        }
+        return message.trim().length >= 5;
       case 'bug_technique':
       case 'autre':
       default:
@@ -712,6 +822,10 @@ export function ReportPage() {
     scope,
     targetDomain,
     proposedTitle,
+    audioInputMode,
+    audioFile,
+    audioFileError,
+    audioRightsConfirmed,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -719,7 +833,13 @@ export function ReportPage() {
     if (!selectedType || !canSubmit) return;
 
     const effectiveMode: ReportMode =
-      selectedTypeObj?.supportsModeToggle ? mode : selectedTypeObj?.defaultMode || mode;
+      selectedType === 'audio_melodie'
+        ? audioInputMode === 'issue'
+          ? 'signaler'
+          : 'ajout'
+        : selectedTypeObj?.supportsModeToggle
+          ? mode
+          : selectedTypeObj?.defaultMode || mode;
 
     const resolvedTargetCategory =
       targetCategory === '__other__' ? customCategoryName.trim() : targetCategory || undefined;
@@ -792,87 +912,118 @@ export function ReportPage() {
         ? cleanedSplitParts.map((p) => p.text || '').join('\n---\n')
         : undefined;
 
+    const isDirectAudioFile = selectedType === 'audio_melodie' && audioInputMode === 'file' && audioFile;
+    const isAudioUrl = selectedType === 'audio_melodie' && audioInputMode === 'url';
+
+    const audioMeta: AudioSubmissionMeta | undefined =
+      selectedType === 'audio_melodie' && audioInputMode !== 'issue'
+        ? {
+            variant: audioVariant,
+            ...(audioTrackTitle.trim() ? {title: audioTrackTitle.trim()} : {}),
+            ...(audioAttribution.trim() ? {attribution: audioAttribution.trim()} : {}),
+            ...(audioDurationSec ? {durationSec: audioDurationSec} : {}),
+            ...(isDirectAudioFile ? {rightsConfirmed: audioRightsConfirmed} : {}),
+          }
+        : undefined;
+
+    const resolvedCantiqueId = hymn?.id || audioSelectedHymn?.id || hymnId || undefined;
+    const resolvedCantiqueTitle =
+      activeVersion?.title || hymn?.title || audioSelectedHymn?.title || undefined;
+    const resolvedCantiqueNumber =
+      activeVersion?.source?.number != null
+        ? String(activeVersion.source.number).trim()
+        : audioSelectedHymn?.number || undefined;
+    const resolvedCategoryId = categoryId || audioSelectedHymn?.primaryCategory || undefined;
+    const resolvedDomainId =
+      SCOPE_TO_DOMAIN[scope] || activeCategoryMeta?.domain || audioSelectedHymn?.domain || undefined;
+
     setSubmitting(true);
     try {
-      const res = await submitReport({
-        scope,
-        mode: effectiveMode,
-        type: selectedType,
-        cantiqueId: hymn?.id || (hymnId || undefined),
-        cantiqueTitle: activeVersion?.title || hymn?.title || undefined,
-        cantiqueNumber:
-          activeVersion?.source?.number != null
-            ? String(activeVersion.source.number).trim()
-            : undefined,
-        categoryId: categoryId || undefined,
-        categoryLabel: activeCategoryMeta?.title,
-        domainId: SCOPE_TO_DOMAIN[scope] || activeCategoryMeta?.domain,
-        scopeContext: scope === 'liste-cantiques' && categoryId ? categoryId : undefined,
-        languageCode: activeVersion?.language?.code,
-        versionId: activeVersion?.id,
-        targetIndex:
-          selectedType === 'bloc_a_supprimer'
-            ? firstRemovalTarget?.index
-            : selectedBlockIdx !== ''
-              ? Number(selectedBlockIdx)
+      const res = await submitReport(
+        {
+          scope,
+          mode: effectiveMode,
+          type: selectedType,
+          cantiqueId: resolvedCantiqueId,
+          cantiqueTitle: resolvedCantiqueTitle,
+          cantiqueNumber: resolvedCantiqueNumber,
+          categoryId: resolvedCategoryId,
+          categoryLabel: activeCategoryMeta?.title,
+          domainId: resolvedDomainId,
+          scopeContext: scope === 'liste-cantiques' && categoryId ? categoryId : undefined,
+          languageCode: activeVersion?.language?.code,
+          versionId: activeVersion?.id,
+          targetIndex:
+            selectedType === 'bloc_a_supprimer'
+              ? firstRemovalTarget?.index
+              : selectedBlockIdx !== ''
+                ? Number(selectedBlockIdx)
+                : undefined,
+          blockId:
+            selectedType === 'bloc_a_supprimer'
+              ? firstRemovalTarget?.blockId
+              : currentSelectedBlock?.id,
+          blockType:
+            selectedType === 'bloc_a_supprimer'
+              ? firstRemovalTarget?.blockType
+              : currentSelectedBlock?.type,
+          currentText:
+            selectedType === 'bloc_a_supprimer'
+              ? combinedRemovalText
+              : currentSelectedBlock
+                ? currentSelectedBlock.lines.join('\n')
+                : undefined,
+          targetBlocks: removalTargets,
+          proposedText:
+            selectedType === 'bloc_manquant'
+              ? combinedMissingText
+              : selectedType === 'blocs_melanges'
+                ? combinedSplitText
+                : selectedType === 'audio_melodie'
+                  ? isAudioUrl
+                    ? proposedText.trim() || undefined
+                    : undefined
+                  : proposedText.trim() || undefined,
+          proposedTitle: proposedTitle.trim() || undefined,
+          proposedNumber: proposedNumber.trim() || undefined,
+          expectedLanguage: expectedLanguage || undefined,
+          expectedBlockType:
+            selectedType === 'bloc_manquant'
+              ? firstMissingBlock?.expectedBlockType
+              : expectedBlockType || undefined,
+          insertPosition:
+            selectedType === 'bloc_manquant' ? firstMissingBlock?.insertPosition : undefined,
+          missingBlocks: cleanedMissingBlocks,
+          splitConfig:
+            selectedType === 'blocs_melanges' && cleanedSplitParts
+              ? {
+                  firstType: cleanedSplitParts[0]?.blockType || 'verse',
+                  secondType: cleanedSplitParts[1]?.blockType || 'refrain',
+                  parts: cleanedSplitParts,
+                }
               : undefined,
-        blockId:
-          selectedType === 'bloc_a_supprimer'
-            ? firstRemovalTarget?.blockId
-            : currentSelectedBlock?.id,
-        blockType:
-          selectedType === 'bloc_a_supprimer'
-            ? firstRemovalTarget?.blockType
-            : currentSelectedBlock?.type,
-        currentText:
-          selectedType === 'bloc_a_supprimer'
-            ? combinedRemovalText
-            : currentSelectedBlock
-              ? currentSelectedBlock.lines.join('\n')
+          audioMeta,
+          targetCategory: resolvedTargetCategory,
+          targetDomain: targetDomain || undefined,
+          targetHymnId: targetHymnId || audioSelectedHymn?.id || undefined,
+          targetHymnTitle: targetHymnTitle || audioSelectedHymn?.title || undefined,
+          duplicateReason: duplicateReason || undefined,
+          newOrder:
+            selectedType === 'ordre' || selectedType === 'categorie_ordre'
+              ? JSON.stringify(orderIds)
               : undefined,
-        targetBlocks: removalTargets,
-        proposedText:
-          selectedType === 'bloc_manquant'
-            ? combinedMissingText
-            : selectedType === 'blocs_melanges'
-              ? combinedSplitText
-              : proposedText.trim() || undefined,
-        proposedTitle: proposedTitle.trim() || undefined,
-        proposedNumber: proposedNumber.trim() || undefined,
-        expectedLanguage: expectedLanguage || undefined,
-        expectedBlockType:
-          selectedType === 'bloc_manquant'
-            ? firstMissingBlock?.expectedBlockType
-            : expectedBlockType || undefined,
-        insertPosition:
-          selectedType === 'bloc_manquant' ? firstMissingBlock?.insertPosition : undefined,
-        missingBlocks: cleanedMissingBlocks,
-        splitConfig:
-          selectedType === 'blocs_melanges' && cleanedSplitParts
-            ? {
-                firstType: cleanedSplitParts[0]?.blockType || 'verse',
-                secondType: cleanedSplitParts[1]?.blockType || 'refrain',
-                parts: cleanedSplitParts,
-              }
-            : undefined,
-        targetCategory: resolvedTargetCategory,
-        targetDomain: targetDomain || undefined,
-        targetHymnId: targetHymnId || undefined,
-        targetHymnTitle: targetHymnTitle || undefined,
-        duplicateReason: duplicateReason || undefined,
-        newOrder:
-          selectedType === 'ordre' || selectedType === 'categorie_ordre'
-            ? JSON.stringify(orderIds)
-            : undefined,
-        message: message.trim() || undefined,
-        reporterName: reporterName.trim() || undefined,
-        reporterContact: reporterContact.trim() || undefined,
-        appVersion: APP_VERSION,
-        platform: 'pwa',
-        'cf-turnstile-response': turnstileToken,
-      });
+          message: message.trim() || undefined,
+          reporterName: reporterName.trim() || undefined,
+          reporterContact: reporterContact.trim() || undefined,
+          appVersion: APP_VERSION,
+          platform: 'pwa',
+          'cf-turnstile-response': turnstileToken,
+        },
+        isDirectAudioFile ? audioFile : null,
+      );
 
       if (res.ok) {
+        clearSelectedAudioFile();
         setSubmitted(true);
         showToast('Contribution transmise. Merci !', 'success');
       } else {
@@ -1592,7 +1743,7 @@ export function ReportPage() {
             )}
 
             {/* Global Hymn Picker (fusion_cantique, version_mal_rattachee, cantique_doublon) */}
-            {needsGlobalHymnSearch && duplicateReason !== 'standalone' && (
+            {needsGlobalHymnSearch && !needsAudioHymnSearch && duplicateReason !== 'standalone' && (
               <div className="space-y-2">
                 {targetHymnId ? (
                   <p className="block text-xs font-semibold text-[var(--text-secondary)]">
@@ -2008,14 +2159,327 @@ export function ReportPage() {
               </div>
             )}
 
+            {/* Audio / Mélodie (direct file upload, HTTPS link, or issue report) */}
+            {selectedType === 'audio_melodie' && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={audioInputMode === 'file'}
+                    onClick={() => setAudioInputMode('file')}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                      audioInputMode === 'file'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Envoyer un fichier audio</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={audioInputMode === 'url'}
+                    onClick={() => setAudioInputMode('url')}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                      audioInputMode === 'url'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <LinkIcon className="h-3.5 w-3.5" />
+                    <span>Proposer un lien HTTPS</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={audioInputMode === 'issue'}
+                    onClick={() => setAudioInputMode('issue')}
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                      audioInputMode === 'issue'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                        : 'border-[var(--border-soft)] bg-[var(--bg-page-alt)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <Music className="h-3.5 w-3.5" />
+                    <span>Signaler un problème</span>
+                  </button>
+                </div>
+
+                {/* Optional hymn picker when submitting audio from global scope */}
+                {scope === 'global' && (
+                  <div className="space-y-2">
+                    <label
+                      htmlFor={`${baseId}-audio-hymn-search`}
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
+                      Cantique concerné (optionnel)
+                    </label>
+                    {audioSelectedHymn ? (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--accent-primary)]">
+                        <span className="truncate">
+                          {audioSelectedHymn.number ? `N° ${audioSelectedHymn.number} · ` : ''}
+                          {audioSelectedHymn.title}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAudioSelectedHymn(null);
+                            setTargetHymnQuery('');
+                          }}
+                          className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg hover:bg-black/5"
+                          aria-label="Retirer le cantique sélectionné"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3">
+                          <Search className="h-4 w-4 shrink-0 text-[var(--text-tertiary)]" />
+                          <input
+                            id={`${baseId}-audio-hymn-search`}
+                            type="search"
+                            value={targetHymnQuery}
+                            onChange={(e) => setTargetHymnQuery(e.target.value)}
+                            placeholder="Rechercher le cantique par numéro, titre ou paroles…"
+                            className="min-h-[44px] w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+                          />
+                        </div>
+                        {searchedHymns.length > 0 && (
+                          <div className="max-h-52 divide-y divide-[var(--border-soft)] overflow-y-auto rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)]">
+                            {searchedHymns.map((item) => {
+                              const matchedVersion = resolveSearchMatchVersion(item, targetHymnQuery);
+                              const displayTitle = matchedVersion?.title || item.title;
+                              const displayNumber = matchedVersion?.number || item.number;
+                              return (
+                                <button
+                                  key={`${item.primaryCategory}-${item.id}`}
+                                  type="button"
+                                  onClick={() => setAudioSelectedHymn(item)}
+                                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition hover:bg-[var(--bg-page-alt)]"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate font-semibold text-[var(--text-primary)]">
+                                      {displayNumber ? `N° ${displayNumber} · ` : ''}
+                                      {displayTitle}
+                                    </p>
+                                    <p className="truncate text-[11px] text-[var(--text-tertiary)]">
+                                      {item.languages.map((l) => l.label).join(', ')}
+                                    </p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {audioInputMode === 'file' && (
+                  <div className="space-y-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5">
+                    <div>
+                      <label
+                        htmlFor={`${baseId}-audio-file`}
+                        className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
+                        Fichier audio (MP3, M4A, AAC, OGG, OPUS, WAV, FLAC — max 25 Mo) *
+                      </label>
+                      <input
+                        ref={audioFileInputRef}
+                        id={`${baseId}-audio-file`}
+                        type="file"
+                        accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.webm"
+                        onChange={handleAudioFileSelected}
+                        className="block w-full rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-xs text-[var(--text-primary)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--accent-primary-soft)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--accent-primary)]"
+                      />
+                    </div>
+
+                    {audioFileError && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-xs font-medium text-red-700 dark:text-red-300"
+                      >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{audioFileError}</span>
+                      </div>
+                    )}
+
+                    {audioFile && (
+                      <div className="space-y-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 text-xs">
+                            <p className="truncate font-semibold text-[var(--text-primary)]">
+                              {audioFile.name}
+                            </p>
+                            <p className="text-[11px] tabular-nums text-[var(--text-secondary)]">
+                              {formatAudioStorageSize(audioFile.size)}
+                              {audioDurationSec ? ` · ${formatDurationSec(audioDurationSec)}` : ''}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={clearSelectedAudioFile}
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Retirer</span>
+                          </button>
+                        </div>
+
+                        {audioPreviewUrl && (
+                          <audio controls preload="metadata" src={audioPreviewUrl} className="w-full h-9" />
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label
+                          htmlFor={`${baseId}-audio-title`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
+                          Titre (optionnel)
+                        </label>
+                        <input
+                          id={`${baseId}-audio-title`}
+                          type="text"
+                          value={audioTrackTitle}
+                          onChange={(e) => setAudioTrackTitle(e.target.value)}
+                          placeholder="Ex. Chanté en swahili"
+                          maxLength={140}
+                          className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`${baseId}-audio-variant`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
+                          Type d’audio
+                        </label>
+                        <select
+                          id={`${baseId}-audio-variant`}
+                          value={audioVariant}
+                          onChange={(e) => setAudioVariant(e.target.value as AudioVariant)}
+                          className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                        >
+                          {AUDIO_VARIANT_CHOICES.map((v) => (
+                            <option key={v.value} value={v.value}>
+                              {v.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`${baseId}-audio-attribution`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
+                          Interprète / Chorale
+                        </label>
+                        <input
+                          id={`${baseId}-audio-attribution`}
+                          type="text"
+                          value={audioAttribution}
+                          onChange={(e) => setAudioAttribution(e.target.value)}
+                          placeholder="Ex. Chorale EUJC"
+                          maxLength={120}
+                          className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                    </div>
+
+                    <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-primary)]">
+                      <input
+                        type="checkbox"
+                        checked={audioRightsConfirmed}
+                        onChange={(e) => setAudioRightsConfirmed(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                      />
+                      <span>
+                        Je confirme disposer des droits ou de l’autorisation de partager cet
+                        enregistrement avec la communauté Cantiques EUJC (publication soumise à
+                        modération). *
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {audioInputMode === 'url' && (
+                  <div className="space-y-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-page-alt)] p-3.5">
+                    <div>
+                      <label
+                        htmlFor={`${baseId}-proposed-audio-url`}
+                        className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
+                        Lien audio HTTPS public *
+                      </label>
+                      <input
+                        id={`${baseId}-proposed-audio-url`}
+                        type="url"
+                        value={proposedText}
+                        onChange={(e) => setProposedText(e.target.value)}
+                        placeholder="https://..."
+                        className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
+                      />
+                      {proposedText.trim().length > 0 && !isSafeHttpsUrl(proposedText) && (
+                        <p className="mt-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                          Veuillez saisir une URL valide commençant par https://
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor={`${baseId}-audio-url-variant`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
+                          Type d’audio
+                        </label>
+                        <select
+                          id={`${baseId}-audio-url-variant`}
+                          value={audioVariant}
+                          onChange={(e) => setAudioVariant(e.target.value as AudioVariant)}
+                          className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                        >
+                          {AUDIO_VARIANT_CHOICES.map((v) => (
+                            <option key={v.value} value={v.value}>
+                              {v.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor={`${baseId}-audio-url-attribution`}
+                          className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
+                        >
+                          Interprète / Source (optionnel)
+                        </label>
+                        <input
+                          id={`${baseId}-audio-url-attribution`}
+                          type="text"
+                          value={audioAttribution}
+                          onChange={(e) => setAudioAttribution(e.target.value)}
+                          placeholder="Ex. Chorale EUJC"
+                          maxLength={120}
+                          className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Main Textarea for Proposed / Corrected Text */}
             {((selectedType === 'bloc_texte' && mode === 'correction') ||
               (selectedType === 'titre' && mode === 'correction') ||
               (selectedType === 'nom_incorrect' && mode === 'correction') ||
               selectedType === 'categorie_manquante' ||
               selectedType === 'nouvelle_version' ||
-              selectedType === 'nouveau_cantique' ||
-              selectedType === 'audio_melodie') && (
+              selectedType === 'nouveau_cantique') && (
               <div>
                 <label
                   htmlFor={`${baseId}-proposed-text`}
@@ -2025,11 +2489,9 @@ export function ReportPage() {
                     ? 'Nom exact de la catégorie *'
                     : selectedType === 'titre'
                       ? 'Titre corrigé *'
-                      : selectedType === 'audio_melodie'
-                        ? 'Lien audio ou référence (optionnel)'
-                        : selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
-                          ? 'Paroles complètes (séparez les couplets par une ligne vide, précisez "Refrain :" si besoin) *'
-                          : 'Texte corrigé / proposé *'}
+                      : selectedType === 'nouveau_cantique' || selectedType === 'nouvelle_version'
+                        ? 'Paroles complètes (séparez les couplets par une ligne vide, précisez "Refrain :" si besoin) *'
+                        : 'Texte corrigé / proposé *'}
                 </label>
                 <textarea
                   id={`${baseId}-proposed-text`}
@@ -2038,18 +2500,13 @@ export function ReportPage() {
                       ? 7
                       : selectedType === 'titre' ||
                           selectedType === 'nom_incorrect' ||
-                          selectedType === 'categorie_manquante' ||
-                          selectedType === 'audio_melodie'
+                          selectedType === 'categorie_manquante'
                         ? 2
                         : 5
                   }
                   value={proposedText}
                   onChange={(e) => setProposedText(e.target.value)}
-                  placeholder={
-                    selectedType === 'audio_melodie'
-                      ? 'https://...'
-                      : 'Saisissez le texte exact…'
-                  }
+                  placeholder="Saisissez le texte exact…"
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-3 text-sm leading-relaxed text-[var(--text-primary)]"
                 />
               </div>
@@ -2063,6 +2520,7 @@ export function ReportPage() {
               >
                 Description / Précisions{' '}
                 {(selectedTypeObj.supportsModeToggle && mode === 'signaler') ||
+                (selectedType === 'audio_melodie' && audioInputMode === 'issue') ||
                 selectedType === 'cantiques_melanges' ||
                 selectedType === 'cantique_doublon' ||
                 selectedType === 'bug_technique' ||

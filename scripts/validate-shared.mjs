@@ -54,6 +54,29 @@ function main() {
     const source = fs.readFileSync(path.join(sourceCanonicalDir, filename));
     const published = fs.readFileSync(path.join(publicCanonicalDir, filename));
     assert(source.equals(published), `Corpus public obsolète ou divergent : ${filename}`);
+
+    const parsedCorpus = JSON.parse(source.toString('utf8'));
+    for (const hymn of parsedCorpus.hymns || []) {
+      const tracks = [
+        ...(Array.isArray(hymn.audio) ? hymn.audio : []),
+        ...(Array.isArray(hymn.versions)
+          ? hymn.versions.flatMap((ver) => (Array.isArray(ver.audio) ? ver.audio : []))
+          : []),
+      ];
+      for (const trk of tracks) {
+        if (!trk || trk.source_type === 'youtube_ref') continue;
+        let parsedAudioUrl;
+        try {
+          parsedAudioUrl = new URL(String(trk.url ?? '').trim());
+        } catch {
+          parsedAudioUrl = null;
+        }
+        assert(
+          parsedAudioUrl && parsedAudioUrl.protocol === 'https:',
+          `URL audio non HTTPS ou invalide dans ${filename} (${hymn.id}) : ${String(trk.url ?? '')}`,
+        );
+      }
+    }
   }
 
   for (const [sharedPath, publicPath] of [

@@ -27,6 +27,7 @@
   "nav.contribute": "Contribute",
   "nav.about": "About",
   "nav.report": "Report",
+  "nav.sourceCode": "Source code",
 
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
@@ -233,6 +234,7 @@
   "about.editionTitle": "Publishing & Development",
   "about.editionDesc": "Open-source community app for the Universal Church of Jesus Christ. Developed by LNK Studio.",
   "about.onlineApp": "Web app (cantiques-eujc.lnk-studio.com)",
+  "about.sourceCode": "Open-source code (GitHub)",
   "about.developedBy": "Developed by LNK Studio (lnk-studio.com)",
   "about.contact": "Contact: contact@lnk-studio.com",
   "about.footer": "Developed by LNK Studio · Universal Church of Jesus Christ · MIT License",

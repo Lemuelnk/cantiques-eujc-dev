@@ -1,6 +1,107 @@
-import type {ReportMode, ReportScope, ReportType} from '../core/types';
+import type {AudioVariant, ReportMode, ReportScope, ReportType} from '../core/types';
 
 export const APP_VERSION = '2.0.0';
+export const PUBLIC_AUDIO_MAX_BYTES = 25 * 1024 * 1024; // 25 Mo
+
+const EXTENSION_MIME_MAP: Record<string, string> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  ogg: 'audio/ogg',
+  opus: 'audio/opus',
+  wav: 'audio/wav',
+  flac: 'audio/flac',
+  webm: 'audio/webm',
+};
+
+const ALLOWED_AUDIO_MIME_TYPES = new Set([
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/m4a',
+  'audio/aac',
+  'audio/aacp',
+  'audio/ogg',
+  'audio/opus',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/vnd.wave',
+  'audio/flac',
+  'audio/x-flac',
+  'audio/webm',
+  'application/ogg',
+]);
+
+export function isSafeHttpsUrl(rawUrl?: string | null): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol.toLowerCase() === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function validatePublicAudioFile(file: {
+  name: string;
+  size: number;
+  type?: string;
+}): {ok: true; extension: string; mimeType: string} | {ok: false; error: string} {
+  if (!file || typeof file.size !== 'number' || !Number.isFinite(file.size) || file.size <= 0) {
+    return {ok: false, error: 'Le fichier audio sélectionné est vide.'};
+  }
+  if (file.size > PUBLIC_AUDIO_MAX_BYTES) {
+    return {
+      ok: false,
+      error: 'Le fichier audio dépasse la taille maximale autorisée (25 Mo).',
+    };
+  }
+
+  const trimmedName = (file.name || '').trim();
+  const dotIdx = trimmedName.lastIndexOf('.');
+  const extension = dotIdx >= 0 ? trimmedName.slice(dotIdx + 1).toLowerCase() : '';
+  const rawMime = (file.type || '').split(';')[0].trim().toLowerCase();
+
+  if (extension && !Object.prototype.hasOwnProperty.call(EXTENSION_MIME_MAP, extension)) {
+    return {
+      ok: false,
+      error:
+        'Format non pris en charge. Formats acceptés : MP3, M4A, AAC, OGG, OPUS, WAV, FLAC ou WEBM.',
+    };
+  }
+
+  if (!extension && (!rawMime || !ALLOWED_AUDIO_MIME_TYPES.has(rawMime))) {
+    return {
+      ok: false,
+      error:
+        'Type de fichier audio non reconnu. Utilisez un fichier MP3, M4A, AAC, OGG, OPUS, WAV ou FLAC.',
+    };
+  }
+
+  if (
+    rawMime &&
+    !ALLOWED_AUDIO_MIME_TYPES.has(rawMime) &&
+    !(extension === 'm4a' && rawMime === 'video/mp4')
+  ) {
+    return {
+      ok: false,
+      error: 'Le fichier sélectionné ne semble pas être un enregistrement audio valide.',
+    };
+  }
+
+  const normalizedMime =
+    (rawMime && ALLOWED_AUDIO_MIME_TYPES.has(rawMime) ? rawMime : '') ||
+    (extension ? EXTENSION_MIME_MAP[extension] : '') ||
+    'audio/mpeg';
+
+  return {
+    ok: true,
+    extension: extension || 'mp3',
+    mimeType: normalizedMime,
+  };
+}
 
 export function isDevHostname(hostname: string): boolean {
   const host = hostname.trim().toLowerCase();
@@ -38,7 +139,8 @@ export async function fetchWithTimeout(
 }
 
 export function resolveReportApiEndpoint(): string {
-  const configured = (import.meta.env.VITE_REPORT_API_ENDPOINT as string | undefined)?.trim();
+  const env = (import.meta as {env?: Record<string, string | undefined>}).env;
+  const configured = env?.VITE_REPORT_API_ENDPOINT?.trim();
   if (configured) {
     return configured;
   }
@@ -52,7 +154,7 @@ export function resolveReportApiEndpoint(): string {
 
 export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();
 export const TURNSTILE_SITE_KEY =
-  (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() ||
+  (import.meta as {env?: Record<string, string | undefined>}).env?.VITE_TURNSTILE_SITE_KEY?.trim() ||
   '';
 
 export interface TargetBlockRef {
@@ -71,6 +173,17 @@ export interface MissingBlockProposal {
 export interface SplitBlockPart {
   blockType: string;
   text?: string;
+}
+
+export interface AudioSubmissionMeta {
+  variant?: AudioVariant;
+  title?: string;
+  attribution?: string;
+  durationSec?: number;
+  mimeType?: string;
+  sizeBytes?: number;
+  originalFileName?: string;
+  rightsConfirmed?: boolean;
 }
 
 export interface ReportPayload {
@@ -103,6 +216,7 @@ export interface ReportPayload {
     secondType: string;
     parts?: SplitBlockPart[];
   };
+  audioMeta?: AudioSubmissionMeta;
   targetCategory?: string;
   targetDomain?: string;
   targetHymnId?: string;
@@ -121,22 +235,57 @@ export interface SubmitReportResult {
   ok: boolean;
   reportId?: string;
   status?: string;
+  audioUrl?: string;
   error?: string;
 }
 
-export async function submitReport(payload: ReportPayload): Promise<SubmitReportResult> {
+export async function submitReport(
+  payload: ReportPayload,
+  audioFile?: File | null,
+): Promise<SubmitReportResult> {
   const endpoint = resolveReportApiEndpoint();
+  let requestInit: RequestInit;
+  let timeoutMs = 12_000;
+
+  if (audioFile) {
+    const check = validatePublicAudioFile(audioFile);
+    if (!check.ok) {
+      return {ok: false, error: check.error};
+    }
+
+    const enrichedPayload: ReportPayload = {
+      ...payload,
+      audioMeta: {
+        ...payload.audioMeta,
+        mimeType: check.mimeType,
+        sizeBytes: audioFile.size,
+        originalFileName: audioFile.name,
+      },
+    };
+
+    const formData = new FormData();
+    formData.append('payload', JSON.stringify(enrichedPayload));
+    formData.append('file', audioFile, audioFile.name);
+    if (enrichedPayload['cf-turnstile-response']) {
+      formData.append('cf-turnstile-response', enrichedPayload['cf-turnstile-response']);
+    }
+
+    requestInit = {
+      method: 'POST',
+      body: formData,
+    };
+    timeoutMs = 45_000;
+  } else {
+    requestInit = {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    };
+  }
+
   let res: Response;
   try {
-    res = await fetchWithTimeout(
-      endpoint,
-      {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload),
-      },
-      12_000,
-    );
+    res = await fetchWithTimeout(endpoint, requestInit, timeoutMs);
   } catch (err) {
     return {
       ok: false,
@@ -146,6 +295,11 @@ export async function submitReport(payload: ReportPayload): Promise<SubmitReport
 
   if (!res.ok) {
     let errorMsg = `Erreur serveur (${res.status})`;
+    if (res.status === 413) {
+      errorMsg = 'Le fichier audio dépasse la taille maximale autorisée par le serveur (25 Mo).';
+    } else if (res.status === 415) {
+      errorMsg = 'Ce format de fichier audio n’est pas pris en charge par le serveur.';
+    }
     try {
       const data = (await res.json()) as {
         error?: string;
@@ -168,11 +322,13 @@ export async function submitReport(payload: ReportPayload): Promise<SubmitReport
       ok?: boolean;
       reportId?: string;
       status?: string;
+      audioUrl?: string;
     };
     return {
       ok: data.ok !== false,
       reportId: data.reportId,
       status: data.status,
+      audioUrl: data.audioUrl,
     };
   } catch {
     return {ok: true};

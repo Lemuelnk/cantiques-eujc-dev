@@ -13,6 +13,11 @@ import {
   isPlayableAudioTrack,
   resolveAudioVariantI18nKey,
 } from '../src/services/audioService';
+import {
+  isSafeHttpsUrl,
+  PUBLIC_AUDIO_MAX_BYTES,
+  validatePublicAudioFile,
+} from '../src/services/reportService';
 
 function makeTrack(overrides: Partial<AudioTrack> = {}): AudioTrack {
   return {
@@ -187,4 +192,60 @@ test('formatDurationSec and formatAudioStorageSize format edge cases accurately'
   assert.equal(formatAudioStorageSize(Number.NaN), '0 Mo');
   assert.equal(formatAudioStorageSize(512), '1 Ko');
   assert.equal(formatAudioStorageSize(10_123_579), '9.7 Mo');
+});
+
+test('validatePublicAudioFile enforces size, extension, and MIME constraints', () => {
+  assert.equal(
+    validatePublicAudioFile({name: 'empty.mp3', size: 0, type: 'audio/mpeg'}).ok,
+    false,
+  );
+  assert.equal(
+    validatePublicAudioFile({
+      name: 'huge.mp3',
+      size: PUBLIC_AUDIO_MAX_BYTES + 1,
+      type: 'audio/mpeg',
+    }).ok,
+    false,
+  );
+  assert.equal(
+    validatePublicAudioFile({name: 'payload.html', size: 1024, type: 'audio/mpeg'}).ok,
+    false,
+  );
+  assert.equal(
+    validatePublicAudioFile({name: 'script.js', size: 1024, type: 'application/javascript'}).ok,
+    false,
+  );
+  assert.equal(
+    validatePublicAudioFile({name: 'chorale.mp3', size: 1024, type: 'text/plain'}).ok,
+    false,
+  );
+
+  const mp3Result = validatePublicAudioFile({
+    name: 'cantique-12.mp3',
+    size: 2_048_000,
+    type: 'audio/mpeg',
+  });
+  assert.equal(mp3Result.ok, true);
+  if (mp3Result.ok) {
+    assert.equal(mp3Result.extension, 'mp3');
+    assert.equal(mp3Result.mimeType, 'audio/mpeg');
+  }
+
+  const m4aFallback = validatePublicAudioFile({
+    name: 'enregistrement.m4a',
+    size: 1_500_000,
+    type: 'video/mp4',
+  });
+  assert.equal(m4aFallback.ok, true);
+  if (m4aFallback.ok) {
+    assert.equal(m4aFallback.extension, 'm4a');
+    assert.equal(m4aFallback.mimeType, 'audio/mp4');
+  }
+});
+
+test('isSafeHttpsUrl only permits HTTPS URLs', () => {
+  assert.equal(isSafeHttpsUrl('https://audio.lnk-studio.com/a.mp3'), true);
+  assert.equal(isSafeHttpsUrl('http://audio.lnk-studio.com/a.mp3'), false);
+  assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeHttpsUrl(''), false);
 });

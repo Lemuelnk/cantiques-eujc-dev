@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import {formatCount} from '../core/i18n';
+import {SOURCE_REPO_URL} from '../core/seo';
 import {useApp} from '../services/AppContext';
 import {useAudio} from '../services/AudioContext';
 import {useOnlineStatus, usePWAUpdate} from '../services/pwaHooks';
@@ -212,6 +213,14 @@ export function AppShell({children}: {children: React.ReactNode}) {
               <Link to="/signaler?scope=global" className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]">
                 {t('nav.report')}
               </Link>
+              <a
+                href={SOURCE_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+              >
+                {t('nav.sourceCode')}
+              </a>
               <AndroidDownloadButton variant="compact" className="min-h-[36px] px-3 py-1 text-xs" />
             </nav>
           </div>

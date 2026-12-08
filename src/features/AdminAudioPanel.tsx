@@ -23,9 +23,11 @@ import {useApp} from '../services/AppContext';
 import {
   AdminApiError,
   applyDirectAdminPatch,
+  isSafeHttpsUrl,
   uploadAdminAudioFile,
   type AdminApplyResponse,
 } from '../services/adminReportService';
+import {isAllowedAudioUrl} from '../services/audioService';
 import {loadCorpusByCategory} from '../services/catalogService';
 
 export interface AdminAudioInitialTarget {
@@ -33,6 +35,11 @@ export interface AdminAudioInitialTarget {
   hymnId?: string | null;
   versionId?: string | null;
   reportId?: string | null;
+  externalUrl?: string | null;
+  title?: string | null;
+  variant?: AudioVariant | null;
+  durationSec?: number | null;
+  attribution?: string | null;
 }
 
 const VARIANT_OPTIONS: Array<{value: AudioVariant; label: string}> = [
@@ -104,6 +111,20 @@ export function AdminAudioPanel({
       // Handled gracefully
     });
   }, [ensureSearchIndexLoaded]);
+
+  useEffect(() => {
+    if (!initialTarget) return;
+    if (initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
+      setSourceMode('external_url');
+      setExternalUrl(initialTarget.externalUrl.trim());
+    }
+    if (initialTarget.title) setTrackTitle(initialTarget.title);
+    if (initialTarget.variant) setVariant(initialTarget.variant);
+    if (initialTarget.durationSec && initialTarget.durationSec > 0) {
+      setDurationSec(String(Math.round(initialTarget.durationSec)));
+    }
+    if (initialTarget.attribution) setAttribution(initialTarget.attribution);
+  }, [initialTarget]);
 
   useEffect(() => {
     if (!initialTarget?.hymnId || searchItems.length === 0) return;
@@ -214,7 +235,7 @@ export function AdminAudioPanel({
     if (sourceMode === 'r2_file') {
       return Boolean(selectedFile);
     }
-    return externalUrl.trim().startsWith('https://');
+    return isSafeHttpsUrl(externalUrl);
   }, [uploading, hymn, selectedItem, sourceMode, selectedFile, externalUrl]);
 
   const handleAddTrack = async (e: React.FormEvent) => {
@@ -361,7 +382,7 @@ export function AdminAudioPanel({
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            {result.pr_url && (
+            {result.pr_url && isSafeHttpsUrl(result.pr_url) && (
               <a
                 href={result.pr_url}
                 target="_blank"
@@ -574,7 +595,7 @@ export function AdminAudioPanel({
                     )}
                   </div>
 
-                  {track.source_type !== 'youtube_ref' && track.url && (
+                  {track.source_type !== 'youtube_ref' && track.url && isAllowedAudioUrl(track.url) && (
                     <audio controls preload="metadata" src={track.url} className="w-full h-9" />
                   )}
                 </div>

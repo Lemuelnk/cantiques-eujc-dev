@@ -18,6 +18,7 @@ import {useApp} from '../services/AppContext';
 import {
   AdminApiError,
   applyDirectAdminPatch,
+  isSafeHttpsUrl,
   type AdminApplyResponse,
 } from '../services/adminReportService';
 import {loadCorpusByCategory} from '../services/catalogService';
@@ -419,7 +420,7 @@ export function AdminDirectPatchPanel({
             <p className="text-xs text-[var(--text-secondary)]">{result.change_description}</p>
           )}
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            {result.pr_url && (
+            {result.pr_url && isSafeHttpsUrl(result.pr_url) && (
               <a
                 href={result.pr_url}
                 target="_blank"

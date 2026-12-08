@@ -291,7 +291,12 @@ export function HymnAudioPlayerCard({
                   setDraggingValue(null);
                 }
               }}
-              aria-label={primaryTitle}
+              aria-label={`Position de lecture · ${primaryTitle}`}
+              aria-valuetext={
+                effectiveDuration > 0
+                  ? `${formatDurationSec(sliderVal)} sur ${formatDurationSec(effectiveDuration)}`
+                  : formatDurationSec(sliderVal)
+              }
               className="h-2 w-full cursor-pointer accent-[var(--accent-primary)] disabled:cursor-default disabled:opacity-40"
             />
           </div>
@@ -424,16 +429,10 @@ export function MiniAudioPlayerBar() {
   )}${
     trackContext.languageCode ? `?lang=${encodeURIComponent(trackContext.languageCode)}` : ''
   }`;
-  const isOnAnyHymnPage = pathname.startsWith('/cantique/');
-
   return (
     <aside
       aria-label={t('audio.nowPlaying')}
-      className={`no-print fixed left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-elevated)]/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(16,23,38,0.08)] lg:bottom-0 ${
-        isOnAnyHymnPage
-          ? 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]'
-          : 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]'
-      }`}
+      className="no-print fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-40 border-t border-[var(--border-soft)] bg-[var(--bg-elevated)]/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(16,23,38,0.08)] lg:bottom-0"
     >
       <div className="h-[2px] w-full bg-[var(--bg-page-alt)]">
         <div

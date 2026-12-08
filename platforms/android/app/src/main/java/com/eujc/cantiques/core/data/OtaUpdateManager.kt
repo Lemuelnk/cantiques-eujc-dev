@@ -201,7 +201,15 @@ class OtaUpdateManager(private val context: Context) {
 
                         val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
                         val expectedSha = manifest.sha256.trim().lowercase()
-                        if (expectedSha.isNotEmpty() && actualSha != expectedSha) {
+                        val hasValidShaFormat =
+                            expectedSha.length == 64 && expectedSha.all { it in '0'..'9' || it in 'a'..'f' }
+                        if (!BuildConfig.DEBUG && (!hasValidShaFormat || actualSha != expectedSha)) {
+                            apkFile.delete()
+                            return@runCatching OtaInstallOutcome.Error(
+                                "Vérification SHA-256 manquante ou invalide. Téléchargement rejeté par sécurité.",
+                            )
+                        }
+                        if (BuildConfig.DEBUG && expectedSha.isNotEmpty() && actualSha != expectedSha) {
                             apkFile.delete()
                             return@runCatching OtaInstallOutcome.Error(
                                 "Vérification SHA-256 invalide. Téléchargement rejeté par sécurité.",

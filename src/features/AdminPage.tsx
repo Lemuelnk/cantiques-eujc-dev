@@ -28,6 +28,7 @@ import {
   clearAdminToken,
   deleteAdminReport,
   fetchAdminReports,
+  isSafeHttpsUrl,
   loadAdminToken,
   patchAdminReport,
   saveAdminToken,
@@ -36,17 +37,23 @@ import {
   type AdminReportCounts,
   type AdminReportStatus,
 } from '../services/adminReportService';
+import {
+  formatAudioStorageSize,
+  formatDurationSec,
+  isAllowedAudioUrl,
+} from '../services/audioService';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {
   resolveReportApiEndpoint,
+  type AudioSubmissionMeta,
   type MissingBlockProposal,
   type SplitBlockPart,
   type TargetBlockRef,
 } from '../services/reportService';
-import {Link, useRouter} from '../ui/router';
+import {useRouter} from '../ui/router';
 import {AdminAudioPanel, type AdminAudioInitialTarget} from './AdminAudioPanel';
 import {AdminDirectPatchPanel} from './AdminDirectPatchPanel';
-import {isStandaloneAdminPwa, useAdminPwa} from './admin/useAdminPwa';
+import {useAdminPwa} from './admin/useAdminPwa';
 
 const STATUS_META: Record<
   AdminReportStatus,
@@ -103,6 +110,32 @@ function blockLabel(block: {type: string; number?: string | number | null}, inde
   if (block.type === 'refrain') return 'Refrain';
   if (block.type === 'comment') return `Note${block.number ? ` ${block.number}` : ''}`;
   return `Couplet ${block.number || index + 1}`;
+}
+
+function parseAudioMeta(val: unknown): AudioSubmissionMeta | null {
+  if (!val) return null;
+  let obj: unknown = val;
+  if (typeof obj === 'string') {
+    const trimmed = obj.trim();
+    if (!trimmed) return null;
+    try {
+      obj = JSON.parse(trimmed);
+    } catch {
+      return null;
+    }
+  }
+  if (!obj || typeof obj !== 'object') return null;
+  return obj as AudioSubmissionMeta;
+}
+
+function resolveReportAudioUrl(report: AdminReport): string | null {
+  const candidates = [report.audioUrl, report.proposedText];
+  for (const cand of candidates) {
+    if (typeof cand === 'string' && isAllowedAudioUrl(cand)) {
+      return cand.trim();
+    }
+  }
+  return null;
 }
 
 function parseTargetBlocks(val: unknown): TargetBlockRef[] {
@@ -261,7 +294,6 @@ export function AdminPage() {
 
   const adminPwa = useAdminPwa(token);
   const seenReportIdsRef = useRef<Set<string> | null>(null);
-  const standalonePwa = useMemo(() => isStandaloneAdminPwa(), []);
 
   // Queue filters & state
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -1266,11 +1298,18 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => {
+                            const submittedMeta = parseAudioMeta(selectedReport.audioMeta);
+                            const submittedUrl = resolveReportAudioUrl(selectedReport);
                             setAudioTarget({
                               categoryId: selectedReport.categoryId,
                               hymnId: selectedReport.cantiqueId,
                               versionId: draftVersionId || selectedReport.versionId,
                               reportId: selectedReport.id,
+                              externalUrl: submittedUrl,
+                              title: submittedMeta?.title || null,
+                              variant: submittedMeta?.variant || null,
+                              durationSec: submittedMeta?.durationSec || null,
+                              attribution: submittedMeta?.attribution || null,
                             });
                             setActiveTab('audio');
                           }}
@@ -1281,27 +1320,17 @@ export function AdminPage() {
                         </button>
                       )}
                       {selectedReport.categoryId && selectedReport.cantiqueId && (
-                        standalonePwa ? (
-                          <a
-                            href={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-                          >
-                            <span>Ouvrir cantique</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          <Link
-                            to={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
-                          >
-                            <span>Ouvrir cantique</span>
-                            <ExternalLink className="h-3 w-3" />
-                          </Link>
-                        )
+                        <a
+                          href={`/cantique/${encodeURIComponent(selectedReport.categoryId)}/${encodeURIComponent(selectedReport.cantiqueId)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                        >
+                          <span>Ouvrir cantique</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       )}
-                      {activePrUrl && (
+                      {activePrUrl && isSafeHttpsUrl(activePrUrl) && (
                         <a
                           href={activePrUrl}
                           target="_blank"
@@ -1364,6 +1393,56 @@ export function AdminPage() {
                     </div>
                   </div>
 
+                  {selectedReport.type === 'audio_melodie' &&
+                    (() => {
+                      const submittedAudioUrl = resolveReportAudioUrl(selectedReport);
+                      const submittedAudioMeta = parseAudioMeta(selectedReport.audioMeta);
+                      if (!submittedAudioUrl && !submittedAudioMeta) return null;
+                      return (
+                        <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--text-tertiary)]">
+                              Audio soumis pour modération
+                            </p>
+                            {submittedAudioMeta?.rightsConfirmed && (
+                              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                Droits confirmés par l’auteur
+                              </span>
+                            )}
+                          </div>
+                          {submittedAudioMeta && (
+                            <p className="text-xs text-[var(--text-secondary)]">
+                              {submittedAudioMeta.title ? (
+                                <strong className="text-[var(--text-primary)]">
+                                  {submittedAudioMeta.title}
+                                </strong>
+                              ) : (
+                                submittedAudioMeta.originalFileName || 'Enregistrement audio'
+                              )}
+                              {submittedAudioMeta.variant ? ` · ${submittedAudioMeta.variant}` : ''}
+                              {submittedAudioMeta.attribution
+                                ? ` · ${submittedAudioMeta.attribution}`
+                                : ''}
+                              {submittedAudioMeta.durationSec
+                                ? ` · ${formatDurationSec(submittedAudioMeta.durationSec)}`
+                                : ''}
+                              {submittedAudioMeta.sizeBytes
+                                ? ` · ${formatAudioStorageSize(submittedAudioMeta.sizeBytes)}`
+                                : ''}
+                            </p>
+                          )}
+                          {submittedAudioUrl && (
+                            <audio
+                              controls
+                              preload="metadata"
+                              src={submittedAudioUrl}
+                              className="w-full h-9"
+                            />
+                          )}
+                        </div>
+                      );
+                    })()}
+
                   {applyResult && (
                     <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 space-y-1.5">
                       <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -1379,7 +1458,7 @@ export function AdminPage() {
                           {applyResult.change_description}
                         </p>
                       )}
-                      {applyResult.pr_url && (
+                      {applyResult.pr_url && isSafeHttpsUrl(applyResult.pr_url) && (
                         <a
                           href={applyResult.pr_url}
                           target="_blank"

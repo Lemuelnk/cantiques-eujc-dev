@@ -51,14 +51,14 @@
 
 ### Soumissions globales & Technique (`global`, `liste-cantiques`)
 - `nouveau_cantique` — Proposer un nouveau cantique complet.
-- `audio_melodie` — Proposer ou signaler une mélodie / audio.
+- `audio_melodie` — Proposer un fichier audio (envoi `multipart/form-data` avec champs `payload` + `file`, max 25 Mo), un lien audio HTTPS ou signaler une erreur de mélodie.
 - `bug_technique` — Problème technique, affichage, recherche, partage PNG ou hors ligne.
 - `autre` — Autre signalement ou suggestion.
 
 ## 4. Champs structurés (optionnels selon `type`)
 - **Contexte** : `cantiqueId`, `cantiqueTitle`, `cantiqueNumber`, `categoryId`, `categoryLabel`, `domainId`, `scopeContext`, `languageCode`, `versionId`.
 - **Bloc(s) ciblé(s)** : `targetIndex`, `blockId`, `blockType`, `currentText`, `targetBlocks[]` (`{ index, blockId?, blockType?, currentText? }`).
-- **Propositions** : `proposedText`, `proposedTitle`, `proposedNumber`, `expectedLanguage`, `expectedBlockType`, `insertPosition` (`start` | `after:<blockId>` | `after:new:<idx>` | `end`), `missingBlocks[]` (`{ expectedBlockType, insertPosition, proposedText? }`), `splitConfig` (`{ firstType, secondType, parts?: Array<{ blockType, text? }> }`), `targetCategory`, `targetDomain`, `targetHymnId`, `targetHymnTitle`, `duplicateReason`, `newOrder`.
+- **Propositions** : `proposedText`, `proposedTitle`, `proposedNumber`, `expectedLanguage`, `expectedBlockType`, `insertPosition` (`start` | `after:<blockId>` | `after:new:<idx>` | `end`), `missingBlocks[]` (`{ expectedBlockType, insertPosition, proposedText? }`), `splitConfig` (`{ firstType, secondType, parts?: Array<{ blockType, text? }> }`), `audioMeta` (`{ variant?, title?, attribution?, durationSec?, mimeType?, sizeBytes?, originalFileName?, rightsConfirmed? }`), `targetCategory`, `targetDomain`, `targetHymnId`, `targetHymnTitle`, `duplicateReason`, `newOrder`.
 - **Auteur** : `message`, `reporterName`, `reporterContact`.
 
 ## 5. Schémas JSON & Documentation détaillée

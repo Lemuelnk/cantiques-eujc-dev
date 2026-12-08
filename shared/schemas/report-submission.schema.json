@@ -41,6 +41,7 @@
       "items": { "$ref": "#/$defs/MissingBlockProposal" }
     },
     "splitConfig": { "$ref": "#/$defs/BlockSplitConfig" },
+    "audioMeta": { "$ref": "#/$defs/AudioSubmissionMeta" },
     "targetCategory": { "type": "string", "maxLength": 200 },
     "targetDomain": { "type": "string", "enum": ["lessons", "sunday", "prayer", "a-classer"] },
     "targetHymnId": { "type": "string", "maxLength": 120 },
@@ -152,6 +153,22 @@
           "items": { "$ref": "#/$defs/SplitBlockPart" }
         },
         "splitAtLine": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "AudioSubmissionMeta": {
+      "type": "object",
+      "properties": {
+        "variant": {
+          "type": "string",
+          "enum": ["vocal", "instrumental", "choir", "accompaniment", "other"]
+        },
+        "title": { "type": "string", "maxLength": 140 },
+        "attribution": { "type": "string", "maxLength": 120 },
+        "durationSec": { "type": "integer", "minimum": 1, "maximum": 7200 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 26214400 },
+        "originalFileName": { "type": "string", "maxLength": 240 },
+        "rightsConfirmed": { "type": "boolean" }
       }
     },
     "ReportWorkflowStatus": {

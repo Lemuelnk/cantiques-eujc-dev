@@ -420,7 +420,7 @@ export function HymnPage({
                       setVersionIndex(index);
                       setPreferredLangCode(canonicalLanguageCode(version.language?.code));
                     }}
-                    className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent-teal-soft)] px-2.5 text-xs font-semibold text-[var(--accent-teal)] transition hover:opacity-85 whitespace-nowrap"
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent-teal-soft)] px-3 text-xs font-semibold text-[var(--accent-teal)] transition hover:opacity-85 whitespace-nowrap"
                   >
                     {canonicalLanguageLabel(version.language?.code, version.language?.label)}
                   </button>

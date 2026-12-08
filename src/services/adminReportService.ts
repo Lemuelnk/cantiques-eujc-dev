@@ -1,10 +1,14 @@
 import {
   fetchWithTimeout,
+  isSafeHttpsUrl,
   resolveReportApiEndpoint,
+  type AudioSubmissionMeta,
   type MissingBlockProposal,
   type SplitBlockPart,
   type TargetBlockRef,
 } from './reportService';
+
+export {isSafeHttpsUrl};
 
 export type AdminReportStatus = 'new' | 'read' | 'in_progress' | 'resolved' | 'rejected';
 
@@ -53,6 +57,8 @@ export interface AdminReport {
   targetHymnTitle?: string | null;
   duplicateReason?: string | null;
   newOrder?: string | string[] | null;
+  audioUrl?: string | null;
+  audioMeta?: string | AudioSubmissionMeta | null;
   message?: string | null;
   reporterName?: string | null;
   reporterContact?: string | null;
@@ -102,30 +108,34 @@ export class AdminApiError extends Error {
   }
 }
 
-const TOKEN_STORAGE_KEY = 'cantiques-eujc-admin-token';
+const LEGACY_TOKEN_STORAGE_KEY = 'cantiques-eujc-admin-token';
+let inMemoryAdminToken = '';
+
+function purgeLegacyStoredToken(): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access failure
+  }
+}
+
+// isSafeHttpsUrl is imported and re-exported from reportService
 
 export function loadAdminToken(): string {
-  try {
-    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
-  } catch {
-    return '';
-  }
+  purgeLegacyStoredToken();
+  return inMemoryAdminToken;
 }
 
 export function saveAdminToken(token: string): void {
-  try {
-    sessionStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
-  } catch {
-    // Ignore storage failure
-  }
+  purgeLegacyStoredToken();
+  inMemoryAdminToken = token.trim();
 }
 
 export function clearAdminToken(): void {
-  try {
-    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-  } catch {
-    // Ignore storage failure
-  }
+  inMemoryAdminToken = '';
+  purgeLegacyStoredToken();
 }
 
 async function parseErrorMessage(res: Response): Promise<string> {

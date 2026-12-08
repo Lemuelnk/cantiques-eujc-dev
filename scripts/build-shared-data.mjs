@@ -102,6 +102,24 @@ function hymnNumberSlug(number) {
   return out;
 }
 
+function isPlayableAudioTrack(trk) {
+  if (!trk || trk.source_type === 'youtube_ref') return false;
+  const rawUrl = String(trk.url ?? '').trim();
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    const protocol = parsed.protocol.toLowerCase();
+    if (protocol === 'https:') return true;
+    if (protocol === 'http:') {
+      const host = parsed.hostname.toLowerCase();
+      return host === 'localhost' || host === '127.0.0.1';
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 function computeRouteKey(hymn, hymns) {
   const num = hymn?.versions?.[0]?.source?.number;
   if (num == null || String(num).trim() === '') return hymn.id;
@@ -209,7 +227,7 @@ function main() {
 
       const hymnAudioIds = new Set();
       (Array.isArray(hymn.audio) ? hymn.audio : []).forEach((trk) => {
-        if (trk && trk.url && trk.source_type !== 'youtube_ref') {
+        if (isPlayableAudioTrack(trk)) {
           hymnAudioIds.add(trk.id || trk.url);
         }
       });
@@ -254,7 +272,7 @@ function main() {
 
         const verAudioIds = new Set();
         (Array.isArray(ver?.audio) ? ver.audio : []).forEach((trk) => {
-          if (trk && trk.url && trk.source_type !== 'youtube_ref') {
+          if (isPlayableAudioTrack(trk)) {
             const key = trk.id || trk.url;
             verAudioIds.add(key);
             hymnAudioIds.add(key);

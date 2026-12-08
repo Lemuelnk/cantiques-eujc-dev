@@ -115,11 +115,14 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Commit bumped version.properties [skip ci]
+        env:
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          VERSION_CODE: ${{ steps.ver.outputs.version_code }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add platforms/android/version.properties
-          git commit -m "chore(android): bump version to v${{ steps.ver.outputs.version_name }} (${{ steps.ver.outputs.version_code }}) [skip ci]"
+          git commit -m "chore(android): bump version to v${VERSION_NAME} (${VERSION_CODE}) [skip ci]"
 
           # Other workflows may push generated data to main while this job runs.
           # Rebase on the latest main and retry a non-fast-forward push.
@@ -270,11 +273,11 @@ jobs:
           VERSION_NAME: ${{ steps.ver.outputs.version_name }}
           VERSION_CODE: ${{ steps.ver.outputs.version_code }}
         run: |
-          PRERELEASE_FLAG=""
+          GH_RELEASE_FLAGS=()
           if [ "$FLAVOR" = "dev" ]; then
-            PRERELEASE_FLAG="--prerelease"
+            GH_RELEASE_FLAGS+=(--prerelease)
           fi
           gh release create "$TAG" release-out/* \
             --title "Cantiques EUJC (${FLAVOR}) v${VERSION_NAME} (#${VERSION_CODE})" \
             --notes "Build Android ${FLAVOR} version ${VERSION_NAME} (versionCode ${VERSION_CODE})." \
-            $PRERELEASE_FLAG
+            "${GH_RELEASE_FLAGS[@]}"
