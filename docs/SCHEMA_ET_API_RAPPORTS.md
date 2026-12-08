@@ -1,6 +1,6 @@
 # Schéma de données, modération & API des rapports (`Cantiques EUJC`)
 
-Ce document de référence définit l’extension du schéma canonique, le modèle de stockage backend et les types d’objets de l’API **`POST https://lnk-studio.com/api/cantiques-reports`** pour recevoir, valider, stocker et appliquer les signalements, corrections, ajouts et demandes de fusion.
+Ce document de référence définit l’extension du schéma canonique, le modèle de stockage backend et les types d’objets de l’API de signalement configurée pour l’application pour recevoir, valider, stocker et appliquer les signalements, corrections, ajouts et demandes de fusion.
 
 > **Fichiers de référence associés :**
 > - Schéma JSON du corpus canonique (v1.1) : [`shared/schemas/canonical-corpus.schema.json`](../shared/schemas/canonical-corpus.schema.json)
