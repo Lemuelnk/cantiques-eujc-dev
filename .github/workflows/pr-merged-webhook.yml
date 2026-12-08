@@ -57,7 +57,7 @@ jobs:
           PAYLOAD=$(node -e '
             console.log(JSON.stringify({
               action: "pr_merged_webhook",
-              environment: "dev",
+              environment: "production",
               prNumber: Number(process.env.PR_NUMBER),
               prUrl: process.env.PR_URL,
               prTitle: process.env.PR_TITLE,

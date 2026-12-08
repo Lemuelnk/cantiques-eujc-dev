@@ -35,7 +35,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-release-${{ github.event.inputs.flavor || 'dev' }}
+  group: android-release-main
   cancel-in-progress: false
 
 jobs:
@@ -119,8 +119,33 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add platforms/android/version.properties
           git commit -m "chore(android): bump version to v${{ steps.ver.outputs.version_name }} (${{ steps.ver.outputs.version_code }}) [skip ci]"
-          git pull --rebase origin main
-          git push
+
+          # Other workflows may push generated data to main while this job runs.
+          # Rebase on the latest main and retry a non-fast-forward push.
+          PUSHED=false
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "::error::Version commit conflicts with a concurrent change on main."
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              PUSHED=true
+              break
+            fi
+
+            if [ "$attempt" -lt 4 ]; then
+              echo "Push rejected; retrying against the latest main (attempt $((attempt + 1))/4)."
+              sleep 2
+            fi
+          done
+
+          if [ "$PUSHED" != "true" ]; then
+            echo "::error::Unable to push the Android version commit after 4 attempts."
+            exit 1
+          fi
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
