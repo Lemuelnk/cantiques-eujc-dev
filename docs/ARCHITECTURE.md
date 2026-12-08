@@ -84,7 +84,7 @@ Les couleurs reposent sur deux ambiances complémentaires inspirées de l’embl
   - **Précache installation** : bundle JS/CSS/HTML, `data/{catalog,stats,search-index}.json`, icônes et logos UI légers.
   - **Exclus du précache initial** : `assets/share/sources/**`, `assets/share/themes/**`, `/admin/**` pour préserver une installation rapide ; chaque fond de partage consulté est mis en cache à la demande (`CacheFirst`, 60 jours).
   - **Corpus canoniques** (`public/data/canonical/*.json`) : stratégie `StaleWhileRevalidate` + bouton *« Télécharger tout le recueil hors ligne »* dans **Paramètres**.
-  - **Flux audio distants** (`https://audio.lnk-studio.com/*`) : règle Workbox `CacheFirst` (`cantiques-audio-stream-v1`, `rangeRequests: true`, plafond 60 entrées / 90 jours) complétée par le cache explicite `cantiques-audio-offline-v1` (Cache API, jusqu’à 50 Mo/piste) et le cache streaming borné (150 Mo FIFO) gérés dans `src/services/audioService.ts`.
+  - **Flux audio distants** (les flux audio distants configurés pour l’application) : règle Workbox `CacheFirst` (`cantiques-audio-stream-v1`, `rangeRequests: true`, plafond 60 entrées / 90 jours) complétée par le cache explicite `cantiques-audio-offline-v1` (Cache API, jusqu’à 50 Mo/piste) et le cache streaming borné (150 Mo FIFO) gérés dans `src/services/audioService.ts`.
 - **Optimisation iOS** : `apple-touch-icon.png` (`180×180` opaque), `viewport-fit=cover`, `apple-mobile-web-app-status-bar-style="black-translucent"`, Wake Lock pendant la lecture, et navigation tactile sécurisée (`min-h-[44px]`).
 
 ---
@@ -94,7 +94,7 @@ Les couleurs reposent sur deux ambiances complémentaires inspirées de l’embl
 Les applications natives consomment directement le dossier `shared/` sans serveur intermédiaire :
 - **Android (`platforms/android/`)** : implémentée en Kotlin + Jetpack Compose + Material 3, lecture/recherche 100 % hors ligne depuis `assets/data/`, lecteur audio natif Media3 (`CantiquesAudioService`, `AudioPlaybackController`, `AudioCacheManager`), partage PNG (`ShareCardRenderer`), export/import JSON (`schemaVersion: "2.0.0"`) et mises à jour OTA (`OtaUpdateManager`).
 - **iOS (`platforms/ios/`)** : socle préparatoire Swift / SwiftUI (`SharedTokens`), implémentation complète planifiée en Phase 4.
-- **Signalement unifié** : toutes les plateformes communiquent avec l’endpoint `/api/cantiques-reports` (`dev.lnk-studio.com` en DEV, `lnk-studio.com` en PROD) décrit dans `shared/specs/REPORT_API.md`.
+- **Signalement unifié** : les plateformes peuvent transmettre des signalements à un service backend configuré pour l’application, décrit dans `shared/specs/REPORT_API.md`. Les URL et paramètres propres aux environnements sont maintenus hors de la documentation publique.
 
 ---
 
@@ -106,5 +106,5 @@ Les applications natives consomment directement le dossier `shared/` sans serveu
   - La préférence `uiLanguage` est stockée dans `UserPreferences` et exportée dans la sauvegarde JSON portable.
 - **Architecture audio hybride (Cloudflare R2 + lecteurs natifs)** :
   - `shared/schemas/canonical-corpus.schema.json` définit `audio?: AudioTrack[]` sur `Hymn` et `HymnVersion` avec métadonnées complètes (`id`, `title`, `url`, `source_type`, `language_code`, `duration_sec`, `attribution`, `variant`, `mime_type`, `size_bytes`, `bitrate_kbps`, `license`, `rights_verified`, `uploaded_at`, `r2_key`).
-  - Les fichiers audio sont hébergés sur Cloudflare R2 (`https://audio.lnk-studio.com/...`, sans coût d’egress) et administrés depuis l’espace `/admin/` (`AdminAudioPanel.tsx`) ; les références `youtube_ref` ne sont pas lues dans le lecteur natif.
+  - Les fichiers audio sont hébergés sur Cloudflare R2 (un hébergement audio distant configuré pour l’application, sans coût d’egress) et administrés depuis l’espace `/admin/` (`AdminAudioPanel.tsx`) ; les références `youtube_ref` ne sont pas lues dans le lecteur natif.
   - **Android (P2)** et **Web PWA (P3)** offrent la lecture persistante en arrière-plan/écran verrouillé, le choix de variante et vitesse (`0.85× / 1× / 1.25×`), le basculement vers une autre langue disposant d’un enregistrement, l’écoute hors ligne et la gestion du stockage dans *Paramètres*. Lorsqu’un cantique n’a pas encore d’audio, ses paroles restent accessibles sans encombrement visuel.
