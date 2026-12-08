@@ -1271,7 +1271,7 @@
     {
       "schema_version": "1.0",
       "id": "e1d0dff4-540b-5cc3-9cf8-06d165e2fd86",
-      "title": "MUSA MULMANI MUNGU AKAMWAMBIA",
+      "title": "MUSA MULIMANI MUNGU AKAMWAMBIA",
       "status": "updated_from_a_classer",
       "versions": [
         {
@@ -1282,7 +1282,7 @@
             "status": "confirmed",
             "detection": "auto"
           },
-          "title": "MUSA MULMANI MUNGU AKAMWAMBIA",
+          "title": "MUSA MULIMANI MUNGU AKAMWAMBIA",
           "source": {
             "file": "Cantiques_swahili.pdf",
             "position": 264,
