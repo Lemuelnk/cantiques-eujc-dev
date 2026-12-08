@@ -3,12 +3,12 @@ package com.eujc.cantiques.core.text
 import com.eujc.cantiques.core.model.CanonicalCorpus
 import com.eujc.cantiques.core.model.CorpusTaxonomy
 import com.eujc.cantiques.core.model.Hymn
-import com.eujc.cantiques.core.model.HymnLanguage
+import com.eujc.cantiques.core.model.LanguageInfo
 import com.eujc.cantiques.core.model.HymnRedirect
 import com.eujc.cantiques.core.model.HymnSource
 import com.eujc.cantiques.core.model.HymnVersion
 import com.eujc.cantiques.core.model.SearchIndexItem
-import com.eujc.cantiques.core.model.SearchLanguageTag
+import com.eujc.cantiques.core.model.SearchLanguageBadge
 import com.eujc.cantiques.core.model.SearchVersionEntry
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
@@ -32,7 +32,7 @@ class TextUtilsTest {
                 HymnVersion(
                     id = "${id}_v1",
                     title = title,
-                    language = HymnLanguage(code = "fr", label = "Français"),
+                    language = LanguageInfo(code = "fr", label = "Français"),
                     source = HymnSource(
                         number = number?.let { JsonPrimitive(it) },
                         position = position,
@@ -136,8 +136,8 @@ class TextUtilsTest {
                 title = "Au commencement Dieu créa",
                 normalizedTitle = "au commencement dieu crea · awali mu edeni",
                 languages = listOf(
-                    SearchLanguageTag("fr", "Français"),
-                    SearchLanguageTag("sw", "Swahili"),
+                    SearchLanguageBadge("fr", "Français"),
+                    SearchLanguageBadge("sw", "Swahili"),
                 ),
                 versionCount = 2,
                 versions = listOf(
@@ -170,7 +170,7 @@ class TextUtilsTest {
                 position = 1,
                 title = "Louons le Seigneur",
                 normalizedTitle = "louons le seigneur",
-                languages = listOf(SearchLanguageTag("fr", "Français")),
+                languages = listOf(SearchLanguageBadge("fr", "Français")),
                 versionCount = 1,
                 versions = listOf(
                     SearchVersionEntry(
