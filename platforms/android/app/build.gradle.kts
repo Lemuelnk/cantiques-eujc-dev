@@ -35,6 +35,12 @@ val otaFallbackUrlProd = (project.findProperty("OTA_FALLBACK_MANIFEST_URL_PROD")
     ?: "").trim()
 val disableSelfUpdate = (project.findProperty("DISABLE_SELF_UPDATE")?.toString() == "true")
 
+// Resolve release signing outside the android block so task-graph validation can access it.
+val releaseKeystorePath = (project.findProperty("ANDROID_KEYSTORE_PATH")?.toString()
+    ?: System.getenv("ANDROID_KEYSTORE_PATH"))
+val releaseKeystoreFile = releaseKeystorePath?.let { project.file(it) }
+val releaseKeystoreConfigured = releaseKeystoreFile?.exists() == true
+
 android {
     namespace = "com.eujc.cantiques"
     compileSdk = 35
@@ -54,11 +60,8 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystorePath = (project.findProperty("ANDROID_KEYSTORE_PATH")?.toString()
-                ?: System.getenv("ANDROID_KEYSTORE_PATH"))
-            val keystoreFile = keystorePath?.let { file(it) }
-            if (keystoreFile != null && keystoreFile.exists()) {
-                storeFile = keystoreFile
+            if (releaseKeystoreConfigured) {
+                storeFile = releaseKeystoreFile
                 storePassword = project.findProperty("ANDROID_KEYSTORE_PASSWORD")?.toString()
                     ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
                     ?: ""
@@ -107,11 +110,10 @@ android {
                 "proguard-rules.pro",
             )
             val releaseSigning = signingConfigs.getByName("release")
-            val isCi = System.getenv("CI") == "true"
-            signingConfig = if (releaseSigning.storeFile?.exists() == true) {
+            // Keep project configuration and Debug unit tests independent of release secrets.
+            // Release tasks are guarded after task graph creation below.
+            signingConfig = if (releaseKeystoreConfigured) {
                 releaseSigning
-            } else if (isCi) {
-                error("Release signing keystore missing in CI. Configure ANDROID_KEYSTORE_PATH/PASSWORD/ALIAS.")
             } else {
                 signingConfigs.getByName("debug")
             }
@@ -145,6 +147,16 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+// Require the private keystore only when a Release variant is actually requested.
+gradle.taskGraph.whenReady {
+    val releaseTasks = allTasks.filter { it.name.contains("Release", ignoreCase = true) }
+    if (releaseTasks.isNotEmpty() && !releaseKeystoreConfigured) {
+        throw GradleException(
+            "Release signing keystore missing. Configure ANDROID_KEYSTORE_PATH/PASSWORD/ALIAS."
+        )
     }
 }
 
