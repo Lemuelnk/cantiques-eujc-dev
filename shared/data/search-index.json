@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-06T00:53:30.610Z",
+  "generatedAt": "2026-12-08T20:59:23.179Z",
   "totalUniqueHymns": 1131,
   "items": [
     {
@@ -34244,8 +34244,8 @@
       "routeKey": "114",
       "number": "114",
       "position": 264,
-      "title": "MUSA MULMANI MUNGU AKAMWAMBIA",
-      "normalizedTitle": "musa mulmani mungu akamwambia",
+      "title": "MUSA MULIMANI MUNGU AKAMWAMBIA",
+      "normalizedTitle": "musa mulimani mungu akamwambia",
       "languages": [
         {
           "code": "sw",
@@ -34257,8 +34257,8 @@
         {
           "languageCode": "sw",
           "languageLabel": "Swahili",
-          "title": "MUSA MULMANI MUNGU AKAMWAMBIA",
-          "normalizedTitle": "musa mulmani mungu akamwambia",
+          "title": "MUSA MULIMANI MUNGU AKAMWAMBIA",
+          "normalizedTitle": "musa mulimani mungu akamwambia",
           "number": "114",
           "previewLine": "Musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi Mungu ni roho.",
           "hasAudio": true,
@@ -34267,7 +34267,7 @@
       ],
       "verseCount": 3,
       "previewLine": "Musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi Mungu ni roho.",
-      "normalizedLyrics": "musa mulmani mungu akamwambia musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi mungu ni roho. musa mutumishi akumusikia mungu – eh musa akandika bibilia mwilini, com : -ndio mwanzo wa zambi duniani akandika bibilia mwilini -ubatizo asema ku maji -na sadaka asema makuta yesu aliitwa mwana alimusikia mungu (eh yesu ndio maana aliitwa mukombozi, mukombozi wa zambi duniani. com : -aliitwa simba la wayuda ndio maana aliitwa mukombozi -aliitwa mukate wa mbinguni mungu ni roho tumwabudu rohoni (eh baba ) ndio wale wafanyao uduma. com : -na kadima baba wa imani ndio wale wafanyao uduma -na mutume baba wa imani \" \" \" \" \" \" -baba kyungu baba wa imani \"",
+      "normalizedLyrics": "musa mulimani mungu akamwambia musa mulimani mungu akamwambia \"2x (eh musa ) uhandike mambo yote ginsi uyaona mulimani mimi mungu ni roho. musa mutumishi akumusikia mungu – eh musa akandika bibilia mwilini, com : -ndio mwanzo wa zambi duniani akandika bibilia mwilini -ubatizo asema ku maji -na sadaka asema makuta yesu aliitwa mwana alimusikia mungu (eh yesu ndio maana aliitwa mukombozi, mukombozi wa zambi duniani. com : -aliitwa simba la wayuda ndio maana aliitwa mukombozi -aliitwa mukate wa mbinguni mungu ni roho tumwabudu rohoni (eh baba ) ndio wale wafanyao uduma. com : -na kadima baba wa imani ndio wale wafanyao uduma -na mutume baba wa imani \" \" \" \" \" \" -baba kyungu baba wa imani \"",
       "hasAudio": true,
       "audioCount": 1
     },
