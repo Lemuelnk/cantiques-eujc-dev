@@ -102,7 +102,7 @@ jobs:
           esac
 
           NEW_NAME="${MAJOR}.${MINOR}.${PATCH}"
-          printf "VERSION_CODE=%s\\nVERSION_NAME=%s\\n" "$NEW_CODE" "$NEW_NAME" > platforms/android/version.properties
+          printf "VERSION_CODE=%s\nVERSION_NAME=%s\n" "$NEW_CODE" "$NEW_NAME" > platforms/android/version.properties
 
           FLAVOR_CAP="$(tr '[:lower:]' '[:upper:]' <<< "${FLAVOR:0:1}")${FLAVOR:1}"
           TAG="android-${FLAVOR}-v${NEW_NAME}+${NEW_CODE}"
