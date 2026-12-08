@@ -39,7 +39,34 @@ function main() {
   const searchIdx = readJson('shared/data/search-index.json');
   assert(Array.isArray(searchIdx.items), 'search-index.json: items doit être un tableau');
 
+  const sourceCanonicalDir = path.join(ROOT, 'legacy-pwa', 'app', 'data', 'canonical');
   const publicCanonicalDir = path.join(ROOT, 'public', 'data', 'canonical');
+  assert(fs.existsSync(sourceCanonicalDir), 'Source canonique introuvable : legacy-pwa/app/data/canonical');
+  assert(fs.existsSync(publicCanonicalDir), 'Dossier public canonique introuvable : public/data/canonical');
+
+  const sourceFiles = fs.readdirSync(sourceCanonicalDir).filter((name) => name.endsWith('.json')).sort();
+  const publicFiles = fs.readdirSync(publicCanonicalDir).filter((name) => name.endsWith('.json')).sort();
+  assert(
+    JSON.stringify(sourceFiles) === JSON.stringify(publicFiles),
+    'Divergence des fichiers canoniques : public/data/canonical doit être un miroir exact de legacy-pwa/app/data/canonical',
+  );
+  for (const filename of sourceFiles) {
+    const source = fs.readFileSync(path.join(sourceCanonicalDir, filename));
+    const published = fs.readFileSync(path.join(publicCanonicalDir, filename));
+    assert(source.equals(published), `Corpus public obsolète ou divergent : ${filename}`);
+  }
+
+  for (const [sharedPath, publicPath] of [
+    ['shared/data/catalog.json', 'public/data/catalog.json'],
+    ['shared/data/stats.json', 'public/data/stats.json'],
+    ['shared/data/search-index.json', 'public/data/search-index.json'],
+  ]) {
+    assert(
+      JSON.stringify(readJson(sharedPath)) === JSON.stringify(readJson(publicPath)),
+      `Données générées divergentes : ${sharedPath} ≠ ${publicPath}`,
+    );
+  }
+
   for (const cat of catalog.categories) {
     if (cat.status === 'active' && cat.dataFile) {
       const target = path.join(ROOT, 'public', 'data', cat.dataFile);

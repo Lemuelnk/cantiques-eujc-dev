@@ -1,6 +1,6 @@
 # Report API Specification
 
-- **Endpoint**: `POST https://lnk-studio.com/api/cantiques-reports` (ou `https://dev.lnk-studio.com/api/cantiques-reports` en environnement DEV, configurable via `VITE_REPORT_API_ENDPOINT`)
+- **Endpoint**: URL HTTPS configurable via `VITE_REPORT_API_ENDPOINT` selon l’environnement de déploiement.
 - **Bot Protection**: Cloudflare Turnstile configuré via variable d’environnement (`VITE_TURNSTILE_SITE_KEY`), jeton transmis dans `'cf-turnstile-response'`
 - **Client Metadata**: `appVersion`, `platform` (`"pwa"` | `"android"` | `"ios"`).
 

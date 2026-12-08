@@ -20,27 +20,25 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: bun install --frozen-lockfile
 
       - name: Build & validate shared data
         run: |
-          npm run data:build
-          npm run data:validate
+          bun run data:build
+          bun run data:validate
 
       - name: TypeScript lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Web unit tests
         run: npm test
 
       - name: Production Vite build
-        run: npm run build
+        run: bun run build
 
   android-unit-tests:
     runs-on: ubuntu-latest
@@ -65,16 +63,16 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        if: steps.changes.outputs.run == 'true'
+        uses: oven-sh/setup-bun@v2
+
       - name: Sync shared data & Android assets
         if: steps.changes.outputs.run == 'true'
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-          npm run data:build
-          npm run android:sync
+          bun install --frozen-lockfile
+          bun run data:build
+          bun run android:sync
 
       - name: Setup Java 17
         if: steps.changes.outputs.run == 'true'
