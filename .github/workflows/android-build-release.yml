@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'platforms/android/**'
+      - '.github/workflows/android-build-release.yml'
       - 'legacy-pwa/app/data/canonical/**'
       - 'shared/i18n/**'
       - 'shared/tokens/**'
