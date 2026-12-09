@@ -121,10 +121,14 @@ export function AdminAudioPanel({
 
   useEffect(() => {
     if (!initialTarget) return;
-    if (initialTarget.pendingAudioR2Key && initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
+    if (initialTarget.pendingAudioR2Key) {
       setSourceMode('pending_r2');
       setPendingR2Key(initialTarget.pendingAudioR2Key.trim());
-      setExternalUrl(initialTarget.externalUrl.trim());
+      setExternalUrl(
+        initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)
+          ? initialTarget.externalUrl.trim()
+          : '',
+      );
       setPendingMimeType(initialTarget.mimeType || undefined);
       setPendingSizeBytes(initialTarget.sizeBytes || undefined);
     } else if (initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
