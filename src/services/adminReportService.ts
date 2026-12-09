@@ -58,6 +58,7 @@ export interface AdminReport {
   duplicateReason?: string | null;
   newOrder?: string | string[] | null;
   audioUrl?: string | null;
+  audioR2Key?: string | null;
   audioMeta?: string | AudioSubmissionMeta | null;
   message?: string | null;
   reporterName?: string | null;
@@ -328,6 +329,25 @@ export async function uploadAdminAudioFile(
   }
 
   return (await res.json()) as AudioUploadResponse;
+}
+
+export async function promoteAdminPendingAudio(
+  token: string,
+  meta: {
+    pendingR2Key: string;
+    reportId?: string;
+    categoryId: string;
+    hymnId: string;
+    versionId: string;
+    languageCode?: string;
+    trackId?: string;
+  },
+): Promise<AudioUploadResponse> {
+  const base = resolveReportApiEndpoint();
+  return adminRequest<AudioUploadResponse>(token, `${base}?action=audio_promote`, {
+    method: 'POST',
+    body: JSON.stringify(meta),
+  });
 }
 
 export async function registerAdminPushSubscription(

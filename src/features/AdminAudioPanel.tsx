@@ -24,6 +24,7 @@ import {
   AdminApiError,
   applyDirectAdminPatch,
   isSafeHttpsUrl,
+  promoteAdminPendingAudio,
   uploadAdminAudioFile,
   type AdminApplyResponse,
 } from '../services/adminReportService';
@@ -36,10 +37,13 @@ export interface AdminAudioInitialTarget {
   versionId?: string | null;
   reportId?: string | null;
   externalUrl?: string | null;
+  pendingAudioR2Key?: string | null;
   title?: string | null;
   variant?: AudioVariant | null;
   durationSec?: number | null;
   attribution?: string | null;
+  mimeType?: string | null;
+  sizeBytes?: number | null;
 }
 
 const VARIANT_OPTIONS: Array<{value: AudioVariant; label: string}> = [
@@ -87,7 +91,10 @@ export function AdminAudioPanel({
   const [loadingCorpus, setLoadingCorpus] = useState(false);
 
   const [targetScope, setTargetScope] = useState<string>('');
-  const [sourceMode, setSourceMode] = useState<'r2_file' | 'external_url'>('r2_file');
+  const [sourceMode, setSourceMode] = useState<'r2_file' | 'pending_r2' | 'external_url'>('r2_file');
+  const [pendingR2Key, setPendingR2Key] = useState<string>('');
+  const [pendingMimeType, setPendingMimeType] = useState<string | undefined>(undefined);
+  const [pendingSizeBytes, setPendingSizeBytes] = useState<number | undefined>(undefined);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [externalUrl, setExternalUrl] = useState('');
@@ -114,9 +121,18 @@ export function AdminAudioPanel({
 
   useEffect(() => {
     if (!initialTarget) return;
-    if (initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
-      setSourceMode('external_url');
+    if (initialTarget.pendingAudioR2Key && initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
+      setSourceMode('pending_r2');
+      setPendingR2Key(initialTarget.pendingAudioR2Key.trim());
       setExternalUrl(initialTarget.externalUrl.trim());
+      setPendingMimeType(initialTarget.mimeType || undefined);
+      setPendingSizeBytes(initialTarget.sizeBytes || undefined);
+    } else if (initialTarget.externalUrl && isSafeHttpsUrl(initialTarget.externalUrl)) {
+      setSourceMode('external_url');
+      setPendingR2Key('');
+      setExternalUrl(initialTarget.externalUrl.trim());
+    } else {
+      setPendingR2Key('');
     }
     if (initialTarget.title) setTrackTitle(initialTarget.title);
     if (initialTarget.variant) setVariant(initialTarget.variant);
@@ -235,8 +251,11 @@ export function AdminAudioPanel({
     if (sourceMode === 'r2_file') {
       return Boolean(selectedFile);
     }
+    if (sourceMode === 'pending_r2') {
+      return Boolean(pendingR2Key);
+    }
     return isSafeHttpsUrl(externalUrl);
-  }, [uploading, hymn, selectedItem, sourceMode, selectedFile, externalUrl]);
+  }, [uploading, hymn, selectedItem, sourceMode, selectedFile, pendingR2Key, externalUrl]);
 
   const handleAddTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -256,8 +275,8 @@ export function AdminAudioPanel({
 
       let finalUrl = externalUrl.trim();
       let r2Key: string | undefined;
-      let mimeType: string | undefined;
-      let sizeBytes: number | undefined;
+      let mimeType: string | undefined = pendingMimeType;
+      let sizeBytes: number | undefined = pendingSizeBytes;
       let trackId = `aud-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
       if (sourceMode === 'r2_file' && selectedFile) {
@@ -273,6 +292,22 @@ export function AdminAudioPanel({
         mimeType = up.mimeType || selectedFile.type || undefined;
         sizeBytes = up.sizeBytes || selectedFile.size;
         trackId = up.trackId || trackId;
+        setUploadedAudioUrl(finalUrl);
+      } else if (sourceMode === 'pending_r2' && pendingR2Key) {
+        const promoted = await promoteAdminPendingAudio(token, {
+          pendingR2Key,
+          reportId: initialTarget?.reportId || undefined,
+          categoryId: selectedItem.primaryCategory,
+          hymnId: hymn.id,
+          versionId: versionIdForPath,
+          languageCode: langCode,
+          trackId,
+        });
+        finalUrl = promoted.url;
+        r2Key = promoted.r2Key;
+        mimeType = promoted.mimeType || pendingMimeType;
+        sizeBytes = promoted.sizeBytes || pendingSizeBytes;
+        trackId = promoted.trackId || trackId;
         setUploadedAudioUrl(finalUrl);
       }
 
@@ -310,6 +345,9 @@ export function AdminAudioPanel({
 
       setResult(res);
       setSelectedFile(null);
+      setPendingR2Key('');
+      setPendingMimeType(undefined);
+      setPendingSizeBytes(undefined);
       if (localPreviewUrl) {
         URL.revokeObjectURL(localPreviewUrl);
         setLocalPreviewUrl(null);
@@ -616,6 +654,20 @@ export function AdminAudioPanel({
           </h2>
 
           <div className="flex flex-wrap gap-2">
+            {pendingR2Key && (
+              <button
+                type="button"
+                onClick={() => setSourceMode('pending_r2')}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
+                  sourceMode === 'pending_r2'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-soft)] bg-[var(--bg-page)] text-[var(--text-secondary)]'
+                }`}
+              >
+                <Music className="h-3.5 w-3.5" />
+                <span>Audio du signalement (quarantaine R2)</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setSourceMode('r2_file')}
@@ -642,7 +694,19 @@ export function AdminAudioPanel({
             </button>
           </div>
 
-          {sourceMode === 'r2_file' ? (
+          {sourceMode === 'pending_r2' ? (
+            <div className="space-y-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] p-3.5">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Fichier en quarantaine prêt à être promu vers le stockage public R2
+              </p>
+              <p className="break-all text-[11px] text-[var(--text-secondary)]">
+                Clé R2 : <code>{pendingR2Key}</code>
+              </p>
+              {isAllowedAudioUrl(externalUrl) && (
+                <audio controls preload="metadata" src={externalUrl} className="w-full h-9" />
+              )}
+            </div>
+          ) : sourceMode === 'r2_file' ? (
             <div className="space-y-2.5">
               <label
                 htmlFor={`${baseId}-r2-file`}
@@ -814,10 +878,14 @@ export function AdminAudioPanel({
               {uploading
                 ? sourceMode === 'r2_file'
                   ? 'Téléversement R2 & création de la PR…'
-                  : 'Création de la PR…'
+                  : sourceMode === 'pending_r2'
+                    ? 'Promotion R2 & création de la PR…'
+                    : 'Création de la PR…'
                 : sourceMode === 'r2_file'
                   ? 'Téléverser vers R2 & Créer la PR'
-                  : 'Associer URL & Créer la PR'}
+                  : sourceMode === 'pending_r2'
+                    ? 'Promouvoir vers R2 & Créer la PR'
+                    : 'Associer URL & Créer la PR'}
             </span>
           </button>
         </form>

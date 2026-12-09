@@ -1306,10 +1306,13 @@ export function AdminPage() {
                               versionId: draftVersionId || selectedReport.versionId,
                               reportId: selectedReport.id,
                               externalUrl: submittedUrl,
+                              pendingAudioR2Key: selectedReport.audioR2Key || null,
                               title: submittedMeta?.title || null,
                               variant: submittedMeta?.variant || null,
                               durationSec: submittedMeta?.durationSec || null,
                               attribution: submittedMeta?.attribution || null,
+                              mimeType: submittedMeta?.mimeType || null,
+                              sizeBytes: submittedMeta?.sizeBytes || null,
                             });
                             setActiveTab('audio');
                           }}
@@ -1438,6 +1441,11 @@ export function AdminPage() {
                               src={submittedAudioUrl}
                               className="w-full h-9"
                             />
+                          )}
+                          {selectedReport.audioR2Key && (
+                            <p className="break-all text-[11px] text-[var(--text-tertiary)]">
+                              Quarantaine R2 : <code>{selectedReport.audioR2Key}</code>
+                            </p>
                           )}
                         </div>
                       );
