@@ -54,7 +54,7 @@ cantiques-eujc-dev/
 ## 2. Pipeline de données canoniques
 
 1. Les cantiques résident dans `legacy-pwa/app/data/canonical/*.json` (`37` recueils, `1 131` cantiques uniques et `1 260` versions).
-2. `bun run data:build` (ou `npm run data:build`, exécuté aussi en `prebuild`) :
+2. `bun run data:build` (exécuté aussi automatiquement en `prebuild`) :
    - Normalise les codes langues (`fr`, `sw`, `lua`, `ln`, `autres`) et retire les diacritiques pour l’indexation (`normalizedTitle`, `normalizedLyrics`).
    - Calcule des clés de route stables (`routeKey`) et agrège les indicateurs audio (`hasAudio`, `audioCount`) par cantique et par version.
    - Produit `catalog.json`, `stats.json`, `search-index.json` dans `shared/data/` et `public/data/`, ainsi que `public/sitemap.xml`.
