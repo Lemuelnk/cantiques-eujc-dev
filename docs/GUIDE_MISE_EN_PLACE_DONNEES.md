@@ -51,10 +51,18 @@ legacy-pwa/app/assets/share/
 
 ## 3. Étape 2 — Générer les fichiers partagés et synchroniser la PWA
 
-Une fois vos fichiers copiés dans `legacy-pwa/`, ouvrez un terminal à la racine du projet et lancez :
+Installez d'abord les dépendances de façon reproductible :
 
 ```bash
-npm run data:build
+bun install --frozen-lockfile
+```
+
+Le lockfile de référence est `bun.lock` : n'utilisez pas `npm install` pour l'actualiser.
+
+Une fois vos fichiers copiés dans `legacy-pwa/`, ouvrez un terminal à la racine du projet (Node.js 22 et Bun 1.4.5) et lancez :
+
+```bash
+bun run data:build
 ```
 
 **Ce que fait cette commande automatiquement :**
@@ -74,7 +82,7 @@ npm run data:build
 Lancez ensuite la validation :
 
 ```bash
-npm run data:validate
+bun run data:validate
 ```
 
 Vous devez voir un message de confirmation indiquant le nombre exact de catégories, de cantiques indexés et de fichiers canoniques présents dans `public/data/canonical/`.
@@ -85,11 +93,11 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 1. Vérifiez le TypeScript, les tests unitaires et le build de production (avec Service Worker hors ligne) :
    ```bash
-   npm run lint && npm test && npm run build
+   bun run lint && bun run test && bun run build
    ```
 2. Ou lancez en développement local :
    ```bash
-   npm run dev
+   bun run dev
    ```
 3. Vérifiez dans le navigateur :
    - **Accueil** : les compteurs s’affichent et la recherche trouve vos cantiques.
@@ -103,7 +111,7 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 1. Pour mettre à jour les assets embarqués de l’application **Android (Phase 3 implémentée)** dans `platforms/android/app/src/main/assets/` après une régénération des données :
    ```bash
-   npm run android:sync
+   bun run android:sync
    ```
 2. Faites un **commit + push sur GitHub** (pour sauvegarder `legacy-pwa/`, `shared/`, `src/`, `public/`, `platforms/` et `docs/`).
 3. **Phase 4 (préparatoire)** : implémentation de l’application **iOS (Swift / SwiftUI)** dans `platforms/ios/` sur la même source de vérité `shared/`.
