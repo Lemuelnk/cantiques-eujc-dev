@@ -1,7 +1,5 @@
-/*
-  Cloudflare Pages HTTP Security & Cache Headers
-  Note: Cloudflare Pages ignores this file in Vite dev; rules apply on deployed previews and production.
-*/
+# Cloudflare Pages HTTP Security & Cache Headers
+# Note: Cloudflare Pages ignores this file in Vite dev; rules apply on deployed previews and production.
 
 /*
   X-Content-Type-Options: nosniff
