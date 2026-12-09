@@ -3,6 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "engines": {
     "node": ">=20"
   },
@@ -17,7 +18,7 @@
     "data:validate": "node scripts/validate-shared.mjs",
     "platforms:sync": "node scripts/sync-platforms.mjs",
     "android:sync": "node scripts/sync-android-assets.mjs",
-    "prebuild": "npm run data:build && npm run data:validate"
+    "prebuild": "node scripts/build-shared-data.mjs && node scripts/validate-shared.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

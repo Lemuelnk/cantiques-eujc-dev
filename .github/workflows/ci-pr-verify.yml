@@ -22,6 +22,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: '.bun-version'
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -35,7 +37,7 @@ jobs:
         run: bun run lint
 
       - name: Web unit tests
-        run: npm test
+        run: bun run test
 
       - name: Production Vite build
         run: bun run build
@@ -68,6 +70,8 @@ jobs:
       - name: Setup Bun
         if: steps.changes.outputs.run == 'true'
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: '.bun-version'
 
       - name: Sync shared data & Android assets
         if: steps.changes.outputs.run == 'true'

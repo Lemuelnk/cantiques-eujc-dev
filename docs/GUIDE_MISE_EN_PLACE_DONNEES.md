@@ -1,4 +1,4 @@
-# Guide pas à étape — Mise en place et synchronisation des données
+# Guide pas à pas — Mise en place et synchronisation des données
 
 Ce guide explique tranquillement, étape par étape, comment remettre vos données de cantiques dans l’application, vérifier que tout est propre, puis continuer vers la suite (Android Kotlin / iOS Swift).
 

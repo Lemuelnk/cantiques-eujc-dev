@@ -186,6 +186,17 @@ export interface CorpusPatchOperation {
   payload?: Record<string, unknown>;
 }
 
+export interface AudioSubmissionMeta {
+  variant?: 'vocal' | 'instrumental' | 'choir' | 'accompaniment' | 'other';
+  title?: string;
+  attribution?: string;
+  durationSec?: number;          // 1..7200
+  mimeType?: string;
+  sizeBytes?: number;            // 1..26214400 (25 Mo)
+  originalFileName?: string;
+  rightsConfirmed?: boolean;
+}
+
 export interface ReportRecord {
   id: string;                        // UUID v4 généré par le serveur
   schemaVersion: '2.0.0';
@@ -196,6 +207,9 @@ export interface ReportRecord {
   createdAt: string;
   updatedAt: string;
   submission: ReportSubmissionInput;
+  audioUrl?: string;                 // URL HTTPS R2 (quarantaine puis catalogue public après promotion)
+  audioR2Key?: string;               // pending-reports/<env>/<reportId>.<ext> puis cantiques/...
+  audioMeta?: AudioSubmissionMeta;
   resolution?: {
     reviewedBy?: string;
     reviewedAt?: string;
@@ -294,6 +308,7 @@ export interface ReportSubmissionInput {
   targetHymnTitle?: string;
   duplicateReason?: DuplicateReason;
   newOrder?: string;               // JSON.stringify(string[])
+  audioMeta?: AudioSubmissionMeta;
 
   // Auteur & métadonnées client
   message?: string;
@@ -331,7 +346,7 @@ export interface ReportSubmissionInput {
 | `cantique_en_trop` | `categoryId`, (`targetHymnId` ou `message` ≥ 5 car.), et si `duplicateReason === 'wrong_category'` alors `targetCategory` |
 | `cantique_ordre` | `categoryId`, et (`targetHymnId` + (`proposedNumber` ou `message` ≥ 5 car.)) ou `message` ≥ 5 car. |
 | `nouveau_cantique` | `targetCategory`, `expectedLanguage`, `proposedTitle` (≥ 2 car.), `proposedText` (≥ 10 car.) |
-| `audio_melodie` | `proposedText` (≥ 5 car.) ou `message` (≥ 5 car.) |
+| `audio_melodie` | Soit en JSON : `proposedText` (≥ 5 car.) ou `message` (≥ 5 car.) ; soit en `multipart/form-data` (`payload` JSON + `file`) : `audioMeta.rightsConfirmed === true`, fichier `<= 25 Mo` (`26 214 400` octets, sinon `413`) avec validation conjointe extension + MIME + en-tête binaire (`mp3`, `m4a`, `aac`, `ogg`, `opus`, `wav`, `flac`, `webm`, sinon `415`). Stockage initial en quarantaine R2 `pending-reports/<env>/<reportId>.<ext>` (`Content-Disposition: attachment`, `Cache-Control: private, no-store`), puis promotion Admin via `POST ?action=audio_promote` vers `cantiques/<categoryId>/<hymnId>/<versionId>/<trackId>.<ext>` avant `apply_direct`. |
 | `bug_technique` / `autre` | `message` (≥ 5 car.) |
 
 ### C. Réponse normalisée de l’API (`ReportSubmissionResponse`)
@@ -350,4 +365,5 @@ export interface ReportSubmissionResponse {
 ```
 - **`201 Created`** : `{ ok: true, reportId, status }`.
 - **`400 Bad Request`** : `{ ok: false, error, validationErrors }`.
-- **`403 Forbidden` / `429 Too Many Requests`** : échec Turnstile ou limitation de débit.
+- **`403 Forbidden` / `429 Too Many Requests`** : échec Turnstile (ou hostname invalide) ou limitation de débit.
+- **`413 Payload Too Large` / `415 Unsupported Media Type`** : fichier audio supérieur à `25 Mo` ou signature/MIME/extension non autorisée.
