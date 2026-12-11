@@ -168,8 +168,8 @@ export function SettingsPage() {
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
           {t('settings.offlineDesc', {
-            categories: stats ? formatCount(uiLanguage, stats.activeCategories) : '—',
-            hymns: stats ? formatCount(uiLanguage, stats.uniqueHymns) : '—',
+            categories: stats ? formatCount(uiLanguage, stats.activeCategories) : '-',
+            hymns: stats ? formatCount(uiLanguage, stats.uniqueHymns) : '-',
           })}
         </p>
 

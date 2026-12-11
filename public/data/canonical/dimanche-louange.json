@@ -470,9 +470,9 @@
           "taxonomy": {
             "domain": "hymnal",
             "category_id": "dimanche-louange",
-            "category_label": "Dimanche — Louange",
+            "category_label": "Dimanche : Louange",
             "lesson_id": "dimanche-louange",
-            "lesson_label": "Dimanche — Louange"
+            "lesson_label": "Dimanche : Louange"
           },
           "content": [
             {

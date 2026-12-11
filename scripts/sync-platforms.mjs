@@ -114,7 +114,7 @@ function generateKotlin(tokens, i18nConfig) {
     )
     .join(',\n');
 
-  return `// AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY.
+  return `// AUTO-GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Source: shared/tokens/design-tokens.json (schemaVersion: ${tokens.schemaVersion})
 // Regenerate via: npm run platforms:sync
 
@@ -253,7 +253,7 @@ function generateSwift(tokens, i18nConfig) {
     )
     .join(',\n');
 
-  return `// AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY.
+  return `// AUTO-GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Source: shared/tokens/design-tokens.json (schemaVersion: ${tokens.schemaVersion})
 // Regenerate via: npm run platforms:sync
 

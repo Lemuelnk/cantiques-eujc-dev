@@ -680,7 +680,7 @@
           "taxonomy": {
             "domain": "prayer",
             "category_id": "priere-general",
-            "category_label": "Cantiques de prière — général",
+            "category_label": "Cantiques de prière : général",
             "lesson_id": null,
             "lesson_label": null
           },
@@ -745,7 +745,7 @@
           "taxonomy": {
             "domain": "prayer",
             "category_id": "priere-general",
-            "category_label": "Cantiques de prière — général",
+            "category_label": "Cantiques de prière : général",
             "lesson_id": null,
             "lesson_label": null
           },
@@ -858,7 +858,7 @@
             "category_id": "lesson-25",
             "category_label": "Daniel",
             "lesson_id": "lesson-25",
-            "lesson_label": "Leçon 25 — Daniel"
+            "lesson_label": "Leçon 25 : Daniel"
           },
           "content": [
             {
@@ -1014,7 +1014,7 @@
             "category_id": "lesson-25",
             "category_label": "Daniel",
             "lesson_id": "lesson-25",
-            "lesson_label": "Leçon 25 — Daniel"
+            "lesson_label": "Leçon 25 : Daniel"
           },
           "content": [
             {
@@ -1149,7 +1149,7 @@
             "category_id": "lesson-26",
             "category_label": "Job",
             "lesson_id": "lesson-26",
-            "lesson_label": "Leçon 26 — Job"
+            "lesson_label": "Leçon 26 : Job"
           },
           "content": [
             {
@@ -1275,7 +1275,7 @@
             "category_id": "lesson-26",
             "category_label": "Job",
             "lesson_id": "lesson-26",
-            "lesson_label": "Leçon 26 — Job"
+            "lesson_label": "Leçon 26 : Job"
           },
           "content": [
             {
@@ -1636,7 +1636,7 @@
             "category_id": "lesson-25",
             "category_label": "Daniel",
             "lesson_id": "lesson-25",
-            "lesson_label": "Leçon 25 — Daniel"
+            "lesson_label": "Leçon 25 : Daniel"
           },
           "content": [
             {
@@ -1839,7 +1839,7 @@
             "category_id": "lesson-25",
             "category_label": "Daniel",
             "lesson_id": "lesson-25",
-            "lesson_label": "Leçon 25 — Daniel"
+            "lesson_label": "Leçon 25 : Daniel"
           },
           "content": [
             {
@@ -1915,7 +1915,7 @@
             "category_id": "lesson-25",
             "category_label": "Daniel",
             "lesson_id": "lesson-25",
-            "lesson_label": "Leçon 25 — Daniel"
+            "lesson_label": "Leçon 25 : Daniel"
           },
           "content": [
             {
@@ -2049,7 +2049,7 @@
             "category_id": "lesson-21",
             "category_label": "Le royaume de David",
             "lesson_id": "lesson-21",
-            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
+            "lesson_label": "Leçon 21 : Le royaume de David est celui de Saül"
           },
           "content": [
             {
@@ -2113,7 +2113,7 @@
             "category_id": "lesson-21",
             "category_label": "Le royaume de David",
             "lesson_id": "lesson-21",
-            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
+            "lesson_label": "Leçon 21 : Le royaume de David est celui de Saül"
           },
           "content": [
             {
@@ -2177,7 +2177,7 @@
             "category_id": "lesson-21",
             "category_label": "Le royaume de David",
             "lesson_id": "lesson-21",
-            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
+            "lesson_label": "Leçon 21 : Le royaume de David est celui de Saül"
           },
           "content": [
             {
@@ -2332,7 +2332,7 @@
             "category_id": "lesson-21",
             "category_label": "Le royaume de David",
             "lesson_id": "lesson-21",
-            "lesson_label": "Leçon 21 — Le royaume de David est celui de Saül"
+            "lesson_label": "Leçon 21 : Le royaume de David est celui de Saül"
           },
           "content": [
             {

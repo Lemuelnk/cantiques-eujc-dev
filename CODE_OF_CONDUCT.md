@@ -1,4 +1,4 @@
-# Code de conduite — Cantiques EUJC
+# Code de conduite - Cantiques EUJC
 
 ## Notre engagement
 

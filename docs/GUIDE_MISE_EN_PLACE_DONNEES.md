@@ -1,4 +1,4 @@
-# Guide pas à pas — Mise en place et synchronisation des données
+# Guide pas à pas - Mise en place et synchronisation des données
 
 Ce guide explique tranquillement, étape par étape, comment remettre vos données de cantiques dans l’application, vérifier que tout est propre, puis continuer vers la suite (Android Kotlin / iOS Swift).
 
@@ -14,7 +14,7 @@ Ce guide explique tranquillement, étape par étape, comment remettre vos donné
 
 ---
 
-## 2. Étape 1 — Remettre vos fichiers sources au bon endroit
+## 2. Étape 1 : Remettre vos fichiers sources au bon endroit
 
 Depuis votre dépôt GitHub ou votre copie locale de l’ancienne PWA :
 
@@ -49,7 +49,7 @@ legacy-pwa/app/assets/share/
 
 ---
 
-## 3. Étape 2 — Générer les fichiers partagés et synchroniser la PWA
+## 3. Étape 2 : Générer les fichiers partagés et synchroniser la PWA
 
 Installez d'abord les dépendances de façon reproductible :
 
@@ -77,7 +77,7 @@ bun run data:build
 
 ---
 
-## 4. Étape 3 — Vérifier que tout est valide
+## 4. Étape 3 : Vérifier que tout est valide
 
 Lancez ensuite la validation :
 
@@ -89,7 +89,7 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 ---
 
-## 5. Étape 4 — Tester l’application Web / PWA
+## 5. Étape 4 : Tester l’application Web / PWA
 
 1. Vérifiez le TypeScript, les tests unitaires et le build de production (avec Service Worker hors ligne) :
    ```bash
@@ -107,7 +107,7 @@ Vous devez voir un message de confirmation indiquant le nombre exact de catégor
 
 ---
 
-## 6. Étape 5 — Synchronisation Android & suite iOS
+## 6. Étape 5 : Synchronisation Android & suite iOS
 
 1. Pour mettre à jour les assets embarqués de l’application **Android (Phase 3 implémentée)** dans `platforms/android/app/src/main/assets/` après une régénération des données :
    ```bash

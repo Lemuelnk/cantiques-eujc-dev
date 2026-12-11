@@ -520,7 +520,7 @@ fun PwaHymnRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = if (!number.isNullOrBlank()) "N° $number" else "—",
+                        text = if (!number.isNullOrBlank()) "N° $number" else "-",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.accentPrimary,
@@ -1411,7 +1411,7 @@ fun ShareHymnBottomSheet(
                             putExtra(Intent.EXTRA_SUBJECT, version.title ?: hymn.title)
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "${version.title ?: hymn.title} — Cantiques EUJC\n$canonicalUrl",
+                                "${version.title ?: hymn.title} - Cantiques EUJC\n$canonicalUrl",
                             )
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }

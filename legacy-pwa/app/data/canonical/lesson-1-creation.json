@@ -6,7 +6,7 @@
     "category_id": "lesson-1",
     "category_label": "Création",
     "lesson_id": "lesson-1",
-    "lesson_label": "Leçon 1 — Création"
+    "lesson_label": "Leçon 1 : Création"
   },
   "source": {
     "file": "chants_de_la_creation.html",
@@ -124,7 +124,7 @@
             "category_id": "lesson-1",
             "category_label": "Création",
             "lesson_id": "lesson-1",
-            "lesson_label": "Leçon 1 — Création"
+            "lesson_label": "Leçon 1 : Création"
           },
           "content": [
             {
@@ -469,7 +469,7 @@
             "category_id": "lesson-1",
             "category_label": "Création",
             "lesson_id": "lesson-1",
-            "lesson_label": "Leçon 1 — Création"
+            "lesson_label": "Leçon 1 : Création"
           },
           "content": [
             {
@@ -756,7 +756,7 @@
             "category_id": "lesson-0",
             "category_label": "Lucifer",
             "lesson_id": "lesson-0",
-            "lesson_label": "Leçon 0 — Lucifer"
+            "lesson_label": "Leçon 0 : Lucifer"
           },
           "content": [
             {

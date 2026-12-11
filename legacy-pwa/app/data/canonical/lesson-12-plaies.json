@@ -6,7 +6,7 @@
     "category_id": "lesson-12",
     "category_label": "Les 10 plaies",
     "lesson_id": "lesson-12",
-    "lesson_label": "Leçon 12 — Les 10 plaies"
+    "lesson_label": "Leçon 12 : Les 10 plaies"
   },
   "source": {
     "file": "chants_de_plaies.html"
@@ -106,7 +106,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -238,7 +238,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -303,7 +303,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -389,7 +389,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -558,7 +558,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -623,7 +623,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -731,7 +731,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -949,7 +949,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -1232,7 +1232,7 @@
             "category_id": "lesson-12",
             "category_label": "Les 10 plaies",
             "lesson_id": "lesson-12",
-            "lesson_label": "Leçon 12 — Les 10 plaies"
+            "lesson_label": "Leçon 12 : Les 10 plaies"
           },
           "content": [
             {
@@ -1311,7 +1311,7 @@
               "id": "blk-d917d5f0",
               "type": "refrain",
               "lines": [
-                "Musa mutumishi akumusikia mungu – Eh Musa akandika bibilia mwilini,"
+                "Musa mutumishi akumusikia mungu - Eh Musa akandika bibilia mwilini,"
               ]
             },
             {

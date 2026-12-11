@@ -34,16 +34,16 @@ Given a hymn and its category's hymns list:
 - Facets: combinable `domain`, `category`, `language`, and `mode`.
 
 ## 5. Canonical Web Routes & Legacy Compatibility
-- `/` — Accueil
-- `/recherche?q=&mode=&domain=&category=&lang=` — Recherche
-- `/bibliotheque?domain=` — Bibliothèque par domaine
-- `/categorie/:categoryId` — Liste d'une rubrique
-- `/cantique/:categoryId/:routeKey` — Lecteur de cantique
-- `/favoris` — Favoris
-- `/historique` — Historique récent (max 20)
-- `/parametres` — Réglages, mode hors ligne & sauvegarde JSON
-- `/plus` — Menu mobile
-- `/apropos` — À propos & statistiques
-- `/contribuer` — Contribuer
-- `/signaler` — Signalement & correction
+- `/` : Accueil
+- `/recherche?q=&mode=&domain=&category=&lang=` : Recherche
+- `/bibliotheque?domain=` : Bibliothèque par domaine
+- `/categorie/:categoryId` : Liste d'une rubrique
+- `/cantique/:categoryId/:routeKey` : Lecteur de cantique
+- `/favoris` : Favoris
+- `/historique` : Historique récent (max 20)
+- `/parametres` : Réglages, mode hors ligne & sauvegarde JSON
+- `/plus` : Menu mobile
+- `/apropos` : À propos & statistiques
+- `/contribuer` : Contribuer
+- `/signaler` : Signalement & correction
 - Legacy query/HTML routes (`index.html`, `recherche.html`, `cantique.html?cat=&n=`, `lecons.html`, `dimanche.html`, `priere.html`, etc.) redirect transparently via client router.

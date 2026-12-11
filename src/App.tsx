@@ -69,17 +69,17 @@ function AppRoutes() {
   useEffect(() => {
     const appName = t('app.name');
     const titleMap: Record<string, string> = {
-      '/': `${appName} — ${t('app.tagline')}`,
-      '/recherche': `${t('search.title')} — ${appName}`,
-      '/bibliotheque': `${t('library.title')} — ${appName}`,
-      '/favoris': `${t('favorites.title')} — ${appName}`,
-      '/historique': `${t('history.title')} — ${appName}`,
-      '/parametres': `${t('settings.title')} — ${appName}`,
-      '/plus': `${t('more.title')} — ${appName}`,
-      '/apropos': `${t('more.about')} — ${appName}`,
+      '/': `${appName} - ${t('app.tagline')}`,
+      '/recherche': `${t('search.title')} - ${appName}`,
+      '/bibliotheque': `${t('library.title')} - ${appName}`,
+      '/favoris': `${t('favorites.title')} - ${appName}`,
+      '/historique': `${t('history.title')} - ${appName}`,
+      '/parametres': `${t('settings.title')} - ${appName}`,
+      '/plus': `${t('more.title')} - ${appName}`,
+      '/apropos': `${t('more.about')} - ${appName}`,
       '/contribuer': `${t('contribute.title')}`,
-      '/signaler': `${t('more.report')} — ${appName}`,
-      '/admin': `Modération & Admin — ${appName}`,
+      '/signaler': `${t('more.report')} - ${appName}`,
+      '/admin': `Modération & Admin - ${appName}`,
     };
 
     if (pathname in titleMap) {
@@ -90,7 +90,7 @@ function AppRoutes() {
       });
     } else if (!pathname.startsWith('/categorie/') && !pathname.startsWith('/cantique/')) {
       syncRouteSeoMetadata({
-        title: `${t('app.notFoundTitle')} — ${appName}`,
+        title: `${t('app.notFoundTitle')} - ${appName}`,
         description: t('app.notFoundDesc'),
         canonicalPath: pathname,
       });

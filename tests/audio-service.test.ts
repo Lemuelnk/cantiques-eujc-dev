@@ -14,8 +14,17 @@ import {
   resolveAudioVariantI18nKey,
 } from '../src/services/audioService';
 import {
+  hasInvalidTokenHeaderChars,
+  normalizeAdminToken,
+  resolveAdminApiEndpoint,
+  saveAdminEndpointTarget,
+} from '../src/services/adminReportService';
+import {
+  detectApiEnvironment,
+  isDevHostname,
   isSafeHttpsUrl,
   PUBLIC_AUDIO_MAX_BYTES,
+  REPORT_API_ENDPOINTS,
   validatePublicAudioFile,
 } from '../src/services/reportService';
 
@@ -248,4 +257,37 @@ test('isSafeHttpsUrl only permits HTTPS URLs', () => {
   assert.equal(isSafeHttpsUrl('http://audio.lnk-studio.com/a.mp3'), false);
   assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
   assert.equal(isSafeHttpsUrl(''), false);
+});
+
+test('isDevHostname and detectApiEnvironment distinguish DEV and PROD hosts accurately', () => {
+  assert.equal(isDevHostname('dev-cantiques-eujc.lnk-studio.com'), true);
+  assert.equal(isDevHostname('cantiques-eujc-dev.pages.dev'), true);
+  assert.equal(isDevHostname('a1b2c3.cantiques-eujc-dev.pages.dev'), true);
+  assert.equal(isDevHostname('cantiques-eujc-refonte.pages.dev'), true);
+  assert.equal(isDevHostname('localhost'), true);
+  assert.equal(isDevHostname('example.run.app'), true);
+  assert.equal(isDevHostname('cantiques-eujc.lnk-studio.com'), false);
+  assert.equal(isDevHostname('cantiques-eujc.pages.dev'), false);
+
+  assert.equal(detectApiEnvironment(REPORT_API_ENDPOINTS.dev), 'dev');
+  assert.equal(detectApiEnvironment(REPORT_API_ENDPOINTS.prod), 'prod');
+  assert.equal(detectApiEnvironment('https://example.com/api'), 'unknown');
+});
+
+test('normalizeAdminToken cleans whitespace, quotes, zero-width chars, and Bearer prefix', () => {
+  assert.equal(normalizeAdminToken('  my_secret_token \n'), 'my_secret_token');
+  assert.equal(normalizeAdminToken('Bearer my_secret_token'), 'my_secret_token');
+  assert.equal(normalizeAdminToken('bearer  "my_secret_token" '), 'my_secret_token');
+  assert.equal(normalizeAdminToken('"\u200Bmy_secret_token\uFEFF"'), 'my_secret_token');
+  assert.equal(normalizeAdminToken("'Bearer abc-123'"), 'abc-123');
+
+  assert.equal(hasInvalidTokenHeaderChars('abc-123_XYZ'), false);
+  assert.equal(hasInvalidTokenHeaderChars('abc 123'), true);
+  assert.equal(hasInvalidTokenHeaderChars('abcé123'), true);
+
+  saveAdminEndpointTarget('dev');
+  assert.equal(resolveAdminApiEndpoint(), REPORT_API_ENDPOINTS.dev);
+  saveAdminEndpointTarget('prod');
+  assert.equal(resolveAdminApiEndpoint(), REPORT_API_ENDPOINTS.prod);
+  saveAdminEndpointTarget('auto');
 });

@@ -1,8 +1,8 @@
 # Badges Google Play & App Store
 
 ## Fichiers à fournir (formats officiels)
-- **google-play.png** — Badge officiel Google Play
-- **app-store.png** — Badge officiel App Store
+- **google-play.png** : Badge officiel Google Play
+- **app-store.png** : Badge officiel App Store
 
 ## Où les télécharger
 - Google Play : https://play.google.com/intl/fr_fr/badges/

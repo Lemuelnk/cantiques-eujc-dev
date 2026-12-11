@@ -1,4 +1,4 @@
-# Socle Multiplateforme — Android & iOS
+# Socle Multiplateforme - Android & iOS
 
 Ce dossier regroupe les **bases communes** pour les déclinaisons natives de **Cantiques EUJC**, à partir de la source de vérité unique `shared/`.
 

@@ -57,7 +57,7 @@ const VARIANT_OPTIONS: Array<{value: AudioVariant; label: string}> = [
 const HYMN_LEVEL_TARGET = '__hymn__';
 
 function formatBytes(bytes?: number): string {
-  if (!bytes || bytes <= 0) return '—';
+  if (!bytes || bytes <= 0) return '-';
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
   }
@@ -65,7 +65,7 @@ function formatBytes(bytes?: number): string {
 }
 
 function formatDuration(sec?: number): string {
-  if (!sec || sec <= 0) return '—';
+  if (!sec || sec <= 0) return '-';
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -716,7 +716,7 @@ export function AdminAudioPanel({
                 htmlFor={`${baseId}-r2-file`}
                 className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                Fichier audio (MP3 / M4A / AAC / OGG / OPUS — max 25 Mo recommandé) *
+                Fichier audio (MP3 / M4A / AAC / OGG / OPUS, max 25 Mo recommandé) *
               </label>
               <input
                 id={`${baseId}-r2-file`}

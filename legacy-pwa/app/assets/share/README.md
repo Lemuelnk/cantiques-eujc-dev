@@ -1,12 +1,12 @@
-# Cantiques EUJC — Share Assets
+# Cantiques EUJC - Share Assets
 
 Pack de ressources graphiques pour les cartes de partage des cantiques.
 
 ## Thèmes
-- **Albâtre & Or** (`albatre-or`) — ivoire, marbre clair et accents dorés.
-- **Sanctuaire** (`sanctuaire`) — bleu nuit, clair de lune et lumière chaude.
-- **Cèdre** (`cedre`) — forêt profonde, mousse et rayons dorés.
-- **Lin & Laiton** (`lin-laiton`) — lin naturel, bois chaud et laiton.
+- **Albâtre & Or** (`albatre-or`) : ivoire, marbre clair et accents dorés.
+- **Sanctuaire** (`sanctuaire`) : bleu nuit, clair de lune et lumière chaude.
+- **Cèdre** (`cedre`) : forêt profonde, mousse et rayons dorés.
+- **Lin & Laiton** (`lin-laiton`) : lin naturel, bois chaud et laiton.
 
 ## Fonds et dimensions
 Chaque thème contient huit fonds JPG, aux dimensions reprises exactement du pack de référence :

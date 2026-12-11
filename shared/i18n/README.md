@@ -3,11 +3,11 @@
 Source de vérité unique des textes de l’interface utilisateur pour **Web / PWA**, **Android (Kotlin)** et **iOS (Swift)**.
 
 ## Langues prises en charge
-- `fr` — Français *(langue de référence et de repli)*
-- `en` — English
-- `sw` — Kiswahili
-- `ln` — Lingála
-- `kg` — Kikongo
+- `fr` : Français *(langue de référence et de repli)*
+- `en` : English
+- `sw` : Kiswahili
+- `ln` : Lingála
+- `kg` : Kikongo
 
 ## Règles
 1. Les clés suivent la notation pointée (`nav.home`, `settings.languageTitle`, etc.).

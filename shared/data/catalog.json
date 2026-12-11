@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "appName": "Cantiques EUJC",
-  "generatedAt": "2026-12-09T08:55:07.904Z",
+  "generatedAt": "2026-12-11T15:34:48.482Z",
   "domains": [
     {
       "id": "lessons",
@@ -551,8 +551,8 @@
       "domain": "prayer",
       "order": 134,
       "shortLabel": "Prière",
-      "title": "Cantiques de prière — général",
-      "label": "Cantiques de prière — général",
+      "title": "Cantiques de prière : général",
+      "label": "Cantiques de prière : général",
       "status": "active",
       "dataFile": "canonical/priere-general.json",
       "hymnCount": 35,

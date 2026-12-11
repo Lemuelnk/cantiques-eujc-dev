@@ -1,6 +1,7 @@
 import {
   fetchWithTimeout,
   isSafeHttpsUrl,
+  REPORT_API_ENDPOINTS,
   resolveReportApiEndpoint,
   type AudioSubmissionMeta,
   type MissingBlockProposal,
@@ -9,6 +10,75 @@ import {
 } from './reportService';
 
 export {isSafeHttpsUrl};
+
+export type AdminEndpointTarget = 'auto' | 'dev' | 'prod';
+
+const ADMIN_ENDPOINT_OVERRIDE_KEY = 'cantiques-eujc-admin-endpoint-target';
+let inMemoryEndpointTarget: AdminEndpointTarget = 'auto';
+
+export function loadAdminEndpointTarget(): AdminEndpointTarget {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const saved = sessionStorage.getItem(ADMIN_ENDPOINT_OVERRIDE_KEY);
+      if (saved === 'dev' || saved === 'prod' || saved === 'auto') {
+        inMemoryEndpointTarget = saved;
+      }
+    }
+  } catch {
+    // Ignore storage access failure
+  }
+  return inMemoryEndpointTarget;
+}
+
+export function saveAdminEndpointTarget(target: AdminEndpointTarget): void {
+  inMemoryEndpointTarget = target;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      if (target === 'auto') {
+        sessionStorage.removeItem(ADMIN_ENDPOINT_OVERRIDE_KEY);
+      } else {
+        sessionStorage.setItem(ADMIN_ENDPOINT_OVERRIDE_KEY, target);
+      }
+    }
+  } catch {
+    // Ignore storage access failure
+  }
+}
+
+export function resolveAdminApiEndpoint(targetOverride?: AdminEndpointTarget): string {
+  const target = targetOverride ?? loadAdminEndpointTarget();
+  if (target === 'dev') return REPORT_API_ENDPOINTS.dev;
+  if (target === 'prod') return REPORT_API_ENDPOINTS.prod;
+  return resolveReportApiEndpoint();
+}
+
+export function normalizeAdminToken(raw: string): string {
+  const stripWrappingQuotes = (value: string): string => {
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'")) ||
+      (value.startsWith('«') && value.endsWith('»'))
+    ) {
+      return value.slice(1, -1).trim();
+    }
+    return value;
+  };
+  let cleaned = raw.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  cleaned = stripWrappingQuotes(cleaned);
+  cleaned = cleaned.replace(/^bearer\s+/i, '').trim();
+  cleaned = stripWrappingQuotes(cleaned);
+  return cleaned;
+}
+
+export function hasInvalidTokenHeaderChars(token: string): boolean {
+  for (let i = 0; i < token.length; i += 1) {
+    const code = token.charCodeAt(i);
+    if (code <= 0x20 || code >= 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export type AdminReportStatus = 'new' | 'read' | 'in_progress' | 'resolved' | 'rejected';
 
@@ -131,7 +201,7 @@ export function loadAdminToken(): string {
 
 export function saveAdminToken(token: string): void {
   purgeLegacyStoredToken();
-  inMemoryAdminToken = token.trim();
+  inMemoryAdminToken = normalizeAdminToken(token);
 }
 
 export function clearAdminToken(): void {
@@ -161,13 +231,30 @@ async function adminRequest<T>(
   url: string,
   init?: RequestInit,
 ): Promise<T> {
+  const cleanToken = normalizeAdminToken(token);
+  if (!cleanToken) {
+    throw new AdminApiError('Jeton d’accès manquant.', 401);
+  }
+  if (hasInvalidTokenHeaderChars(cleanToken)) {
+    throw new AdminApiError(
+      'Le jeton saisi contient des espaces ou caractères non valides. Vérifiez votre copier-coller.',
+      400,
+    );
+  }
+
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${cleanToken}`,
+  };
+  if (init?.body !== undefined && !(init.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const res = await fetchWithTimeout(
     url,
     {
       ...init,
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token.trim()}`,
+        ...headers,
         ...(init?.headers || {}),
       },
     },
@@ -195,7 +282,7 @@ export function fetchAdminReports(
   token: string,
   filters: AdminListFilters = {},
 ): Promise<AdminReportListResponse> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   const params = new URLSearchParams();
   if (filters.status && filters.status !== 'all') params.set('status', filters.status);
   if (filters.type && filters.type !== 'all') params.set('type', filters.type);
@@ -213,7 +300,7 @@ export function fetchAdminReportById(
   token: string,
   id: string,
 ): Promise<{ok: boolean; report: AdminReport}> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<{ok: boolean; report: AdminReport}>(
     token,
     `${base}?id=${encodeURIComponent(id)}`,
@@ -226,7 +313,7 @@ export function patchAdminReport(
   id: string,
   patch: Partial<AdminReport> & Record<string, unknown>,
 ): Promise<{ok: boolean; report: AdminReport}> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<{ok: boolean; report: AdminReport}>(
     token,
     `${base}?id=${encodeURIComponent(id)}`,
@@ -241,7 +328,7 @@ export function deleteAdminReport(
   token: string,
   id: string,
 ): Promise<{ok: boolean; deleted: boolean; id: string}> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<{ok: boolean; deleted: boolean; id: string}>(
     token,
     `${base}?id=${encodeURIComponent(id)}`,
@@ -257,7 +344,7 @@ export function applyAdminReport(
   id: string,
   overrides: Record<string, unknown> = {},
 ): Promise<AdminApplyResponse> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<AdminApplyResponse>(token, base, {
     method: 'POST',
     body: JSON.stringify({
@@ -281,7 +368,7 @@ export function applyDirectAdminPatch(
   token: string,
   payload: Record<string, unknown>,
 ): Promise<AdminApplyResponse> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<AdminApplyResponse>(token, base, {
     method: 'POST',
     body: JSON.stringify({
@@ -302,7 +389,18 @@ export async function uploadAdminAudioFile(
     trackId?: string;
   },
 ): Promise<AudioUploadResponse> {
-  const base = resolveReportApiEndpoint();
+  const cleanToken = normalizeAdminToken(token);
+  if (!cleanToken) {
+    throw new AdminApiError('Jeton d’accès manquant.', 401);
+  }
+  if (hasInvalidTokenHeaderChars(cleanToken)) {
+    throw new AdminApiError(
+      'Le jeton saisi contient des espaces ou caractères non valides. Vérifiez votre copier-coller.',
+      400,
+    );
+  }
+
+  const base = resolveAdminApiEndpoint();
   const form = new FormData();
   form.append('file', file);
   form.append('categoryId', meta.categoryId);
@@ -316,7 +414,7 @@ export async function uploadAdminAudioFile(
     {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token.trim()}`,
+        Authorization: `Bearer ${cleanToken}`,
       },
       body: form,
     },
@@ -343,7 +441,7 @@ export async function promoteAdminPendingAudio(
     trackId?: string;
   },
 ): Promise<AudioUploadResponse> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   return adminRequest<AudioUploadResponse>(token, `${base}?action=audio_promote`, {
     method: 'POST',
     body: JSON.stringify(meta),
@@ -354,7 +452,7 @@ export async function registerAdminPushSubscription(
   token: string,
   subscription: PushSubscriptionJSON,
 ): Promise<{ok: boolean; supported: boolean}> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   try {
     await adminRequest<{ok?: boolean}>(token, base, {
       method: 'POST',
@@ -377,7 +475,7 @@ export async function unregisterAdminPushSubscription(
   token: string,
   endpoint: string,
 ): Promise<void> {
-  const base = resolveReportApiEndpoint();
+  const base = resolveAdminApiEndpoint();
   try {
     await adminRequest<{ok?: boolean}>(token, base, {
       method: 'POST',

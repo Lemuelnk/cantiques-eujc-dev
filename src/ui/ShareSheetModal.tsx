@@ -155,7 +155,7 @@ export function ShareSheetModal({
         await navigator.share({
           files: [file],
           title: version.title || hymn.title,
-          text: `${version.title || hymn.title} — Cantiques EUJC`,
+          text: `${version.title || hymn.title} - Cantiques EUJC`,
         });
         return;
       } catch {

@@ -178,8 +178,8 @@ export function HymnPage({
     const canonicalPath = `/cantique/${encodeURIComponent(categoryId)}/${encodeURIComponent(resolvedRouteKey)}`;
 
     syncRouteSeoMetadata({
-      title: `${title} — Cantiques EUJC`,
-      description: `${prefix}${title} (${langLabel} · ${categoryLabel})${firstLine ? ` — ${firstLine}` : ''}`,
+      title: `${title} - Cantiques EUJC`,
+      description: `${prefix}${title} (${langLabel} · ${categoryLabel})${firstLine ? ` : ${firstLine}` : ''}`,
       canonicalPath,
       jsonLd: {
         '@context': 'https://schema.org',

@@ -193,7 +193,7 @@ export function AdminShell({children}: {children: React.ReactNode}) {
         >
           <div className="mx-auto flex max-w-6xl items-center gap-2 text-[var(--text-secondary)]">
             <WifiOff className="h-4 w-4 shrink-0 text-[var(--accent-brass)]" />
-            <span>Hors ligne — la connexion réseau est requise pour modérer les signalements.</span>
+            <span>Hors ligne : la connexion réseau est requise pour modérer les signalements.</span>
           </div>
         </div>
       )}

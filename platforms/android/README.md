@@ -1,4 +1,4 @@
-# Application Android — Cantiques EUJC
+# Application Android - Cantiques EUJC
 
 Application native **Kotlin 2.1 + Jetpack Compose + Material 3**, 100 % hors ligne pour la lecture, la recherche, les favoris, l’historique, la sauvegarde JSON (`schemaVersion: "2.0.0"`), le studio de partage PNG (`1:1` à `9:19`), et équipée d’un **lecteur audio natif Media3** avec cache hors ligne.
 

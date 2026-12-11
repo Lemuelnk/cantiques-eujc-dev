@@ -12,43 +12,43 @@ Ce document de référence définit l’extension du schéma canonique, le modè
 ## 1. Cas couverts par l’application (sans redondance)
 
 ### A. Catégories & Domaines (`liste-lessons`, `liste-dimanche`, `liste-priere`, `liste-autres`)
-- `nom_incorrect` — Nom de catégorie mal écrit ou incomplet.
-- `categorie_manquante` — Leçon ou rubrique absente du recueil.
-- `categorie_en_trop` — Catégorie en doublon ou qui n’existe pas.
-- `categorie_ordre` — Mauvais ordre dans le domaine ou rubrique classée dans le mauvais domaine.
+- `nom_incorrect` : Nom de catégorie mal écrit ou incomplet.
+- `categorie_manquante` : Leçon ou rubrique absente du recueil.
+- `categorie_en_trop` : Catégorie en doublon ou qui n’existe pas.
+- `categorie_ordre` : Mauvais ordre dans le domaine ou rubrique classée dans le mauvais domaine.
 
 ### B. Liste de cantiques d’une catégorie (`liste-cantiques`)
-- `nouveau_cantique` — Cantique manquant dans la rubrique (proposer un ajout).
-- `cantique_en_trop` — Cantique en doublon, inexistant ou appartenant à une autre catégorie.
-- `cantique_ordre` — Numérotation erronée ou mauvais ordre dans la liste.
-- `nom_incorrect` — Nom de cette catégorie incorrect.
+- `nouveau_cantique` : Cantique manquant dans la rubrique (proposer un ajout).
+- `cantique_en_trop` : Cantique en doublon, inexistant ou appartenant à une autre catégorie.
+- `cantique_ordre` : Numérotation erronée ou mauvais ordre dans la liste.
+- `nom_incorrect` : Nom de cette catégorie incorrect.
 
 ### C. Cantique précis (`cantique`)
 1. **Paroles & Blocs** *(sur la version sélectionnée)* :
-   - `bloc_texte` — Texte ou orthographe incorrecte sur un couplet, refrain ou note (`verse`, `refrain`, `comment`, `source_block`).
-   - `bloc_manquant` — Un ou plusieurs couplets, refrains ou notes manquants avec emplacement précis (`start`, `after:<blockId>`, `after:new:<idx>`, `end`).
-   - `bloc_a_supprimer` — Un ou plusieurs blocs en trop ou doublons.
-   - `blocs_melanges` — Deux ou plusieurs blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc., découpables en `N >= 2` parties).
-   - `bloc_type_incorrect` — Mauvais type attribué au bloc (`verse` ↔ `refrain` ↔ `comment`).
-   - `ordre` — Mauvais ordre des blocs (couplets, refrains et notes inclus).
+   - `bloc_texte` : Texte ou orthographe incorrecte sur un couplet, refrain ou note (`verse`, `refrain`, `comment`, `source_block`).
+   - `bloc_manquant` : Un ou plusieurs couplets, refrains ou notes manquants avec emplacement précis (`start`, `after:<blockId>`, `after:new:<idx>`, `end`).
+   - `bloc_a_supprimer` : Un ou plusieurs blocs en trop ou doublons.
+   - `blocs_melanges` : Deux ou plusieurs blocs collés ensemble (`couplet+couplet`, `refrain+couplet`, `note+couplet`, etc., découpables en `N >= 2` parties).
+   - `bloc_type_incorrect` : Mauvais type attribué au bloc (`verse` ↔ `refrain` ↔ `comment`).
+   - `ordre` : Mauvais ordre des blocs (couplets, refrains et notes inclus).
 2. **Langue & Versions** :
-   - `mauvaise_langue` — Mauvaise langue identifiée sur la version affichée.
-   - `version_mal_rattachee` — Cette version linguistique appartient à un autre cantique (à rattacher ailleurs ou détacher comme cantique distinct).
-   - `fusion_cantique` — Ce cantique entier est une version dans une langue X d’un autre cantique existant (demande de fusion).
-   - `nouvelle_version` — Proposer une traduction / version manquante pour ce cantique.
+   - `mauvaise_langue` : Mauvaise langue identifiée sur la version affichée.
+   - `version_mal_rattachee` : Cette version linguistique appartient à un autre cantique (à rattacher ailleurs ou détacher comme cantique distinct).
+   - `fusion_cantique` : Ce cantique entier est une version dans une langue X d’un autre cantique existant (demande de fusion).
+   - `nouvelle_version` : Proposer une traduction / version manquante pour ce cantique.
 3. **Titre, N° & Classement** :
-   - `titre` — Titre mal écrit, incomplet ou premier vers pris à tort comme titre.
-   - `numero` — Numéro ou référence erronée / manquante.
-   - `categorie` — Cantique classé dans la mauvaise catégorie.
-   - `cantiques_melanges` — Deux cantiques mélangés dans une même entrée (à scinder).
-   - `cantique_doublon` — Cantique en doublon ou inexistant.
+   - `titre` : Titre mal écrit, incomplet ou premier vers pris à tort comme titre.
+   - `numero` : Numéro ou référence erronée / manquante.
+   - `categorie` : Cantique classé dans la mauvaise catégorie.
+   - `cantiques_melanges` : Deux cantiques mélangés dans une même entrée (à scinder).
+   - `cantique_doublon` : Cantique en doublon ou inexistant.
 
 ### D. Soumissions globales & Technique (`global`)
-- `nouveau_cantique` — Proposer un nouveau cantique complet.
-- `categorie_manquante` — Proposer une nouvelle catégorie.
-- `audio_melodie` — Proposer un lien audio de référence ou signaler une erreur de mélodie.
-- `bug_technique` — Problème d’affichage, de recherche, de partage PNG ou de mode hors ligne.
-- `autre` — Autre remarque ou suggestion.
+- `nouveau_cantique` : Proposer un nouveau cantique complet.
+- `categorie_manquante` : Proposer une nouvelle catégorie.
+- `audio_melodie` : Proposer un lien audio de référence ou signaler une erreur de mélodie.
+- `bug_technique` : Problème d’affichage, de recherche, de partage PNG ou de mode hors ligne.
+- `autre` : Autre remarque ou suggestion.
 
 ---
 

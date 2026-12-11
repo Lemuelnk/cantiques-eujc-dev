@@ -1,4 +1,4 @@
-# Architecture technique — Cantiques EUJC
+# Architecture technique - Cantiques EUJC
 
 Ce document décrit l’architecture multiplateforme de **Cantiques EUJC**, conçue pour partager une **source de vérité unique** (`shared/`) entre le **Web / PWA**, **Android (Kotlin)** et **iOS (Swift)**.
 
@@ -66,8 +66,8 @@ cantiques-eujc-dev/
 ## 3. Identité visuelle, Design Tokens & Visuels sociaux
 
 Les couleurs reposent sur deux ambiances complémentaires inspirées de l’emblème EUJC :
-- **Clair — Albâtre & Encre Lapis** : fond `#F7F8FB`, surface `#FFFFFF`, accent lapis `#16428B`, laiton `#8E631F` / `#C89B47`.
-- **Sombre — Sanctuaire Nocturne** : fond `#0B111D`, surface `#172238`, accent ciel `#75A4FF`, or patiné `#E5BF73`.
+- **Clair (Albâtre & Encre Lapis)** : fond `#F7F8FB`, surface `#FFFFFF`, accent lapis `#16428B`, laiton `#8E631F` / `#C89B47`.
+- **Sombre (Sanctuaire Nocturne)** : fond `#0B111D`, surface `#172238`, accent ciel `#75A4FF`, or patiné `#E5BF73`.
 
 `shared/tokens/design-tokens.json` alimente simultanément :
 - Le Web (`src/index.css` & `src/core/shareCanvas.ts`)

@@ -26,7 +26,7 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Cantiques EUJC — Le recueil dans votre poche',
+          name: 'Cantiques EUJC - Le recueil dans votre poche',
           short_name: 'Cantiques EUJC',
           description:
             'Recueil numérique multilingue des cantiques de l’Église Universelle de Jésus-Christ (Tshiluba, Swahili, Lingala, Français).',

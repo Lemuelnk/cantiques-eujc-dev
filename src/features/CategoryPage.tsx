@@ -87,8 +87,8 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
     const canonicalPath = `/categorie/${encodeURIComponent(categoryId)}`;
     const countLabel = hymns.length > 0 ? ` (${hymns.length} cantiques)` : '';
     syncRouteSeoMetadata({
-      title: `${displayTitle} — Cantiques EUJC`,
-      description: `${displayTitle}${countLabel} — Recueil numérique multilingue des cantiques de l’Église Universelle de Jésus-Christ.`,
+      title: `${displayTitle} - Cantiques EUJC`,
+      description: `${displayTitle}${countLabel} : Recueil numérique multilingue des cantiques de l’Église Universelle de Jésus-Christ.`,
       canonicalPath,
       jsonLd: {
         '@context': 'https://schema.org',
@@ -266,7 +266,7 @@ export function CategoryPage({categoryId}: {categoryId: string}) {
                   className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3.5 sm:gap-3.5 sm:px-5"
                 >
                   <div className="flex h-10 min-w-[3rem] shrink-0 items-center justify-center rounded-xl bg-[var(--bg-page-alt)] px-2 text-xs font-bold tabular-nums text-[var(--accent-primary)]">
-                    {num ? `N° ${num}` : '—'}
+                    {num ? `N° ${num}` : '-'}
                   </div>
 
                   <div className="min-w-0 flex-1">

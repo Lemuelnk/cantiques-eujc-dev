@@ -1,10 +1,13 @@
 import {
+  AlertTriangle,
   Bell,
   BellOff,
   BellRing,
   CheckCircle2,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   GitPullRequest,
   Lock,
   LogOut,
@@ -29,10 +32,15 @@ import {
   deleteAdminReport,
   fetchAdminReports,
   isSafeHttpsUrl,
+  loadAdminEndpointTarget,
   loadAdminToken,
+  normalizeAdminToken,
   patchAdminReport,
+  resolveAdminApiEndpoint,
+  saveAdminEndpointTarget,
   saveAdminToken,
   type AdminApplyResponse,
+  type AdminEndpointTarget,
   type AdminReport,
   type AdminReportCounts,
   type AdminReportStatus,
@@ -44,6 +52,8 @@ import {
 } from '../services/audioService';
 import {loadCorpusByCategory} from '../services/catalogService';
 import {
+  detectApiEnvironment,
+  isDevHostname,
   resolveReportApiEndpoint,
   type AudioSubmissionMeta,
   type MissingBlockProposal,
@@ -250,7 +260,7 @@ function parseSplitParts(
 }
 
 function formatDate(iso?: string | null): string {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString('fr-FR', {
@@ -263,30 +273,36 @@ export function AdminPage() {
   const {showToast} = useApp();
   const {params} = useRouter();
   const baseId = useId();
-  const apiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
-  const apiEnvironment = useMemo(() => {
-    try {
-      const hostname = new URL(apiEndpoint).hostname.toLowerCase();
-      if (
-        hostname === 'dev.lnk-studio.com' ||
-        hostname === 'lnk-design-touch-staging.pages.dev' ||
-        hostname.endsWith('.lnk-design-touch-staging.pages.dev')
-      ) {
-        return 'dev' as const;
-      }
-      if (hostname === 'lnk-studio.com' || hostname === 'www.lnk-studio.com') {
-        return 'prod' as const;
-      }
-    } catch {
-      // An invalid or unrecognized endpoint must never be labeled as production.
-    }
-    return 'unknown' as const;
-  }, [apiEndpoint]);
+  const [endpointTarget, setEndpointTarget] = useState<AdminEndpointTarget>(() =>
+    loadAdminEndpointTarget(),
+  );
+  const defaultApiEndpoint = useMemo(() => resolveReportApiEndpoint(), []);
+  const apiEndpoint = useMemo(
+    () => resolveAdminApiEndpoint(endpointTarget),
+    [endpointTarget],
+  );
+  const apiEnvironment = useMemo(
+    () => detectApiEnvironment(apiEndpoint),
+    [apiEndpoint],
+  );
+  const currentHostname = typeof window !== 'undefined' ? window.location.hostname : '';
+  const isHostDev = useMemo(
+    () => Boolean(currentHostname && isDevHostname(currentHostname)),
+    [currentHostname],
+  );
+  const hasDevProdMismatch = isHostDev && apiEnvironment === 'prod';
 
   const [token, setToken] = useState<string>(() => loadAdminToken());
   const [tokenInput, setTokenInput] = useState('');
+  const [showToken, setShowToken] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(false);
+
+  const handleEndpointTargetChange = (next: AdminEndpointTarget) => {
+    saveAdminEndpointTarget(next);
+    setEndpointTarget(next);
+    setAuthError(null);
+  };
 
   const [activeTab, setActiveTab] = useState<'queue' | 'direct' | 'audio'>('queue');
   const [audioTarget, setAudioTarget] = useState<AdminAudioInitialTarget | null>(null);
@@ -450,7 +466,7 @@ export function AdminPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const candidate = tokenInput.trim();
+    const candidate = normalizeAdminToken(tokenInput);
     if (!candidate) return;
     setCheckingAuth(true);
     setAuthError(null);
@@ -459,14 +475,27 @@ export function AdminPage() {
       saveAdminToken(candidate);
       setToken(candidate);
       setTokenInput('');
+      setShowToken(false);
       showToast('Connexion Admin réussie.', 'success');
     } catch (err) {
-      const msg =
-        err instanceof AdminApiError && err.status === 401
-          ? 'Jeton Admin refusé (401).'
-          : err instanceof Error
-            ? err.message
-            : 'Connexion impossible.';
+      let apiHost = apiEndpoint;
+      try {
+        apiHost = new URL(apiEndpoint).hostname;
+      } catch {
+        // Fallback to raw endpoint
+      }
+      const envLabel =
+        apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'cible';
+      let msg: string;
+      if (err instanceof AdminApiError && err.status === 401) {
+        msg = `Jeton Admin refusé (401) par l’API ${envLabel} (${apiHost}). Vérifiez que la clé correspond bien au secret REVIEW_ADMIN_TOKEN de cet environnement.`;
+      } else if (err instanceof AdminApiError && err.status === 403) {
+        msg = `Accès refusé (403) par ${apiHost}. Vérifiez Cloudflare Access (REQUIRE_CF_ACCESS) ou les origines autorisées (ALLOWED_ORIGINS).`;
+      } else if (err instanceof TypeError) {
+        msg = `Impossible de contacter l’API (${apiHost}). Si vous êtes sur ${currentHostname || 'cet aperçu'}, vérifiez l’autorisation CORS (ALLOWED_ORIGINS) côté LNK Studio.`;
+      } else {
+        msg = err instanceof Error ? err.message : 'Connexion impossible.';
+      }
       setAuthError(msg);
     } finally {
       setCheckingAuth(false);
@@ -806,13 +835,74 @@ export function AdminPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-            <span className="font-semibold">API :</span>{' '}
-            <code className="break-all text-[11px]">{apiEndpoint}</code>
+          <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--bg-page)] px-3 py-2.5 text-xs text-[var(--text-secondary)] space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="font-semibold">API :</span>{' '}
+                <code className="break-all text-[11px]">{apiEndpoint}</code>
+              </div>
+              <span
+                className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                  apiEnvironment === 'dev'
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : apiEnvironment === 'prod'
+                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'border-slate-500/40 bg-slate-500/10 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'INCONNU'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border-soft)]">
+              <span className="text-[11px] font-semibold text-[var(--text-tertiary)] mr-1">
+                Cible :
+              </span>
+              {(
+                [
+                  ['auto', `Auto (${detectApiEnvironment(defaultApiEndpoint).toUpperCase()})`],
+                  ['dev', 'DEV'],
+                  ['prod', 'PROD'],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => handleEndpointTargetChange(mode)}
+                  className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                    endpointTarget === mode
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+                      : 'border-[var(--border-soft)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
+          {hasDevProdMismatch && (
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-800 dark:text-amber-200 space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <p className="leading-relaxed">
+                  Vous êtes sur un domaine DEV (<code>{currentHostname}</code>), mais ce build
+                  cible l’API <strong>PROD</strong> (<code>lnk-studio.com</code>). Pour vous
+                  connecter avec votre clé DEV, basculez la cible sur <strong>DEV</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleEndpointTargetChange('dev')}
+                className="inline-flex min-h-[32px] items-center rounded-lg bg-amber-600 px-3 text-[11px] font-semibold text-white hover:bg-amber-700"
+              >
+                Basculer vers API DEV (dev.lnk-studio.com)
+              </button>
+            </div>
+          )}
+
           {authError && (
-            <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-xs font-medium text-red-700 dark:text-red-300">
+            <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 text-xs font-medium leading-relaxed text-red-700 dark:text-red-300">
               {authError}
             </div>
           )}
@@ -823,21 +913,32 @@ export function AdminPage() {
                 htmlFor="admin-token-input"
                 className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                Jeton d’accès administrateur
+                Jeton d’accès administrateur ({apiEnvironment === 'dev' ? 'DEV' : apiEnvironment === 'prod' ? 'PROD' : 'Bearer'})
               </label>
-              <input
-                id="admin-token-input"
-                type="password"
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-                placeholder="Collez le jeton Bearer…"
-                autoComplete="current-password"
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
-              />
+              <div className="relative">
+                <input
+                  id="admin-token-input"
+                  type={showToken ? 'text' : 'password'}
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder="Collez le jeton Bearer…"
+                  autoComplete="current-password"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] pl-3 pr-11 text-sm text-[var(--text-primary)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken((v) => !v)}
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-page-alt)] hover:text-[var(--text-primary)]"
+                  aria-label={showToken ? 'Masquer le jeton' : 'Afficher le jeton'}
+                  title={showToken ? 'Masquer le jeton' : 'Afficher le jeton'}
+                >
+                  {showToken ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <button
               type="submit"
-              disabled={!tokenInput.trim() || checkingAuth}
+              disabled={!normalizeAdminToken(tokenInput) || checkingAuth}
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--text-inverse)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-45"
             >
               <ShieldCheck className="h-4 w-4" />
@@ -1250,7 +1351,7 @@ export function AdminPage() {
                       </div>
 
                       <div className="flex items-center justify-between text-[11px] text-[var(--text-tertiary)]">
-                        <span>{r.categoryId || r.scope || '—'}</span>
+                        <span>{r.categoryId || r.scope || '-'}</span>
                         <span>{formatDate(r.createdAt)}</span>
                       </div>
                     </button>
@@ -1284,8 +1385,8 @@ export function AdminPage() {
                           'Signalement'}
                       </h2>
                       <p className="text-xs text-[var(--text-secondary)]">
-                        Catégorie : <code>{selectedReport.categoryId || '—'}</code> · Langue :{' '}
-                        <code>{selectedReport.languageCode || '—'}</code> · Auteur :{' '}
+                        Catégorie : <code>{selectedReport.categoryId || '-'}</code> · Langue :{' '}
+                        <code>{selectedReport.languageCode || '-'}</code> · Auteur :{' '}
                         {selectedReport.reporterName || 'Anonyme'}
                         {selectedReport.reporterContact
                           ? ` (${selectedReport.reporterContact})`
@@ -1391,7 +1492,7 @@ export function AdminPage() {
                       </p>
                       <p className="text-[11px] text-[var(--text-tertiary)]">
                         Créé : {formatDate(selectedReport.createdAt)} · Plateforme :{' '}
-                        {selectedReport.platform || 'pwa'} ({selectedReport.appVersion || '—'})
+                        {selectedReport.platform || 'pwa'} ({selectedReport.appVersion || '-'})
                       </p>
                     </div>
                   </div>

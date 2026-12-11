@@ -492,7 +492,7 @@ export function AdminDirectPatchPanel({
                 .filter((c) => c.status === 'active')
                 .map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.shortLabel} — {c.title}
+                    {c.shortLabel} - {c.title}
                   </option>
                 ))}
             </select>
@@ -634,7 +634,7 @@ export function AdminDirectPatchPanel({
                   <option value="">-- Choisir un bloc --</option>
                   {blocks.map((blk, i) => (
                     <option key={blk.id} value={String(i)}>
-                      {blockLabel(blk, i)} — {(blk.lines[0] || '').slice(0, 55)}
+                      {blockLabel(blk, i)} : {(blk.lines[0] || '').slice(0, 55)}
                     </option>
                   ))}
                 </select>

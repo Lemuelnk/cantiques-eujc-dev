@@ -112,7 +112,7 @@ const GROUP_TITLES: Record<OptionGroupId, string> = {
 };
 
 const TYPE_OPTIONS: TypeOption[] = [
-  // Cantique — Paroles & Blocs
+  // Cantique : Paroles & Blocs
   {
     id: 'bloc_texte',
     label: 'Texte ou orthographe',
@@ -164,7 +164,7 @@ const TYPE_OPTIONS: TypeOption[] = [
     defaultMode: 'correction',
   },
 
-  // Cantique — Langue & Versions
+  // Cantique : Langue & Versions
   {
     id: 'mauvaise_langue',
     label: 'Mauvaise langue identifiée',
@@ -198,7 +198,7 @@ const TYPE_OPTIONS: TypeOption[] = [
     defaultMode: 'ajout',
   },
 
-  // Cantique — Fiche, Titre & Classement
+  // Cantique : Fiche, Titre & Classement
   {
     id: 'titre',
     label: 'Titre incorrect',
@@ -1189,7 +1189,7 @@ export function ReportPage() {
           <section className="rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-elevated)] p-4 space-y-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                2. Précisions — {selectedTypeObj.label}
+                2. Précisions : {selectedTypeObj.label}
               </p>
 
               {selectedTypeObj.supportsModeToggle && (
@@ -1249,10 +1249,10 @@ export function ReportPage() {
                   onChange={(e) => setSelectedBlockIdx(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="">— Choisir un bloc —</option>
+                  <option value="">Choisir un bloc</option>
                   {blocks.map((block, idx) => (
                     <option key={block.id || idx} value={idx}>
-                      {blockDisplayLabel(block, idx)} — {block.lines[0]?.slice(0, 46) || ''}
+                      {blockDisplayLabel(block, idx)} : {block.lines[0]?.slice(0, 46) || ''}
                     </option>
                   ))}
                 </select>
@@ -1264,7 +1264,7 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Split Configuration (blocs_melanges — 2 or more parts) */}
+            {/* Split Configuration (blocs_melanges : 2 or more parts) */}
             {selectedType === 'blocs_melanges' && (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1346,7 +1346,7 @@ export function ReportPage() {
                         htmlFor={`${baseId}-split-text-${partIdx}`}
                         className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]"
                       >
-                        Texte de la partie #{partIdx + 1} (optionnel — si rempli, remplir toutes les
+                        Texte de la partie #{partIdx + 1} (optionnel : si rempli, remplir toutes les
                         parties)
                       </label>
                       <textarea
@@ -1396,7 +1396,7 @@ export function ReportPage() {
                   onChange={(e) => setExpectedBlockType(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="">— Choisir le bon type —</option>
+                  <option value="">Choisir le bon type</option>
                   {BLOCK_TYPE_CHOICES.filter((c) => c.value !== currentSelectedBlock?.type).map(
                     (c) => (
                       <option key={c.value} value={c.value}>
@@ -1408,7 +1408,7 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Multi-block Selector (bloc_a_supprimer — Blocs en trop) */}
+            {/* Multi-block Selector (bloc_a_supprimer : Blocs en trop) */}
             {selectedType === 'bloc_a_supprimer' && (
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1466,7 +1466,7 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Missing Blocks (bloc_manquant — Blocs manquants) */}
+            {/* Missing Blocks (bloc_manquant : Blocs manquants) */}
             {selectedType === 'bloc_manquant' && (
               <div className="space-y-3">
                 {missingBlocks.map((item, itemIdx) => (
@@ -1624,7 +1624,7 @@ export function ReportPage() {
               </div>
             )}
 
-            {/* Block Ordering (ordre) — includes verses, refrains, AND notes */}
+            {/* Block Ordering (ordre) : includes verses, refrains, AND notes */}
             {selectedType === 'ordre' && orderIds.length > 0 && (
               <div className="space-y-2">
                 {orderIds.map((id, pos) => {
@@ -1691,7 +1691,7 @@ export function ReportPage() {
                   onChange={(e) => setExpectedLanguage(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="">— Choisir une langue —</option>
+                  <option value="">Choisir une langue</option>
                   {LANGUAGE_CHOICES.filter(
                     (l) => selectedType !== 'mauvaise_langue' || l.code !== currentLangCode,
                   ).map((l) => (
@@ -1860,7 +1860,7 @@ export function ReportPage() {
                       }}
                       className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                     >
-                      <option value="">— Choisir un cantique —</option>
+                      <option value="">Choisir un cantique</option>
                       {corpus.hymns.map((item) => {
                         const v = item.versions?.[0];
                         const num = v?.source?.number ? `N° ${v.source.number} · ` : '';
@@ -1921,7 +1921,7 @@ export function ReportPage() {
                     onChange={(e) => setTargetCategory(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                   >
-                    <option value="">— Choisir une catégorie —</option>
+                    <option value="">Choisir une catégorie</option>
                     {(scope !== 'cantique' &&
                     scope !== 'liste-cantiques' &&
                     scope !== 'global' &&
@@ -1956,7 +1956,7 @@ export function ReportPage() {
                       type="text"
                       value={customCategoryName}
                       onChange={(e) => setCustomCategoryName(e.target.value)}
-                      placeholder="Ex. Leçon 14 — ..."
+                      placeholder="Ex. Leçon 14 : ..."
                       className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                     />
                   </div>
@@ -1999,7 +1999,7 @@ export function ReportPage() {
                   onChange={(e) => setTargetDomain(e.target.value)}
                   className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 text-sm text-[var(--text-primary)]"
                 >
-                  <option value="">— Choisir un domaine —</option>
+                  <option value="">Choisir un domaine</option>
                   {(catalog?.domains || []).map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.label}
@@ -2066,7 +2066,7 @@ export function ReportPage() {
                       onChange={(e) => setTargetCategory(e.target.value)}
                       className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                     >
-                      <option value="">— Aucune —</option>
+                      <option value="">Aucune</option>
                       {domainCategories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.title}
@@ -2087,7 +2087,7 @@ export function ReportPage() {
                       onChange={(e) => setTargetDomain(e.target.value)}
                       className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-2.5 text-xs text-[var(--text-primary)]"
                     >
-                      <option value="">— Choisir —</option>
+                      <option value="">Choisir</option>
                       {(catalog?.domains || [])
                         .filter((d) => d.id !== SCOPE_TO_DOMAIN[scope])
                         .map((d) => (
@@ -2283,7 +2283,7 @@ export function ReportPage() {
                         htmlFor={`${baseId}-audio-file`}
                         className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
                       >
-                        Fichier audio (MP3, M4A, AAC, OGG, OPUS, WAV, FLAC — max 25 Mo) *
+                        Fichier audio (MP3, M4A, AAC, OGG, OPUS, WAV, FLAC, max 25 Mo) *
                       </label>
                       <input
                         ref={audioFileInputRef}

@@ -10,11 +10,11 @@ Ce document rassemble l’architecture opérationnelle et la configuration **DEV
 
 | Composant | Environnement **DEV (Tests)** | Environnement **PROD (Public)** |
 | --- | --- | --- |
-| **PWA — Dépôt GitHub** | `Lemuelnk/cantiques-eujc-dev` | `Lemuelnk/cantiques-eujc` |
-| **PWA — Projet Cloudflare Pages** | `cantiques-eujc-dev` | `cantiques-eujc` |
-| **PWA — Domaine** | `https://dev-cantiques-eujc.lnk-studio.com` | `https://cantiques-eujc.lnk-studio.com` |
-| **Backend — Projet Cloudflare Pages** | `lnk-studio-dev` (`Lemuelnk/lnk-studio-dev`) | `lnk-studio` |
-| **Backend — Domaine & API** | `https://dev.lnk-studio.com/api/cantiques-reports` | `https://lnk-studio.com/api/cantiques-reports` |
+| **PWA - Dépôt GitHub** | `Lemuelnk/cantiques-eujc-dev` | `Lemuelnk/cantiques-eujc` |
+| **PWA - Projet Cloudflare Pages** | `cantiques-eujc-dev` | `cantiques-eujc` |
+| **PWA - Domaine** | `https://dev-cantiques-eujc.lnk-studio.com` | `https://cantiques-eujc.lnk-studio.com` |
+| **Backend - Projet Cloudflare Pages** | `lnk-studio-dev` (`Lemuelnk/lnk-studio-dev`) | `lnk-studio` |
+| **Backend - Domaine & API** | `https://dev.lnk-studio.com/api/cantiques-reports` | `https://lnk-studio.com/api/cantiques-reports` |
 | **Base Cloudflare D1 (binding)** | `REVIEWS_DB` → `lnk-dt-reviews-dev` | `REVIEWS_DB` → `lnk-dt-reviews` |
 | **Stockage Audio R2 (binding & CDN)** | `AUDIO_BUCKET` → `https://audio.lnk-studio.com` (préfixes `pending-reports/development/` & `cantiques/`) | `AUDIO_BUCKET` → `https://audio.lnk-studio.com` (préfixes `pending-reports/production/` & `cantiques/`) |
 | **Interface Admin** | `https://dev-cantiques-eujc.lnk-studio.com/admin/` | `https://cantiques-eujc.lnk-studio.com/admin/` |
@@ -49,7 +49,7 @@ Côté backend (`functions/api/_lib/github-cantiques.js`), le garde-fou impose :
 
 ---
 
-## 3. Configuration Cloudflare Pages — PWA (`cantiques-eujc-dev` & `cantiques-eujc`)
+## 3. Configuration Cloudflare Pages - PWA (`cantiques-eujc-dev` & `cantiques-eujc`)
 
 ### 3.1 Build Bun & Déploiement fiable depuis GitHub / AI Studio
 Le dépôt inclut `.bun-version` (`1.4.5`), `"packageManager": "bun@1.4.5"` et `bun.lock` (`lockfileVersion: 2`).

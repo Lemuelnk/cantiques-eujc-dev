@@ -2,7 +2,7 @@
 
 > Le recueil numérique multilingue de l’Église Universelle de Jésus-Christ.
 
-![Cantiques EUJC — Le recueil dans votre poche](./public/og-image.png)
+![Cantiques EUJC - Le recueil dans votre poche](./public/og-image.png)
 
 Cantiques EUJC est une application de consultation, de recherche et de lecture de cantiques, conçue pour le Web/PWA et Android. L’application privilégie l’accessibilité, la lecture hors ligne et une expérience adaptée au culte.
 
@@ -59,16 +59,16 @@ L’application de développement est disponible sur `http://localhost:3000`. *(
 
 ## Structure du projet
 
-- `src/` — application Web et logique métier
-- `admin/` — point d’entrée isolé de l’interface d’administration (`/admin/`)
-- `legacy-pwa/app/data/canonical/` — corpus canoniques utilisés comme source de données
-- `shared/` — données, schémas, spécifications et tokens partagés
-- `platforms/android/` — application Android native (Kotlin / Compose / Media3)
-- `platforms/ios/` — socle préparatoire iOS
-- `scripts/` — génération, validation et synchronisation
-- `tests/` — tests automatisés
-- `public/` — ressources statiques PWA, en-têtes `_headers` et visuels (`og-image.png`, `assets/cantiques-eujc/`, `assets/share/`)
-- `docs/` — documentation technique destinée aux contributeurs
+- `src/` : application Web et logique métier
+- `admin/` : point d’entrée isolé de l’interface d’administration (`/admin/`)
+- `legacy-pwa/app/data/canonical/` : corpus canoniques utilisés comme source de données
+- `shared/` : données, schémas, spécifications et tokens partagés
+- `platforms/android/` : application Android native (Kotlin / Compose / Media3)
+- `platforms/ios/` : socle préparatoire iOS
+- `scripts/` : génération, validation et synchronisation
+- `tests/` : tests automatisés
+- `public/` : ressources statiques PWA, en-têtes `_headers` et visuels (`og-image.png`, `assets/cantiques-eujc/`, `assets/share/`)
+- `docs/` : documentation technique destinée aux contributeurs
 
 ## Contribuer
 

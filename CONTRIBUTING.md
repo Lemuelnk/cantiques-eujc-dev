@@ -1,4 +1,4 @@
-# Guide de contribution — Cantiques EUJC
+# Guide de contribution - Cantiques EUJC
 
 Merci de contribuer à Cantiques EUJC. Le projet vise à rendre le recueil accessible sur Web/PWA et Android, avec une expérience fiable et utilisable hors ligne.
 
@@ -8,7 +8,7 @@ Avant toute contribution, lisez également le [Code de conduite](./CODE_OF_CONDU
 
 - **Corrections du corpus** : orthographe, ponctuation, couplets, refrains, numérotation et classement.
 - **Traductions** : Tshiluba (`lua`), Swahili (`sw`), Lingala (`ln`), Français (`fr`) et autres langues.
-- **Mélodies & enregistrements audio** : soumission via le formulaire de l’application (`/signaler`, type `audio_melodie` — fichier audio `<= 25 Mo` ou lien HTTPS avec confirmation explicite des droits).
+- **Mélodies & enregistrements audio** : soumission via le formulaire de l’application (`/signaler`, type `audio_melodie` : fichier audio `<= 25 Mo` ou lien HTTPS avec confirmation explicite des droits).
 - **Développement Web/PWA** : `src/`, `admin/`, `shared/`, `scripts/` et `tests/`.
 - **Android** : `platforms/android/` (Kotlin, Jetpack Compose et Media3).
 - **iOS** : `platforms/ios/` (socle préparatoire).

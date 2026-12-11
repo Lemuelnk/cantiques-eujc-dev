@@ -103,12 +103,40 @@ export function validatePublicAudioFile(file: {
   };
 }
 
+export const REPORT_API_ENDPOINTS = {
+  dev: 'https://dev.lnk-studio.com/api/cantiques-reports',
+  prod: 'https://lnk-studio.com/api/cantiques-reports',
+} as const;
+
+export type ApiEnvironmentKind = 'dev' | 'prod' | 'unknown';
+
+export function detectApiEnvironment(endpoint: string): ApiEnvironmentKind {
+  try {
+    const hostname = new URL(endpoint).hostname.toLowerCase();
+    if (
+      hostname === 'dev.lnk-studio.com' ||
+      hostname === 'lnk-design-touch-staging.pages.dev' ||
+      hostname.endsWith('.lnk-design-touch-staging.pages.dev')
+    ) {
+      return 'dev';
+    }
+    if (hostname === 'lnk-studio.com' || hostname === 'www.lnk-studio.com') {
+      return 'prod';
+    }
+  } catch {
+    // Unrecognized URL must never be labeled as production.
+  }
+  return 'unknown';
+}
+
 export function isDevHostname(hostname: string): boolean {
   const host = hostname.trim().toLowerCase();
   return (
     host === 'dev-cantiques-eujc.lnk-studio.com' ||
     host === 'cantiques-eujc-refonte.pages.dev' ||
     host.endsWith('.cantiques-eujc-refonte.pages.dev') ||
+    host === 'cantiques-eujc-dev.pages.dev' ||
+    host.endsWith('.cantiques-eujc-dev.pages.dev') ||
     host.startsWith('cantiques-eujc-dev.') ||
     host === 'localhost' ||
     host.startsWith('127.') ||
@@ -146,10 +174,10 @@ export function resolveReportApiEndpoint(): string {
   }
 
   if (typeof window !== 'undefined' && isDevHostname(window.location.hostname)) {
-    return 'https://dev.lnk-studio.com/api/cantiques-reports';
+    return REPORT_API_ENDPOINTS.dev;
   }
 
-  return 'https://lnk-studio.com/api/cantiques-reports';
+  return REPORT_API_ENDPOINTS.prod;
 }
 
 export const REPORT_API_ENDPOINT = resolveReportApiEndpoint();

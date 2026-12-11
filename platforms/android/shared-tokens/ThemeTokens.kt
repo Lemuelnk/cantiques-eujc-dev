@@ -1,4 +1,4 @@
-// AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY.
+// AUTO-GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Source: shared/tokens/design-tokens.json (schemaVersion: 2.0.0)
 // Regenerate via: npm run platforms:sync
 

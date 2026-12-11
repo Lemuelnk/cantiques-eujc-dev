@@ -131,7 +131,7 @@ self.addEventListener('push', (event) => {
     payload.title ||
     (payload.cantiqueTitle
       ? `Signalement : ${payload.cantiqueTitle}`
-      : 'Nouveau signalement — Cantiques EUJC');
+      : 'Nouveau signalement - Cantiques EUJC');
 
   const bodyParts = [];
   if (payload.type) bodyParts.push(`[${payload.type}]`);
